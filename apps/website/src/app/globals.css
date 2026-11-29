@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Placeholder tokens until the brand is designed. */
+@theme inline {
+  --color-paper: #f6f7f8;
+  --color-ink: #0b0e14;
+  --color-muted: #5b6270;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,22 @@
+node_modules
+.turbo
+.vercel
+.next/
+apps/*/.next-*
+out/
+build
+dist
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+
+# Env files: templates are shared, real values never are.
+.env*
+!.env.example
+!.env.*.example
+
+.claude/worktrees/
