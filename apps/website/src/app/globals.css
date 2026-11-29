@@ -1,14 +1,166 @@
 @import "tailwindcss";
 
-/* Placeholder tokens until the brand is designed. */
+/*
+ * Klarable. Software for companies that build, so the page borrows from the
+ * drawing office: a cool paper ground, a blueprint grid, hairlines, mono
+ * labels for real units, and one blueprint blue kept for what should be seen.
+ * The brand idea is clarity, so the one orchestrated motion is blur coming
+ * into focus.
+ */
 @theme inline {
-  --color-paper: #f6f7f8;
+  --color-paper: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-mist: #eceef2;
   --color-ink: #0b0e14;
-  --color-muted: #5b6270;
+  --color-body: #3b414d;
+  --color-muted: #6a7080;
+  --color-line: rgb(11 14 20 / 0.1);
+  --color-line-strong: rgb(11 14 20 / 0.18);
+  --color-blue: #1d3dd9;
+  --color-blue-dark: #142ca6;
+  --color-blue-soft: #e6eafb;
+  --color-green: #17845a;
+  --color-green-soft: #e3f3ec;
+  --color-amber: #a86412;
+  --color-amber-soft: #f8eedf;
+  --color-red: #b4232f;
+  --color-red-soft: #f8e5e7;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-blue);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Type scale: Bricolage for display, set tight; Geist for everything read. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7.6vw, 104px);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+  font-weight: 540;
+  font-variation-settings: "opsz" 96, "wdth" 100;
+}
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 550;
+  font-variation-settings: "opsz" 72, "wdth" 100;
+}
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  font-weight: 550;
+}
+@utility type-lead {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+@utility type-body {
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The drawing-office grid: 8px minor, 40px major, in faint blueprint blue. */
+@utility blueprint {
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(rgb(29 61 217 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(29 61 217 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(29 61 217 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(29 61 217 / 0.035) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background-position: -1px -1px;
+}
+
+@utility press {
+  transition-property: scale, background-color, border-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/*
+ * The one orchestrated moment: on load, the word "clear" and the product
+ * screens come into focus. They end sharp and fully visible, so a still
+ * frame or reduced motion shows the finished page.
+ */
+@keyframes focus-in {
+  from {
+    filter: blur(14px);
+    opacity: 0.35;
+    scale: 1.02;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-in {
+    animation: focus-in 1100ms var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+
+/* Sections sharpen as they scroll in, where scroll timelines exist. */
+@keyframes reveal {
+  from {
+    filter: blur(8px);
+    opacity: 0.4;
+    translate: 0 16px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
 }
