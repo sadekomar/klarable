@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { Button } from "@/components/site/button";
 import { PhotoCredit } from "@/components/site/photo";
 import { Wall } from "@/components/brand/Wall";
@@ -44,14 +44,7 @@ export function Hero() {
         <div className="lg:col-span-7">
           <div className="relative">
             <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-ground-2 sm:aspect-[3/2]">
-              <Image
-                src={src(photo, "3x2")}
-                alt={photo.alt}
-                fill
-                priority
-                sizes="(min-width: 1360px) 760px, (min-width: 1024px) 56vw, 100vw"
-                className="object-cover"
-              />
+              <HeroPicture />
             </div>
             <ReportCard />
           </div>
@@ -98,5 +91,25 @@ function ReportCard() {
         <span>Sample data</span>
       </div>
     </div>
+  );
+}
+
+/** Art direction: the 4:5 crop on phones, the 3:2 crop from sm up (photography/README.md). The LCP image. */
+function HeroPicture() {
+  const photo = PHOTOS.frame;
+  const common = { alt: photo.alt, fill: true, preload: true, fetchPriority: "high" as const };
+  const {
+    props: { srcSet: mobile },
+  } = getImageProps({ ...common, src: src(photo, "4x5"), sizes: "100vw" });
+  const { props: desktop } = getImageProps({
+    ...common,
+    src: src(photo, "3x2"),
+    sizes: "(min-width: 1360px) 760px, (min-width: 1024px) 56vw, 100vw",
+  });
+  return (
+    <picture>
+      <source media="(max-width: 639px)" srcSet={mobile} sizes="100vw" />
+      <img {...desktop} alt={photo.alt} className="object-cover" />
+    </picture>
   );
 }
