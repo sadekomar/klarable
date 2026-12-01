@@ -1,0 +1,179 @@
+{
+  "pairs": [
+    {
+      "pair": "text (ink-900) on ground",
+      "fg": "#1D2B45",
+      "bg": "#F8F2E8",
+      "ratio": 12.71,
+      "required": 4.5
+    },
+    {
+      "pair": "text (ink-900) on surface",
+      "fg": "#1D2B45",
+      "bg": "#FFFDF9",
+      "ratio": 13.93,
+      "required": 4.5
+    },
+    {
+      "pair": "text-2 (ink-600) on ground",
+      "fg": "#556176",
+      "bg": "#F8F2E8",
+      "ratio": 5.62,
+      "required": 4.5
+    },
+    {
+      "pair": "text-2 (ink-600) on surface",
+      "fg": "#556176",
+      "bg": "#FFFDF9",
+      "ratio": 6.16,
+      "required": 4.5
+    },
+    {
+      "pair": "text-3 (ink-500) on ground",
+      "fg": "#7C8799",
+      "bg": "#F8F2E8",
+      "ratio": 3.26,
+      "required": 3.0
+    },
+    {
+      "pair": "link (sky-700) on ground",
+      "fg": "#2D6AA3",
+      "bg": "#F8F2E8",
+      "ratio": 5.09,
+      "required": 4.5
+    },
+    {
+      "pair": "link (sky-700) on surface",
+      "fg": "#2D6AA3",
+      "bg": "#FFFDF9",
+      "ratio": 5.58,
+      "required": 4.5
+    },
+    {
+      "pair": "link-hover (sky-800) on ground",
+      "fg": "#1E5082",
+      "bg": "#F8F2E8",
+      "ratio": 7.47,
+      "required": 4.5
+    },
+    {
+      "pair": "cream label on ink button (action)",
+      "fg": "#F8F2E8",
+      "bg": "#1D2B45",
+      "ratio": 12.71,
+      "required": 4.5
+    },
+    {
+      "pair": "cream label on action-hover (ink-800)",
+      "fg": "#F8F2E8",
+      "bg": "#2F3D57",
+      "ratio": 9.79,
+      "required": 4.5
+    },
+    {
+      "pair": "cream label on action-pressed (ink-950)",
+      "fg": "#F8F2E8",
+      "bg": "#0F1B32",
+      "ratio": 15.42,
+      "required": 4.5
+    },
+    {
+      "pair": "ink button (action) on ground",
+      "fg": "#1D2B45",
+      "bg": "#F8F2E8",
+      "ratio": 12.71,
+      "required": 3.0
+    },
+    {
+      "pair": "ink on brand sky field",
+      "fg": "#1D2B45",
+      "bg": "#7AB3E0",
+      "ratio": 6.3,
+      "required": 4.5
+    },
+    {
+      "pair": "ink on sun",
+      "fg": "#1D2B45",
+      "bg": "#F3B23E",
+      "ratio": 7.58,
+      "required": 4.5
+    },
+    {
+      "pair": "ink on brand-tint",
+      "fg": "#1D2B45",
+      "bg": "#E0F0FD",
+      "ratio": 12.17,
+      "required": 4.5
+    },
+    {
+      "pair": "ink on ground-2",
+      "fg": "#1D2B45",
+      "bg": "#F1E8DA",
+      "ratio": 11.66,
+      "required": 4.5
+    },
+    {
+      "pair": "border-input on ground",
+      "fg": "#7C8799",
+      "bg": "#F8F2E8",
+      "ratio": 3.26,
+      "required": 3.0
+    },
+    {
+      "pair": "focus-ring on ground",
+      "fg": "#2D6AA3",
+      "bg": "#F8F2E8",
+      "ratio": 5.09,
+      "required": 3.0
+    },
+    {
+      "pair": "success text on its bg",
+      "fg": "#007846",
+      "bg": "#EEFBF1",
+      "ratio": 5.22,
+      "required": 4.5
+    },
+    {
+      "pair": "warning text on its bg",
+      "fg": "#945100",
+      "bg": "#FFF5E9",
+      "ratio": 5.67,
+      "required": 4.5
+    },
+    {
+      "pair": "danger text on its bg",
+      "fg": "#B71E30",
+      "bg": "#FFF4F2",
+      "ratio": 6.01,
+      "required": 4.5
+    },
+    {
+      "pair": "brand sky-400 on ground",
+      "fg": "#7AB3E0",
+      "bg": "#F8F2E8",
+      "ratio": 2.02,
+      "required": null
+    },
+    {
+      "pair": "surface text on brand sky-400",
+      "fg": "#FFFDF9",
+      "bg": "#7AB3E0",
+      "ratio": 2.21,
+      "required": null
+    },
+    {
+      "pair": "sun-300 on ground",
+      "fg": "#F3B23E",
+      "bg": "#F8F2E8",
+      "ratio": 1.68,
+      "required": null
+    },
+    {
+      "pair": "coral-500 on ground",
+      "fg": "#E6775A",
+      "bg": "#F8F2E8",
+      "ratio": 2.64,
+      "required": null
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klarable brand guidelines</title>
+<!-- One-page overview of brand/handoff v1.1. Open from the package folder (relative links). guidelines.png is a screenshot of this page (build/shoot.mjs). -->
+<link rel="stylesheet" href="tokens/tokens.css">
+<link rel="stylesheet" href="type/fonts.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--color-ground); color: var(--color-text); font: 400 15px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  .sheet { width: 1600px; margin: 0 auto; padding: 56px 64px 48px; display: grid; gap: 24px; }
+  .label { font: 600 11px/1.45 var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--color-text-2); margin-bottom: 12px; }
+  h1 { font: 600 64px/1.02 var(--font-display); letter-spacing: -.025em; }
+  h2 { font: 600 24px/1.2 var(--font-display); letter-spacing: -.01em; margin-bottom: 6px; }
+  p, li { color: var(--color-text-2); }
+  .mono { font: 400 12px/1.5 var(--font-mono); color: var(--color-text-2); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); padding: 24px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  header { display: grid; grid-template-columns: 1fr 420px; gap: 32px; align-items: end; }
+  header p { font-size: 17px; max-width: 64ch; margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { font: 500 12.5px/1 var(--font-sans); padding: 7px 10px; border-radius: var(--radius-full); background: var(--color-ground-2); color: var(--color-text); }
+  ol.rules { padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+  ol.rules li { color: var(--color-text); }
+  .marks { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.8fr; gap: 16px; align-items: stretch; }
+  .tile { border-radius: var(--radius-md); display: grid; place-items: center; min-height: 190px; position: relative; }
+  .tile .cap { position: absolute; left: 12px; bottom: 10px; }
+  .t-ground { background: var(--color-ground); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-text); }
+  .t-ink { background: var(--color-ink-900); color: var(--color-stone-100); }
+  .t-ink .mono { color: var(--color-ink-300); }
+    .wm { background-color: currentColor; -webkit-mask: url(logo/klarable-wordmark.svg) center / contain no-repeat; mask: url(logo/klarable-wordmark.svg) center / contain no-repeat; display: block; }
+  .social { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+  .cuts { display: flex; align-items: flex-end; gap: 22px; margin-top: 16px; }
+  .cuts figure { display: grid; justify-items: center; gap: 6px; color: var(--color-text); }
+  .symbol { background-color: currentColor; -webkit-mask: url(logo/klarable-symbol.svg) center / contain no-repeat; mask: url(logo/klarable-symbol.svg) center / contain no-repeat; }
+  .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 8px; }
+  .sw { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-line); background: var(--color-surface); }
+  .sw .c { height: 80px; display: flex; align-items: flex-end; padding: 8px 10px; font: 600 12px/1 var(--font-sans); }
+  .sw .m { padding: 8px 10px 10px; font-size: 12px; line-height: 1.35; color: var(--color-text-2); }
+  .sw .m b { display: block; font-size: 13px; color: var(--color-text); }
+  .prop { display: flex; height: 30px; border-radius: var(--radius-sm); overflow: hidden; margin-top: 16px; border: 1px solid var(--color-line); }
+  .prop div { height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+  .btns { display: flex; gap: 14px; align-items: center; margin-top: 16px; }
+  .btn { font: 500 15px/1 var(--font-sans); padding: 13px 18px; border-radius: var(--radius-md); }
+  .btn-primary { background: var(--color-action); color: var(--color-on-action); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-border-input); }
+  .link { color: var(--color-link); text-decoration: underline; text-underline-offset: .18em; font-weight: 500; }
+  .spec { font: 600 76px/1.02 var(--font-display); letter-spacing: -.025em; }
+  .scale-row { display: grid; grid-template-columns: 70px 1fr 160px; align-items: baseline; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--color-line); white-space: nowrap; overflow: hidden; }
+  .kpis { display: flex; gap: 28px; margin-top: 14px; }
+  .kpi b { display: block; font: 600 36px/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
+  .device img { display: block; max-width: 100%; height: auto; }
+  .icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px 8px; margin-top: 8px; }
+  .icons figure { display: grid; justify-items: center; gap: 6px; }
+  .icons img { width: 24px; height: 24px; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  .photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px 10px 4px 4px; display: block; }
+  .crewimg { width: 100%; border-radius: var(--radius-md); border: 1px solid var(--color-line); display: block; }
+  ul.tight { padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+  footer { display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <div>
+      <div class="label">Klarable brand · handoff v1.1 · 1 Dec 2026</div>
+      <h1>Built one day at a time.</h1>
+      <p>Operations software for construction, contracting and trading companies, Egypt first, then the Gulf. The reader is a 55-year-old contractor-owner: professional first, playful second. Every working day is a block laid on yesterday's, and today is the one Sky block.</p>
+      <div class="chips"><span class="chip">Light grounds only</span><span class="chip">Cream, never white</span><span class="chip">Ink, never black</span><span class="chip">One Sky field per view</span><span class="chip">Sun once, small</span><span class="chip">Ink buttons</span><span class="chip">Real photos only</span><span class="chip">English only</span></div>
+    </div>
+    <div class="card">
+      <div class="label">Read first</div>
+      <ol class="rules"><li><code>BRAND.md</code>: rules, files, checklist</li><li><code>tokens/colour.md</code>: the colour rules</li><li><code>manifest.json</code>: where every file goes</li><li><code>device/reference.html</code>: the wall, live</li></ol>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="label">Logo · wordmark first, symbol alone</div>
+    <h2>The wordmark is the logo. The Coursed K signs alone.</h2>
+    <p>The wordmark (Section: bowls flat at the stem, round where free) signs the header, footer, documents, decks and OG images. The Coursed K signs only the app icon, favicon, avatar and signage. One mark per surface, never side by side. Product names come as pre-made lockups.</p>
+    <div class="marks" style="margin-top:16px">
+      <div class="tile t-ground"><span class="wm" style="width:340px;height:67px"></span><span class="cap mono">wordmark · ink on ground (default)</span></div>
+      <div class="tile t-ink"><span class="wm" style="width:230px;height:45px"></span><span class="cap mono">cream on ink</span></div>
+      <div class="tile t-ground"><img src="logo/product/klarable-field.svg" alt="Klarable Field lockup" style="width:250px"><span class="cap mono">product lockup</span></div>
+      <div class="tile t-ground"><img src="app-icons/source/app-icon-1024.png" width="110" height="110" alt="App icon" style="border-radius:24px"><span class="cap mono">symbol alone: icon</span></div>
+    </div>
+    <div class="grid2" style="margin-top:16px;align-items:end">
+      <div class="cuts">
+        <figure><img src="logo/klarable-wordmark-small.svg" height="16" alt="Wordmark, small cut at 16 px"><span class="mono">16</span></figure>
+        <figure><img src="logo/klarable-wordmark-small.svg" height="24" alt="Wordmark, small cut at 24 px"><span class="mono">24</span></figure>
+        <figure><img src="logo/klarable-wordmark.svg" height="33" alt="Wordmark, master at 32 px"><span class="mono">25+</span></figure>
+        <figure><img src="logo/klarable-symbol-16.svg" width="16" height="16" alt="Symbol, 16 px cut"><span class="mono">K 16</span></figure>
+        <figure><img src="logo/klarable-symbol-32.svg" width="32" height="32" alt="Symbol, 32 px cut"><span class="mono">K 32</span></figure>
+        <figure><img src="logo/klarable-symbol.svg" width="64" height="64" alt="Symbol, master"><span class="mono">K 64+</span></figure>
+        <figure><img src="app-icons/source/favicon-32.png" width="32" height="32" alt="Favicon"><span class="mono">favicon.ico</span></figure>
+      </div>
+      <ul class="tight"><li>Wordmark: small cut 16-24 px ascender, master 25 px up; clear space = its x-height (<code>logo/clear-space.png</code>).</li><li>Colourways: ink on cream, surface or Sky; cream on ink. Nothing else.</li><li>Never typed in a font, never with the crew, never animated. <code>logo/do-dont.png</code>.</li><li>React: <code>Wordmark</code>, <code>ProductLockup</code>, <code>LogoSymbol</code> in <code>logo/Logo.tsx</code>.</li></ul>
+    </div>
+    <div class="social" style="margin-top:18px">
+      <figure><img src="social/og-default.png" alt="OG card: wordmark, descriptor, the wall" style="width:100%;max-width:640px;border-radius:var(--radius-md);border:1px solid var(--color-line);display:block"><span class="mono">OG card 1200 × 630 · social/opengraph-image.tsx</span></figure>
+      <figure style="display:grid;gap:6px;justify-items:center"><span style="display:flex;gap:16px"><img src="social/avatar-400.png" width="120" height="120" alt="Avatar, square" style="border-radius:12px;border:1px solid var(--color-line)"><img src="social/avatar-400.png" width="120" height="120" alt="Avatar, circle crop" style="border-radius:50%;border:1px solid var(--color-line)"></span><span class="mono">LinkedIn / X avatar · square and circle</span></figure>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="label">Colour · source: tokens/colour.md</div>
+    <h2>Cream and sun make it ours. Ink does the work.</h2>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:var(--color-ground)">ground</div><div class="m"><b>Cream #F8F2E8</b>Every page. Never white.</div></div>
+      <div class="sw"><div class="c" style="background:var(--color-ink-900);color:var(--color-stone-100)">ink</div><div class="m"><b>Ink #1D2B45</b>Text, numbers, buttons. No black.</div></div>
+      <div class="sw"><div class="c" style="background:var(--color-sky-400)">Sky</div><div class="m"><b>Sky #7AB3E0</b>Today's unit, one field per view. Never text; ink on it is fine.</div></div>
+      <div class="sw"><div class="c" style="background:var(--color-stone-400)">stone</div><div class="m"><b>Stone 300-500</b>The wall: faces and mortar, lines.</div></div>
+      <div class="sw"><div class="c" style="background:var(--color-sky-700);color:var(--color-stone-100)">deep</div><div class="m"><b>Deep #2D6AA3</b>Links and the focus ring only.</div></div>
+      <div class="sw"><div class="c" style="background:var(--color-sun-300)">sun</div><div class="m"><b>Sun #F3B23E</b>One small object per view. Never a status.</div></div>
+      <div class="sw"><div class="c" style="background:var(--color-coral-500)">coral</div><div class="m"><b>Coral #E6775A</b>Missed days, the Chaser, illustration.</div></div>
+    </div>
+    <div class="prop" aria-label="Proportions">
+      <div style="width:60%;background:var(--color-ground)"></div><div style="width:18%;background:var(--color-ink-900)"></div><div style="width:10%;background:var(--color-sky-400)"></div><div style="width:6%;background:var(--color-stone-400)"></div><div style="width:3%;background:var(--color-sky-700)"></div><div style="width:1.5%;background:var(--color-sun-300)"></div><div style="width:1.5%;background:var(--color-coral-500)"></div>
+    </div>
+    <div class="legend mono"><span>ground 60</span><span>ink 18</span><span>Sky 10</span><span>stone 6</span><span>deep 3</span><span>sun 1.5</span><span>coral 1.5</span><span>(a ceiling for the accents, not a quota)</span></div>
+    <div class="grid2" style="margin-top:12px;align-items:center">
+      <div class="btns"><span class="btn btn-primary">Send report</span><span class="btn btn-secondary">See a report</span><a class="link">Read the data rules</a></div>
+      <p style="font-size:14px"><b style="color:var(--color-text)">Today is one unit:</b> the last unit laid in the top course is Sky; earlier units are earlier days, in stone. A data grid has one Sky unit per site that reported. Never a whole Sky course.</p>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="label">Type · IBM Plex Sans + Plex Mono</div>
+      <div class="spec">Before anyone asks.</div>
+      <p style="margin-top:10px">Stock IBM Plex Sans for headlines, UI and body (600 / 500 / 400); IBM Plex Mono for times and IDs. Loaded with <code>next/font/google</code>. The logo is never typed.</p>
+      <div class="kpis"><div class="kpi"><b>214</b><span class="mono">day of 540</span></div><div class="kpi"><b>46</b><span class="mono">people on site</span></div><div class="kpi"><b>62 m³</b><span class="mono">concrete poured</span></div><div class="kpi"><b style="font:500 22px/1.6 var(--font-mono)">17:42</b><span class="mono">sent</span></div></div>
+      <div style="margin-top:14px">
+        <div class="scale-row"><span class="mono">h1</span><span style="font:600 36px/1.1 var(--font-display);letter-spacing:-.02em">Tower B, New Cairo</span><span class="mono">Plex Sans 600 · 36→56</span></div>
+        <div class="scale-row"><span class="mono">h3</span><span style="font:600 24px/1.2 var(--font-display)">Last seven days</span><span class="mono">Plex Sans 600 · 22→28</span></div>
+        <div class="scale-row"><span class="mono">body</span><span style="font-size:17px">The report arrives before the phone call.</span><span class="mono">Plex Sans 400 · 16→17</span></div>
+        <div class="scale-row"><span class="mono">ui-lg</span><span style="font-weight:500">Send report</span><span class="mono">Plex Sans 500 · 15</span></div>
+        <div class="scale-row"><span class="mono">ui-sm</span><span style="font-size:13px;font-variant-numeric:tabular-nums">Concrete poured 62 m³ · Photos 11 · Delays none</span><span class="mono">Plex Sans 400 · 13</span></div>
+        <div class="scale-row"><span class="mono">label</span><span style="font:600 11px/1.45 var(--font-sans);letter-spacing:.07em;text-transform:uppercase">This week</span><span class="mono">Plex Sans 600 · 11</span></div>
+      </div>
+    </div>
+    <div class="card device">
+      <div class="label">Device · the course</div>
+      <h2>Laid in mortar. One Sky unit: today.</h2>
+      <p>Unit 1.9 : 1, running bond, mortar beds 0.10 h, corners by size, no cut shorter than a half-bat. Drawn by <code>device/wall.js</code>, never by hand.</p>
+      <img src="device/svg/wall-today.svg" alt="Three courses of blocks; today is the last unit laid, in Sky" style="margin-top:18px;width:100%">
+      <div class="grid2" style="margin-top:16px;align-items:end">
+        <div><img src="device/svg/count-day-31.svg" alt="Count wall: working day 31" style="height:72px;width:auto"><div class="mono" style="margin-top:6px">count wall: one unit per day</div></div>
+        <div><img src="device/svg/divider.svg" alt="Divider" style="height:16px;width:auto"><div class="mono" style="margin-top:6px">divider: three units, the last one Sky</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid3">
+    <div class="card">
+      <div class="label">Icons · 16 × three cuts</div>
+      <div class="icons">
+        <figure><img src="icons/svg/site-24.svg" alt=""><span class="mono">site</span></figure><figure><img src="icons/svg/works-24.svg" alt=""><span class="mono">works</span></figure><figure><img src="icons/svg/daily-report-24.svg" alt=""><span class="mono">report</span></figure><figure><img src="icons/svg/checklist-24.svg" alt=""><span class="mono">checklist</span></figure><figure><img src="icons/svg/photo-24.svg" alt=""><span class="mono">photo</span></figure><figure><img src="icons/svg/sign-off-24.svg" alt=""><span class="mono">sign-off</span></figure><figure><img src="icons/svg/day-24.svg" alt=""><span class="mono">day</span></figure><figure><img src="icons/svg/issue-24.svg" alt=""><span class="mono">issue</span></figure>
+        <figure><img src="icons/svg/weather-24.svg" alt=""><span class="mono">weather</span></figure><figure><img src="icons/svg/time-24.svg" alt=""><span class="mono">time</span></figure><figure><img src="icons/svg/crew-24.svg" alt=""><span class="mono">crew</span></figure><figure><img src="icons/svg/location-24.svg" alt=""><span class="mono">location</span></figure><figure><img src="icons/svg/materials-24.svg" alt=""><span class="mono">materials</span></figure><figure><img src="icons/svg/send-24.svg" alt=""><span class="mono">send</span></figure><figure><img src="icons/svg/delivery-24.svg" alt=""><span class="mono">delivery</span></figure><figure><img src="icons/svg/offline-24.svg" alt=""><span class="mono">offline</span></figure>
+      </div>
+      <p style="font-size:14px;margin-top:12px">One 2 px stroke on whole pixels at 16, 20 and 24 px. Never scaled, never mixed with another set.</p>
+    </div>
+    <div class="card">
+      <div class="label">Photography · interim, licensed</div>
+      <div class="photos"><img src="photography/interim/r13-01-frame-brick-infill-luxor-4x3.jpg" alt="Concrete frame with brick infill, Luxor"><img src="photography/interim/r13-14-mason-laying-block-hivis-4x3.jpg" alt="A mason lays a block"><img src="photography/interim/r13-11-rib-slab-detail-tunisia-4x3.jpg" alt="Rib slab detail"></div>
+      <p style="font-size:14px;margin-top:12px">Real sites, daylight, people at work, in the Klarable grade. Credit every one (<code>photography/CREDITS.md</code>); BY-SA photos never in ads. Text never straight on a photo.</p>
+    </div>
+    <div class="card">
+      <div class="label">Motion · laying a course</div>
+      <ul class="tight"><li>Lowered, not thrown: <code>ease-set</code>, <code>ease-lay</code>; nothing overshoots.</li><li>Reveal once on scroll: 8 px, 420 ms.</li><li>Today lands Sky (the Laid beat); yesterday cures to stone.</li><li>Exits 160 ms. Steps, not crawls.</li><li>Never moves: the logo, prices, numbers, charts, backgrounds.</li><li>Reduced motion: the end state, at once.</li></ul>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="label">The crew · supporting, never the logo</div>
+      <img class="crewimg" src="crew/sheet.png" alt="Crew master sheet">
+    </div>
+    <div class="card">
+      <div class="label">Where the crew may appear</div>
+      <ul class="tight"><li><b style="color:var(--color-text)">Never</b> in the logo, header, favicon, app icon, avatar, OG image, pricing, or above the fold on home.</li><li><b style="color:var(--color-text)">Never</b> on the owner's dashboard, KPIs, charts, money or anything an owner forwards to a client.</li><li>At most one crew moment per page: one block, small, silent.</li><li>The site engineer's app: success, empty states, onboarding, the Sent moment.</li><li>The foreman's WhatsApp group: stickers.</li><li>Only the shipped files in <code>crew/</code>: never redrawn, recoloured or re-animated.</li></ul>
+      <div class="label" style="margin-top:24px">Words</div>
+      <ul class="tight"><li>Approved: "Built one day at a time." "Before anyone asks." "Meet the crew."</li><li>Banned: "Close the day." No invented customers, numbers, logos or quotes.</li><li>Sample data: each site's country week (Egypt Sat-Thu, KSA Sun-Thu, UAE Mon-Fri); no state or army projects.</li></ul>
+    </div>
+  </section>
+
+  <footer class="mono"><span>brand/handoff v1.1 · if it's not in the package, ask Omar Sadek; don't invent</span><span>light only · color-scheme: light</span></footer>
+</div>
+</body>
+</html>

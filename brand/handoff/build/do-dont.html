@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Klarable logo do and don't</title>
+<!-- Source of logo/do-dont.png (build/shoot.mjs). Uses the shipped files only. -->
+<link rel="stylesheet" href="../tokens/tokens.css"><link rel="stylesheet" href="../type/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0} body{background:var(--color-ground);color:var(--color-text);font:400 15px/1.45 var(--font-sans);-webkit-font-smoothing:antialiased}
+.sheet{width:1600px;padding:56px 64px} h1{font:600 48px/1.05 var(--font-display);letter-spacing:-.02em}
+.lede{color:var(--color-text-2);margin:10px 0 28px;max-width:70ch;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.p{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);overflow:hidden}
+.f{height:200px;display:grid;place-items:center;position:relative;overflow:hidden}
+.c{padding:12px 14px 14px;font-size:13.5px;color:var(--color-text-2)} .c b{display:block;font-size:14px;margin-bottom:2px}
+.do b{color:var(--color-success-text)} .no b{color:var(--color-danger-text)}
+.w{background-color:currentColor;-webkit-mask:url(../logo/klarable-wordmark.svg) center/contain no-repeat;mask:url(../logo/klarable-wordmark.svg) center/contain no-repeat;width:230px;height:46px;display:block}
+.k{background-color:currentColor;-webkit-mask:url(../logo/klarable-symbol.svg) center/contain no-repeat;mask:url(../logo/klarable-symbol.svg) center/contain no-repeat;width:140px;height:140px}
+.no .f::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--color-danger-600) calc(50% - 1.5px),var(--color-danger-600) calc(50% + 1.5px),transparent calc(50% + 1.5px));opacity:.85}
+.label{font:600 11px/1.45 var(--font-sans);letter-spacing:.07em;text-transform:uppercase;color:var(--color-text-2);margin:28px 0 12px}
+</style></head><body><div class="sheet">
+<h1>The logo: do and don't</h1>
+<p class="lede">The wordmark is the logo: header, footer, documents, decks, OG images. The Coursed K signs alone on the app icon, favicon, avatar and signage. One mark per surface, never side by side. Use the shipped files as they are; anything not shown as "do" is a don't.</p>
+<div class="label">Do</div>
+<div class="grid">
+ <div class="p do"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span class="w"></span></div><div class="c"><b>Wordmark, ink on cream</b>The default logo, on ground or surface.</div></div>
+ <div class="p do"><div class="f" style="background:var(--color-ink-900);color:var(--color-stone-100)"><span class="w"></span></div><div class="c"><b>Wordmark, cream on ink</b>The <code>-cream</code> files, on a solid ink field only.</div></div>
+ <div class="p do"><div class="f" style="background:var(--color-ground)"><img src="../logo/product/klarable-field.svg" style="width:270px" alt=""></div><div class="c"><b>The pre-made product lockup</b>Klarable Field, one artwork. CRM and Office: not on the site yet.</div></div>
+ <div class="p do"><div class="f" style="background:var(--color-ground-2)"><img src="../app-icons/source/app-icon-1024.png" width="150" height="150" style="border-radius:34px" alt=""></div><div class="c"><b>Symbol alone, on a tile</b>App icon, favicon, avatar, signage. Never make your own.</div></div>
+ <div class="p do"><div class="f" style="background:var(--color-ground)"><span style="display:grid;gap:18px;justify-items:start"><img src="../logo/klarable-wordmark-small.svg" height="16" alt=""><img src="../logo/klarable-wordmark.svg" height="33" alt=""><span style="display:flex;gap:18px;align-items:flex-end"><img src="../logo/klarable-symbol-16.svg" width="16" height="16" alt=""><img src="../logo/klarable-symbol-32.svg" width="32" height="32" alt=""></span></span></div><div class="c"><b>The cut for the size</b>Small cut 16-24 px, master 25 up. <code>Logo.tsx</code> picks it.</div></div>
+</div>
+<div class="label">Don't</div>
+<div class="grid">
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span style="display:flex;align-items:center;gap:16px"><span class="k" style="width:64px;height:64px"></span><span class="w" style="width:170px;height:34px"></span></span></div><div class="c"><b>Symbol beside the wordmark</b>Never "K Klarable". One mark per surface.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span style="font:600 46px/1 var(--font-display);letter-spacing:-.02em">Klarable</span></div><div class="c"><b>Typed in a font</b>The logo is artwork. Never Plex or any font.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span style="display:flex;align-items:baseline;gap:10px"><span class="w" style="width:170px;height:34px"></span><span style="font:400 34px/1 var(--font-sans);color:var(--color-text-2)">field</span></span></div><div class="c"><b>Home-made lockup</b>No typed product name next to the wordmark.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span class="w" style="width:180px;height:36px;transform:scaleX(1.5)"></span></div><div class="c"><b>Stretch, squash or redraw</b>Scale it evenly; no respacing or new letters.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-sky-700)"><span class="w"></span></div><div class="c"><b>Recolour</b>Ink or cream only: no deep, Sky, sun, coral, white or black.</div></div>
+ <div class="p no"><div class="f" style="background:url(../photography/interim/r13-03-brick-infill-elevation-sfax-4x3.jpg) center/cover;color:var(--color-ink-900)"><span class="w"></span></div><div class="c"><b>Straight on a photo</b>Put it on a solid cream or ink panel.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span style="filter:drop-shadow(8px 9px 0 var(--color-stone-500))"><span class="w"></span></span></div><div class="c"><b>Shadow, 3D or outline</b>Flat, one colour.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span class="w" style="transform:rotate(-8deg)"></span></div><div class="c"><b>Rotate or animate</b>Level and still, always.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span style="display:flex;align-items:flex-end;gap:4px"><span class="w" style="width:170px;height:34px"></span><img src="../crew/png/crew-neutral@256.png" height="80" alt=""></span></div><div class="c"><b>Crew with the logo</b>No crew in the header, icon, avatar or OG image.</div></div>
+ <div class="p no"><div class="f" style="background:var(--color-ground);color:var(--color-ink-900)"><span class="k" style="transform:scaleX(1.4)"></span></div><div class="c"><b>Distort the symbol</b>No stretch, eyes, face, pattern or recolour.</div></div>
+</div>
+</div></body></html>

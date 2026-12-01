@@ -1,0 +1,83 @@
+<title>Klarable Eye Choice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky three-way switch on top; each context full width below; motion compared side by side at the end. */
+:root{--bg:#F8F2E8;--fg:#1D2B45;--muted:#5E6A80;--line:#E4DACB;--card:#FFFDF9;--accent:#2D6AA3;--text:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#F8F2E8;--fg:#1D2B45;--muted:#5E6A80;--line:#E4DACB;--card:#FFFDF9;--accent:#2D6AA3}}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--text)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{display:grid;gap:10px}
+h1{font:700 clamp(28px,4vw,44px)/1.1 var(--text);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:600 22px/1.2 var(--text);margin:0}
+p{margin:0;max-width:70ch}.muted{color:var(--muted)}
+.switch{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.switch button{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:9px 16px;font:600 15px var(--text);cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.switch span{color:var(--muted);font-size:14px}
+section{display:grid;gap:12px}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);background:#fff}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trio figure{display:grid;gap:6px}
+.trio figcaption{font:600 14px var(--text);text-align:center}
+@media (max-width:700px){.trio{grid-template-columns:1fr}}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.note b{font-size:17px}
+@media (max-width:700px){.notes{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Which eyes: 08, 14 or 19?</h1>
+  <p class="muted">Same block, same scenes, same palette (Warm Sky) and wordmark (Humanist). Only the eyes change. Use the switch to flip every scene; the motion at the bottom plays all three side by side.</p>
+</header>
+
+<div class="switch" role="group" aria-label="Eye option">
+  <button data-e="08" aria-pressed="false">08 · square, lid</button>
+  <button data-e="14" aria-pressed="true">14 · tall arch</button>
+  <button data-e="19" aria-pressed="false">19 · small arch</button>
+  <span id="which">Showing 14</span>
+</div>
+
+<div class="notes">
+  <div class="note"><b>08 · square holes, flat lid</b><p class="muted">Most grown-up when still; holds best at icon size. In motion the pupil barely travels and the lid can tip into "bored".</p></div>
+  <div class="note"><b>14 · tall arches, close-set</b><p class="muted">Both designers' pick: clearest acting (thinking, focused, pleased), alert and warm. Holes nearly merge at 16 px.</p></div>
+  <div class="note"><b>19 · small arches</b><p class="muted">Cutest; best on stickers. Goes beady on big heroes and nearly disappears in the phone header.</p></div>
+</div>
+
+<section><h2>Hero</h2><figure><img data-ctx="hero" alt="Hero: the block in a wall on a sky panel, and the Meet [block] Klarable headline."></figure></section>
+<section><h2>In the app</h2><figure><img data-ctx="phone" alt="Two phone screens: Today with the block focused on the report, and Done for today with the block pleased."></figure></section>
+<section><h2>The crew</h2><figure><img data-ctx="crew" alt="Five coloured blocks with names and what each did today."></figure></section>
+<section><h2>Expressions</h2><figure><img data-ctx="expressions" alt="Neutral, focused, thinking, pleased, done and asleep."></figure></section>
+<section><h2>Stickers</h2><figure><img data-ctx="stickers" alt="Six die-cut WhatsApp stickers."></figure></section>
+<section><h2>App icon and favicon</h2><figure><img data-ctx="icons" alt="The app icon on a home screen and at 180, 60 and 16 px."></figure></section>
+
+<section><h2>Motion: idle, all three in sync</h2><figure><img src="img/compare-idle.gif" alt="Idle loop for 08, 14 and 19 side by side: blink, glance at the work, back."></figure></section>
+<section><h2>Motion: the big moment, all three in sync</h2><figure><img src="img/compare-celebrate.gif" alt="Celebration for 08, 14 and 19 side by side: hop, stomp, confetti, happy eyes."></figure></section>
+<section><h2>Motion: the wall cheers</h2>
+  <div class="trio">
+    <figure><img src="img/wall-08.gif" alt="Wall cheers with eyes 08"><figcaption>08</figcaption></figure>
+    <figure><img src="img/wall-14.gif" alt="Wall cheers with eyes 14"><figcaption>14</figcaption></figure>
+    <figure><img src="img/wall-19.gif" alt="Wall cheers with eyes 19"><figcaption>19</figcaption></figure>
+  </div>
+</section>
+<p class="muted">Tell me in the chat which one, or "14 but spaced wider", and I'll roll it through every asset.</p>
+</div>
+
+<script>
+const ctxs=[...document.querySelectorAll("img[data-ctx]")];
+function show(e){
+  ctxs.forEach(im=>{ im.src="img/"+e+"-"+im.dataset.ctx+".jpg"; });
+  document.querySelectorAll(".switch button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.e===e)));
+  document.getElementById("which").textContent="Showing "+e;
+  try{ localStorage.setItem("klarable-eye", e); }catch(err){}
+}
+document.querySelectorAll(".switch button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.e)));
+let start="14"; try{ start=localStorage.getItem("klarable-eye")||"14"; }catch(err){}
+show(start);
+document.addEventListener("keydown",ev=>{ if(ev.key==="1")show("08"); if(ev.key==="2")show("14"); if(ev.key==="3")show("19"); });
+</script>

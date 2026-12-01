@@ -1,0 +1,177 @@
+<title>Klarable Brand Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column with wide image bands; review notes in the margin of each section. */
+:root{
+  --bg:#F6F5F2; --fg:#14201C; --muted:#5F625C; --line:#DEDBD3;
+  --ink:#024D3D; --concrete:#C9C3B9; --card:#FFFFFF; --warn:#9A3B12;
+  --display:"Instrument Sans", "Inter", system-ui, sans-serif;
+  --text:"Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101614; --fg:#ECEAE4; --muted:#A3A69F; --line:#2A322F; --ink:#3FA184; --concrete:#8F897F; --card:#18201D; --warn:#F08A5D; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101614; --fg:#ECEAE4; --muted:#A3A69F; --line:#2A322F; --ink:#3FA184; --concrete:#8F897F; --card:#18201D; --warn:#F08A5D; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:48px 96px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,56px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:650;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:66ch}
+.eyebrow{font:600 12px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+section{display:grid;gap:20px;padding-block:44px;border-top:1px solid var(--line)}
+header{display:grid;gap:16px;padding-bottom:36px}
+.lead{font-size:19px;color:var(--fg)}
+.muted{color:var(--muted)}
+figure{margin:0;display:grid;gap:8px}
+figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:14px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+ul,ol{margin:0;padding-left:1.2em;display:grid;gap:8px;max-width:70ch}
+.decide{display:grid;gap:14px;counter-reset:d}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:6px}
+.q h3{display:flex;gap:10px;align-items:baseline}
+.q h3::before{counter-increment:d;content:counter(d);font:600 13px/1 var(--text);color:var(--bg);background:var(--ink);border-radius:99px;min-width:22px;height:22px;display:inline-grid;place-items:center}
+.tag{display:inline-block;font:600 12px/1 var(--text);padding:5px 8px;border-radius:6px;background:color-mix(in oklab,var(--ink) 14%,transparent);color:var(--ink)}
+.risk{color:var(--warn);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px;letter-spacing:.03em}
+.tablewrap{overflow-x:auto}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--ink)}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Klarable brand · review 1 · 30 Nov 2026</span>
+  <h1>A crew of concrete blocks.</h1>
+  <p class="lead">After research, four rounds of drawing and three blind critics per round, the recommended direction is a hollow concrete block with see-through eyes. Nothing here is final. The decisions I need from you are at the bottom.</p>
+  <p class="muted">English only, company brand (not Field or CRM), Aave and Grok Bot as the bar: all three of your notes from this morning are in.</p>
+</header>
+
+<section>
+  <span class="eyebrow">The recommendation</span>
+  <h2>The block</h2>
+  <p>The body is a hollow concrete block, the grey one on every site. Its two cores are real holes, so you see the background through them. A small stone rests in each hole and rolls when the block tips, so where it looks is just gravity. That is its whole face: no mouth, no arms.</p>
+  <figure><img src="img/hero.png" alt="Key visual: a light concrete block with see-through eyes on deep green, under the line Close the day."><figcaption>Key visual on Cast Ink green. The stones have rolled to the low side as it settles.</figcaption></figure>
+  <figure><img src="img/headline.png" alt="Headlines with the block set inline as a glyph: Meet [block] Klarable, and Close the [block] day."><figcaption>Set inline like a letter, the way Grok Bot's page does it, but with our own face.</figcaption></figure>
+</section>
+
+<section>
+  <span class="eyebrow">Aave and Grok, without copying them</span>
+  <h2>What we took, and what we didn't</h2>
+  <div class="grid2">
+    <figure><img src="img/grok.png" alt="Grok Bot avatars: coloured blob shapes with two white pill eyes."><figcaption>Grok Bot (x.ai/bot). Animated by Benji Taylor, who also led Aave and Family.</figcaption></figure>
+    <div style="display:grid;gap:12px;align-content:start">
+      <h3>Taken: the principles</h3>
+      <ul>
+        <li>One simple body; the eyes are the only face.</li>
+        <li>Gaze carries the expression (theirs slide, our stones roll).</li>
+        <li>A cast of teammates, one colour and one job each.</li>
+        <li>The character used as a glyph in type.</li>
+        <li>Delight saved for rare moments (Aave and Family's rule).</li>
+      </ul>
+      <h3>Left alone: the signatures</h3>
+      <ul>
+        <li>No blob with two white tilted pills (Grok), no arch with dot eyes or ghost (Aave), no lavender.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The cast</span>
+  <h2>A crew, not a mascot</h2>
+  <p>Same block, one colour each, each with a job. Concrete is the one you meet first. The names and jobs are placeholders until the company-level idea is settled.</p>
+  <figure><img src="img/crew.png" alt="Five blocks in concrete, green, blue, sand and plum, named Closer, Counter, Planner, Chaser and Keeper."></figure>
+</section>
+
+<section>
+  <span class="eyebrow">Personality</span>
+  <h2>Expressions, motion, stickers</h2>
+  <div class="grid2">
+    <figure><img src="img/expressions.png" alt="Eight expressions of the block on green."><figcaption>Eight states from one rig, all told apart at 48 px.</figcaption></figure>
+    <figure><img src="img/motion.gif" alt="Animation: the block is laid, its stones bounce, it looks back, smiles and closes its eyes."><figcaption>The big moment, 4 s: laid, stones bounce, looks back, eyes close.</figcaption></figure>
+  </div>
+  <figure><img src="img/sticker-pack.png" alt="Eight WhatsApp stickers: Tea first, On it, Sent it, Rock solid, My bad, Much obliged, Day closed, Clocking off."><figcaption>WhatsApp sticker pack. No hands, so no thumbs-up or soles; nothing religious.</figcaption></figure>
+  <figure><img src="img/hero-2.png" alt="A quiet wall where one block pushes out to look."><figcaption>Second key visual: one block in a quiet wall pushes out to look. Laid blocks have no faces, so the wall never "has ears".</figcaption></figure>
+</section>
+
+<section>
+  <span class="eyebrow">Construction</span>
+  <h2>Drawn to a system</h2>
+  <p>Every pose comes from one rig with fixed ratios, so the character stays on model. The appeal studies show the four versions it was chosen from.</p>
+  <div class="grid2">
+    <figure><img src="img/model-sheet.png" alt="Model sheet with ratios."></figure>
+    <figure><img src="img/appeal.png" alt="Four appeal studies side by side."></figure>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The tactile layer</span>
+  <h2>In 3D: soft concrete</h2>
+  <p>The same block rendered as a soft-touch concrete object, the hero layer the way Aave uses 3D ghosts. The holes are real, so the green shows through. The flat drawing stays the master; 3D is for heroes and launches. Next pass: more visible concrete grain, and stones that read less like olives.</p>
+  <figure><img src="img/hero-3d.png" alt="3D render of the concrete block with see-through holes and two dark stones, on deep green."></figure>
+  <div class="grid2">
+    <figure><img src="img/moods.png" alt="Four 3D moods: neutral, pleased, curious, asleep."><figcaption>Neutral, pleased, curious, asleep.</figcaption></figure>
+    <figure><img src="img/laying-3d.gif" alt="3D animation: the block is set down, squashes, stones bounce and roll."><figcaption>Being laid: squash, stones bounce, then glance.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The alternative</span>
+  <h2>The stamp</h2>
+  <p>The foreman's stamp that closes his day and leaves his time on it. One blind critic ranked it first for the idea. Two ranked it second: it reads as bureaucracy in Egypt and is less charming. It's here so you can compare.</p>
+  <figure><img src="img/stamp-hero.png" alt="Alternative route: a green rubber stamp character and a week of impressions with closing times."></figure>
+</section>
+
+<section>
+  <span class="eyebrow">How we got here</span>
+  <h2>Six territories, three rounds of cuts</h2>
+  <p>Eight research agents studied how top studios work (Pentagram, Collins, Koto, Wolff Olins), character systems (Duolingo, Mailchimp, Sanrio), Aave and Family, the construction-software market and Egyptian culture. Then six territories were sketched wide and scored blind by an identity designer, a character designer and a Cairo strategist.</p>
+  <div class="grid3">
+    <figure><img src="img/r1-blocks.png" alt="Round 1 sheet: blocks"><figcaption><span class="tag">kept</span> Blocks: ranked first by every critic, every round.</figcaption></figure>
+    <figure><img src="img/r1-stamp.png" alt="Round 1 sheet: stamp"><figcaption><span class="tag">alternative</span> Stamp: best idea and motion, weakest drawing.</figcaption></figure>
+    <figure><img src="img/r1-board.png" alt="Round 1 sheet: site board"><figcaption>Board: dropped in round 2 (read as a protest placard and a Space Invader).</figcaption></figure>
+    <figure><img src="img/r1-level.png" alt="Round 1 sheet: spirit level"><figcaption>Level: dropped (a one-eyed face reads as watching).</figcaption></figure>
+    <figure><img src="img/r1-letters.png" alt="Round 1 sheet: letterfolk"><figcaption>Letterfolk: dropped (kids' alphabet TV).</figcaption></figure>
+    <figure><img src="img/r1-crew.png" alt="Round 1 sheet: tool crew"><figcaption>Tool crew: dropped (literal; the tripod reads as CCTV).</figcaption></figure>
+  </div>
+  <h3>Mistakes the critics caught before you saw them</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Caught</th><th>Why it mattered</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>The line "Work that shows"</td><td>"It shows" is a defect in the trade (the weld shows) and fits WhatsApp better than us.</td><td>Killed.</td></tr>
+      <tr><td>A chipped block, dripping mortar</td><td>A construction brand can't celebrate bad masonry.</td><td>Clean block, level bed.</td></tr>
+      <tr><td>Black block with eye slits</td><td>Read as a niqab or a balaclava.</td><td>Light concrete body.</td></tr>
+      <tr><td>A wall full of faces</td><td>"Walls have ears": surveillance.</td><td>Only one block is awake.</td></tr>
+      <tr><td>A pink, rounded-square K</td><td>"Klar-" plus pink walks into Klarna.</td><td>No pink, no K tile.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">Colour</span>
+  <h2>Cast Ink green leads</h2>
+  <p>Five palettes were tested on phones in simulated sun, for colour blindness and against Egyptian app icons. Cast Ink (#024D3D) on warm concrete holds up best and nobody in construction software owns it. Fired Brick is the runner-up.</p>
+  <figure><img src="img/colour.png" alt="Five palette directions with phone mockups, sun simulation and colour-blind views."></figure>
+</section>
+
+<section>
+  <span class="eyebrow">Your call</span>
+  <h2>What I need from you</h2>
+  <div class="decide">
+    <div class="q"><h3>Block or stamp?</h3><p>I recommend the block. If you agree, round 5 refines it: crew names and jobs, the 3D version, the app icon.</p></div>
+    <div class="q"><h3>What does Klarable say, now that it's a company brand?</h3><p>"Close the day." came from the field app's daily report. It still works for the company (every site's day, closed), but you asked to move off the product. Options to test: <b>Close the day.</b> · <b>Meet the crew.</b> (the blocks as teammates, like Grok Bot's) · <b>Built one day at a time.</b> Or tell me what Klarable is about in your words and I'll build from that.</p></div>
+    <div class="q"><h3>Cast Ink green?</h3><p>Yes, or Fired Brick, or something else.</p></div>
+    <div class="q"><h3>A type designer for the wordmark?</h3><p>The "Klarable" lettering is a competent draft, not world-class. Every critic said a professional should finish it. I can keep drawing, but this is the one place money makes the biggest difference.</p></div>
+    <div class="q"><h3>Five quick conversations?</h3><p>Show the block, without the name, to three or four site engineers and an owner. Ask what it reminds them of. That's the test the research says matters most before anything ships.</p></div>
+  </div>
+  <p class="muted">Still open: a trademark screen on the name and mark, and whether the block reads as a cassette at 16 px. The full research, every round and every critique are in the brand folder of the Klarable repo.</p>
+</section>
+</div>

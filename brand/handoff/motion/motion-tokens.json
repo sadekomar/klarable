@@ -1,0 +1,157 @@
+{
+  "$description": "Motion works like laying a course: things are lowered into place, land level and settle. Nothing in brand or UI overshoots; only the crew has a spring (ease.crew), in its shipped animations. Source: concepts/R13-motion, principles in motion/README.md. Generated from tokens/tokens.json by build/motion.py.",
+  "easing": {
+    "set": {
+      "value": [
+        0.22,
+        1,
+        0.36,
+        1
+      ],
+      "description": "Default for anything arriving: fast start, long soft stop. No overshoot."
+    },
+    "lay": {
+      "value": [
+        0.5,
+        0,
+        0.1,
+        1
+      ],
+      "description": "Something with weight lowered into place: picks up, then a long, firm landing (the Laid beat)."
+    },
+    "move": {
+      "value": [
+        0.65,
+        0,
+        0.25,
+        1
+      ],
+      "description": "On-screen reposition: shared element, tab indicator."
+    },
+    "draw": {
+      "value": [
+        0.45,
+        0,
+        0.2,
+        1
+      ],
+      "description": "Lines, fills and progress steps: the mason's line, a bar step, a check stroke, levelling."
+    },
+    "lift": {
+      "value": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "description": "Leaving: accelerate away. Exits are shorter than entrances."
+    },
+    "press": {
+      "value": [
+        0.3,
+        0,
+        0.5,
+        1
+      ],
+      "description": "Press-down on a control (release uses set)."
+    }
+  },
+  "easing-crew": {
+    "value": "linear(0, 0.42 12%, 0.86 28%, 1.03 42%, 1.01 58%, 1)",
+    "description": "Crew only: a spring with a little life. Never on UI, so it is not a Tailwind utility."
+  },
+  "duration": {
+    "press": {
+      "value": "90ms",
+      "description": "Press-down feedback."
+    },
+    "quick": {
+      "value": "160ms",
+      "description": "Exits, swaps out, hover."
+    },
+    "base": {
+      "value": "240ms",
+      "description": "Swaps in, state changes, menus, steps."
+    },
+    "lay": {
+      "value": "420ms",
+      "description": "Entrances, reveal once on scroll, the Laid beat."
+    },
+    "settle": {
+      "value": "520ms",
+      "description": "Fitted parts, panels."
+    },
+    "move": {
+      "value": "560ms",
+      "description": "On-screen repositioning."
+    },
+    "cure": {
+      "value": "360ms",
+      "description": "Yesterday's unit cures from Sky to its batch stone after today lands."
+    },
+    "build": {
+      "value": "1400ms",
+      "description": "App-launch symbol build (product only; the website logo never moves)."
+    },
+    "moment": {
+      "value": "2800ms",
+      "description": "Crew moment budget. The shipped Sent celebration runs 4.4 s and is the one exception."
+    }
+  },
+  "stagger": {
+    "letter": {
+      "value": "60ms",
+      "description": "Between letters (app-launch wordmark only)."
+    },
+    "course": {
+      "value": "140ms",
+      "description": "Between courses of a wall."
+    },
+    "item": {
+      "value": "40ms",
+      "description": "Between list items; stagger at most 6."
+    },
+    "row": {
+      "value": "20ms",
+      "description": "Between rows on exit."
+    }
+  },
+  "distance": {
+    "lay": {
+      "value": "8px",
+      "description": "Reveal travel (default)."
+    },
+    "page": {
+      "value": "12px",
+      "description": "Page-level transitions (maximum)."
+    },
+    "swap": {
+      "value": "8px",
+      "description": "Content swap."
+    },
+    "lift": {
+      "value": "6px",
+      "description": "Exit travel (upward)."
+    }
+  },
+  "scale": {
+    "press": {
+      "value": 0.97,
+      "description": "Press-down scale."
+    }
+  },
+  "color": {
+    "today": {
+      "value": "#7AB3E0",
+      "description": "Today's unit lands Sky and stays Sky while it is today (one per wall)."
+    },
+    "cured": {
+      "value": "#CDC2B3",
+      "description": "Yesterday's unit cures from Sky to its batch stone when today lands."
+    },
+    "fresh-on-ink": {
+      "value": "#2D6AA3",
+      "description": "App-launch symbol only: courses arrive deep and cure to ink. The one motion use of deep outside links and focus; never on the website."
+    }
+  }
+}
