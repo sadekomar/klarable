@@ -1,12 +1,19 @@
-// Placeholder until the landing page is designed.
+import { Hero } from "@/components/home/hero";
+import { Record } from "@/components/home/record";
+import { Owners } from "@/components/home/owners";
+import { Field } from "@/components/home/field";
+import { How } from "@/components/home/how";
+import { Closing } from "@/components/home/closing";
+
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-3xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-5xl font-semibold tracking-tight">Klarable</h1>
-      <p className="text-lg text-muted">
-        Site reports, sales and the technical office for construction,
-        contracting and trading companies. Coming soon.
-      </p>
-    </main>
+    <>
+      <Hero />
+      <Record />
+      <Owners />
+      <Field />
+      <How />
+      <Closing />
+    </>
   );
 }

@@ -1,14 +1,28 @@
 @import "tailwindcss";
+@import "./brand/tokens.tailwind.css";
+@import "./brand/type.css" layer(base); /* base layer, so utilities win over the element defaults */
+@import "./brand/motion.css";
 
-/* Placeholder tokens until the brand is designed. */
-@theme inline {
-  --color-paper: #f6f7f8;
-  --color-ink: #0b0e14;
-  --color-muted: #5b6270;
+/* Scroll reveal, once (motion/README.md). Hidden only when scripts run, so the page never depends on JS. */
+@media (scripting: enabled) {
+  [data-reveal]:not([data-in]) {
+    opacity: 0;
+  }
 }
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  -webkit-font-smoothing: antialiased;
+/* Placeholders Omar fills in (BRAND.md rules 9 and 10). Visible on purpose; never shipped as final. */
+.k-placeholder {
+  border: 1.5px dashed var(--color-border-input);
+  border-radius: var(--radius-md);
+  color: var(--color-text-2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text);
 }
