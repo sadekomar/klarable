@@ -43,7 +43,7 @@ export function AwakeWall({ className = "" }: { className?: string }) {
   }, []);
 
   const h = Math.round(Math.max(58, Math.min(80, cw / 16)));
-  const rows = cw < 640 ? 2 : 3;
+  const rows = 2;
   const step0 = 2 * h;
   const today = Math.max(2, Math.round((cw * 0.52) / step0));
   const w = wall({ W: cw, h, rows, today, line: true, seed: 7 });

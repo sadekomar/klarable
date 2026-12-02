@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ABOUT, ORIGIN } from "@/lib/copy";
 import { LiveBlock } from "@/components/crew/live-block";
 import { Start } from "@/components/home/start";
-import { Faq } from "@/components/home/faq";
 import { Closing } from "@/components/home/closing";
 
 export const metadata: Metadata = { title: "About" };
@@ -47,6 +46,15 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section aria-labelledby="new-title" className="pb-(--section-md)">
+        <div data-reveal className="mx-auto flex max-w-container-wide flex-col gap-4 px-(--gutter)">
+          <h2 id="new-title" className="font-display text-h1">
+            {ABOUT.newHeading}
+          </h2>
+          <p className="max-w-[58ch] text-lead text-text-2">{ABOUT.newBody}</p>
+        </div>
+      </section>
+
       <section aria-labelledby="principles-title" className="bg-ground-2 py-(--section-md)">
         <div className="mx-auto max-w-container-wide px-(--gutter)">
           <h2 id="principles-title" className="font-display text-h1">
@@ -64,17 +72,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="new-title" className="py-(--section-md)">
-        <div data-reveal className="mx-auto flex max-w-container flex-col gap-4 px-(--gutter)">
-          <h2 id="new-title" className="font-display text-h1">
-            {ABOUT.newHeading}
-          </h2>
-          <p className="max-w-[58ch] text-lead text-text-2">{ABOUT.newBody}</p>
-        </div>
-      </section>
-
       <Start />
-      <Faq />
       <div className="pt-(--section-md)">
         <Closing />
       </div>

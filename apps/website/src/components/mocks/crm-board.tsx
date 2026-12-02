@@ -39,9 +39,9 @@ export function CrmBoard({ className = "" }: { className?: string }) {
         <p className="text-ui-lg">Pipeline</p>
         <p className="text-caption text-text-2">Sample data</p>
       </div>
-      <div className="grid min-w-[560px] grid-cols-3 gap-3 p-3">
+      <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">
         {COLUMNS.map((c) => (
-          <div key={c.name} className="flex flex-col gap-2 rounded-lg bg-ground-2 p-2">
+          <div key={c.name} className={`flex min-w-0 flex-col gap-2 rounded-lg bg-ground-2 p-2 ${c.name === "Quoted" ? "hidden sm:flex" : ""}`}>
             <div className="flex items-center justify-between px-1 pt-1 text-ui">
               <span className="font-medium">{c.name}</span>
               <span className="text-text-2 tabular-nums">{c.deals.length}</span>

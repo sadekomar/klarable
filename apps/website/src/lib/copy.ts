@@ -32,14 +32,14 @@ export const NAV = [
 
 // COPY: draft
 export const HERO = {
-  sub: "Daily site reports, sales and quotes, and shop drawings, for construction, contracting and trading companies.",
+  sub: "Three apps that share your projects and your people. For construction, contracting and trading companies.",
   origin: "It grew out of apps built inside two working companies in Egypt.", // CONFIRM
 };
 
 // COPY: draft
 export const PRODUCTS_SECTION = {
-  heading: "Three products, one project.",
-  lead: "Start with the one that hurts most. They share the same projects, companies and people.",
+  heading: "Start with one. Add the others later.",
+  lead: "Field, CRM and Office share the same projects, clients and people. You set them up once.",
   example: "Sample data: Tower B was won in Klarable CRM, drawn in Klarable Office and is reported in Klarable Field.",
 };
 
@@ -118,9 +118,9 @@ export const ORIGIN = {
   body: "Klarable didn't start in a software office. Omar Sadek built apps for two working companies in Egypt, and their engineers use them on real projects. Klarable grows out of those apps.", // CONFIRM
   founders: [
     { name: "Omar Sadek", role: "Product and engineering", text: "He built the apps both companies use, and he builds Klarable." },
-    { name: "Mohammed Shoukry", role: "Customers", text: "He sets up each new company." },
+    { name: "Mohammed Shoukry", role: "Customers", text: "He meets each new company and sets up the first team with your engineers." }, // CONFIRM
   ],
-  more: "More about us",
+  more: "Read how Klarable started",
 };
 
 // COPY: draft. Only answers that are true by design or Omar's own policy; each CONFIRM before launch.
@@ -172,5 +172,5 @@ export const ABOUT = {
     { title: "We build one day at a time.", text: "Small changes, often, decided with the companies using it." },
   ],
   newHeading: "Klarable is new.",
-  newBody: "We're setting up a small number of companies first. The founders set up each one. If you're one of them, what you tell us shapes what we build next.",
+  newBody: "We're setting up a small number of companies first, and the founders set up each one. What you tell us decides what we build next.",
 };

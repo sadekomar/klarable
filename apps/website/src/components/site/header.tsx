@@ -30,6 +30,17 @@ export function Header() {
           {CTA_LABEL}
         </Button>
       </div>
+      <nav aria-label="Main" className="border-t border-line md:hidden">
+        <ul className="flex gap-6 overflow-x-auto px-(--gutter) py-2.5">
+          {NAV.map((item) => (
+            <li key={item.href} className="shrink-0">
+              <Link href={item.href} className="text-ui-lg text-text-2 hover:text-text">
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

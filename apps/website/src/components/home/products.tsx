@@ -7,7 +7,7 @@ import { PRODUCTS } from "@/lib/products";
 // The three products, each with its example screen and a link to its own page.
 export function Products() {
   return (
-    <section id="products" aria-labelledby="products-title" className="scroll-mt-20 py-(--section-lg)">
+    <section id="products" aria-labelledby="products-title" className="scroll-mt-20 py-(--section-md)">
       <div className="mx-auto max-w-container-wide px-(--gutter)">
         <div data-reveal className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
           {/* COPY: draft */}
@@ -15,7 +15,6 @@ export function Products() {
             {PRODUCTS_SECTION.heading}
           </h2>
           <p className="max-w-[56ch] text-lead text-text-2">{PRODUCTS_SECTION.lead}</p>
-          <p className="text-ui text-text-2">{PRODUCTS_SECTION.example}</p>
         </div>
         <div className="mt-16 flex flex-col gap-6">
           {PRODUCTS.map((p, i) => (
@@ -26,7 +25,7 @@ export function Products() {
             >
               <div className={`flex min-w-0 flex-col gap-6 ${i % 2 ? "lg:order-2" : ""}`}>
                 <h3 className="text-text">
-                  <ProductLockup product={p.slug} ascender={32} />
+                  <ProductLockup product={p.slug} ascender={32} className="h-[24px] w-auto sm:h-auto" />
                 </h3>
                 {/* COPY: draft */}
                 <p className="max-w-[24ch] font-display text-h3 text-balance">{p.headline}</p>

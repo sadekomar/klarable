@@ -31,7 +31,7 @@ export function Hero() {
             </li>
           ))}
         </ul>
-        <p className="max-w-[48ch] text-ui text-text-2">{HERO.origin}</p>
+        <p className="max-w-[48ch] text-body text-text-2">{HERO.origin}</p>
       </div>
       <AwakeWall className="mt-4 sm:mt-6" />
     </section>

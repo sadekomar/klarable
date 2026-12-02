@@ -13,7 +13,7 @@ export function Footer() {
           <p className="text-h4 font-display">{BUILT_ONE_DAY}</p>
           <p className="text-ui text-text-2">{MARKET_LINE}</p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-3 text-ui-lg sm:grid-cols-[auto_auto]">
+        <nav aria-label="Footer" className="text-ui-lg">
           <ul className="flex flex-col gap-3">
             {NAV.map((item) => (
               <li key={item.href}>
@@ -22,8 +22,6 @@ export function Footer() {
                 </Link>
               </li>
             ))}
-          </ul>
-          <ul className="flex flex-col gap-3">
             <li>
               {/* COPY: draft (CTA label) */}
               <Link href={CTA_HREF} className="text-text-2 hover:text-text">
@@ -33,12 +31,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="mx-auto flex max-w-container-wide flex-wrap items-center justify-between gap-4 border-t border-line px-(--gutter) py-6">
-        {/* Placeholder: the legal line needs Klarable's registered company name (approved-copy.md). */}
-        <p className="k-placeholder px-3 py-1 text-caption">
-          Legal line placeholder: © 2026 and the registered company name, for Omar
-        </p>
-      </div>
+      {/* The legal line (© 2026 and the registered company name) goes here once the company is registered. */}
     </footer>
   );
 }

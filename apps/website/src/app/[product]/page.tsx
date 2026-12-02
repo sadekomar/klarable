@@ -32,7 +32,7 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
         <div className="mx-auto grid max-w-container-wide items-center gap-14 px-(--gutter) lg:grid-cols-12 lg:gap-8">
           <div className="flex min-w-0 flex-col gap-7 lg:col-span-6">
             <p className="text-text">
-              <ProductLockup product={p.slug} ascender={34} />
+              <ProductLockup product={p.slug} ascender={34} className="h-[24px] w-auto sm:h-auto" />
             </p>
             {/* COPY: draft */}
             <h1 id="product-title" className="font-display text-[clamp(2.5rem,1.6rem+3.4vw,4.75rem)] leading-[1.02] tracking-[-0.03em] text-balance">
@@ -74,33 +74,30 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
       </section>
 
       <section aria-labelledby="deep-title" className="py-(--section-md)">
-        <div className="mx-auto max-w-container-wide px-(--gutter)">
-          <div data-reveal className="flex max-w-3xl flex-col gap-4">
+        <div className="mx-auto grid max-w-container-wide items-center gap-12 px-(--gutter) lg:grid-cols-12 lg:gap-8">
+          <div data-reveal className="flex flex-col gap-4 lg:col-span-7">
             {/* COPY: draft */}
             <h2 id="deep-title" className="font-display text-h1 text-balance">
               {p.deep.heading}
             </h2>
             <p className="max-w-[56ch] text-lead text-text-2">{p.deep.body}</p>
+            {p.deep.steps ? (
+              <ol className="mt-6 grid gap-6 sm:grid-cols-3">
+                {p.deep.steps.map((s, i) => (
+                  <li key={s.title} className="flex flex-col gap-2 border-t-2 border-text pt-4">
+                    <span className="font-mono text-ui text-text-2 tabular-nums">{i + 1}</span>
+                    <h3 className="text-h4 font-display">{s.title}</h3>
+                    <p className="text-ui text-text-2">{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
           </div>
-          {p.deep.steps ? (
-            <ol className="mt-10 grid gap-4 md:grid-cols-3">
-              {p.deep.steps.map((s, i) => (
-                <li key={s.title} data-reveal className="flex flex-col gap-3 border-t-2 border-text pt-5">
-                  <span className="font-mono text-ui text-text-2 tabular-nums">{i + 1}</span>
-                  <h3 className="text-h4 font-display">{s.title}</h3>
-                  <p className="text-ui text-text-2">{s.text}</p>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-        </div>
-      </section>
-
-      <section aria-label="The crew" className="bg-ground-2 py-(--section-md)">
-        <div data-reveal className="mx-auto flex max-w-container flex-col items-center gap-5 px-(--gutter) text-center">
-          <LiveBlock expression={p.crew.expression} className="h-auto w-56 sm:w-72" title={`Klarable crew block, ${p.crew.expression}`} />
-          {/* COPY: draft */}
-          <p className="max-w-[30ch] font-display text-h3 text-balance">{p.crew.caption}</p>
+          <figure className="flex flex-col items-center gap-4 text-center lg:col-span-4 lg:col-start-9">
+            <LiveBlock expression={p.crew.expression} className="h-auto w-64" title={`Klarable crew block, ${p.crew.expression}`} />
+            {/* COPY: draft */}
+            <figcaption className="max-w-[26ch] font-display text-h4 text-balance">{p.crew.caption}</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -118,7 +115,7 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
         </div>
       </section>
 
-      <Closing heading={`See ${p.name} on a real working day.`} href={ctaHref(p.name)} />
+      <Closing heading={`See ${p.name} at work.`} href={ctaHref(p.name)} />
     </>
   );
 }

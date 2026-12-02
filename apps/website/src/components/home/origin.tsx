@@ -13,7 +13,7 @@ export function Origin() {
           </h2>
           <p className="max-w-[56ch] text-lead text-text-2">{ORIGIN.body}</p>
         </div>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
           {ORIGIN.founders.map((f) => (
             <li key={f.name} data-reveal className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-6 sm:p-8">
               {/* Placeholder: Omar supplies real photos (no stock, no AI). Until then the cards have none. */}

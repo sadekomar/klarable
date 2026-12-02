@@ -33,7 +33,7 @@ export function OfficeRegister({ className = "" }: { className?: string }) {
         <thead>
           <tr className="border-b border-line text-caption text-text-2">
             <th scope="col" className="px-4 py-2 font-medium">No.</th>
-            <th scope="col" className="px-2 py-2 font-medium">Drawing</th>
+            <th scope="col" className="hidden px-2 py-2 font-medium sm:table-cell">Drawing</th>
             <th scope="col" className="px-2 py-2 font-medium">Rev</th>
             <th scope="col" className="px-4 py-2 text-right font-medium">Status</th>
           </tr>
@@ -42,7 +42,7 @@ export function OfficeRegister({ className = "" }: { className?: string }) {
           {DRAWINGS.map((d) => (
             <tr key={d.no} className="border-b border-line last:border-0">
               <td className="px-4 py-2.5 font-mono">{d.no}</td>
-              <td className={`px-2 py-2.5 ${d.status.tone === "neutral" ? "text-text-2 line-through" : ""}`}>{d.title}</td>
+              <td className={`hidden px-2 py-2.5 sm:table-cell ${d.status.tone === "neutral" ? "text-text-2 line-through" : ""}`}>{d.title}</td>
               <td className="px-2 py-2.5 font-mono">{d.rev}</td>
               <td className="px-4 py-2.5 text-right">
                 <span className={`inline-block rounded-sm px-1.5 py-0.5 text-caption whitespace-nowrap ${TONE[d.status.tone]}`}>{d.status.text}</span>

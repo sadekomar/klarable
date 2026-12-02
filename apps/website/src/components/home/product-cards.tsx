@@ -14,7 +14,7 @@ export function ProductCards({ except }: { except?: ProductSlug }) {
             className="k-press group flex h-full flex-col gap-5 rounded-2xl border border-line bg-surface p-6 transition-colors duration-(--duration-base) ease-set hover:bg-ground-2 sm:p-8"
           >
             <span className="text-text">
-              <ProductLockup product={p.slug} ascender={28} />
+              <ProductLockup product={p.slug} ascender={28} className="h-[22px] w-auto sm:h-auto" />
             </span>
             <span className="text-h4 font-display">{p.headline}</span>
             <span className="text-ui text-text-2">{p.summary}</span>
