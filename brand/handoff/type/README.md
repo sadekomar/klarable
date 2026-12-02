@@ -1,7 +1,7 @@
 # Type: IBM Plex Sans
 
 **IBM Plex Sans** for everything: headlines, UI, body, tables. **IBM Plex Mono** for times and IDs.
-(IBM Plex Serif stays for a rare pull quote.) All stock, unmodified, SIL Open Font License 1.1,
+Nothing else (Plex Serif was dropped in v1.2). All stock, unmodified, SIL Open Font License 1.1,
 loaded from Google Fonts by `next/font/google`.
 
 Plex is engineered and plain, close to the trade's drawings and forms, and reads well at 13 px in
@@ -11,11 +11,11 @@ tables. The wordmark is drawn artwork, not a font, so the type doesn't need to e
 
 | File | What |
 | --- | --- |
-| `fonts.ts` | Next.js 16 `next/font/google` setup: `plexSans` (`--font-sans`), `plexMono` (`--font-mono`), `plexSerif` (`--font-serif`), `fontVariables`. **The website uses only this** |
+| `fonts.ts` | Next.js 16 `next/font/google` setup: `plexSans` (`--font-sans`), `plexMono` (`--font-mono`), `fontVariables`. **The website uses only this** |
 | `type.css` | Optional element defaults (h1-h4, lead, body, ui, caption, label, KPI, time) on the token variables |
 | `fonts.css` | The same fonts as plain `@font-face`, for pages without Next.js (guidelines, reference pages, emails) |
 | `fonts/ibm-plex-sans-var-latin.woff2` | Plex Sans, variable, Latin (Google Fonts file). Used by `fonts.css` only |
-| `fonts/ibm-plex-mono-{400,500}.woff2`, `fonts/ibm-plex-serif-{400,400-italic,500}.woff2` | Plex Mono and Serif, unmodified. Used by `fonts.css` only |
+| `fonts/ibm-plex-mono-{400,500}.woff2` | Plex Mono, unmodified. Used by `fonts.css` only |
 | `fonts/OFL-IBM-Plex.txt` | The licence |
 
 Static TTFs for the OG card and design tools are in `../social/fonts/` (`next/og` can't read woff2).
@@ -41,7 +41,6 @@ Static TTFs for the OG card and design tools are in `../social/fonts/` (`next/og
   (`tabular-nums`, `type.css` sets it on `html`); proportional in headlines and running text.
   Right-align numeric columns.
 - **Mono** only for times (17:42) and IDs (DSR-2026-1130-B4). Never amounts, never prose.
-- **Serif** only for a pull quote or a founder letter. Never UI, buttons, tables or navigation.
 - No italics in UI. Sentence case; uppercase only in the 11 px `label` style.
 - `text-wrap: balance` on headings, `pretty` on paragraphs. Body measure ≤ 66 characters, lead ≤ 40.
 - **The logo is never set in a font.** Not in Plex, not in anything: use the logo files and

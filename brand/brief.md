@@ -1,5 +1,9 @@
 # Brief: the Klarable brand
 
+> **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
+> disagrees, FINAL.md wins. Superseded here: Arabic deliverables (English only), the Latin + Arabic wordmark (R15 Section, Latin only),
+> the character as the lead (professional first: the crew supports, `system/mascot-role.md`), 3D (killed).
+
 > **30 Nov:** Omar decided the brand is **English only**. Arabic mentions below are superseded (see `decisions.md`).
 
 Status: **draft for Omar to agree** (29 Nov 2026).

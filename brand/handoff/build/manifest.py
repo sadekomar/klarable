@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); HO = os.path.dirname(HERE)
 W = 'apps/website/'
 S = W + 'src/'
 SKIP_DIRS = {'__pycache__', 'node_modules'}
-EXCLUDED = {'crew/examples/07-owner-dashboard-all-in.png': 'Shows the crew on the owner dashboard, which system/mascot-role.md forbids. Do not use.'}
+EXCLUDED = {}   # v1.2: the old crew/examples/07 (crew on the owner dashboard) is deleted, not excluded
 
 
 def rule(p):
@@ -14,6 +14,7 @@ def rule(p):
     R = [  # (regex, destination or None, purpose)
         (r'^BRAND\.md$', None, 'Read first: the single entry point'),
         (r'^CHANGELOG\.md$', None, 'Read: what changed, by version'),
+        (r'^AUDIT-2dec\.md$', None, 'Read: the 2 Dec audit against brand/FINAL.md (file, problem, fix)'),
         (r'^manifest\.json$', None, 'This file'),
         (r'^guidelines\.(html|png)$', None, 'Read: one-page overview'),
         (r'^tokens/tokens\.tailwind\.css$', S + 'app/brand/tokens.tailwind.css', 'Tailwind 4 theme; import after tailwindcss in globals.css'),
@@ -22,7 +23,7 @@ def rule(p):
         (r'^tokens/tokens\.json$', None, 'Source of every value (DTCG); edit here, then python3 tokens/build.py'),
         (r'^tokens/colour\.md$', None, 'Read: the colour rules (single source), contrast table'),
         (r'^tokens/', None, 'Token tooling or generated report'),
-        (r'^type/fonts\.ts$', S + 'app/fonts.ts', 'next/font/google setup: IBM Plex Sans, Plex Mono, Plex Serif'),
+        (r'^type/fonts\.ts$', S + 'app/fonts.ts', 'next/font/google setup: IBM Plex Sans and Plex Mono'),
         (r'^type/type\.css$', S + 'app/brand/type.css', 'Optional element type defaults on the tokens'),
         (r'^type/fonts\.css$', None, '@font-face for pages without Next.js'),
         (r'^type/fonts/', None, 'Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)'),
@@ -67,6 +68,7 @@ def rule(p):
         (r'^photography/interim/', W + 'public/photos/' + b, 'Interim licensed photo, graded (credit line: photography/CREDITS.md)'),
         (r'^photography/', None, 'Read: photo rules, licences, credits, grade, shoot brief'),
         (r'^copy/', None, 'Read: words and sample data'),
+        (r'^build/kit\.mjs$', None, 'Drawing kit for the reference images (Plex, logo files, crew SVGs, wall.js, icons, photos); rebuild only'),
         (r'^build/next-check\.png$', None, 'Screenshot of the package running in a Next.js 16 app (build/next-check.mjs)'),
         (r'^build/', None, 'Package build or check script (rebuild only)'),
     ]
@@ -92,7 +94,7 @@ for root, dirs, fs in os.walk(HO):
         files.append({'file': p, 'purpose': purpose, 'destination': dest})
 man = {
     'package': 'klarable-brand',
-    'version': '1.1.0',
+    'version': '1.2.0',
     'date': '2026-12-01',
     'app': 'apps/website in the klarable monorepo (Next.js 16 app router, src/ layout, Tailwind 4)',
     'fonts': 'IBM Plex Sans + IBM Plex Mono (stock, OFL) via next/font/google',

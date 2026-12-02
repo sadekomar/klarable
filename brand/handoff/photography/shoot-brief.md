@@ -3,7 +3,7 @@
 For Omar to send to a photographer. Replaces every procedural render on the
 boards (hero courses, PDF page 2, billboard, LinkedIn post, poster). Read with
 `handoff/photography/README.md` (direction, do and don't) and
-`concepts/R10-world/photo.png` (grade and crop).
+`handoff/photography/interim/contact-sheet.png` (the grade and the crops).
 
 ## The job in one paragraph
 
@@ -79,7 +79,7 @@ held naturally.
 24. Foreman photographing a finished block wall, phone at arm's length. 35 mm.
 25. Phone in hand, screen square-on to the lens, slab and columns soft behind. 50 mm f/2.8.
 26. Thumb typing on the phone, hi-vis sleeve, morning light. 85 mm.
-27. Phone held in direct sun on a slab (tests screen contrast for the R11 fix list). 50 mm.
+27. Phone held in direct sun on a slab (tests screen contrast). 50 mm.
 28. Phone resting on a block-pallet edge, helmet beside it. 50 mm.
 29. Phone and paper drawing together on a site-office desk. 35 mm.
 30. Engineer at the site office door, end of day, sending on the phone, back three-quarter. 50 mm.
@@ -186,7 +186,7 @@ photographer sits in the passenger seat or the back.
 
 - Every select: RAW plus a neutral 16-bit TIFF or full-quality JPEG, at
   least 4000 px wide, sRGB. Don't grade; Klarable applies its own grade with
-  `concepts/R12-photo/grade.py`.
+  `handoff/photography/grade.py`.
 - A contact sheet of everything shot, frame numbers visible.
 - A spreadsheet: frame, shot-list number, site, time, people in it, release ID. For
   plates 46-57, also the location (district, not coordinates), direction faced, and the
@@ -206,10 +206,10 @@ photographers, not advertising studios.
 
 ## After the shoot
 
-1. Put the selects in `concepts/R12-photo/originals/`, one row each in
+1. Put the selects in an `originals/` folder, one row each in its
    `originals/credits.csv` (licence `Commissioned (release on file)`, `fx,fy`
    for the subject's position, 0-1).
-2. Run `python3 -I concepts/R12-photo/grade.py`. It writes graded full
+2. Run `python3 -I handoff/photography/grade.py originals graded`. It writes graded full
    frames, 3:2, 4:5 and 4:3 crops and `graded/contact-sheet.png`.
 3. Move approved frames to `handoff/photography/approved/` with a
-   `LICENCES.md`, and rebuild the R11 boards with them.
+   `LICENCES.md`, and add their credit rows to `credits.csv`.

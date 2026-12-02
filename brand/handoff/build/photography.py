@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Copy the interim graded photos (concepts/R13-photo, r13-26 regraded in R14) into handoff/photography/."""
+"""Copy the interim graded photos (concepts/R13-photo, r13-26 regraded in R14) into handoff/photography/.
+Then redraw the contact sheet: python3 -I photography/grade.py ../concepts/R13-photo/originals photography/interim --sheet-only"""
 import csv, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); HO = os.path.dirname(HERE); BR = os.path.dirname(HO)
 OUT = os.path.join(HO, 'photography')
 if os.path.isdir(os.path.join(OUT, 'interim')): shutil.rmtree(os.path.join(OUT, 'interim'))
 shutil.copytree(os.path.join(BR, 'concepts/R13-photo/graded'), os.path.join(OUT, 'interim'))
 shutil.copy(os.path.join(BR, 'concepts/R14-world/build/photo-credits-r14.csv'), os.path.join(OUT, 'credits.csv'))
-shutil.copy(os.path.join(BR, 'concepts/R13-photo/grade.py'), os.path.join(OUT, 'grade.py'))
-shutil.copy(os.path.join(BR, 'concepts/R12-photo/shoot-brief.md'), os.path.join(OUT, 'shoot-brief.md'))
+# v1.2: photography/grade.py and shoot-brief.md are edited in the handoff now (Plex contact sheet, current paths); not copied.
 rows = list(csv.DictReader(open(os.path.join(OUT, 'credits.csv'))))
 o = ['# Photo credits (interim set)', '',
      'Generated from `credits.csv` by `build/photography.py`. Every published use of a photo carries its line.',

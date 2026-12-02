@@ -1,5 +1,9 @@
 # Discovery: insights (desk round)
 
+> **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
+> disagrees, FINAL.md wins. Superseded here: Arabic-first and Arabic-native positioning (the brand is English only). The market
+> findings stand.
+
 Status: **hypotheses** from desk research and what Omar has told earlier
 sessions. Each needs a quote or a photo from a real site before the platform
 is signed. The interview guide (`interview-guide.md`) is built to test them.

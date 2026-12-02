@@ -1,5 +1,11 @@
 # Brand platform (draft 2)
 
+> **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
+> disagrees, FINAL.md wins. Superseded here: "Close the day" (banned: the lead lines are "Meet the crew.", "Built one day at a time.",
+> "Before anyone asks."), all Arabic lines and the Arabic name (English only), the Latin + Arabic wordmark pair
+> (the logo is the R15 Section wordmark alone; the Coursed K signs alone on icons and signage), Field/Sales/Office
+> sub-brands as the centre (company brand). Kept for the record.
+
 > **30 Nov:** English only (Omar). Arabic lines and the Arabic name work below are superseded; kept for the record. See `decisions.md`.
 
 Status: **draft for Omar to sign**, written before any customer interview.
@@ -68,7 +74,7 @@ Draft 1 recommended "Work that shows · شغل باين". The Braintrust review
 
 ### Lead candidate
 
-# Close the day · قفّل اليوم
+# Close the day · قفّل اليوم  (banned since 30 Nov: history only)
 
 The daily report as an end-of-day ritual, like a shop's تقفيلة (closing the
 till), which every Egyptian who has worked a counter knows. The foreman

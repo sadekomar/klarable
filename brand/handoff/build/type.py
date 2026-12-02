@@ -8,7 +8,7 @@ They are for pages without Next.js and for tools that need a font file:
   type/fonts/ibm-plex-sans-var-latin.woff2   variable, Latin, for type/fonts.css (guidelines, reference pages)
   social/fonts/IBMPlexSans-{Regular,Medium,SemiBold}.ttf   static, for the OG card (next/og needs TTF)
                                                           and for outlining the product-lockup descriptors
-Plex Mono and Plex Serif woff2 in type/fonts/ are unmodified IBM files kept from earlier versions.
+Plex Mono woff2 in type/fonts/ are unmodified IBM files kept from earlier versions. No Plex Serif (v1.2).
 """
 import os, re, shutil, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); HO = os.path.dirname(HERE)

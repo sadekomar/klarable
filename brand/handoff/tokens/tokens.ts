@@ -162,8 +162,6 @@ export const tokens = {
     "div9": "#2D6AA3"
   },
   "crew": {
-    "core": "#7AB3E0",
-    "coreOnDeep": "#C4E3FA",
     "pupil": "#1D2B45",
     "closer": "#CDC2B3",
     "counter": "#F3B23E",
@@ -173,7 +171,6 @@ export const tokens = {
   "font": {
     "display": "'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
     "sans": "'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
-    "serif": "'IBM Plex Serif', Georgia, 'Times New Roman', serif",
     "mono": "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
   },
   "fontWeight": {
@@ -321,7 +318,7 @@ export const tokens = {
   "motionColor": {
     "today": "#7AB3E0",
     "cured": "#CDC2B3",
-    "fresh-on-ink": "#2D6AA3"
+    "fresh-on-ink": "#556176"
   },
   "z": {
     "base": 0,

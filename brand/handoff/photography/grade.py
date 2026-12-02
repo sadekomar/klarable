@@ -1,6 +1,6 @@
 """R13 photo pipeline (R12 grade.py; only ALLOWED widened to every CC BY / BY-SA version): Klarable grade + course crops + contact sheet.
 
-Usage:  python3 -I grade.py [originals_dir] [graded_dir]
+Usage:  python3 -I grade.py [originals_dir] [graded_dir] [--sheet-only]
 Reads originals/credits.csv (file,source_url,author,licence,licence_url,subject,fx,fy[,box]).
 Optional box = x0 y0 x1 y1 (fractions, space-separated): a clean-up crop applied before grading
 (cuts out date stamps, logos, watermarks). The original file is never changed.
@@ -16,8 +16,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'originals')
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'graded')
+SHEET_ONLY = '--sheet-only' in sys.argv          # v1.2: redraw contact-sheet.png only (Plex labels, R14 unit corners)
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+SRC = ARGS[0] if len(ARGS) > 0 else os.path.join(HERE, 'originals')
+OUT = ARGS[1] if len(ARGS) > 1 else os.path.join(HERE, 'graded')
 ALLOWED = {'CC0', 'PDM', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 3.0 DE', 'CC BY 4.0',
            'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0',
            'Unsplash License', 'Pexels License', 'Pixabay Content License', 'Commissioned (release on file)'}
@@ -49,18 +51,30 @@ def crop(img, ratio, fx=0.5, fy=0.5):
     return img.crop((x, y, x + cw, y + ch))
 
 def course_mask(w, h):
-    """Course corners: 0.20 h top, 0.08 h bottom (lib.mjs courseR)."""
+    """A wall unit's corners (device/wall.js cornersFor): 0.06 h top, 0.03 h foot at h >= 32, else 0.20 / 0.08."""
     s = 4; m = Image.new('L', (w * s, h * s), 0); d = ImageDraw.Draw(m)
-    rt, rb = 0.20 * h * s, 0.08 * h * s
+    ft, fb = (0.06, 0.03) if h >= 32 else (0.20, 0.08)
+    rt, rb = ft * h * s, fb * h * s
     d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), radius=rt, fill=255, corners=(True, True, False, False))
     d.rectangle((0, h * s * 0.5, w * s, h * s), fill=0)
     d.rounded_rectangle((0, h * s * 0.5 - 1, w * s - 1, h * s - 1), radius=rb, fill=255, corners=(False, False, True, True))
     return m.resize((w, h), Image.LANCZOS)
 
+PLEX = os.path.join(HERE, '..', 'social', 'fonts', 'IBMPlexSans-Medium.ttf')   # stock IBM Plex Sans only
+
 def font(sz):
-    for p in ['/root/.local/share/fonts/KLPlexSemi.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']:
-        if os.path.exists(p): return ImageFont.truetype(p, sz)
-    return ImageFont.load_default()
+    return ImageFont.truetype(PLEX, sz)
+
+def latin(t):
+    """Plex Sans (Latin) labels only: text in another script points to CREDITS.md instead of drawing tofu."""
+    import re
+    rtl = r'\u0590-\u08FF\uFB1D-\uFEFF'
+    if not re.search(f'[{rtl}]', t): return t
+    t = re.sub(f'[{rtl}][{rtl}\\s.()+-]*', '', t).strip(' ·,"')
+    return t or 'name in CREDITS.md'
+
+def load_graded(name):
+    return Image.open(os.path.join(OUT, name + '.jpg')).convert('RGB')
 
 def main():
     rows = list(csv.DictReader(open(os.path.join(SRC, 'credits.csv'), newline='')))
@@ -74,12 +88,15 @@ def main():
         if (r.get('box') or '').strip():
             x0, y0, x1, y1 = map(float, r['box'].split()); W0, H0 = img.size
             img = img.crop((round(x0 * W0), round(y0 * H0), round(x1 * W0), round(y1 * H0)))
-        g = to_img(grade(np.asarray(img, float) / 255))
         name = os.path.splitext(r['file'])[0]
-        g.save(os.path.join(OUT, name + '.jpg'), quality=90)
         fx, fy = float(r.get('fx') or 0.5), float(r.get('fy') or 0.5)
-        for tag, ratio in [('3x2', 3 / 2), ('4x5', 4 / 5), ('4x3', 4 / 3)]:
-            crop(g, ratio, fx, fy).save(os.path.join(OUT, f'{name}-{tag}.jpg'), quality=90)
+        if SHEET_ONLY:   # redraw the contact sheet from the shipped graded files; grade nothing
+            g = load_graded(name)
+        else:
+            g = to_img(grade(np.asarray(img, float) / 255))
+            g.save(os.path.join(OUT, name + '.jpg'), quality=90)
+            for tag, ratio in [('3x2', 3 / 2), ('4x5', 4 / 5), ('4x3', 4 / 3)]:
+                crop(g, ratio, fx, fy).save(os.path.join(OUT, f'{name}-{tag}.jpg'), quality=90)
         done.append((name, img, g, r, fx, fy))
     if not done: print('no photos graded'); return
     # contact sheet: one row per photo: original | graded | 3:2 course plate on cream
@@ -95,7 +112,7 @@ def main():
         plate = crop(g, 3 / 2, fx, fy).resize((TW, TH), Image.LANCZOS)
         sheet.paste(plate, (PAD + 2 * (TW + PAD), y), course_mask(TW, TH))
         d.text((PAD + 2 * (TW + PAD), y + TH + 8), f'{name} · 3:2 course plate', fill=(29, 43, 69), font=fs)
-        d.text((PAD, y + TH + 28), f"{r['author']} · {r['licence']} · {r['subject']}"[:150], fill=(80, 90, 110), font=fs)
+        d.text((PAD, y + TH + 28), f"{latin(r['author'])} · {r['licence']} · {latin(r['subject'])}"[:150], fill=(80, 90, 110), font=fs)
     sheet.save(os.path.join(OUT, 'contact-sheet.png'))
     print('graded', len(done))
 

@@ -1,5 +1,9 @@
 # R9 brief: final identity for handoff (30 Nov)
 
+> **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
+> disagrees, FINAL.md wins. This R9 brief is history: the Humanist wordmark it names as the working default was rejected (too soft,
+> too generic); the wordmark is R15 Section, the symbol the Coursed K, type stock IBM Plex Sans + Mono.
+
 Omar: "Create a super professional and amazing logo, pick colours and finalise
 the branding, because we need to hand it off to the website agent. Be ambitious."
 
