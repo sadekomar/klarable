@@ -74,6 +74,17 @@ Sources: Omar's own words (taste.md), decisions.md, handoff v1.1.
 - Invented private sites only; no real developers (e.g. no Palm Hills), no
   state or army projects, no invented customers, quotes or numbers.
 
+## Website overrides (2 Dec, from Omar via the website session)
+
+Recorded in brand/taste.md on feat/website (PR sadekomar/klarable#1); they
+apply to the website only and win there over anything above:
+
+- **The character leads the website** (Aave / Grok Bot): the block is the hero,
+  big and alive above the fold, drawn in code from crew.py's geometry.
+- **White background, no cream anywhere on the site:** white page, white button
+  labels; bands, lines, the wall and the crew's concrete in neutral greys.
+- **A page per product** (Field, CRM, Office).
+
 ## Focus
 
 - Basics first: the core (wordmark, symbol, colour, type, crew) before any
