@@ -72,3 +72,5 @@ ban. Take kill / maybe / keep with a grain of salt; his words beat his taps.
   "only the shipped motion" lines in crew/README.md and mascot-role.md for the website.
 - **White background on the website** (2 Dec): "use white background please". The site's ground is white,
   overriding "cream is never swapped for white" there (`apps/website/src/app/globals.css`).
+- **No cream at all on the website** (2 Dec): "no cream". White page and white button labels; bands,
+  lines, the wall and the crew's concrete in neutral greys instead of warm stone (`globals.css`, OG card).

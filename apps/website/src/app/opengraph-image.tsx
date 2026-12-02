@@ -4,7 +4,7 @@
 // Set `metadataBase: new URL("https://klarable.com")` in the root layout's metadata.
 //
 // For another route, copy this file into that route's folder and change only `line`.
-// Rules: the real wordmark (never typed), cream ground, one wall with one Sky unit (today), ink text.
+// Rules: the real wordmark (never typed), white ground (Omar, 2 Dec), one wall with one Sky unit (today), ink text.
 // No crew, no photo under text, no customers, numbers, quotes or prices. Words only from
 // copy/approved-copy.md: the lines below are the whole list.
 import { ImageResponse } from "next/og";
@@ -36,12 +36,15 @@ export default async function Image() {
   ]);
   // The wordmark file is currentColor with an ink default; bake the ink in for the renderer.
   const wordmark = `data:image/svg+xml;base64,${Buffer.from(wordmarkSvg.toString().replaceAll("currentColor", tokens.color.text)).toString("base64")}`;
-  const wall = `data:image/svg+xml;base64,${wallSvg.toString("base64")}`;
+  // White, no cream (Omar, 2 Dec): neutral concrete greys for the wall.
+  const neutral: Record<string, string> = { "#E4DACB": "#E7E7E4", "#CDC2B3": "#D1D1CD", "#AEA394": "#B3B3AE", "#8E8478": "#8C8C87" };
+  const wallNeutral = Object.entries(neutral).reduce((svg, [a, b]) => svg.replaceAll(a, b), wallSvg.toString());
+  const wall = `data:image/svg+xml;base64,${Buffer.from(wallNeutral).toString("base64")}`;
   const isDescriptor = line === "descriptor";
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: tokens.color.ground, fontFamily: "IBM Plex Sans" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#FFFFFF", fontFamily: "IBM Plex Sans" }}>
         <div style={{ display: "flex", flexDirection: "column", padding: "76px 88px 0", flexGrow: 1 }}>
           {/* Wordmark: ascender 56 px. viewBox 3766.8 x 740, the ascender is 730 units. */}
           <img src={wordmark} width={289} height={57} alt="" />
