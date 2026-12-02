@@ -185,8 +185,6 @@
   --color-chart-div-7: #A0D0F7;
   --color-chart-div-8: #519CDB;
   --color-chart-div-9: #2D6AA3;
-  --color-crew-core: #7AB3E0;
-  --color-crew-core-on-deep: #C4E3FA;
   --color-crew-pupil: #1D2B45;
   --color-crew-closer: #CDC2B3;
   --color-crew-counter: #F3B23E;
@@ -196,7 +194,6 @@
   /* type (font-sans, text-display, font-semibold ...) */
   --font-display: var(--font-sans);
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -326,7 +323,7 @@
   --scale-press: 0.97;
   --color-today: #7AB3E0;
   --color-cured: #CDC2B3;
-  --color-fresh-on-ink: #2D6AA3;
+  --color-fresh-on-ink: #556176;
   --section-sm: clamp(3rem, 2.333rem + 2.963vw, 5rem);
   --section-md: clamp(4rem, 3rem + 4.444vw, 7rem);
   --section-lg: clamp(5rem, 3.667rem + 5.926vw, 9rem);
