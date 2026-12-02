@@ -62,3 +62,11 @@ ban. Take kill / maybe / keep with a grain of salt; his words beat his taps.
 - **Basics first.** "Get the basics right before you worry about dashboard, billboard, landing page and all those things." Until the core is approved (wordmark, symbol, colour, type, crew), work on and judge the core alone: marks at real sizes, on grounds, together. No application mock-ups.
 - Klarable Sans took its details (11° pen cut, tails) from the rejected wordmark; it follows whatever the new wordmark becomes.
 - **Omar's wordmark pick (R15): Section (MJ) or Rail (WJ)**, from concepts/R15-wordmark-A: "in my eyes MJ or WJ are the best actually." He overrode the blind judges (who preferred the wide caps Chamfer, Level and Datum and killed MJ and WJ as soft or generic). So: precise, geometric, lowercase or mixed case, not heavy wide caps. Refine these two and answer the judges' risks (authority, ownability, a bold lowercase "Klar" near Klarna, Section's a reading as a turned d) without losing what Omar likes.
+
+## 2 Dec: the landing page
+
+- **The character leads the website.** Omar rejected a sober, photo-led landing page that kept the crew small
+  and below the fold: "so far away from any design direction I wanted... what I had in mind was Aave or
+  Grok Bot." On the site, the block is the hero: big, alive (blinks, follows the cursor, changes state with
+  the story), drawn in code from crew.py's geometry. This overrides the "never above the fold on home" and
+  "only the shipped motion" lines in crew/README.md and mascot-role.md for the website.

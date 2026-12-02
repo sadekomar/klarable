@@ -30,11 +30,6 @@ export function Footer() {
                 {CTA_LABEL}
               </Link>
             </li>
-            <li>
-              <Link href="/credits" className="text-text-2 hover:text-text">
-                Photo credits
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>

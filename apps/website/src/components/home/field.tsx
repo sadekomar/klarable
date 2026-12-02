@@ -4,8 +4,7 @@ import { Icon } from "@/components/brand/Icon";
 import { FIELD } from "@/lib/copy";
 import { REPORT, SAMPLE_DAY } from "@/lib/sample";
 
-// Klarable Field: the lockup, the daily report on a phone, and the page's one crew moment (the Sent card,
-// crew/README.md: "the one big moment"). The marketing icon row is this view's one Sky field.
+// Klarable Field: the lockup, the features, and the daily report on a phone.
 export function Field() {
   return (
     <section id="field" aria-labelledby="field-title" className="scroll-mt-20 py-(--section-md)">
@@ -33,9 +32,8 @@ export function Field() {
           </ul>
         </div>
 
-        <div data-reveal className="relative mx-auto mb-20 w-full max-w-[420px] lg:col-span-5 lg:col-start-8">
+        <div data-reveal className="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:col-start-8">
           <Phone />
-          <SentCard />
         </div>
       </div>
     </section>
@@ -106,21 +104,6 @@ function Phone() {
 
           <p className="text-caption text-text-2">{REPORT.engineer} · Sample data</p>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/** The Sent moment: one crew block, 56 px body height (file height = block x 2.75), silent, numbers beside it. */
-function SentCard() {
-  return (
-    <div className="absolute -bottom-24 -left-2 flex items-center gap-2 rounded-lg border border-line bg-surface py-1 pr-6 pl-1 shadow-md sm:-left-12">
-      <Image src="/brand/crew/crew-sent.svg" alt="Klarable crew block, report sent" width={196} height={154} className="h-[154px] w-auto shrink-0" />
-      <div className="flex flex-col gap-0.5">
-        <p className="text-ui-lg">
-          Sent, <time className="font-mono">{REPORT.sentAt}</time>
-        </p>
-        <p className="text-ui text-text-2">To the owner and the office</p>
       </div>
     </div>
   );

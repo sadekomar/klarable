@@ -7,10 +7,10 @@ export const DESCRIPTOR = "Operations software for construction, contracting and
 export const MARKET_LINE = "Egypt first, then the Gulf.";
 export const BUILT_ONE_DAY = "Built one day at a time.";
 export const BEFORE_ANYONE_ASKS = "Before anyone asks.";
+export const MEET_THE_CREW = "Meet the crew.";
 
-// Not approved yet: the hero headline stays a marked placeholder until Omar picks one.
-// Set this to the chosen line and the placeholder disappears.
-export const HERO_HEADLINE: string | null = null;
+// The hero headline isn't chosen yet (approved-copy.md). It uses an approved line for now; set your pick here.
+export const HERO_HEADLINE = BUILT_ONE_DAY;
 
 // COPY: draft (approved-copy.md suggests these as drafts)
 export const META_TITLE = "Klarable: operations software for contractors";
@@ -20,25 +20,39 @@ export const CTA_LABEL = "Book a demo";
 export const CTA_HREF = "mailto:hello@klarable.com?subject=Klarable%20Field%20demo";
 
 export const NAV = [
-  { label: "Klarable Field", href: "/#field" }, // product name: approved
+  { label: "The crew", href: "/#crew" }, // COPY: draft
+  { label: "A working day", href: "/#day" }, // COPY: draft
   { label: "For owners", href: "/#owners" }, // COPY: draft
-  { label: "How it works", href: "/#how" }, // COPY: draft
+  { label: "Klarable Field", href: "/#field" }, // product name: approved
 ] as const;
 
 // COPY: draft
 export const HERO = {
-  secondary: "See Klarable Field",
+  secondary: "Meet the crew",
 };
 
-// COPY: draft
-export const RECORD = {
-  body: "Every working day, the site engineer sends one report: who was on site, what got done, the photos, and what is holding things up. Each day is laid on the one before, so the record of the job builds itself.",
-  points: [
-    { title: "One report a day", text: "The same report from every site, at the same time, every working day." },
-    { title: "Kept for the whole job", text: "Day 1 and day 214 sit in the same place, with their photos." },
-    { title: "Plain to read", text: "Short, in plain words, readable on a phone in the car." },
+// COPY: draft (the jobs come from brand/handoff/crew/README.md)
+export const CREW = {
+  lead: "Four blocks, one job each. They turn up when there's something worth showing, and stay quiet when there isn't.",
+  members: [
+    { colour: "closer", name: "Closer", job: "Finishes the day's report." },
+    { colour: "counter", name: "Counter", job: "Counts what comes in." },
+    { colour: "planner", name: "Planner", job: "Plans the week." },
+    { colour: "chaser", name: "Chaser", job: "Chases sign-offs." },
   ],
-};
+} as const;
+
+// COPY: draft
+export const DAY = {
+  heading: "One working day.",
+  lead: "A daily report, from the first photo to the owner's phone.",
+  steps: [
+    { time: "7:10 am", title: "On site.", text: "The site engineer starts the day's report on their phone, signal or not.", expression: "focused" },
+    { time: "1:30 pm", title: "As it happens.", text: "People, deliveries, photos and delays go in during the day, not from memory at night.", expression: "thinking" },
+    { time: "5:42 pm", title: "Sent.", text: "One tap before they leave site. The owner and the office have it.", expression: "done" },
+    { time: "9:00 pm", title: "Site closed.", text: "Today is laid. Tomorrow's report goes on top of it.", expression: "drowsy" },
+  ],
+} as const;
 
 // COPY: draft
 export const OWNERS = {
@@ -62,16 +76,6 @@ export const FIELD = {
     { icon: "daily-report", title: "The same report every day", text: "Every site, the same order, so you read it in a minute." },
   ],
 } as const;
-
-// COPY: draft
-export const HOW = {
-  heading: "Three steps, every working day.",
-  steps: [
-    { title: "On site", text: "The site engineer fills in the day on their phone: people, works done, deliveries, photos and delays." },
-    { title: "Sent", text: "Before they leave site, they send it. Klarable files it under the site and the day." },
-    { title: "Read", text: "You and the office read it the same evening, on any phone or computer." },
-  ],
-};
 
 // COPY: draft
 export const CLOSING = {

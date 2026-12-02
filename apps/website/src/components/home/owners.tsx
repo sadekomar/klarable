@@ -11,7 +11,7 @@ export function Owners() {
     <section id="owners" aria-labelledby="owners-title" className="scroll-mt-20 bg-ground-2 py-(--section-md)">
       <div className="mx-auto max-w-container-wide px-(--gutter)">
         <div data-reveal className="flex max-w-3xl flex-col gap-6">
-          <h2 id="owners-title" className="font-display text-h1 text-balance">
+          <h2 id="owners-title" className="font-display text-[clamp(2.5rem,1.6rem+3.6vw,5rem)] leading-[1.02] tracking-[-0.03em] text-balance">
             {BEFORE_ANYONE_ASKS}
           </h2>
           {/* COPY: draft */}

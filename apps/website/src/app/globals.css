@@ -26,3 +26,19 @@
   background: var(--color-selection);
   color: var(--color-text);
 }
+
+/* The crew's celebration burst (the "done" state). Only plays on that state change. */
+.crew-burst-idle line {
+  opacity: 0;
+}
+.crew-burst line {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crew-burst 1100ms var(--ease-set) both;
+}
+@keyframes crew-burst {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
