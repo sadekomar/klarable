@@ -1,6 +1,6 @@
 {
   "package": "klarable-brand",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "date": "2026-12-01",
   "app": "apps/website in the klarable monorepo (Next.js 16 app router, src/ layout, Tailwind 4)",
   "fonts": "IBM Plex Sans + IBM Plex Mono (stock, OFL) via next/font/google",
@@ -15,6 +15,11 @@
     "side_by_side": false
   },
   "files": [
+    {
+      "file": "AUDIT-2dec.md",
+      "purpose": "Read: the 2 Dec audit against brand/FINAL.md (file, problem, fix)",
+      "destination": null
+    },
     {
       "file": "BRAND.md",
       "purpose": "Read first: the single entry point",
@@ -111,8 +116,18 @@
       "destination": null
     },
     {
+      "file": "build/icons-sheet.mjs",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
       "file": "build/icons.py",
       "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/kit.mjs",
+      "purpose": "Drawing kit for the reference images (Plex, logo files, crew SVGs, wall.js, icons, photos); rebuild only",
       "destination": null
     },
     {
@@ -1912,7 +1927,7 @@
     },
     {
       "file": "type/fonts.ts",
-      "purpose": "next/font/google setup: IBM Plex Sans, Plex Mono, Plex Serif",
+      "purpose": "next/font/google setup: IBM Plex Sans and Plex Mono",
       "destination": "apps/website/src/app/fonts.ts"
     },
     {
@@ -1939,27 +1954,7 @@
       "file": "type/fonts/ibm-plex-sans-var-latin.woff2",
       "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
       "destination": null
-    },
-    {
-      "file": "type/fonts/ibm-plex-serif-400-italic.woff2",
-      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
-      "destination": null
-    },
-    {
-      "file": "type/fonts/ibm-plex-serif-400.woff2",
-      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
-      "destination": null
-    },
-    {
-      "file": "type/fonts/ibm-plex-serif-500.woff2",
-      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
-      "destination": null
     }
   ],
-  "excluded": [
-    {
-      "file": "crew/examples/07-owner-dashboard-all-in.png",
-      "why": "Shows the crew on the owner dashboard, which system/mascot-role.md forbids. Do not use."
-    }
-  ]
+  "excluded": []
 }

@@ -1,5 +1,41 @@
 # Handoff changelog
 
+## 1.2: every file matches the final state (2 Dec 2026)
+
+Nothing new was designed. Every reference image, build script and doc was brought in line with
+`brand/FINAL.md` (audit: `AUDIT-2dec.md`). `manifest.json` is 1.2.0.
+
+### Changed
+
+- **Crew reference images redrawn:** `crew/sheet.png` and `crew/grounds-test.png` in IBM Plex Sans + Mono
+  (they were in Klarable Sans) on the R14 wall from `device/wall.js` (was the R13 wall); the Closer's job
+  reads "Finishes the report" (was "Closes the day"). The grounds test uses the shipped interim photos.
+- **`crew/examples/` and `brand/system/mascot-role/` redrawn** from the shipped files only
+  (`build/kit.mjs`): the Section wordmark alone (was the Humanist wordmark beside a dashed placeholder symbol),
+  the Coursed K only as the tab favicon, IBM Plex (was Inter / Klarable Sans), see-through eyes, ink
+  buttons, real credited photos (were hatched placeholders), sample data per `copy/data-rules.md`
+  (Egypt week; no invented customer, no "trusted by" row, no state project). The owner dashboard
+  example has no crew. `system/mascot-role/build.mjs` replaces `build.py` (which drew from the R7
+  concept); `crew/examples.py` now copies 01, 02, 04 and 06 from it.
+- `crew/examples/08-onboarding-first-run.png` redrawn with the kit: Plex, the Klarable Field lockup at
+  25 px (was 18 px, under the lockup minimum). `moments.mjs` no longer draws 07 (crew on the owner
+  dashboard): deleted, not just excluded.
+- **Crew motion:** the units laid beside the crew are wall units (0.06 / 0.03 corners, 0.10 H mortar
+  joints, filled perpends) and stay still: only the crew bounces. Captions in Plex (were Inter).
+- **Motion reference clips** (`motion/reference/`): re-set in IBM Plex Sans (were Klarable Sans) and
+  re-captured; timing unchanged. The symbol build now lays the K in ink: courses arrive ink-600 and cure
+  to ink (was deep blue, against the ink-or-cream logo rule); `motion.fresh-on-ink` is ink-600.
+- `icons/icons.png` redrawn in Plex from the shipped SVGs (`build/icons-sheet.mjs`); the 48 cuts are unchanged.
+- `photography/interim/contact-sheet.png` redrawn in Plex Sans (was a Klarable Plex cut) with wall-unit
+  corners on the course plates (`grade.py --sheet-only`); no photo was regraded.
+
+### Removed
+
+- **Eye-core tokens** `crew.core` and `crew.core-on-deep` (Sky fills for the eyes): the eyes are holes
+  and have no colour. `colour.md` says so.
+- **IBM Plex Serif** (fonts, `--font-serif`, `fonts.ts`, `.t-quote`): the brand uses Plex Sans and
+  Plex Mono only.
+
 ## 1.1: the wordmark lands, type back to IBM Plex (1 Dec 2026)
 
 Omar's final calls: the wordmark is **R15 "Section" exactly as first drawn** (he found it among

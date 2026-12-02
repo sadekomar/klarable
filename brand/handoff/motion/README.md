@@ -63,7 +63,8 @@ All in `../tokens/tokens.json` (`motion.*`), compiled into `tokens.tailwind.css`
 
 Use durations as `duration-(--duration-base)` and delays as `delay-(--stagger-item)`.
 Colours in motion: `--color-today` (sky-400), `--color-cured` (stone-400), `--color-fresh-on-ink`
-(sky-700, app-launch symbol build only: the one motion use of deep, never on the website).
+(ink-600, app-launch symbol build only: the K's courses arrive one step lighter and cure to ink; never
+deep, since the logo is ink or cream only; never on the website).
 
 ## Files
 

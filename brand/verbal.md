@@ -1,5 +1,9 @@
 # Verbal identity (draft 1)
 
+> **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
+> disagrees, FINAL.md wins. Superseded here: "Close the day" as master line (banned), every Arabic line and the Arabic name (English
+> only). Approved lines: `handoff/copy/approved-copy.md`. Kept for the record.
+
 > **30 Nov:** English only (Omar). Arabic lines and the Arabic name work below are superseded; kept for the record. See `decisions.md`.
 
 Status: draft. Taglines depend on the brand idea, which waits for the Arabic
@@ -44,14 +48,14 @@ native review by Egyptian and Saudi writers before use.
 
 | Idea | English | Egyptian | Gulf | Use |
 |---|---|---|---|---|
-| Close the day | Close the day. | قفّل اليوم. | سكّر يومك. | Master line |
+| Close the day | Close the day. | قفّل اليوم. | سكّر يومك. | ~~Master line~~ Banned (Omar, 30 Nov) |
 | | That's today done. Go home. | كده يومك خلص. روّح. | كذا يومك خلص. | Field, end of report |
 | | Every site, closed by evening. | كل المواقع قفلت قبل الليل. | | Owner |
 | On the record | On the record. | ع الورق. | على الورق. | Master line |
 | | If it's not on the record, it didn't happen. | اللي مش ع الورق ما حصلش. | | Disputes, sales |
 | Before anyone asks | Before anyone asks. | قبل ما حد يسأل. | قبل لا أحد يسأل. | Master line |
 
-## Lines for real moments (Close the day version)
+## Lines for real moments (Close the day version: superseded, the line is banned)
 
 | Moment | English | Light MSA (UI) | Egyptian (character, marketing) |
 |---|---|---|---|

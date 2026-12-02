@@ -2,7 +2,7 @@
 
 **If it's not in this package, ask; don't invent.**
 
-Version **1.1, 1 Dec 2026**. Cite it in your PR. What changed: `CHANGELOG.md`. Where every file
+Version **1.2, 2 Dec 2026** (the final state: `brand/FINAL.md`). Cite it in your PR. What changed: `CHANGELOG.md`. Where every file
 goes: `manifest.json`. One-page picture: `guidelines.png` (or open `guidelines.html` from this folder).
 
 Klarable sells operations software to construction, contracting and trading companies, Egypt
@@ -42,11 +42,13 @@ for branches, checks and PRs.
    and signage. **Never side by side.** The logo is artwork: never typed in a font. Product names
    only as the pre-made lockups; on the site, only "Klarable Field".
 7. **Type is stock IBM Plex Sans** (headlines 600, UI 500, body 400) and **Plex Mono for times
-   and IDs only**, through `next/font/google`. No other fonts, no 700.
+   and IDs only**, through `next/font/google`. No other fonts (no serif, no Inter), no 700.
 8. **The crew only in moments** allowed by `brand/system/mascot-role.md` and `crew/README.md`:
    at most one small, silent block per page. Never in the logo, header, favicon, app icon,
    avatar, OG card, pricing, above the fold on home, or on the **owner's dashboard** (no faces on
-   KPIs, money, tables or charts, or anything an owner forwards to a client).
+   KPIs, money, tables or charts, or anything an owner forwards to a client). Its eyes are
+   see-through holes: never fill them with a colour; on deep, ink, photos or a wall, use the
+   cream plate (`crew/README.md`).
 9. **Copy only from `copy/approved-copy.md`**, verbatim. Anything else is a draft, marked
    `{/* COPY: draft */}` and listed in the PR. "Close the day" is banned. The hero headline is
    not chosen yet: leave a marked placeholder; the factual descriptor is the sub-line.
@@ -178,7 +180,7 @@ Before the PR:
       `public/icon-192.png`, `public/icon-512.png` in place, and no `icon.svg`/`icon.png` in `app/`.
 - [ ] `src/app/opengraph-image.tsx` renders (`/opengraph-image` returns a PNG); `metadataBase` set.
 - [ ] `pnpm lint && pnpm check-types && pnpm build` pass.
-- [ ] Before/after screenshots in the PR, citing brand package v1.1; drafts listed for Omar.
+- [ ] Before/after screenshots in the PR, citing brand package v1.2; drafts listed for Omar.
 
 ## Where each rule lives
 
@@ -201,9 +203,6 @@ Before the PR:
 - **Hero headline, CTA label, meta title, footer legal line:** not approved (`copy/approved-copy.md`).
 - **Photography** is an interim licensed set; Klarable's own shoot replaces it. Print sizes need originals.
 - **Print minimums** for the logo are not set: ask.
-- `crew/sheet.png`, `crew/grounds-test.png` and `crew/examples/` are reference images whose
-  labels were set in the retired Klarable Sans (v1.0); the stickers themselves are now in Plex Sans.
-- `crew/examples/07-owner-dashboard-all-in.png` breaks the owner-dashboard rule and is left out of `manifest.json`.
 
 ## Who to ask
 

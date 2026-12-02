@@ -118,7 +118,8 @@ Seven colours, no purple. Sequential runs on the sky ramp; diverging runs coral 
 ## Crew
 
 Four members: Closer (the wall face, stone-400 `#CDC2B3`), Counter (sun), Planner (deep sky),
-Chaser (coral). Eye cores sky (sky-200 on the Planner), pupils ink. The crew block is never Sky: Sky is
+Chaser (coral). **The eyes are see-through holes with no colour** (whatever is behind the block shows
+through; the eye-core tokens were removed in v1.2); pupils ink. The crew block is never Sky: Sky is
 today's unit. Flat fills only. `crew/crew.py` reads these tokens to draw every crew file; the website never
 redraws the crew from them. The R12 crew tokens (`crew.concrete` #CFC3B1, lip, foot, fleck, bed, joint)
 were removed in v1.0: the crew uses the wall's stone-400 face and stone-500 mortar.
@@ -126,5 +127,5 @@ were removed in v1.0: the crew uses the wall's stone-400 face and stone-500 mort
 ## Motion colours
 
 `--color-today` (sky-400): today's unit lands Sky and stays Sky. `--color-cured` (stone-400): yesterday's
-unit cures to its batch stone when today lands. `--color-fresh-on-ink` (sky-700): app-launch symbol build
+unit cures to its batch stone when today lands. `--color-fresh-on-ink` (ink-600, cures to ink; logo colours are ink or cream only, never deep): app-launch symbol build
 only, never on the website.

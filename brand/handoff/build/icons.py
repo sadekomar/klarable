@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Copy the UI icon set (concepts/R14-world/icons) into handoff/icons/ and generate icons/Icon.tsx."""
+"""Copy the UI icon set (concepts/R14-world/icons) into handoff/icons/ and generate icons/Icon.tsx.
+The sheet icons/icons.png is drawn by build/icons-sheet.mjs (IBM Plex), not copied (the R14 one was in Klarable Sans)."""
 import json, os, re, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); HO = os.path.dirname(HERE)
 SRC = os.path.join(os.path.dirname(HO), 'concepts', 'R14-world', 'icons')
@@ -7,7 +8,6 @@ OUT = os.path.join(HO, 'icons')
 for d in ('svg',):
     if os.path.isdir(os.path.join(OUT, d)): shutil.rmtree(os.path.join(OUT, d))
 shutil.copytree(os.path.join(SRC, 'svg'), os.path.join(OUT, 'svg'))
-shutil.copy(os.path.join(SRC, 'icons.png'), os.path.join(OUT, 'icons.png'))
 shutil.copy(os.path.join(SRC, 'weights.md'), os.path.join(OUT, 'weights.md'))
 names = sorted({re.sub(r'-(16|20|24)\.svg$', '', f) for f in os.listdir(os.path.join(OUT, 'svg')) if re.search(r'-(16|20|24)\.svg$', f) and 'marketing' not in f})
 data = {}

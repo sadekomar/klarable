@@ -27,9 +27,9 @@ it has earned.
 | `motion/crew-sent-celebrate.{gif,html}` | Shipped celebration (hop and stomp) | Reference for the Sent moment |
 | `motion/crew-idle.{gif,html}` | Shipped idle (blink, glance) | Reference only |
 | `examples/08-onboarding-first-run.png` | First run after setup: one 40 px block, focused, in the side note | Onboarding |
-| `examples/01, 02, 04, 06` | Website hero, deck cover (no crew), Sent flow, stickers. R12 layouts in Plex, with the R14 crew | Read before placing the crew |
+| `examples/01, 02, 04, 06` | Website hero, deck cover (no crew), Sent flow, stickers: copies of `brand/system/mascot-role/` (v1.2: Section wordmark, IBM Plex, see-through eyes, R14 wall, real photos) | Read before placing the crew |
 | `grounds-test.png` | The eyes-are-holes test on cream, Sky, deep, ink, a busy photo and a wall, the cream-plate rule, and the sticker die-cut test | Read before putting the crew on anything but cream or Sky |
-| `sheet.png` | Master sheet: anatomy, the crew on the R13 wall, corner values, palette, states, members, stickers | Read first |
+| `sheet.png` | Master sheet: anatomy, the crew on the R14 wall, corner values, palette, states, members, stickers | Read first |
 
 All SVGs: outlined (no fonts), `viewBox` only, no `width`/`height`, IDs
 prefixed `kl-<file>-`, `<title>` set, flat fills (no gradients). Each pose
@@ -49,7 +49,7 @@ canvas (2.00 H × 1.30 H): block height = file height ÷ 1.30.
 states, members, stickers, the examples and the motion colours. The master was
 corrected by hand at 240 px in R14 (silhouette, eye shapes, pupils).
 
-**The crew block is the wall's unit** (R13 device, `concepts/R13-world/device.png`):
+**The crew block is the wall's unit** (R14 device, `../device/README.md`):
 
 | | Wall unit | Crew |
 | --- | --- | --- |
@@ -72,22 +72,24 @@ block, at the wall's h. It is never Sky: Sky is today's unit.
   into arches, asleep leaves a slit. Plain round ink pupil, 55% of the hole
   width, centred in the hole at rest, no highlight: the only thing drawn in it.
 - Colours: only tokens. `build.py` fails on any other colour or a gradient.
-  `crew.core` and `crew.core-on-deep` are no longer read (the eyes have no
-  colour).
+  There is no eye or core colour token (`crew.core` and `crew.core-on-deep` were
+  removed from `tokens.json` in v1.2): the eyes have no colour.
 - `crew.concrete` (#CFC3B1), `crew.bed`, `crew.joint`, `crew.lip` and
   `crew.foot` in `tokens/tokens.json` are no longer read; the crew uses
   `color.stone.400` and `color.stone.500`.
 
 Rebuild, in order (needs inkscape, potrace, node + Playwright, ffmpeg, and
-IBM Plex Sans SemiBold installed for fontconfig, see `build.py`):
+IBM Plex Sans SemiBold installed for fontconfig, see `build.py`). Every render
+checks its fonts and fails on anything but IBM Plex Sans or Plex Mono:
 
 ```
-python3 brand/handoff/crew/build.py      # svg/, png/, stickers/ + colour check
-python3 brand/handoff/crew/examples.py   # examples/01, 02, 04, 06
-node brand/handoff/crew/moments.mjs      # examples/08 (07, owner dashboard, is not allowed: mascot-role.md; do not ship it)
-python3 brand/handoff/crew/motion.py     # motion/ (timing unchanged)
-python3 brand/handoff/crew/sheet.py      # sheet.png
-python3 brand/handoff/crew/grounds.py    # grounds-test.png
+python3 brand/handoff/crew/build.py           # svg/, png/, stickers/ + colour check
+node brand/system/mascot-role/build.mjs       # the six mascot-role examples (build/kit.mjs)
+python3 brand/handoff/crew/examples.py        # copies examples/01, 02, 04, 06 from them
+node brand/handoff/crew/moments.mjs           # examples/08 (there is no 07: never crew on the owner dashboard)
+python3 brand/handoff/crew/motion.py          # motion/ (timing unchanged; laid units are R14 wall units)
+python3 brand/handoff/crew/sheet.py           # sheet.png (R14 wall from device/wall.js)
+python3 brand/handoff/crew/grounds.py         # grounds-test.png
 ```
 
 ## The eyes are holes: grounds

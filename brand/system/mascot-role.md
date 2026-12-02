@@ -10,7 +10,8 @@ Sources: `taste.md` (30 Nov, "the mascot's place"), `canon.md` tests 2, 7, 10,
 `research/03-character-systems.md` §5-7, `research/02-aave-family.md` §4-5
 (two registers), `research/06-market-culture.md` §2.
 
-Examples: `system/mascot-role/*.png` (built by `system/mascot-role/build.py`).
+Examples: `system/mascot-role/*.png` (built by `system/mascot-role/build.mjs` from the shipped handoff).
+Final state of the whole brand: `brand/FINAL.md`.
 
 ---
 
@@ -18,7 +19,7 @@ Examples: `system/mascot-role/*.png` (built by `system/mascot-role/build.py`).
 
 | Level | What | Where | The crew |
 | --- | --- | --- | --- |
-| **1. Identity** | Symbol, wordmark, type, colour (Warm Sky on warm ground, ink), real site photography | Everywhere, always present. The only thing on app icon, favicon, hero, deck cover, paperwork | **Never.** The crew is not the logo and never stands in for it |
+| **1. Identity** | The R15 Section wordmark (alone, the default logo), the Coursed K symbol (alone, only on app icon, favicon, avatar, signage), IBM Plex Sans + Mono, Warm Sky colour on the cream ground, ink, real site photography | Everywhere, always present. The only thing on app icon, favicon, hero, deck cover, paperwork | **Never.** The crew is not the logo and never stands in for it |
 | **2. Product** | Klarable's screens | Inside the product, at specific moments: success, empty, offline, first-run | **Small, one block, silent**, tied to a real state. Never on data |
 | **3. Marketing** | Informal channels | WhatsApp stickers, social posts, events, merch, the "Meet the crew" page | **May lead**, because the channel is already informal and the user chose it |
 
@@ -79,7 +80,7 @@ Plain UI and Klarable's voice, no face.
   only in Level 3 ("Meet the crew", stickers). A wall of faces is
   surveillance (canon 7).
 - **Silent.** It never speaks in the product. Klarable speaks, in plain
-  words ("Sent. Day closed."). On stickers the lines are two or three words
+  words ("Report sent. 17:42."). On stickers the lines are two or three words
   ("On it.", "Sent it.", "Tea first."), never a sentence, never a speech
   bubble with advice.
 - **No cheerleading.** No "Great job!!", "You're a superstar", "Woohoo".
@@ -97,8 +98,8 @@ Plain UI and Klarable's voice, no face.
 
 **Do**
 
-1. Put the symbol and wordmark alone on the app icon, favicon, deck cover and
-   letterhead. (Example 2.)
+1. Put the wordmark alone on the deck cover and letterhead, and the Coursed K
+   alone on the app icon and favicon; never the two side by side. (Example 2.)
 2. Show the block once, small, when the daily report goes out, with the
    numbers right under it. (Example 4.)
 3. Lead the website with the headline and a real site photo; if the crew
@@ -132,20 +133,21 @@ Plain UI and Klarable's voice, no face.
 
 ## 7. The examples
 
-All 1600 px wide, warm ground `#F8F2E8`, ink `#1D2B45`, Warm Sky `#7AB3E0`,
-Humanist wordmark, symbol shown as a "mark TBD" placeholder (a separate agent
-designs it). Each has a band at the bottom naming its level and the crew's
-role.
+All 1600 px wide, drawn only from the shipped handoff (v1.2): cream ground `#F8F2E8`, ink `#1D2B45`,
+Sky `#7AB3E0` (one field per view, today's unit), ink buttons, the R15 Section wordmark alone (the
+Coursed K only as the browser-tab favicon), IBM Plex Sans + Mono, the crew SVGs with see-through eyes,
+the R14 wall, licensed interim photos with credits, sample data from `handoff/copy/data-rules.md`.
+Each has a band at the bottom naming its level and the crew's role.
 
 | File | Level | Crew |
 | --- | --- | --- |
-| `mascot-role/01-website-hero.png` | 1 | One 24 px block inside a "Report sent" card on the site photo |
+| `mascot-role/01-website-hero.png` | 1 | One 24 px block, pleased, inside a "Report sent" card on the site photo |
 | `mascot-role/02-deck-cover.png` | 1 | None |
 | `mascot-role/03-owner-dashboard.png` | 2, no-crew zone | None |
-| `mascot-role/04-foreman-report.png` | 2 | None on Today and Daily report; one 62 pt block, "done", on Sent |
+| `mascot-role/04-foreman-report.png` | 2 | None on Today and Daily report; one 62 pt block, "sent" (burst), on Sent |
 | `mascot-role/05-onboarding.png` | 2 | One 40 pt block, "focused", in a side note |
 | `mascot-role/06-whatsapp-stickers.png` | 3 | Leads: six stickers and a site-group chat |
 
-Rebuild: `python3 brand/system/mascot-role/build.py` (reuses
-`concepts/R7-eyes-context/build.py` for the block, eyes 14 and the
-wordmark). When the symbol is chosen, replace `mark_tbd()` in it.
+Rebuild: `node brand/system/mascot-role/build.mjs` (uses `brand/handoff/build/kit.mjs`; fails on any
+font other than IBM Plex). Then `python3 brand/handoff/crew/examples.py` copies 01, 02, 04 and 06 into
+`handoff/crew/examples/`.

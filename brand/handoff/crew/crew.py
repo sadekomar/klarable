@@ -4,7 +4,7 @@
 Every crew file in the handoff (poses, members, stickers, examples, motion colours)
 is drawn from this module. Nothing else draws the crew.
 
-The crew block IS the wall's unit (R13 device, concepts/R13-world/device.png):
+The crew block IS the wall's unit (device/README.md, R14):
   body      1.90 x 1.00 H, the course unit's ratio, on the same stone-400 face as the wall's
             second batch. Corners 0.20 H top / 0.08 H foot, circular, the exact outline the
             wall itself uses below h 32. At h >= 32 the wall sharpens to 0.06 / 0.03; the
@@ -44,16 +44,17 @@ def tok(path):
 CONC = tok('color.stone.400')          # the wall's batch-2 face (crew.concrete #CFC3B1 retired in R14)
 BED = tok('color.stone.500')           # the wall's mortar
 FLECK = tok('color.stone.500')
-CORE = tok('crew.core'); CORE_ON_DEEP = tok('crew.core-on-deep'); PUPIL = tok('crew.pupil')
+CORE = None   # the eyes are holes: no core colour exists (crew.core tokens removed in v1.2)
+PUPIL = tok('crew.pupil')
 SUN = tok('color.sun.300'); CORAL = tok('color.coral.500'); SKY = tok('color.sky.400')
 DEEP = tok('color.sky.700'); INK = tok('color.ink.900'); CREAM = tok('color.stone.100')
 SURFACE = tok('role.surface'); STONE = tok('color.stone.400'); STONE3 = tok('color.stone.300')
 STONE6 = tok('color.stone.600')
-MEMBERS = {   # name: (body, core)
-    'closer': (CONC, CORE),
-    'counter': (tok('crew.counter'), CORE),
-    'planner': (tok('crew.planner'), CORE_ON_DEEP),
-    'chaser': (tok('crew.chaser'), CORE),
+MEMBERS = {   # name: (body, core); core is always None: the eyes are holes
+    'closer': (CONC, None),
+    'counter': (tok('crew.counter'), None),
+    'planner': (tok('crew.planner'), None),
+    'chaser': (tok('crew.chaser'), None),
 }
 
 W = 1.90; R_TOP = 0.20; R_BOT = 0.08          # the crew's corners, at every size

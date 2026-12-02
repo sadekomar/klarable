@@ -1,24 +1,43 @@
 #!/usr/bin/env python3
-"""The crew master sheet (R14): anatomy, the crew laid on the R13 mortar wall, the real corner
-values, palette, states, members, stickers. Writes crew/sheet.png.
+"""The crew master sheet (v1.2): anatomy, the crew laid on the R14 wall (device/wall.js), the real
+corner values, palette, states, members, stickers. Writes crew/sheet.png.
 
     python3 brand/handoff/crew/sheet.py      (after build.py)
 
-Type: Klarable Sans Display / Text (concepts/R13-type/fonts), IBM Plex Mono for values.
+Type: stock IBM Plex Sans + Plex Mono (handoff/type/fonts); the render fails on any other font.
 Colours: tokens only (crew.py reads them from tokens/tokens.json).
 """
-import base64, os, subprocess, sys, tempfile
+import base64, json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import crew as C  # noqa: E402
 
 BRAND = os.path.normpath(os.path.join(HERE, '..', '..'))
-KS = os.path.join(BRAND, 'concepts', 'R13-type', 'fonts')
+WALL_JS = os.path.join(BRAND, 'handoff', 'device', 'wall.js')
 MONO = os.path.join(BRAND, 'handoff', 'type', 'fonts')
 STONE2 = C.tok('color.stone.200'); STONE3 = C.tok('color.stone.300'); STONE5 = C.tok('color.stone.500')
 STONE6 = C.tok('color.stone.600'); TEXT2 = C.tok('color.ink.600'); TEXT3 = C.tok('color.ink.500')
 fm = C.fm
+
+
+WALL_HEX = {'stone-300': STONE3, 'stone-400': C.STONE, 'stone-500': STONE5, 'stone-600': STONE6, 'sky-400': C.SKY,
+            'coral-500': C.CORAL}
+
+
+def r14(fn, o):
+    """A wall from the shipped engine (device/wall.js, R14): fn is 'wall' or 'countWall'. Returns the
+    geometry and an SVG in token hex. Exactly one Sky unit when there is a today (the engine throws)."""
+    js = (f"import * as W from {json.dumps(WALL_JS)}; const w = W.{fn}({json.dumps(o)}); const hex = {json.dumps(WALL_HEX)};"
+          "console.log(JSON.stringify({W: w.W, H: w.H, h: w.h, j: w.j, uw: w.uw, step: w.step, line: w.line,"
+          "svg: W.toSvg(w, { colour: (t) => hex[t] })}));")
+    out = subprocess.run(['node', '--input-type=module', '-e', js], check=True, capture_output=True, text=True).stdout
+    return json.loads(out.strip().splitlines()[-1])
+
+
+def r14_inner(w):
+    s = w['svg']
+    return s[s.index('>') + 1:s.rindex('</svg>')]
 
 
 def svg(body, box, H, w_px):
@@ -28,7 +47,7 @@ def svg(body, box, H, w_px):
 
 
 def lab(x, y, t, a='start', size=13, col=None, mono=False, weight=500):
-    fam = "'IBM Plex Mono'" if mono else "'Klarable Sans Text'"
+    fam = "'IBM Plex Mono'" if mono else "'IBM Plex Sans'"
     return (f'<text x="{fm(x)}" y="{fm(y)}" font-family="{fam}" font-size="{size}" font-weight="{weight}" '
             f'fill="{col or TEXT2}" text-anchor="{a}">{t}</text>')
 
@@ -60,27 +79,14 @@ def anatomy():
 
 
 def wall_with_crew():
-    """A count wall drawn to the R13 spec at h 64 (corners 0.06 / 0.03, stone-500 bed 0.10 h,
-    whole units, toothed ends, only today's unit Sky), with the crew laid on it at the same h."""
-    h = 64; j = 0.10 * h; uw = C.W * h; step = uw + j
-    rt, rb = C.WALL_TOP, C.WALL_BOT
-    faces = [[STONE3, C.STONE, STONE3, C.STONE], [C.STONE, STONE3, C.STONE, STONE3], [STONE3, C.STONE, None]]
-    counts = [4, 4, 3]
-    rows = 3; o = []
+    """A count wall from device/wall.js (R14) at h 64: 11 days, 4 per course, whole units, toothed ends,
+    running bond, continuous mortar beds 0.10 h, the last unit laid in the top course is the one Sky unit,
+    the mason's line runs on to the end. The crew is laid on the top course at the same h."""
+    w = r14('countWall', {'days': 11, 'perCourse': 4, 'h': 64})
+    h, j, uw, step, Wend = w['h'], w['j'], w['uw'], w['step'], w['W']
     top_y = lambda r: -(r + 1) * (h + j)      # r counted from the bottom
-    Wend = 4 * step + step / 2 - j
-    for r in range(rows):
-        y = top_y(r); x0 = (step / 2) if r % 2 else 0
-        xs = [x0 + k * step for k in range(counts[r])]
-        mt = y + rt * h if r == rows - 1 else y
-        o.append(f'<rect x="{fm(xs[0])}" y="{fm(mt)}" width="{fm(xs[-1] + uw - xs[0])}" height="{fm(y + h + j - mt)}" fill="{STONE5}"/>')
-        for k, x in enumerate(xs):
-            f = faces[r][k] or C.SKY
-            o.append(f'<path fill="{f}" d="{C.unit_d(x, y, uw, h, rt, rb)}"/>')
-    # mason's line from the end of today's course to the end of the run
+    o = [f'<g transform="translate(0 {fm(top_y(2))})">{r14_inner(w)}</g>']
     y = top_y(2); lx = 3 * step + j
-    o.append(f'<path d="M{fm(lx)} {fm(y + 0.7)}H{fm(Wend)}" stroke="{STONE6}" stroke-width="1.4"/>'
-             f'<rect x="{fm(Wend - 3.2)}" y="{fm(y - 3.2)}" width="3.2" height="{fm(0.3*h)}" fill="{STONE6}"/>')
     # the crew, laid in running bond on today's course, on its own bed: the same unit, same h
     cx = step / 2 + step + uw / 2; base = y - j
     o.append(C.bed(cx, base, h)); o.append(C.block(cx, base, h, C.expr('pleased')))
@@ -91,7 +97,7 @@ def wall_with_crew():
     vdim(-14, top_y(1), top_y(1) + h, 'h')
     o.append(lab(cx - uw / 2, base - h - 12, 'crew 1.90 × 1.00 h', 'start', size=12, mono=True, col=TEXT3))
     o.append(lab(lx + 6, y - 8, "mason's line", 'start', size=12, mono=True, col=TEXT3))
-    o.append(lab(0, 30, 'count wall: whole units, toothed ends, today is the one Sky unit', size=12, mono=True, col=TEXT3))
+    o.append(lab(0, 30, 'count wall (device/wall.js): whole units, toothed ends, today is the one Sky unit', size=12, mono=True, col=TEXT3))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 {fm(top_y(2) - 2*h - 40)} {fm(Wend + 80)} {fm(3*(h+j) + 2*h + 84)}" '
             f'style="width:{fm(Wend + 80)}px;display:block;overflow:visible">{"".join(o)}</svg>')
 
@@ -144,13 +150,9 @@ def sticker_cell(k):
 
 
 def fonts():
-    css = ''
-    for fam in ('Display', 'Text'):
-        for n, w in (('Regular', 400), ('Medium', 500), ('SemiBold', 600)):
-            css += (f"@font-face{{font-family:'Klarable Sans {fam}';font-weight:{w};"
-                    f"src:url('file://{KS}/KlarableSans{fam}-{n}.woff2') format('woff2')}}\n")
-    css += f"@font-face{{font-family:'IBM Plex Mono';font-weight:400;src:url('file://{MONO}/ibm-plex-mono-400.woff2')}}\n"
-    return css
+    return (f"@font-face{{font-family:'IBM Plex Sans';font-weight:100 700;src:url('file://{MONO}/ibm-plex-sans-var-latin.woff2') format('woff2')}}\n"
+            f"@font-face{{font-family:'IBM Plex Mono';font-weight:400;src:url('file://{MONO}/ibm-plex-mono-400.woff2') format('woff2')}}\n"
+            f"@font-face{{font-family:'IBM Plex Mono';font-weight:500;src:url('file://{MONO}/ibm-plex-mono-500.woff2') format('woff2')}}\n")
 
 
 def html():
@@ -159,16 +161,16 @@ def html():
               ('thinking', None, 'thinking', 'Weighing it'), ('pleased', None, 'pleased', 'Cheeks up'),
               ('done', 'burst', 'sent', 'The one big moment'), ('drowsy', None, 'drowsy', 'Site closed'),
               ('asleep', 'zzz', 'offline', 'Off the clock')]
-    jobs = {'closer': 'Closes the day', 'counter': 'Counts what comes in', 'planner': 'Plans the week',
+    jobs = {'closer': 'Finishes the report', 'counter': 'Counts what comes in', 'planner': 'Plans the week',
             'chaser': 'Chases sign-offs'}
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 {fonts()}
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; background: {C.CREAM}; color: {C.INK}; font-family: 'Klarable Sans Text'; width: 1600px;
+body {{ margin: 0; background: {C.CREAM}; color: {C.INK}; font-family: 'IBM Plex Sans'; width: 1600px;
   -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums tabular-nums; }}
 .wrap {{ padding: 64px 72px 64px; }}
 .eyebrow {{ font-family: 'IBM Plex Mono'; font-size: 12px; color: {TEXT2}; letter-spacing: .04em; margin-bottom: 18px; }}
-h1 {{ font-family: 'Klarable Sans Display'; font-size: 64px; font-weight: 600; letter-spacing: -0.04em; line-height: .96; margin: 0 0 14px; }}
+h1 {{ font-family: 'IBM Plex Sans'; font-size: 64px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.02; margin: 0 0 14px; }}
 h2 {{ font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: {TEXT2}; margin: 0 0 20px; }}
 p.lead {{ font-size: 20px; color: {TEXT2}; margin: 0 0 40px; max-width: 1080px; line-height: 1.45; text-wrap: pretty; }}
 p.lead b {{ color: {C.INK}; font-weight: 600; }}
@@ -191,7 +193,7 @@ td:first-child {{ color: {TEXT2}; width: 38%; padding-right: 14px; }}
 td.m {{ font-family: 'IBM Plex Mono'; font-size: 13px; }}
 section {{ margin-top: 28px; }}
 </style></head><body><div class="wrap">
-<div class="eyebrow">KLARABLE · CREW MASTER SHEET · R14 · 30 NOV 2026</div>
+<div class="eyebrow">KLARABLE · CREW MASTER SHEET · HANDOFF V1.2 · 2 DEC 2026</div>
 <h1>The crew block</h1>
 <p class="lead">The crew is the wall’s own unit with a pair of eyes: 1.90 by 1.00, the same stone-400 face, on the same
 stone-500 bed. Every pose, member and sticker is generated from <b>crew/crew.py</b>. The master was corrected by hand at 240 px
@@ -201,10 +203,10 @@ block’s cores: no colour in them, whatever is behind shows through (grounds an
   <div class="card" style="flex:1"><h2>Anatomy · master, 240 px</h2>{anatomy()}</div>
   <div class="card" style="flex:0 0 400px"><h2>Palette · tokens only</h2><div class="chips">{chips()}</div>
   <p class="note">Flat, opaque fills. No lip, foot band, gradient, gloss, outline or shadow. No highlight in the pupil.
-  The eyes carry no colour: crew-core and crew-core-on-deep are retired with the filled eye. On deep, ink, photos
+  The eyes carry no colour and have no token: whatever is behind the block shows through. On deep, ink, photos
   and walls the crew sits on the cream plate.</p></div>
 </div>
-<section class="card"><h2>Same block as the wall · the R13 mortar wall, h 64</h2>
+<section class="card"><h2>Same block as the wall · the R14 wall, h 64</h2>
   <div class="row" style="gap:44px;align-items:flex-start">
     <div style="flex:0 0 auto">{wall_with_crew()}</div>
     <div style="flex:0 0 auto;padding-top:6px">{outlines()}</div>
@@ -250,7 +252,16 @@ await p.evaluate(() => document.fonts.ready);
 const bad = await p.evaluate(() => [...document.fonts].filter(f => f.status === 'error').map(f => f.family));
 if (bad.length) throw new Error('fonts failed: ' + bad);
 await p.screenshot({ path: out, fullPage: true });
+// font check: every glyph on the page must be set in IBM Plex Sans or Plex Mono
+const cdp = await p.context().newCDPSession(p); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'body, body *' });
+const fonts = {};
+for (const id of nodeIds) { try { for (const f of (await cdp.send('CSS.getPlatformFontsForNode', { nodeId: id })).fonts) fonts[f.familyName] = (fonts[f.familyName] ?? 0) + f.glyphCount; } catch {} }
+const off = Object.keys(fonts).filter(f => !['IBM Plex Sans', 'IBM Plex Mono'].includes(f.replace(/ (Regular|Medium|SemiBold)$/, '')));
+console.log(out.split('/').pop(), JSON.stringify(fonts), off.length ? 'OFF-FONT ' + off : 'fonts ok');
 await b.close();
+if (off.length) process.exit(1);
 """
 
 if __name__ == '__main__':

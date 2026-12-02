@@ -5,7 +5,7 @@ crew/grounds-test.png.
     python3 brand/handoff/crew/grounds.py      (after build.py)
 
 Grounds: cream (stone-100), Sky (sky-400), deep (sky-700), ink (ink-900), a busy real photo
-(concepts/R13-photo/graded), the R13 masonry wall. Each column shows the crew as drawn at
+(photography/interim), the R14 wall (device/wall.js). Each column shows the crew as drawn at
 120, 48 and 28 px, then the crew under the rule (on the cream plate where the ground needs it).
 The last band is the sticker test: holes cut through the sticker (A) against holes that show
 the sticker's own backing (B, shipped).
@@ -22,8 +22,8 @@ import build as B  # noqa: E402
 import sheet as S  # noqa: E402
 
 BRAND = S.BRAND
-PHOTO = os.path.join(BRAND, 'concepts', 'R13-photo', 'graded', 'r13-02-cairo-red-brick-blocks.jpg')
-PHOTO2 = os.path.join(BRAND, 'concepts', 'R13-photo', 'graded', 'r13-13-rebar-tying-iraq.jpg')
+PHOTO = os.path.join(BRAND, 'handoff', 'photography', 'interim', 'r13-02-cairo-red-brick-blocks.jpg')
+PHOTO2 = os.path.join(BRAND, 'handoff', 'photography', 'interim', 'r13-13-rebar-tying-iraq.jpg')
 fm = C.fm
 CW, CH = 222, 168     # one cell
 
@@ -38,21 +38,12 @@ def b64(path_or_img, fmt='JPEG'):
     return f'data:image/{fmt.lower()};base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
-def wall_bg(w, h, uh=40, seed=0):
-    """The R13 wall at h 40 (corners 0.06 / 0.03, stone-500 bed 0.10 h, two batch faces)."""
-    j = 0.10 * uh; uw = C.W * uh; step = uw + j
-    o = [f'<rect width="{w}" height="{h}" fill="{C.BED}"/>']
-    r = 0
-    y = -uh * 0.35
-    while y < h:
-        x = -(step / 2 if r % 2 else 0) - 14
-        k = 0
-        while x < w:
-            f = (C.STONE if (k + r + seed) % 3 else S.STONE3)
-            o.append(f'<path fill="{f}" d="{C.unit_d(x, y, uw, uh, C.WALL_TOP, C.WALL_BOT)}"/>')
-            x += step; k += 1
-        y += uh + j; r += 1
-    return f'<svg class="bg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{"".join(o)}</svg>'
+def wall_bg(w, h, uh=36, seed=0):
+    """The R14 wall from device/wall.js at h 36: running bond, continuous mortar beds, three full courses
+    and today's course on top, whose last unit is the one Sky unit. Sits on the cell's foot."""
+    wl = S.r14('wall', {'W': w, 'h': uh, 'rows': 3, 'today': 2, 'seed': seed + 3})
+    return (f'<svg class="bg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">'
+            f'<g transform="translate(0 {fm(h - wl["H"])})">{S.r14_inner(wl)}</g></svg>')
 
 
 GROUNDS = [   # key, label, css background, needs the plate
@@ -61,7 +52,7 @@ GROUNDS = [   # key, label, css background, needs the plate
     ('deep', 'Deep · sky-700', C.DEEP, True),
     ('ink', 'Ink · ink-900', C.INK, True),
     ('photo', 'Busy photo', None, True),
-    ('wall', 'Masonry wall', None, True),
+    ('wall', 'R14 wall', None, True),
 ]
 VERDICT = {
     'cream': ('Reads', 'Holes show cream; ink pupils on cream. The home ground.'),
@@ -79,7 +70,7 @@ def ground_style(key, pos='50% 50%'):
         src = PHOTO if pos != 'alt' else PHOTO2
         return f"background:url('{PHOTOS[src]}') center/cover"
     if key == 'wall':
-        return f'background:{C.BED}'
+        return f'background:{C.CREAM};box-shadow:inset 0 0 0 1px {S.STONE3}'
     if key == 'cream':
         return f'background:{g};box-shadow:inset 0 0 0 1px {S.STONE3}'
     return f'background:{g}'
@@ -178,11 +169,11 @@ def html():
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 {S.fonts()}
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; background: {C.CREAM}; color: {C.INK}; font-family: 'Klarable Sans Text'; width: 1600px;
+body {{ margin: 0; background: {C.CREAM}; color: {C.INK}; font-family: 'IBM Plex Sans'; width: 1600px;
   -webkit-font-smoothing: antialiased; }}
 .wrap {{ padding: 56px 64px 56px; }}
 .eyebrow {{ font-family: 'IBM Plex Mono'; font-size: 12px; color: {S.TEXT2}; letter-spacing: .04em; margin-bottom: 16px; }}
-h1 {{ font-family: 'Klarable Sans Display'; font-size: 56px; font-weight: 600; letter-spacing: -0.04em; line-height: .96; margin: 0 0 14px; }}
+h1 {{ font-family: 'IBM Plex Sans'; font-size: 56px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.02; margin: 0 0 14px; }}
 p.lead {{ font-size: 19px; color: {S.TEXT2}; margin: 0 0 32px; max-width: 1180px; line-height: 1.45; }}
 p.lead b {{ color: {C.INK}; font-weight: 600; }}
 .grid {{ display: flex; gap: 14px; }}
@@ -205,7 +196,7 @@ h3 {{ font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: 
 .sg {{ display: flex; justify-content: space-around; padding: 10px; border-radius: 10px; margin-bottom: 8px; }}
 .cap {{ font-size: 14px; color: {S.TEXT2}; line-height: 1.5; margin: 6px 0 0; }}
 </style></head><body><div class="wrap">
-<div class="eyebrow">KLARABLE · CREW · THE EYES ARE HOLES · GROUNDS TEST · 30 NOV 2026</div>
+<div class="eyebrow">KLARABLE · CREW · THE EYES ARE HOLES · GROUNDS TEST · HANDOFF V1.2 · 2 DEC 2026</div>
 <h1>The eyes are holes</h1>
 <p class="lead">The option-14 eye shapes are cut out of the block, like a concrete block’s cores. Nothing is drawn in them:
 whatever is behind the block shows through, and the plain ink pupil sits in the hole. Rows: 64 px, 32 px

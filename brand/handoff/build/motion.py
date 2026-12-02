@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Build handoff/motion/: motion-tokens.json (resolved from tokens.json), motion.css (ready-made classes on
-the token variables), and the reference clips from concepts/R13-motion."""
-import json, os, shutil
+the token variables), and the reference clips from concepts/R13-motion.
+
+v1.2: the R13 clips were set in Klarable Sans (shelved). The copied HTML is re-set in stock IBM Plex Sans
+(the variable woff2 from type/fonts, inlined), then every clip is re-captured (mp4 1600 x 1000 at 50 fps,
+gif 800 x 500 at 25 fps) and its strip redrawn with Plex labels. Timing and choreography are unchanged.
+Needs node + Playwright, ffmpeg. Skip the capture with --no-capture."""
+import base64, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); HO = os.path.dirname(HERE)
 SRC = json.load(open(os.path.join(HO, 'tokens', 'tokens.json')))
 CLIPS = os.path.join(os.path.dirname(HO), 'concepts', 'R13-motion')
@@ -68,4 +73,80 @@ for sub, ext in [('gifs', 'gif'), ('mp4', 'mp4'), ('strips', 'png'), ('html', 'h
     os.makedirs(os.path.join(ref, sub))
     for scene in ('logo-symbol', 'ui-sent', 'ui-progress'):
         shutil.copy(os.path.join(CLIPS, sub, f'{scene}.{ext}'), os.path.join(ref, sub, f'{scene}.{ext}'))
-print('motion: motion-tokens.json, motion.css, reference/ (3 scenes)')
+
+# ---- re-set the clips in IBM Plex Sans (Klarable Sans is shelved) and re-capture them
+PLEX = base64.b64encode(open(os.path.join(HO, 'type', 'fonts', 'ibm-plex-sans-var-latin.woff2'), 'rb').read()).decode()
+FACE = "@font-face { font-family: 'IBM Plex Sans'; font-weight: 100 700; src: url(data:font/woff2;base64," + PLEX + ") format('woff2'); }"
+for scene in ('logo-symbol', 'ui-sent', 'ui-progress'):
+    hp = os.path.join(ref, 'html', f'{scene}.html'); h = open(hp).read()
+    h = re.sub(r"@font-face \{ font-family: 'Klarable Sans Display';[^}]*\}\s*", '', h)
+    h = re.sub(r"@font-face \{ font-family: 'Klarable Sans Text';[^}]*\}", FACE, h)
+    h = h.replace("'Klarable Sans Display', 'Klarable Sans Text', sans-serif", "'IBM Plex Sans', sans-serif")
+    h = h.replace("'Klarable Sans Display'", "'IBM Plex Sans'").replace("'Klarable Sans Text'", "'IBM Plex Sans'")
+    assert 'Klarable Sans' not in h, scene
+    # logo colours are ink or cream only: the K's courses arrive one step lighter (ink-600) and cure to ink, never deep
+    h = h.replace('M.cure(t, t0 + .42 * .75, C.deep, C.ink)', 'M.cure(t, t0 + .42 * .75, C.ink2, C.ink)')
+    assert 'C.deep, C.ink' not in h, scene
+    open(hp, 'w').write(h)
+
+CAPTURE = r"""
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
+import fs from 'node:fs'; import path from 'node:path';
+const [file, out] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 800, height: 500 }, deviceScaleFactor: 2 });
+await p.addInitScript(() => { window.__capture = true; });
+await p.goto('file://' + file);
+await p.addStyleTag({ content: '#replay{display:none} body{display:block;min-height:0}' });
+await p.evaluate(() => document.fonts.ready);
+const DUR = await p.evaluate(() => STAGE.DUR);
+const el = await p.$('#root');
+const n = Math.round(50 * DUR) + 1;
+for (let f = 0; f < n; f++) { await p.evaluate(t => window.render(t), f / 50); await el.screenshot({ path: path.join(out, `f${String(f).padStart(4, '0')}.png`) }); }
+// font check: every glyph in IBM Plex Sans or Plex Mono
+const cdp = await p.context().newCDPSession(p); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'body *' });
+const fonts = {};
+for (const id of nodeIds) { try { for (const f of (await cdp.send('CSS.getPlatformFontsForNode', { nodeId: id })).fonts) fonts[f.familyName] = (fonts[f.familyName] ?? 0) + f.glyphCount; } catch {} }
+const off = Object.keys(fonts).filter(f => !['IBM Plex Sans', 'IBM Plex Mono'].includes(f.replace(/ (Regular|Medium|SemiBold)$/, '')));
+console.log(path.basename(file), n, 'frames', JSON.stringify(fonts), off.length ? 'OFF-FONT ' + off : 'fonts ok');
+await b.close(); if (off.length) process.exit(1);
+"""
+STRIPS = {'logo-symbol': [0.15, 0.35, 0.50, 0.65, 0.80, 1.00, 1.40, 2.30], 'ui-sent': [0.30, 0.40, 0.80, 1.60, 2.20, 2.50, 2.90, 3.90],
+          'ui-progress': [0.30, 0.60, 0.90, 1.30, 1.60, 1.90, 2.60, 3.60]}
+
+
+def strip(scene, frames, ts):
+    from PIL import Image, ImageDraw, ImageFont
+    n = len(os.listdir(frames)); W, H, pad = 400, 250, 12
+    cols = min(len(ts), 4); rows = (len(ts) + cols - 1) // cols
+    img = Image.new('RGB', (cols * (W + pad) + pad, rows * (H + 34) + pad + 40), '#F1E8DA')
+    d = ImageDraw.Draw(img); fd = os.path.join(HO, 'social', 'fonts')
+    f = ImageFont.truetype(os.path.join(fd, 'IBMPlexSans-Medium.ttf'), 15); f2 = ImageFont.truetype(os.path.join(fd, 'IBMPlexSans-SemiBold.ttf'), 18)
+    d.text((pad, 12), scene, fill='#1D2B45', font=f2)
+    for i, t in enumerate(ts):
+        k = min(n - 1, round(t * 50))
+        im = Image.open(os.path.join(frames, f'f{k:04d}.png')).convert('RGB').resize((W, H), Image.LANCZOS)
+        x = pad + (i % cols) * (W + pad); y = 44 + (i // cols) * (H + 34)
+        img.paste(im, (x, y)); d.text((x, y + H + 6), f'{t:.2f} s', fill='#556176', font=f)
+    img.save(os.path.join(ref, 'strips', f'{scene}.png'))
+
+
+if '--no-capture' not in sys.argv:
+    td = tempfile.mkdtemp(prefix='kl-clips-')
+    js = os.path.join(td, 'cap.mjs'); open(js, 'w').write(CAPTURE)
+    for scene in STRIPS:
+        fr = os.path.join(td, scene)
+        subprocess.run(['node', js, os.path.join(ref, 'html', f'{scene}.html'), fr], check=True)
+        frames = os.path.join(fr, 'f%04d.png')
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '50', '-i', frames, '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                        '-crf', '16', '-preset', 'slow', '-movflags', '+faststart', os.path.join(ref, 'mp4', f'{scene}.mp4')], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '50', '-i', frames, '-vf',
+                        'fps=25,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
+                        os.path.join(ref, 'gifs', f'{scene}.gif')], check=True)
+        strip(scene, fr, STRIPS[scene])
+    shutil.rmtree(td)
+print('motion: motion-tokens.json, motion.css, reference/ (3 scenes, re-set in IBM Plex Sans)')

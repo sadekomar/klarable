@@ -1,5 +1,9 @@
 # How we make the Klarable brand
 
+> **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
+> disagrees, FINAL.md wins. Superseded here: rule 6, Arabic and English together (English only); the Arabic review steps. The
+> round process itself is history: the identity is final (handoff v1.2).
+
 Written 29 Nov 2026 from the eight research notes in `research/`. This is the
 process every later step follows. It is the agency spine (Wheeler, Koto,
 Ragged Edge, DesignStudio, Collins), with gates added because there is no

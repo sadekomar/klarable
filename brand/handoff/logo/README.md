@@ -1,6 +1,6 @@
 # Logo
 
-Package v1.1. Two marks, **never side by side**:
+Package v1.2 (logo files unchanged since v1.1). Two marks, **never side by side**:
 
 - **Wordmark: the logo.** "Klarable" in Section, drawn for Klarable (bowls flat where they meet
   the stem and round where they are free, like a steel section; the K is the Coursed K's
