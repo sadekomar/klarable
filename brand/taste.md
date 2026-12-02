@@ -70,3 +70,5 @@ ban. Take kill / maybe / keep with a grain of salt; his words beat his taps.
   Grok Bot." On the site, the block is the hero: big, alive (blinks, follows the cursor, changes state with
   the story), drawn in code from crew.py's geometry. This overrides the "never above the fold on home" and
   "only the shipped motion" lines in crew/README.md and mascot-role.md for the website.
+- **White background on the website** (2 Dec): "use white background please". The site's ground is white,
+  overriding "cream is never swapped for white" there (`apps/website/src/app/globals.css`).

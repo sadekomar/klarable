@@ -3,6 +3,15 @@
 @import "./brand/type.css" layer(base); /* base layer, so utilities win over the element defaults */
 @import "./brand/motion.css";
 
+/* White background (Omar, 2 Dec): overrides the brand's cream ground. Sunken bands and lines are a quiet
+   warm grey so they still read on white. */
+@theme {
+  --color-ground: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-ground-2: #F6F5F2;
+  --color-line: #E9E6E0;
+}
+
 /* Scroll reveal, once (motion/README.md). Hidden only when scripts run, so the page never depends on JS. */
 @media (scripting: enabled) {
   [data-reveal]:not([data-in]) {
