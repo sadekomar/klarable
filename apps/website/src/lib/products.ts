@@ -2,7 +2,7 @@
 // (brand/handoff/logo/product). Everything here is COPY: draft, adapted from the first landing-page draft's
 // product lines; check every feature claim against what each app does.
 import type { IconName } from "@/components/brand/Icon";
-import type { Expression } from "@/components/crew/live-block";
+import type { CrewColour, Expression } from "@/components/crew/live-block";
 
 export type ProductSlug = "field" | "crm" | "office";
 
@@ -16,7 +16,7 @@ export type Product = {
   summary: string;
   who: string;
   features: { icon: IconName; title: string; text: string }[];
-  crew: { expression: Expression; caption: string };
+  crew: { expression: Expression; colour: CrewColour; caption: string };
   /** One section that shows how the product works, beyond the feature list. */
   deep: { heading: string; body: string; steps?: { title: string; text: string }[] };
   /** How it connects to the rest, specific to this product. */
@@ -40,7 +40,7 @@ export const PRODUCTS: Product[] = [
       { icon: "issue", title: "Delays and issues", text: "What stopped work, written down the day it happened." },
       { icon: "send", title: "Sent before they leave", text: "One tap, and the owner and the office have it." },
     ],
-    crew: { expression: "done", caption: "Sent, 5:42 pm. The day is on the record." },
+    crew: { expression: "done", colour: "closer", caption: "Sent, 5:42 pm. The day is on the record." },
     deep: {
       heading: "Any day, kept and easy to find.",
       body: "When a client or a consultant asks what happened on the 12th, open the 12th. Who was on site, what arrived and what stopped work, with the photos.", // CONFIRM earlier days open by date
@@ -63,7 +63,7 @@ export const PRODUCTS: Product[] = [
       { icon: "works", title: "A pipeline you can trust", text: "What's quoted, what's waiting and what's won, every Sunday morning." },
       { icon: "send", title: "Quotes out the door", text: "Send the quote and see where it stands." },
     ],
-    crew: { expression: "focused", caption: "Chasing the quote that hasn't had a reply." },
+    crew: { expression: "focused", colour: "chaser", caption: "Chasing the quote that hasn't had a reply." },
     deep: {
       heading: "From RFQ to quote.",
       body: "The RFQ comes in by WhatsApp, phone or email. It becomes a cost sheet, then a quote, on the same deal.", // CONFIRM the steps match the app
@@ -91,7 +91,7 @@ export const PRODUCTS: Product[] = [
       { icon: "issue", title: "Nothing built from an old drawing", text: "Superseded revisions are marked everywhere they appear." },
       { icon: "checklist", title: "Submittals", text: "Material submittals with their status and comments." },
     ],
-    crew: { expression: "thinking", caption: "Checking it's the approved revision." },
+    crew: { expression: "thinking", colour: "counter", caption: "Counting from the approved revision only." },
     deep: {
       heading: "Old revisions are marked superseded.",
       body: "When rev E is approved, rev D is marked superseded wherever it appears: in the register, in takeoffs and on work orders. Work orders go out with their revision on them.", // CONFIRM

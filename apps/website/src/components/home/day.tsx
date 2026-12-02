@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LiveBlock } from "@/components/crew/live-block";
 import { Icon } from "@/components/brand/Icon";
 import { DAY } from "@/lib/copy";
+import { OwnerMini } from "./owner-mini";
 import { REPORT } from "@/lib/sample";
 
 // One working day, told by the block. The stage stays put while the steps scroll past; the block's state
@@ -49,6 +50,11 @@ export function Day() {
                 </div>
                 <time className="font-mono text-ui text-text-2">{step.time}</time>
               </div>
+              {active === DAY.steps.length - 1 ? (
+                <div className="animate-swap w-full max-w-sm">
+                  <OwnerMini />
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -70,6 +76,11 @@ export function Day() {
                 {/* COPY: draft */}
                 <h3 className={`font-display text-h1 transition-colors duration-(--duration-base) ease-set ${active === i ? "text-text" : "text-text lg:text-text-2"}`}>{s.title}</h3>
                 <p className="max-w-[36ch] text-lead text-text-2">{s.text}</p>
+                {i === DAY.steps.length - 1 ? (
+                  <div className="mt-3 lg:hidden">
+                    <OwnerMini />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ol>

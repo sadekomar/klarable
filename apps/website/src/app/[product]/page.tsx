@@ -8,7 +8,7 @@ import { ProductMock } from "@/components/mocks/product-mock";
 import { ProductCards } from "@/components/home/product-cards";
 import { Closing } from "@/components/home/closing";
 import { Start } from "@/components/home/start";
-import { CTA_LABEL, ctaHref } from "@/lib/copy";
+import { CLOSING, CTA_LABEL, ctaHref } from "@/lib/copy";
 import { PRODUCTS, product } from "@/lib/products";
 
 // One page per product, so each has its own link to share: /field, /crm, /office.
@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
             ) : null}
           </div>
           <figure className="flex flex-col items-center gap-4 text-center lg:col-span-4 lg:col-start-9">
-            <LiveBlock expression={p.crew.expression} className="h-auto w-64" title={`Klarable crew block, ${p.crew.expression}`} />
+            <LiveBlock expression={p.crew.expression} colour={p.crew.colour} className="h-auto w-64" title={`Klarable crew block, ${p.crew.expression}`} />
             {/* COPY: draft */}
             <figcaption className="max-w-[26ch] font-display text-h4 text-balance">{p.crew.caption}</figcaption>
           </figure>
@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
         </div>
       </section>
 
-      <Closing heading={`See ${p.name} at work.`} href={ctaHref(p.name)} />
+      <Closing heading={`See ${p.name} at work.`} body={CLOSING.productBody} href={ctaHref(p.name)} colour={p.crew.colour} />
     </>
   );
 }

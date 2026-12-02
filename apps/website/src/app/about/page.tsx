@@ -23,8 +23,10 @@ export default function AboutPage() {
               </p>
             ))}
           </div>
-          <div className="flex justify-center lg:col-span-5">
-            <LiveBlock expression="neutral" burst={false} className="h-auto w-56 sm:w-72" title="Klarable crew block" />
+          <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+            {(["closer", "counter", "planner", "chaser"] as const).map((c) => (
+              <LiveBlock key={c} colour={c} expression="neutral" burst={false} className="h-auto w-full" title={`Klarable crew block, ${c}`} />
+            ))}
           </div>
         </div>
       </section>

@@ -106,10 +106,10 @@ export function Owners() {
   );
 }
 
-const WEEK = { Egypt: "Sat–Thu", KSA: "Sun–Thu", UAE: "Mon–Fri" } as const;
+export const WEEK = { Egypt: "Sat–Thu", KSA: "Sun–Thu", UAE: "Mon–Fri" } as const;
 
 /** Status always pairs an icon with a word; colours only for states (tokens/colour.md). */
-function Status({ status }: { status: SiteStatus }) {
+export function Status({ status }: { status: SiteStatus }) {
   if (status.kind === "sent")
     return (
       <span className="inline-flex items-center gap-1.5 rounded-sm bg-success-bg px-2 py-0.5 text-success-text">

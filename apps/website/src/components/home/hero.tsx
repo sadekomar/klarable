@@ -13,7 +13,7 @@ export function Hero() {
         <h1 id="hero-title" className="max-w-[20ch] font-display text-[clamp(2.5rem,1.4rem+4.2vw,5.25rem)] leading-[1.02] tracking-[-0.035em] text-balance">
           {HERO_HEADLINE}
         </h1>
-        <p className="max-w-[52ch] text-lead text-text-2">
+        <p className="max-w-[44ch] text-lead text-balance text-text-2">
           {HERO.sub} {MARKET_LINE}
         </p>
         {/* COPY: draft (CTA label) */}

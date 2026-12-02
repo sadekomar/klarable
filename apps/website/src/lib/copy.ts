@@ -86,7 +86,7 @@ export const DAY = {
       text: "Every site is on one screen, each in its own working week. Tap a site to read its day.",
       expression: "pleased",
       colour: "planner",
-      status: "4 of 5 working sites reported",
+      status: "The owner's view",
     },
   ],
 } as const;
@@ -140,7 +140,9 @@ export const FAQ = {
 // COPY: draft
 export const CLOSING = {
   heading: "Talk to the people behind it.",
-  body: "We'll show you a working day on sample data. If it fits, we set up one of your sites.",
+  body: "We'll show you how Klarable works with your own sites in mind. If it fits, we set up one team first.",
+  productBody: "We'll walk you through a full day on Tower B, with sample data. If it fits, we set up one of your sites.",
+  email: "hello@klarable.com", // CONFIRM: the domain isn't settled
 };
 
 // COPY: draft. How a company starts, shared by the product pages and /about.
