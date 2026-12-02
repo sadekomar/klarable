@@ -11,6 +11,7 @@ const v = (t: string) => `var(--color-${t})`;
 // then settles and follows your cursor. Built from wall.js, so every brand rule of the wall still holds.
 export function AwakeWall({ className = "" }: { className?: string }) {
   const box = useRef<HTMLDivElement>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(1440);
   const [phase, setPhase] = useState<"wait" | "drop" | "landed" | "awake">("wait");
 
@@ -30,9 +31,10 @@ export function AwakeWall({ className = "" }: { className?: string }) {
         timers.push(window.setTimeout(() => setPhase("landed"), 520));
         timers.push(window.setTimeout(() => setPhase("awake"), 2600));
       },
-      { threshold: 0.4 },
+      { threshold: 1 },
     );
-    io.observe(el);
+    // Play once the top course (where today lands) is fully in view.
+    if (sentinel.current) io.observe(sentinel.current);
     return () => {
       ro.disconnect();
       io.disconnect();
@@ -40,7 +42,7 @@ export function AwakeWall({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  const h = Math.round(Math.max(58, Math.min(92, cw / 15)));
+  const h = Math.round(Math.max(58, Math.min(80, cw / 16)));
   const rows = cw < 640 ? 2 : 3;
   const step0 = 2 * h;
   const today = Math.max(2, Math.round((cw * 0.52) / step0));
@@ -52,7 +54,14 @@ export function AwakeWall({ className = "" }: { className?: string }) {
   const bx = sky.x + sky.w + w.j, by = sky.y, bw = w.uw;
   const extra = h * 0.9; // headroom for the burst above the top course
   const H = w.H + extra;
-  const mortar = w.mortar.map((m, i) => (i === 0 ? { ...m, w: m.w + step } : m));
+  // Mortar for the crew block: a perpend beside today's unit and the bed under it, but nothing behind it,
+  // so its eyes (holes) show the page.
+  const m0 = w.mortar[0]!;
+  const mortar = [
+    ...w.mortar,
+    { x: m0.x + m0.w, y: m0.y, w: w.j, h: m0.h },
+    { x: m0.x + m0.w, y: by + h, w: step, h: w.j },
+  ];
   const line = w.line && w.line.x1 + step < w.W ? { ...w.line, x1: w.line.x1 + step } : null;
   const s = bw / 1.9; // px per crew unit
   const crew = {
@@ -85,6 +94,12 @@ export function AwakeWall({ className = "" }: { className?: string }) {
           </>
         ) : null}
       </svg>
+      <div
+        ref={sentinel}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0"
+        style={{ top: `${((extra + by) / H) * 100}%`, height: `${(h / H) * 100}%` }}
+      />
       <div className="absolute" style={{ left: `${crew.left}%`, top: `${crew.top}%`, width: `${crew.width}%` }}>
         <LiveBlock
           expression={expression}

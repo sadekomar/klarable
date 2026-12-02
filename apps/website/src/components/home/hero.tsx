@@ -6,7 +6,7 @@ import { CTA_HREF, CTA_LABEL, DESCRIPTOR, HERO, HERO_HEADLINE, MARKET_LINE } fro
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden">
-      <div className="mx-auto flex max-w-container flex-col items-center gap-7 px-(--gutter) pt-16 text-center sm:pt-24 lg:pt-28">
+      <div className="mx-auto flex max-w-container flex-col items-center gap-7 px-(--gutter) pt-14 text-center sm:pt-20 lg:pt-20">
         {/* HERO_HEADLINE: an approved line used until Omar picks the hero headline */}
         <h1 id="hero-title" className="max-w-[14ch] font-display text-[clamp(3rem,1.6rem+6.2vw,7.5rem)] leading-[0.98] tracking-[-0.035em] text-balance">
           {HERO_HEADLINE}
@@ -22,7 +22,7 @@ export function Hero() {
           </Button>
         </div>
       </div>
-      <AwakeWall className="mt-14 sm:mt-20" />
+      <AwakeWall className="mt-6 sm:mt-8" />
     </section>
   );
 }
