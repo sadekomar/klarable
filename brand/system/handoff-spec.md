@@ -2,9 +2,9 @@
 
 > **Superseded in part (2 Dec).** `FINAL.md` is the single list of what is final; where this file
 > disagrees, FINAL.md wins. This is the 30 Nov plan for the package, written before v1.0. The shipped package
-> (`handoff/BRAND.md`, v1.2) differs on purpose: favicon is ICO only (no `icon.svg`), the default logo is the
+> (`handoff/BRAND.md`, now v1.3, a brand kit with no website build guidance, no OG template and no photography; white ground, no cream; bold wordmark) differs on purpose: favicon is ICO only (no `icon.svg`), the default logo is the
 > wordmark alone and the symbol never sits beside it (no symbol + wordmark lockup), type is stock IBM Plex Sans +
-> Mono only, the palette is Warm Sky refined (not the R9 working palette), photos are the licensed interim set.
+> Mono only, the palette is Warm Sky refined on white (not the R9 working palette).
 
 What we give the website agent (Next.js 16, Tailwind 4) so it can build
 klarable.com without guessing. The package is the single source of truth: if a

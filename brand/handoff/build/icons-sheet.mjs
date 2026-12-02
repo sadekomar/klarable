@@ -19,7 +19,7 @@ const Z = 8;
      <div style="display:flex;gap:18px;align-items:flex-end;margin-left:24px">${SIZES.slice().reverse().map(S => `<canvas data-k="${n}-${S}" width="${S}" height="${S}" style="width:${S}px;height:${S}px"></canvas>`).join('')}</div></div>`);
   const half = Math.ceil(rows.length / 2);
   const html = `<div style="padding:88px 96px">
-   <div class=lbl style="color:${C.ink2}">Icons · handoff v1.2</div>
+   <div class=lbl style="color:${C.ink2}">Icons · brand kit v1.3</div>
    <div class=d style="font-size:88px;margin-top:20px">Sixteen icons, one weight.</div>
    <div style="font-size:21px;line-height:1.5;color:${C.ink2};margin-top:22px;max-width:1300px">One 2 px stroke in every cut, centred on whole pixels, so straight edges land on the pixel grid at 16, 20 and 24. Each size is drawn for itself, not scaled. Boxes carry the course corners: 2 px on top, 1 px at the bottom. Nothing crosses the dashed live area. R14 redrew works as a one-wheel barrow and send at 16 px in whole pixels; R13 re-balanced the set: every icon's ink coverage is within ±15% of the mean at 16 and 24 px (PIL table: icons/weights.md). Crew-16 has solid heads so the figures never fuse; offline is a no-signal glyph, not a slashed cloud. Real 1x rasters, enlarged 8x.</div>
    <div style="display:flex;gap:96px;margin-top:64px">

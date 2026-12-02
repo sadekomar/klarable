@@ -38,10 +38,10 @@
 <script type="module">
 // Klarable device: the course. React-free engine (ES module, no dependencies).
 // Port of the R14 world engine (concepts/R14-world/build/lib.mjs wall()), same numbers, same checks.
-// Copy to apps/website/src/components/brand/wall.js (with wall.d.ts). Spec: device/README.md.
+// A brand asset for any app (with wall.d.ts). Spec: device/README.md.
 //
 // wall(o) returns geometry only; colours are token names (see TONE), so the caller decides whether
-// they become CSS variables (website) or hex (static SVG). Throws on a sliver or a bad count.
+// they become CSS variables (in an app) or hex (static SVG). Throws on a sliver or a bad count.
 
 const SPEC = { ratio: 1.9, joint: 0.10, todayLast: true };
 

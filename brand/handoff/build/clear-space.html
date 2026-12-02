@@ -14,27 +14,27 @@
 ul{padding-left:18px;display:grid;gap:4px;font-size:14px;color:var(--color-text-2)} b{color:var(--color-text)}
 </style></head><body><div class="sheet">
 <h1>The wordmark: clear space and sizes</h1>
-<p class="lede">The unit is <b>x</b>, the wordmark's x-height (the height of the a, 510 of the 730-unit ascender, about 0.7 × ascender). Keep x clear on every side: no text, edge, photo or other mark enters it. The SVG files have no padding (the viewBox is the ink), so the clear space is yours to add in CSS.</p>
+<p class="lede">The unit is <b>x</b>, the wordmark's x-height (the height of the a, 510 of the 730-unit ascender, about 0.7 × ascender). Keep x clear on every side: no text, edge or other mark enters it. The SVG files have no padding (the viewBox is the ink), so the clear space is yours to add in CSS.</p>
 <div class="grid">
  <div class="card">
   <div class="label">Clear space: x on every side</div>
-  <svg viewBox="-700 -1340 5166.8 2160" width="100%" style="display:block">
-   <rect x="-510" y="-1240" width="4786.8" height="1760" fill="var(--color-brand-tint)"/>
-   <rect x="0" y="-730" width="3766.8" height="740" fill="var(--color-ground)"/>
-   <image href="../logo/klarable-wordmark.svg" x="0" y="-730" width="3766.8" height="740"/>
-   <g stroke="var(--color-sky-700)" stroke-width="6" fill="none" stroke-dasharray="24 18"><rect x="-510" y="-1240" width="4786.8" height="1760"/><rect x="0" y="-730" width="3766.8" height="740"/></g>
+  <svg viewBox="-700 -1340 5412.91 2160" width="100%" style="display:block">
+   <rect x="-510" y="-1240" width="5032.91" height="1760" fill="var(--color-brand-tint)"/>
+   <rect x="0" y="-730" width="4012.91" height="740" fill="var(--color-ground)"/>
+   <image href="../logo/klarable-wordmark.svg" x="0" y="-730" width="4012.91" height="740"/>
+   <g stroke="var(--color-sky-700)" stroke-width="6" fill="none" stroke-dasharray="24 18"><rect x="-510" y="-1240" width="5032.91" height="1760"/><rect x="0" y="-730" width="4012.91" height="740"/></g>
    <g stroke="var(--color-ink-500)" stroke-width="5"><line x1="-40" y1="-510" x2="-560" y2="-510"/><line x1="-560" y1="-510" x2="-560" y2="0"/></g>
    <!-- x boxes: the a, measured -->
-   <g fill="none" stroke="var(--color-ink-900)" stroke-width="5"><rect x="-510" y="-1240" width="510" height="510"/><rect x="3766.8" y="-510" width="510" height="510"/><rect x="1500" y="-1240" width="510" height="510"/><rect x="2465.9" y="10" width="510" height="510"/></g>
-   <g font-family="IBM Plex Mono" font-size="120" fill="var(--color-ink-900)" text-anchor="middle"><text x="-255" y="-945">x</text><text x="4021.8" y="-215">x</text><text x="1755" y="-945">x</text><text x="2720.9" y="305">x</text></g>
+   <g fill="none" stroke="var(--color-ink-900)" stroke-width="5"><rect x="-510" y="-1240" width="510" height="510"/><rect x="4012.91" y="-510" width="510" height="510"/><rect x="1600" y="-1240" width="510" height="510"/><rect x="2632.6" y="10" width="510" height="510"/></g>
+   <g font-family="IBM Plex Mono" font-size="120" fill="var(--color-ink-900)" text-anchor="middle"><text x="-255" y="-945">x</text><text x="4267.9" y="-215">x</text><text x="1855" y="-945">x</text><text x="2887.6" y="305">x</text></g>
    <g font-family="IBM Plex Mono" font-size="80" fill="var(--color-text-2)"><text x="-680" y="640">x = x-height, 510 units (the a) · ascender 730 · baseline 0 · the e overshoots 10</text></g>
   </svg>
  </div>
  <div class="card sizes">
   <div class="label">Minimum sizes (ascender = top of the l to the baseline)</div>
   <div class="row">
-   <figure><img src="../logo/klarable-wordmark-small.svg" height="16" alt="Small cut at 16 px"><span class="mono">small cut · 16 px<br>the minimum (85 × 16)</span></figure>
-   <figure><img src="../logo/klarable-wordmark-small.svg" height="24" alt="Small cut at 24 px"><span class="mono">small cut · 24 px</span></figure>
+   <figure><img src="../logo/klarable-wordmark-16.svg" height="16" alt="16 px cut"><span class="mono">16 px cut · 16-19 px<br>the minimum (92 × 16)</span></figure>
+   <figure><img src="../logo/klarable-wordmark-24.svg" height="24" alt="24 px cut"><span class="mono">24 px cut · 20-24 px</span></figure>
    <figure><img src="../logo/klarable-wordmark.svg" height="33" alt="Master at 32 px"><span class="mono">master · 25 px and up</span></figure>
   </div>
   <div class="row">
@@ -42,11 +42,11 @@ ul{padding-left:18px;display:grid;gap:4px;font-size:14px;color:var(--color-text-
    <figure><img src="../logo/klarable-symbol-16.svg" width="16" height="16" alt="Symbol at 16 px"><span class="mono">symbol · 16 px</span></figure>
   </div>
   <ul>
-   <li><b>16-24 px:</b> the small cut, drawn on a 16 px grid; at exactly 16 px every stem lands on whole pixels. <code>Wordmark</code> picks it.</li>
-   <li><b>25 px and up:</b> the display master. Website header: 24-32 px.</li>
+   <li><b>16-19 px:</b> the 16 px cut, <b>20-24 px:</b> the 24 px cut, each drawn on its own pixel grid (stems, bars and x-height on whole pixels at exactly that size). <code>Wordmark</code> picks the cut.</li>
+   <li><b>25 px and up:</b> the display master.</li>
    <li><b>Product lockups:</b> 25 px and up, master only. Clear space x, measured from the outer letters.</li>
    <li><b>Print:</b> no print minimum is set yet; ask Omar.</li>
-   <li>Never smaller than 16 px; never the small cut above 24 px.</li>
+   <li>Never smaller than 16 px; never a pixel cut above 24 px.</li>
   </ul>
  </div>
 </div>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The crew master sheet (v1.2): anatomy, the crew laid on the R14 wall (device/wall.js), the real
+"""The crew master sheet (v1.3): anatomy, the crew laid on the R14 wall (device/wall.js), the real
 corner values, palette, states, members, stickers. Writes crew/sheet.png.
 
     python3 brand/handoff/crew/sheet.py      (after build.py)
@@ -109,7 +109,7 @@ def outlines():
     o.append(f'<path fill="{STONE3}" d="{C.unit_d(-w/2, -H, w, H, C.WALL_TOP, C.WALL_BOT)}"/>')
     o.append(f'<path fill="none" stroke="{C.INK}" stroke-width="1.6" stroke-dasharray="5 4" d="{C.unit_d(-w/2, -H, w, H, C.R_TOP, C.R_BOT)}"/>')
     o.append(f'<rect x="{fm(-w/2)}" y="0" width="{fm(w)}" height="{fm(0.10*H)}" fill="{STONE5}"/>')
-    o.append(lab(0, -H / 2 - 6, 'wall unit, h ≥ 32', 'middle', size=13, col=C.INK, weight=600))
+    o.append(lab(0, -H / 2 - 6, 'wall unit, h 32 and up', 'middle', size=13, col=C.INK, weight=600))
     o.append(lab(0, -H / 2 + 14, 'filled: 0.06 h top, 0.03 h foot', 'middle', size=12))
     o.append(lab(0, -H / 2 + 32, 'dashed: the crew, 0.20 / 0.08', 'middle', size=12))
     x2 = w / 2 + 70; s = 24; ws = C.W * s
@@ -166,7 +166,7 @@ def html():
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 {fonts()}
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; background: {C.CREAM}; color: {C.INK}; font-family: 'IBM Plex Sans'; width: 1600px;
+body {{ margin: 0; background: {C.WHITE}; color: {C.INK}; font-family: 'IBM Plex Sans'; width: 1600px;
   -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums tabular-nums; }}
 .wrap {{ padding: 64px 72px 64px; }}
 .eyebrow {{ font-family: 'IBM Plex Mono'; font-size: 12px; color: {TEXT2}; letter-spacing: .04em; margin-bottom: 18px; }}
@@ -193,18 +193,18 @@ td:first-child {{ color: {TEXT2}; width: 38%; padding-right: 14px; }}
 td.m {{ font-family: 'IBM Plex Mono'; font-size: 13px; }}
 section {{ margin-top: 28px; }}
 </style></head><body><div class="wrap">
-<div class="eyebrow">KLARABLE · CREW MASTER SHEET · HANDOFF V1.2 · 2 DEC 2026</div>
+<div class="eyebrow">KLARABLE · CREW MASTER SHEET · BRAND KIT V1.3 · 2 DEC 2026</div>
 <h1>The crew block</h1>
 <p class="lead">The crew is the wall’s own unit with a pair of eyes: 1.90 by 1.00, the same stone-400 face, on the same
 stone-500 bed. Every pose, member and sticker is generated from <b>crew/crew.py</b>. The master was corrected by hand at 240 px
 in R14: the silhouette, the eye shapes and the pupils. <b>The eyes are holes</b>, cut through the block like a concrete
-block’s cores: no colour in them, whatever is behind shows through (grounds and the cream-plate rule: grounds-test.png).</p>
+block’s cores: no colour in them, whatever is behind shows through (grounds and the white-plate rule: grounds-test.png).</p>
 <div class="row">
   <div class="card" style="flex:1"><h2>Anatomy · master, 240 px</h2>{anatomy()}</div>
   <div class="card" style="flex:0 0 400px"><h2>Palette · tokens only</h2><div class="chips">{chips()}</div>
   <p class="note">Flat, opaque fills. No lip, foot band, gradient, gloss, outline or shadow. No highlight in the pupil.
-  The eyes carry no colour and have no token: whatever is behind the block shows through. On deep, ink, photos
-  and walls the crew sits on the cream plate.</p></div>
+  The eyes carry no colour and have no token: whatever is behind the block shows through. On deep, ink
+  and walls the crew sits on the white plate.</p></div>
 </div>
 <section class="card"><h2>Same block as the wall · the R14 wall, h 64</h2>
   <div class="row" style="gap:44px;align-items:flex-start">
@@ -218,7 +218,7 @@ block’s cores: no colour in them, whatever is behind shows through (grounds an
       <tr><td>Bed</td><td class="m">stone-500, 0.10 h, min 1.5 px, flush, both</td></tr>
     </table></div>
     <div style="flex:1"><table>
-      <tr><td>Wall corners, h ≥ 32</td><td class="m">0.06 h top · 0.03 h foot</td></tr>
+      <tr><td>Wall corners, h 32 and up</td><td class="m">0.06 h top · 0.03 h foot</td></tr>
       <tr><td>Wall corners, h &lt; 32</td><td class="m">0.20 h top · 0.08 h foot</td></tr>
       <tr><td>Crew corners, every size</td><td class="m">0.20 H top · 0.08 H foot</td></tr>
     </table></div>

@@ -62,3 +62,10 @@ ban. Take kill / maybe / keep with a grain of salt; his words beat his taps.
 - **Basics first.** "Get the basics right before you worry about dashboard, billboard, landing page and all those things." Until the core is approved (wordmark, symbol, colour, type, crew), work on and judge the core alone: marks at real sizes, on grounds, together. No application mock-ups.
 - Klarable Sans took its details (11° pen cut, tails) from the rejected wordmark; it follows whatever the new wordmark becomes.
 - **Omar's wordmark pick (R15): Section (MJ) or Rail (WJ)**, from concepts/R15-wordmark-A: "in my eyes MJ or WJ are the best actually." He overrode the blind judges (who preferred the wide caps Chamfer, Level and Datum and killed MJ and WJ as soft or generic). So: precise, geometric, lowercase or mixed case, not heavy wide caps. Refine these two and answer the judges' risks (authority, ownability, a bold lowercase "Klar" near Klarna, Section's a reading as a turned d) without losing what Omar likes.
+
+## 2 Dec, later: bolder, white, no photos, no site guidance
+
+- **Bolder logo.** "Let's make the logo more bold." The Section wordmark gets a heavier weight, same drawing (he disliked redraws: "you made the typefaces worse").
+- **White, not cream, everywhere.** "No more cream background, only white background." Brand-wide now, not only the website. Neutral greys replace warm stone where it read as cream (as the website already did).
+- **The photos are wrong.** "The image choices are wrong, remove them from the branding." No photography in the brand kit.
+- **No landing-page guidance.** "Another agent will build it from scratch." The brand kit holds the brand only: no website build instructions, page layouts or site examples.

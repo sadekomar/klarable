@@ -1,5 +1,5 @@
 // Klarable fonts for Next.js 16 (app router): stock IBM Plex from Google Fonts via next/font/google.
-// Copy to apps/website/src/app/fonts.ts. next/font downloads the files at build time and serves them
+// For a Next.js app (app/fonts.ts). next/font downloads the files at build time and serves them
 // from the site itself (no request to Google from the visitor's browser). Licence: SIL OFL 1.1 (fonts/OFL-IBM-Plex.txt).
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 

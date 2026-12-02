@@ -25,10 +25,10 @@ that bounces was badly laid. The crew is the only thing with life, and only in i
 9. **Reduced motion means the end state.** Under `prefers-reduced-motion` every move jumps to its
    final frame; the tokens already set durations to 1 ms, travel to 0 and stagger to 0.
 
-## On the website
+## In use
 
-- **Moves:** state changes (hover, press, focus, menus, accordions); reveal on scroll **once**
-  (`animate-enter`: 8 px rise, `duration-lay`, `ease-set`); a product card may play the Laid beat once.
+- **Moves:** state changes (hover, press, focus, menus, accordions); reveal **once**
+  (`animate-enter`: 8 px rise, `duration-lay`, `ease-set`); a product moment may play the Laid beat once.
 - **Never moves:** the logo (no animated logo, no hover on it), prices, numbers, data and charts
   (no count-up tickers), paragraph text (no letter or word reveals), backgrounds (no parallax, no
   autoplay video). Nothing loops except a loading indicator (`animate-spin-loader`).
@@ -64,15 +64,15 @@ All in `../tokens/tokens.json` (`motion.*`), compiled into `tokens.tailwind.css`
 Use durations as `duration-(--duration-base)` and delays as `delay-(--stagger-item)`.
 Colours in motion: `--color-today` (sky-400), `--color-cured` (stone-400), `--color-fresh-on-ink`
 (ink-600, app-launch symbol build only: the K's courses arrive one step lighter and cure to ink; never
-deep, since the logo is ink or cream only; never on the website).
+deep, since the logo is ink or white only).
 
 ## Files
 
 | File | Use |
 | --- | --- |
-| `motion.css` | Ready-made classes on the token variables: `.k-enter`, `.k-exit`, `.k-swap-in`, `.k-laid`, `.k-cure`, `.k-press`, `.k-stagger`. Copy to `apps/website/src/app/brand/motion.css` |
+| `motion.css` | Ready-made classes on the token variables: `.k-enter`, `.k-exit`, `.k-swap-in`, `.k-laid`, `.k-cure`, `.k-press`, `.k-stagger`. Import after the tokens |
 | `motion-tokens.json` | The same values, resolved, for Figma, Rive or native |
-| `reference/` | Reference only, not deployed: `ui-sent` (the report goes out, today lands Sky in the week), `ui-progress` (photos upload in steps, days land as units), `logo-symbol` (app cold start: the K's courses are lowered 140 ms apart; product only, never the website). Each as `gifs/`, `mp4/`, `strips/` (key frames with times: read these first) and `html/` (self-contained, Replay button, honours reduced motion) |
+| `reference/` | Reference only, not deployed: `ui-sent` (the report goes out, today lands Sky in the week), `ui-progress` (photos upload in steps, days land as units), `logo-symbol` (app cold start: the K's courses are lowered 140 ms apart; app launch only). Each as `gifs/`, `mp4/`, `strips/` (key frames with times: read these first) and `html/` (self-contained, Replay button, honours reduced motion) |
 
 The crew's Sent celebration is in `../crew/motion/`. Source: `concepts/R13-motion` (R10
 principles). Rebuild: `python3 build/motion.py`.

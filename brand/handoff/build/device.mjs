@@ -8,6 +8,7 @@ const D = path.join(HO, 'device');
 const W = await import(path.join(D, 'wall.js'));
 const tok = JSON.parse(fs.readFileSync(path.join(HO, 'tokens/tokens.json'), 'utf8'));
 const hex = (t) => { const [fam, n] = t.split('-'); return tok.color[fam][n].$value; };
+for (const f of ['wall-hero-band.svg']) fs.rmSync(path.join(D, 'svg', f), { force: true });   // renamed to wall-band.svg in v1.3
 
 // static SVGs
 fs.mkdirSync(path.join(D, 'svg'), { recursive: true });
@@ -15,9 +16,7 @@ const out = (name, w, title) => fs.writeFileSync(path.join(D, 'svg', name), W.to
 out('divider.svg', W.divider(14), 'Divider: three units, the last one Sky');
 out('pattern-running-bond.svg', W.wall({ W: 480, h: 34, rows: 6, today: null, seed: 21 }), 'Running bond pattern');
 out('wall-today.svg', W.wall({ W: 980, h: 120, rows: 2, today: 3, seed: 9 }), "Wall: three courses, today's unit in Sky");
-out('wall-hero-band.svg', W.wall({ W: 1440, h: 64, rows: 3, today: 9, seed: 5 }), "Hero band wall, today's unit in Sky");
-fs.mkdirSync(path.join(HO, 'social'), { recursive: true });
-fs.writeFileSync(path.join(HO, 'social', 'og-wall.svg'), W.toSvg(W.wall({ W: 1200, h: 44, rows: 2, today: 6, seed: 5 }), { colour: hex, title: "Wall, today's unit in Sky" }) + '\n');
+out('wall-band.svg', W.wall({ W: 1440, h: 64, rows: 3, today: 9, seed: 5 }), "Band wall, today's unit in Sky");
 out('count-day-31.svg', W.countWall({ days: 31, perCourse: 9, h: 20 }), 'Working day 31');
 
 // reference.html

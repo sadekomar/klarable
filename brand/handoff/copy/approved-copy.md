@@ -1,15 +1,14 @@
 # Approved copy
 
-Use these verbatim. Anything else the website agent writes is a **draft**:
-mark it in the PR for Omar's review (e.g. a `{/* COPY: draft */}` comment and a
-list in the PR body).
+Use these verbatim. Anything else is a **draft** for Omar's review: mark it
+as a draft wherever it is written, and list it for him.
 
 ## Approved lines (Omar)
 
 | Line | Status | Where it fits |
 | --- | --- | --- |
-| **Meet the crew.** | Approved (won both pairs) | Heading of the crew page / crew section |
-| **Built one day at a time.** | Approved | Section headline, footer line, about page |
+| **Meet the crew.** | Approved (won both pairs) | Heading for crew material (Level 3) |
+| **Built one day at a time.** | Approved | Headline, sign-off line, about Klarable |
 | **Before anyone asks.** | Approved | Owner-facing section: the report arrives before the phone call |
 | On the record. | Maybe: ask Omar before using | Evidence / disputes section |
 
@@ -24,25 +23,24 @@ list in the PR body).
 
 > Operations software for construction, contracting and trading companies.
 
-Use as the meta description base and under the hero headline until Omar
-approves a sub-line. Market line, if needed: "Egypt first, then the Gulf."
+The plain line under any headline until Omar approves a sub-line. Market line,
+if needed: "Egypt first, then the Gulf."
 
 ## Product names
 
 - **Klarable Field**: daily site reports. The first product and the only one
-  to name on the site as available.
+  named as available.
 - Planned products (CRM, technical office) have no final names. Don't name
-  them on the site; say "more products are coming" only if Omar asks.
+  them in public; say "more products are coming" only if Omar asks.
 
-## Not approved yet (agent leaves a marked placeholder)
+## Not approved yet (leave a marked placeholder)
 
 | Placeholder | Note |
 | --- | --- |
-| Hero headline | Omar picks it from the candidates above; until then a marked placeholder. Don't invent a new tagline |
-| Hero sub-line | Use the factual descriptor until decided |
-| Primary CTA label | Draft (e.g. "Book a demo" or "Talk to us"); mark for review |
-| Meta title | Draft: "Klarable: operations software for contractors"; mark for review |
-| Footer legal line | Needs the registered company name; ask Omar |
+| Main headline / tagline | Omar picks it from the lines above; until then a marked placeholder. Don't invent a new tagline |
+| Sub-line | Use the factual descriptor until decided |
+| Call-to-action labels | Draft (e.g. "Book a demo" or "Talk to us"); mark for review |
+| Legal line | Needs the registered company name; ask Omar |
 
 ## No invented proof
 
@@ -65,4 +63,4 @@ invented private sites.
 
 "On it." · "Sent it." · "Tea first." · "Rock solid." · "Much obliged." ·
 "Clocking off." These ship baked into the sticker files. Don't reuse them as
-page headlines.
+headlines.

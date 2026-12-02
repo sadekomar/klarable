@@ -1,18 +1,19 @@
-# Klarable brand: start here
+# Klarable brand guide
 
-**If it's not in this package, ask; don't invent.**
+**If it's not in this kit, ask; don't invent.**
 
-Version **1.2, 2 Dec 2026** (the final state: `brand/FINAL.md`). Cite it in your PR. What changed: `CHANGELOG.md`. Where every file
-goes: `manifest.json`. One-page picture: `guidelines.png` (or open `guidelines.html` from this folder).
+Version **1.3, 2 Dec 2026** (the final state: `brand/FINAL.md`). What changed: `CHANGELOG.md`.
+What every file is for: `manifest.json`. One-page picture: `guidelines.png` (or open
+`guidelines.html` from this folder).
+
+This is a brand kit, not build instructions for any app or page: it holds the identity and the
+rules for using it. Whoever builds a page or a product screen takes the files and rules from here
+and designs the rest.
 
 Klarable sells operations software to construction, contracting and trading companies, Egypt
-first, then the Gulf. First product: **Klarable Field** (daily site reports). The website's reader
-is a 55-year-old contractor-owner. **Professional first, playful second.** The idea: every working
-day is a block laid on yesterday's, and today is the one Sky block.
-
-You are building `apps/website` in the klarable monorepo: **Next.js 16.4 (app router, `src/`
-layout, `@/*` → `src/*`), React 19, Tailwind 4**, port 3000. Follow the monorepo's `CLAUDE.md`
-for branches, checks and PRs.
+first, then the Gulf. First product: **Klarable Field** (daily site reports). The buyer is a
+55-year-old contractor-owner: **professional first, playful second.** The idea: every working day
+is a block laid on yesterday's, and today is the one Sky block.
 
 ## Reading order
 
@@ -23,188 +24,96 @@ for branches, checks and PRs.
 5. `copy/approved-copy.md`, `copy/voice.md`, `copy/glossary.md`, `copy/data-rules.md`.
 6. `device/README.md` (open `device/reference.html` in a browser).
 7. `crew/README.md` and `brand/system/mascot-role.md` (outside this folder).
-8. `photography/README.md` and `photography/CREDITS.md`.
-9. `icons/README.md`, `motion/README.md`, `app-icons/README.md`, `social/README.md`.
+8. `icons/README.md`, `motion/README.md`, `app-icons/README.md`, `social/README.md`.
 
-## Hard rules
+## The rules
 
-1. **Light only.** No dark mode, no `dark:` classes, no `prefers-color-scheme` styles, no theme
-   toggle. `color-scheme: light`. Pages sit on the cream `ground` (#F8F2E8), never white.
+1. **Light only.** No dark mode, no theme toggle. **White ground (#FFFFFF), everywhere: no
+   cream.** Cards and surfaces are white too, set off by a grey `line`; sunken bands are light grey
+   (`ground-2`). The warm stone tones are gone: the wall, lines, bands and the crew's block are
+   neutral concrete greys.
 2. **No black.** Ink (#1D2B45) is the darkest colour, for all words and numbers.
 3. **Sky (#7AB3E0) is never a text colour**, never a status, never under white text. Ink text on
    Sky is fine. One Sky field per view; on a wall, only today's unit is Sky.
-4. **Buttons are ink with cream labels** (`bg-action text-on-action`). **Deep blue (#2D6AA3) is
-   for links (underlined) and the focus ring only**: never a button, fill, icon or logo colour.
+4. **Buttons are ink with white labels.** **Deep blue (#2D6AA3) is for links (underlined) and the
+   focus ring only**: never a button, fill, icon or logo colour.
 5. Sun (#F3B23E) once per view, as one small object. Never text, never a status. No green brand
    colour, no pink, no lavender, no 3D, no heavy shadows.
-6. **The wordmark alone is the default logo** (`Wordmark` from `Logo.tsx`) in the header,
-   footer and OG card. The Coursed K symbol appears alone, only on the app icon, favicon, avatar
-   and signage. **Never side by side.** The logo is artwork: never typed in a font. Product names
-   only as the pre-made lockups; on the site, only "Klarable Field".
+6. **The wordmark alone is the default logo**: Section, in its bold weight (v1.3). The Coursed K
+   symbol appears alone, only on the app icon, favicon, social avatar and signage. **Never side by
+   side.** The logo is artwork: never typed in a font. Product names only as the pre-made lockups;
+   Klarable Field is the one named product.
 7. **Type is stock IBM Plex Sans** (headlines 600, UI 500, body 400) and **Plex Mono for times
-   and IDs only**, through `next/font/google`. No other fonts (no serif, no Inter), no 700.
+   and IDs only**. No other fonts (no serif, no Inter), no 700.
 8. **The crew only in moments** allowed by `brand/system/mascot-role.md` and `crew/README.md`:
-   at most one small, silent block per page. Never in the logo, header, favicon, app icon,
-   avatar, OG card, pricing, above the fold on home, or on the **owner's dashboard** (no faces on
-   KPIs, money, tables or charts, or anything an owner forwards to a client). Its eyes are
-   see-through holes: never fill them with a colour; on deep, ink, photos or a wall, use the
-   cream plate (`crew/README.md`).
-9. **Copy only from `copy/approved-copy.md`**, verbatim. Anything else is a draft, marked
-   `{/* COPY: draft */}` and listed in the PR. "Close the day" is banned. The hero headline is
-   not chosen yet: leave a marked placeholder; the factual descriptor is the sub-line.
+   at most one small, silent block per screen. Never the logo, never beside a mark, never in the
+   favicon, app icon or avatar, never on the **owner's dashboard** (no faces on KPIs, money, tables
+   or charts, or anything an owner forwards to a client). Its eyes are see-through holes: never
+   fill them with a colour; on deep, ink or a wall, use the white plate (`crew/README.md`).
+9. **Copy only from `copy/approved-copy.md`**, verbatim. Anything else is a draft for Omar.
+   "Close the day" is banned. No tagline is approved yet.
 10. **No invented proof:** no customer names or logos, "trusted by" rows, numbers, ratings,
-    testimonials, quotes, badges or prices. If a layout needs one, leave a labelled empty
+    testimonials, quotes, badges or prices. Where one is needed, leave a labelled empty
     placeholder for Omar.
-11. **Photos:** only the licensed set in `photography/interim/`, each with alt text and its
-    credit line from `photography/CREDITS.md`. CC BY and BY-SA photos need the credit where the
-    photo appears (a caption or a credits line on the page); BY-SA photos never in ads. No stock,
-    no AI images, no text straight on a photo.
+11. **No photography** in the brand for now (Omar, 2 Dec: the image choices were wrong). The kit
+    ships no photos, credits or grade; don't add stock or AI images in their place.
 12. **Sample data follows each site's country work week** (`copy/data-rules.md`): Egypt Sat-Thu
     (Fri off), KSA Sun-Thu (Fri-Sat off), UAE Mon-Fri (Sat-Sun off); rest days shown as rest,
     never "missed". Only invented private sites; no state, army or military projects.
 13. English only.
 
-## Set up apps/website
+## Using the tokens
 
-1. Copy every file with a `destination` in `manifest.json` to that path (files with
-   `destination: null` are reference only). Don't redraw, re-export, recolour or optimise brand files.
-2. `src/app/globals.css`:
+`tokens/tokens.json` holds every value; `python3 tokens/build.py` writes `tokens.css` (plain CSS
+custom properties), `tokens.tailwind.css` (a Tailwind 4 theme), `tokens.ts` and `colour.md`, and
+fails if a brand rule breaks (cream anywhere, a non-white ground, a non-ink button, black, green,
+pink or lavender, a text pair under WCAG AA). Use roles, not primitives: `ground`, `surface`,
+`line`, `text`, `text-2`, `action` / `on-action`, `link`, `focus-ring`, `brand` (the Sky field),
+`accent` (the one sun object). In the Tailwind theme the default palette, `font-bold`,
+`rounded-3xl`, `shadow-2xl` and `animate-bounce` don't compile.
 
-   ```css
-   @import "tailwindcss";
-   @import "./brand/tokens.tailwind.css";
-   @import "./brand/type.css";    /* optional element defaults */
-   @import "./brand/motion.css";  /* optional ready-made motion classes */
-   ```
-
-3. `src/app/layout.tsx`:
-
-   ```tsx
-   import type { Metadata, Viewport } from "next";
-   import { fontVariables } from "./fonts";
-   import { tokens } from "@/lib/brand/tokens";
-   import "./globals.css";
-
-   export const viewport: Viewport = { themeColor: tokens.color.ground, colorScheme: "light" };
-   export const metadata: Metadata = {
-     metadataBase: new URL("https://klarable.com"),
-     title: "Klarable", // meta title is a draft: copy/approved-copy.md
-     description: "Operations software for construction, contracting and trading companies.",
-   };
-
-   export default function RootLayout({ children }: { children: React.ReactNode }) {
-     return (
-       <html lang="en" className={fontVariables}>
-         <body className="bg-ground text-text font-sans antialiased">{children}</body>
-       </html>
-     );
-   }
-   ```
-
-4. Header: `<a href="/" aria-label="Klarable home" className="text-text"><Wordmark ascender={28} /></a>`.
-
-`build/next-check.mjs` does exactly this in a throwaway Next 16.4.6 app and passes: `tsc`,
-`next build`, Plex loading through `next/font/google`, the wordmark in the header, the OG card.
-`build/next-check.png` is that page.
-
-Utilities: `bg-ground`, `bg-surface`, `text-text`, `text-text-2`, `bg-action text-on-action`,
-`hover:bg-action-hover`, `text-link`, `outline-focus-ring`, `border-line`, `bg-brand` (a Sky
-field), `bg-accent` (the one sun object), `font-display text-h1`, `text-body`, `font-mono`,
-`rounded-lg`, `shadow-md`, `ease-set`, `animate-enter`. Default Tailwind colours, `font-bold`,
-`rounded-3xl`, `shadow-2xl` and `animate-bounce` do not compile. To change a value: edit
-`tokens/tokens.json`, run `python3 tokens/build.py` (fails on a broken brand rule), copy the
-generated files again.
-
-## What to build first
-
-1. **The shell:** layout, fonts, tokens, header (wordmark, nav, one ink CTA with a draft label),
-   footer (wordmark, "Built one day at a time.", the legal line as a placeholder: it needs the
-   registered company name). Metadata files: favicon, apple icon, manifest, OG card.
-2. **Home:** hero (headline placeholder, descriptor as the sub-line, a real photo on its own panel
-   or a wall from `Wall.tsx`; no crew above the fold), an owner section headed "Before anyone
-   asks.", a Klarable Field section (`ProductLockup product="field"` or the name in text, with
-   icons from `Icon.tsx`), and a closing CTA band.
-3. Then, only if Omar asks: a "Meet the crew." page (the one place the full crew may lead on the site).
-
-## What's in the package
+## What's in the kit
 
 | Folder | What | Read |
 | --- | --- | --- |
-| `logo/` | Wordmark (master, small cut), product lockups, Coursed K symbol cuts; ink and cream SVGs; PNGs; `Logo.tsx` (`Wordmark`, `ProductLockup`, `LogoSymbol`); `clear-space.png`, `do-dont.png` | `logo/README.md` |
-| `social/` | OG card template `opengraph-image.tsx` (+ `og-default.png`, `og-wall.svg`, Plex TTFs), LinkedIn/X avatar | `social/README.md` |
-| `app-icons/` | Next.js file set: `favicon.ico` (ICO only), `apple-icon.png`, `manifest.ts`, `icon-192/512.png` | `app-icons/README.md` |
+| `logo/` | Wordmark (master, 24 px and 16 px cuts), product lockups, Coursed K symbol cuts; ink and white SVGs; PNGs; `Logo.tsx` (`Wordmark`, `ProductLockup`, `LogoSymbol`); `clear-space.png`, `do-dont.png` | `logo/README.md` |
+| `app-icons/` | `favicon.ico` (ICO only, white K on ink), `apple-icon.png`, manifest and its icons (ink K on white) | `app-icons/README.md` |
+| `social/` | Social avatar (ink K on a white tile), stock Plex TTFs | `social/README.md` |
 | `tokens/` | `tokens.json` (the only hand-edited values) → `tokens.tailwind.css`, `tokens.css`, `tokens.ts`, `colour.md`, `contrast.json` | `tokens/colour.md` |
-| `type/` | `fonts.ts` (`next/font/google`: Plex Sans, Mono, Serif), `type.css`, `fonts.css` + stock files for static pages | `type/README.md` |
+| `type/` | `fonts.ts` (Next.js), `fonts.css` + stock IBM Plex files, `type.css` | `type/README.md` |
 | `device/` | The wall: spec, `wall.js` engine, `Wall.tsx`, React-free `reference.html`, static SVGs | `device/README.md` |
 | `icons/` | 16 UI icons × 16/20/24 px, `Icon.tsx` | `icons/README.md` |
 | `motion/` | Principles, `motion.css`, `motion-tokens.json`, reference clips | `motion/README.md` |
-| `crew/` | The crew: poses, members, stickers, motion, sheet | `crew/README.md` |
-| `photography/` | 28 graded interim photos (4 crops each), credits, licence rules | `photography/README.md` |
+| `crew/` | The crew: poses, members, stickers, motion, sheet, grounds test, examples | `crew/README.md` |
 | `copy/` | `approved-copy.md`, `voice.md`, `glossary.md`, `data-rules.md` | all four |
-| `build/` | Scripts that made and check this package; `validate.sh` runs every check | only to rebuild |
+| `build/` | Scripts that made and check this kit; `validate.sh` runs every check | only to rebuild |
 
-## Checklist for the website agent
-
-Before building:
-
-- [ ] Read the files in the reading order above.
-- [ ] Copy files to the paths in `manifest.json`; nothing renamed or re-exported.
-- [ ] `globals.css` imports `tokens.tailwind.css`. No raw hex in components
-      (`grep -rE '#[0-9a-fA-F]{6}' src` finds only the brand token files).
-- [ ] Fonts only via `src/app/fonts.ts` (`next/font/google`); weights 400/500/600.
-
-While building:
-
-- [ ] Header and footer: `Wordmark` inside a link to `/` with `aria-label="Klarable home"`.
-      Never the symbol beside it or in its place; never "Klarable" typed as a logo.
-- [ ] Clear space around the wordmark ≥ its x-height (0.7 × ascender); header ascender 24-32 px.
-- [ ] Product names exactly as in `copy/glossary.md`; only Klarable Field is named.
-- [ ] Light only: no `dark:`, no `prefers-color-scheme`, no theme toggle.
-- [ ] Cream `ground` behind every page; `surface` for cards. No white, no black.
-- [ ] Sky, sun and coral never as text colours; text on Sky is ink.
-- [ ] Buttons `bg-action text-on-action`; deep blue only for underlined links and the focus ring.
-- [ ] One Sky field and one sun object per view. Every wall from `Wall.tsx`, with one Sky unit (today) at most.
-- [ ] Icons only from `Icon.tsx`, at 16/20/24 px.
-- [ ] Crew only where `crew/README.md` and `brand/system/mascot-role.md` allow; never above the
-      fold on home, on pricing or on any owner-dashboard view.
-- [ ] Photos only from `photography/interim/`, with alt text and the credit line.
-- [ ] Copy verbatim from `copy/approved-copy.md`; drafts marked and listed. No invented customers,
-      logos, numbers, quotes or prices.
-- [ ] Sample data uses each site's country work week (`copy/data-rules.md`).
-- [ ] Motion from the tokens; reduced motion shows the end state at once; the logo, prices and data never move.
-- [ ] Lighthouse accessibility ≥ 95; every text pair passes WCAG AA (`tokens/colour.md`).
-
-Before the PR:
-
-- [ ] `src/app/favicon.ico`, `src/app/apple-icon.png`, `src/app/manifest.ts`,
-      `public/icon-192.png`, `public/icon-512.png` in place, and no `icon.svg`/`icon.png` in `app/`.
-- [ ] `src/app/opengraph-image.tsx` renders (`/opengraph-image` returns a PNG); `metadataBase` set.
-- [ ] `pnpm lint && pnpm check-types && pnpm build` pass.
-- [ ] Before/after screenshots in the PR, citing brand package v1.2; drafts listed for Omar.
+Reusable components (`logo/Logo.tsx`, `icons/Icon.tsx`, `device/Wall.tsx` with `wall.js`) are brand
+assets: use them as they are, colours from the tokens, never redrawn. `build/components-check.mjs`
+type-checks them (TypeScript strict, React 19).
 
 ## Where each rule lives
 
 | Rule | Source |
 | --- | --- |
-| Colour roles, Sky (one unit = today), proportions, coral, contrast | `tokens/colour.md` (generated from `tokens.json`) |
-| Logo use, colourways, clear space, minimum sizes | `logo/README.md` |
-| OG card and avatar | `social/README.md` |
+| Colour roles, white ground, Sky (one unit = today), proportions, coral, contrast | `tokens/colour.md` (generated from `tokens.json`) |
+| Logo use, colourways, clear space, minimum sizes, cuts | `logo/README.md` |
 | Favicon and app icons | `app-icons/README.md` |
+| Social avatar | `social/README.md` |
 | Type families, weights, scale | `type/README.md` (values in `tokens.json`) |
 | The wall's geometry | `device/README.md` (enforced in `device/wall.js`) |
 | Motion | `motion/README.md` |
 | Icons | `icons/README.md` |
 | Crew: where it may appear | `crew/README.md`, from `brand/system/mascot-role.md` |
-| Photos, licences, credits | `photography/README.md`, `photography/CREDITS.md` |
 | Words, names, sample data, work weeks | `copy/` |
 
 ## Known gaps
 
-- **Hero headline, CTA label, meta title, footer legal line:** not approved (`copy/approved-copy.md`).
-- **Photography** is an interim licensed set; Klarable's own shoot replaces it. Print sizes need originals.
+- **Tagline, call-to-action labels, legal line:** not approved (`copy/approved-copy.md`).
+- **Photography:** none in the brand for now; Omar decides if and when it comes back.
 - **Print minimums** for the logo are not set: ask.
 
 ## Who to ask
 
 Omar Sadek (product and engineering) owns the brand. Anything not covered here, or a rule that
-blocks a layout: ask him, with a mockup, before building.
+blocks a design: ask him, with a mockup, before going further.

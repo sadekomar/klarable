@@ -2,11 +2,11 @@
 // Everything here comes from the shipped package, nothing from concepts/ or reviews/:
 //   type      stock IBM Plex Sans + Plex Mono (type/fonts), checked per render: any other font fails
 //   colour    token hex only (tokens/tokens.css), checked at load
-//   wordmark  logo/klarable-wordmark{,-small}.svg (R15 Section), lockups logo/product/*.svg
+//   wordmark  logo/klarable-wordmark{,-24,-16}.svg (Section, R17 bold), lockups logo/product/*.svg
 //   symbol    logo/klarable-symbol*.svg (Coursed K): only as favicon, app icon, avatar
 //   crew      crew/svg/*.svg (see-through eyes), untouched
 //   wall      device/wall.js (R14: running bond, mortar beds, one Sky unit = today)
-//   icons     icons/svg, photos photography/interim with credits.csv
+//   icons     icons/svg (no photography: it is not part of the brand, v1.3)
 // Used by: node crew/moments.mjs, node ../system/mascot-role/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,14 +28,17 @@ export const fontsCss = `@font-face{font-family:'IBM Plex Sans';font-weight:100 
 @font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(file://${FD}/ibm-plex-mono-500.woff2) format('woff2')}`;
 export const FONTS_ALLOWED = ['IBM Plex Sans', 'IBM Plex Mono'];
 
-// ---------- colour: every value must be in tokens.css ----------
+// ---------- colour: read from tokens/tokens.json (v1.3: white ground, neutral concrete greys) ----------
+const TJ = JSON.parse(read('tokens/tokens.json'));
+const tk = (p) => { let n = TJ; for (const k of p.split('.')) n = n[k]; const v = n.$value; return v.startsWith('{') ? tk(v.slice(1, -1)) : v.toUpperCase(); };
 export const C = {
-  ground: '#F8F2E8', ground2: '#F1E8DA', stone50: '#FCF9F3', surface: '#FFFDF9',
-  stone3: '#E4DACB', stone4: '#CDC2B3', stone5: '#AEA394', stone6: '#8E8478',
-  ink: '#1D2B45', ink8: '#2F3D57', ink2: '#556176', ink5: '#7C8799', ink4: '#A0A8B7', ink3: '#C1C8D3',
-  sky: '#7AB3E0', sky2: '#C4E3FA', sky1: '#E0F0FD', deep: '#2D6AA3',
-  sun: '#F3B23E', sun1: '#F8EDD5', sun8: '#724100', coral: '#E6775A', coral6: '#C45439',
+  ground: tk('role.ground'), white: tk('color.white'), ground2: tk('role.ground-2'), stone50: tk('color.stone.50'), surface: tk('role.surface'),
+  stone3: tk('color.stone.300'), stone4: tk('color.stone.400'), stone5: tk('color.stone.500'), stone6: tk('color.stone.600'),
+  ink: tk('color.ink.900'), ink8: tk('color.ink.800'), ink2: tk('color.ink.600'), ink5: tk('color.ink.500'), ink4: tk('color.ink.400'), ink3: tk('color.ink.300'),
+  sky: tk('color.sky.400'), sky2: tk('color.sky.200'), sky1: tk('color.sky.100'), deep: tk('color.sky.700'),
+  sun: tk('color.sun.300'), sun1: tk('color.sun.100'), sun8: tk('color.sun.800'), coral: tk('color.coral.500'), coral6: tk('color.coral.600'),
 };
+if (C.ground !== '#FFFFFF') throw new Error('ground must be white (v1.3)');
 export const TOKENS = [...new Set(read('tokens/tokens.css').match(/#[0-9A-Fa-f]{6}/g).map((s) => s.toUpperCase()))];
 for (const [k, v] of Object.entries(C)) if (!TOKENS.includes(v.toUpperCase())) throw new Error(`off-token colour ${k} ${v}`);
 const HEX = { 'stone-300': C.stone3, 'stone-400': C.stone4, 'stone-500': C.stone5, 'stone-600': C.stone6, 'sky-400': C.sky, 'coral-500': C.coral };
@@ -44,14 +47,14 @@ const HEX = { 'stone-300': C.stone3, 'stone-400': C.stone4, 'stone-500': C.stone
 const inner = (s) => s.slice(s.indexOf('>', s.indexOf('<svg')) + 1, s.lastIndexOf('</svg>')).replace(/<title>.*?<\/title>/s, '').replace(/<!--.*?-->/gs, '');
 const vbOf = (s) => s.match(/viewBox="([^"]+)"/)[1].split(/[\s,]+/).map(Number);
 const art = (f) => { const s = read(f); return { vb: vbOf(s), inner: inner(s) }; };
-const WM = { big: art('logo/klarable-wordmark.svg'), small: art('logo/klarable-wordmark-small.svg') };
+const WM = { big: art('logo/klarable-wordmark.svg'), p24: art('logo/klarable-wordmark-24.svg'), p16: art('logo/klarable-wordmark-16.svg') };
 const LK = Object.fromEntries(['field', 'crm', 'office'].map((n) => [n, art(`logo/product/klarable-${n}.svg`)]));
 const SYM = { master: art('logo/klarable-symbol.svg'), small: art('logo/klarable-symbol-small.svg'), p16: art('logo/klarable-symbol-16.svg'), p24: art('logo/klarable-symbol-24.svg'), p32: art('logo/klarable-symbol-32.svg') };
 const svgArt = (a, w, h, color, style, label) => `<svg style="display:block;flex:none;width:${w.toFixed(2)}px;height:${h.toFixed(2)}px;overflow:visible;color:${color};${style}" viewBox="${a.vb.join(' ')}" fill="currentColor" role="img" aria-label="${label}">${a.inner}</svg>`;
-/** The wordmark, cap = ascender (the l) in px. Master from 25 px, small cut below. Ink or cream only. */
+/** The wordmark, cap = ascender (the l) in px. Master from 25 px, the 24 px cut at 20-24, the 16 px cut below. Ink or white only. */
 export function wm(cap, color = C.ink, style = '') {
-  if (![C.ink, C.ground].includes(color)) throw new Error('wordmark colour must be ink or cream');
-  const m = cap >= 25 ? WM.big : WM.small, s = cap / (cap >= 25 ? 730 : m.vb[3]);
+  if (![C.ink, C.white].includes(color)) throw new Error('wordmark colour must be ink or white');
+  const m = cap >= 25 ? WM.big : cap >= 20 ? WM.p24 : WM.p16, s = cap / 730;
   return svgArt(m, m.vb[2] * s, m.vb[3] * s, color, style, 'Klarable');
 }
 /** A pre-made product lockup ("Klarable Field"), cap = ascender in px. */
@@ -64,9 +67,9 @@ export function sym(box, color = C.ink, style = '') {
   const c = SYM[box <= 16 ? 'p16' : box <= 24 ? 'p24' : box <= 32 ? 'p32' : box < 64 ? 'small' : 'master'];
   return svgArt(c, box, box, color, style, 'Klarable');
 }
-/** The shipped favicon (ICO source PNG, cream K on an ink tile). */
+/** The shipped favicon (ICO source PNG, white K on an ink tile). */
 export const favicon = () => `<img src="file://${P('app-icons/source/favicon-32.png')}" width=16 height=16 style="display:block;width:16px;height:16px;flex:none" alt="">`;
-/** The social avatar / app icon: cream tile, ink K at cap 0.62. */
+/** The social avatar / app icon: white tile, ink K at cap 0.62. */
 export const avatar = (s, r = 4) => `<div style="position:relative;width:${s}px;height:${s}px;border-radius:${r}px;background:${C.ground};box-shadow:inset 0 0 0 1px ${C.stone3};flex:none;display:flex;align-items:center;justify-content:center">${sym(Math.round(s * 0.86))}</div>`;
 
 // ---------- crew (shipped svg) and icons ----------
@@ -88,20 +91,6 @@ export const icon = (name, size = 24, color = C.ink) => {
   return s.replace(/<title>.*?<\/title>/, '').replace(/(<svg\b[^>]*?)\s+width="\d+"\s+height="\d+"/, '$1')
     .replace(/<svg\b/, `<svg width="${size}" height="${size}" style="display:block;flex:none;color:${color}"`);
 };
-
-// ---------- photos: the licensed interim set ----------
-const parseCsv = (t) => { const rows = []; let row = [], f = '', q = false;
-  for (let i = 0; i < t.length; i++) { const ch = t[i];
-    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
-    else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (ch !== '\r') f += ch; }
-  if (f || row.length) { row.push(f); rows.push(row); } return rows; };
-const csv = parseCsv(read('photography/credits.csv')); const hd = csv[0];
-export const CREDITS = Object.fromEntries(csv.slice(1).filter((r) => r.length > 3).map((r) => { const o = Object.fromEntries(hd.map((k, i) => [k, r[i]])); return [o.file.slice(0, 6), o]; }));
-const GR = P('photography/interim');
-export const photoUrl = (id, crop = '') => { const f = fs.readdirSync(GR).find((n) => n.startsWith(id + '-') && (crop ? n.endsWith(`-${crop}.jpg`) : !/-\dx\d\.jpg$/.test(n))); if (!f) throw new Error('no photo ' + id + ' ' + crop); return 'file://' + path.join(GR, f); };
-export const creditText = (id) => { const c = CREDITS[id]; return `${c.author.replace(/ from .*$/, '').replace(/ @ Flickr$/, '')}, ${c.licence}`; };
-export const photo = (id, w, h, { crop = '', pos = '50% 50%', r = '0', st = '' } = {}) =>
-  `<div data-photo style="width:${w}px;height:${h}px;border-radius:${r};background:url(${photoUrl(id, crop)}) ${pos} / cover no-repeat;flex:none;${st}"></div>`;
 
 // ---------- the course: device/wall.js (R14) ----------
 export const { cornersFor, jointFor, unitPath } = W;
@@ -165,7 +154,7 @@ body{background:${C.ground}}
 .lbl{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
 p,.p{text-wrap:pretty}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:${courseR(48)};font-weight:500;font-size:16px;flex:none;white-space:nowrap}
-.btn.p{background:${C.ink};color:${C.ground}}.btn.s{background:${C.surface};color:${C.ink};box-shadow:inset 0 0 0 1px ${C.ink5}}
+.btn.p{background:${C.ink};color:${C.white}}.btn.s{background:${C.surface};color:${C.ink};box-shadow:inset 0 0 0 1px ${C.ink5}}
 .link{color:${C.deep};font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .card{background:${C.surface};border-radius:${courseR(40)};box-shadow:inset 0 0 0 1px ${C.stone3}}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;height:22px;padding:0 8px;border-radius:3px 3px 1.5px 1.5px}
@@ -175,7 +164,7 @@ p,.p{text-wrap:pretty}
 
 /** The band under each reference image: level, what the image shows, the crew rule. */
 export const band = (lvl, title, note, w, h) => `<div class="abs row" style="left:0;width:${w}px;top:${h - 64}px;height:64px;padding:0 40px;gap:18px;background:${C.ground2};border-top:1px solid ${C.stone3}">
-  <span class=lbl style="background:${C.ink};color:${C.ground};height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:${courseR(28)}">${lvl}</span>
+  <span class=lbl style="background:${C.ink};color:${C.white};height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:${courseR(28)}">${lvl}</span>
   <span class=h style="font-size:19px">${title}</span><span style="margin-left:auto;font-size:14px;color:${C.ink2}">${note}</span></div>`;
 
 let chrome;

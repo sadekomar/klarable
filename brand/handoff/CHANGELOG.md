@@ -1,4 +1,62 @@
-# Handoff changelog
+# Brand kit changelog
+
+## 1.3: bolder logo, white not cream, no photos, no site guidance (2 Dec 2026)
+
+Omar's calls of 2 Dec (`brand/taste.md`, "2 Dec, later"). `manifest.json` is 1.3.0.
+
+### Logo
+
+- **The wordmark is bold.** Same Section drawing (the R15 generator, run heavier; no redraw): stems
+  130 (were 100), bars 108 (were 84), bowls and spacing opened to match; x-height, ascender, the
+  squared a, the flat-to-stem bowls and the K's angles unchanged. Three weights were tried
+  (semibold+, bold, extra-bold) at 200 / 48 / 24 / 16 px in `concepts/R17-bold/`; bold won.
+- **New pixel cuts:** `klarable-wordmark-24.svg` (24 px grid, stems 4 px) and
+  `klarable-wordmark-16.svg` (16 px grid, stems 3 px) replace the one small cut
+  (`klarable-wordmark-small.svg`, removed). `Logo.tsx` picks 16-19 / 20-24 / 25 and up.
+- **Lockups:** descriptors in Plex Sans SemiBold (were Medium, which looked thin beside the bold
+  wordmark), tracking −6, gaps 300 / 265.
+- **Symbol unchanged:** its stem is now the wordmark's weight (0.190 vs 0.186 of the cap).
+- **Colourways:** ink, and white on ink. The `-cream` files are now `-white` files.
+- `clear-space.png`, `do-dont.png` redrawn (the photo panel is now "on sun, coral or a busy ground").
+
+### White, not cream
+
+- **Tokens:** `color.white` added; `ground`, `surface`, `on-action` and `cta-text` are white;
+  `ground-2` light grey. The `stone` ramp is neutral concrete grey (was warm cream and plaster):
+  50 #F8F8F8 … 400 #C6C6C6 (wall face, crew) · 500 #A6A6A6 (mortar) … 950 #262626. `sun-50` and
+  `warning-50` moved off cream. The diverging chart midpoint is grey.
+- **Token guard:** `build.py` now fails on cream (#F8F2E8, the old cream family and any light,
+  warm, low-chroma off-white) and on a ground, surface or button label that isn't white (it used
+  to fail on white).
+- **Every asset re-rendered:** favicon (white K on ink), apple icon, manifest icons and app-icon
+  master (white tiles), avatar, crew poses, members, stickers (white backing), crew sheet, grounds
+  test (white plate), crew motion, motion reference clips, device SVGs and reference, icon sheet,
+  guidelines, mascot-role examples.
+- **Crew plate rule:** a white plate on deep, ink or a wall (was cream).
+- `build/no-cream.py` scans every render (PNG, GIF frames, MP4 frames) for cream-family areas.
+
+### Photography removed
+
+- `photography/` deleted (28 interim photos × 4 crops, credits, grade script, shoot brief, contact
+  sheet) and `build/photography.py`. No photo, credit or photo rule is left in the tokens,
+  BRAND.md, manifest, guidelines, device, crew or examples.
+
+### Website guidance removed
+
+- `BRAND.md` is a brand guide now: no app set-up, page layout, "what to build first" or website
+  checklist. `manifest.json` describes each file by kind and purpose (no `apps/website` paths).
+- The OG card template (`social/opengraph-image.tsx`, `og-default.png`, `og-wall.svg`) and
+  `build/next-check.mjs` (a throwaway website build) are removed; `build/components-check.mjs`
+  type-checks `Logo.tsx`, `Icon.tsx`, `Wall.tsx` and `tokens.ts` on their own. The plain social
+  avatar stays.
+- Mascot-role example 01 (website hero) removed; 02 (deck cover) keeps its layout with a wall in
+  place of the photo. `crew/README.md`, `logo/README.md`, `copy/` and the other READMEs talk about
+  the brand, not the site. `device/svg/wall-hero-band.svg` is `wall-band.svg`.
+
+### Checks
+
+`build/validate.sh` adds: the cream guard, components type-check, see-through eyes
+(`build/eyes-check.py`), no cream pixels, no photography, no website or landing-page guidance.
 
 ## 1.2: every file matches the final state (2 Dec 2026)
 

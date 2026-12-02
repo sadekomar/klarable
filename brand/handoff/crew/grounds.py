@@ -4,9 +4,9 @@ crew/grounds-test.png.
 
     python3 brand/handoff/crew/grounds.py      (after build.py)
 
-Grounds: cream (stone-100), Sky (sky-400), deep (sky-700), ink (ink-900), a busy real photo
-(photography/interim), the R14 wall (device/wall.js). Each column shows the crew as drawn at
-120, 48 and 28 px, then the crew under the rule (on the cream plate where the ground needs it).
+Grounds: white, the grey band (ground-2, stone-100), Sky (sky-400), deep (sky-700), ink (ink-900),
+the R14 wall (device/wall.js). Each column shows the crew as drawn at 64, 32, 28 and 18 px, then
+the crew under the rule (on the white plate where the ground needs it). No photography (v1.3).
 The last band is the sticker test: holes cut through the sticker (A) against holes that show
 the sticker's own backing (B, shipped).
 """
@@ -22,8 +22,6 @@ import build as B  # noqa: E402
 import sheet as S  # noqa: E402
 
 BRAND = S.BRAND
-PHOTO = os.path.join(BRAND, 'handoff', 'photography', 'interim', 'r13-02-cairo-red-brick-blocks.jpg')
-PHOTO2 = os.path.join(BRAND, 'handoff', 'photography', 'interim', 'r13-13-rebar-tying-iraq.jpg')
 fm = C.fm
 CW, CH = 222, 168     # one cell
 
@@ -47,31 +45,28 @@ def wall_bg(w, h, uh=36, seed=0):
 
 
 GROUNDS = [   # key, label, css background, needs the plate
-    ('cream', 'Cream · stone-100', C.CREAM, False),
+    ('white', 'White · ground', C.WHITE, False),
+    ('band', 'Grey band · ground-2', C.tok('role.ground-2'), False),
     ('sky', 'Sky · sky-400', C.SKY, False),
     ('deep', 'Deep · sky-700', C.DEEP, True),
     ('ink', 'Ink · ink-900', C.INK, True),
-    ('photo', 'Busy photo', None, True),
     ('wall', 'R14 wall', None, True),
 ]
 VERDICT = {
-    'cream': ('Reads', 'Holes show cream; ink pupils on cream. The home ground.'),
+    'white': ('Reads', 'Holes show white; ink pupils on white. The home ground.'),
+    'band': ('Reads', 'Holes show light grey; the grey block still stands off the band.'),
     'sky': ('Reads', 'Holes show Sky; ink on Sky is strong. Fine for Sky fields.'),
     'deep': ('Pupils lost', 'Ink pupils in deep holes go dark on dark. Use the plate.'),
     'ink': ('Pupils lost', 'Ink pupils vanish into ink holes. Use the plate.'),
-    'photo': ('Pupils lost', 'The photo breaks the hole; the face turns to noise. Use the plate.'),
     'wall': ('Unclear', 'Stone on stone: the body melts into the wall. Use the plate.'),
 }
 
 
 def ground_style(key, pos='50% 50%'):
     g = dict((k, c) for k, _, c, _ in GROUNDS)[key]
-    if key == 'photo':
-        src = PHOTO if pos != 'alt' else PHOTO2
-        return f"background:url('{PHOTOS[src]}') center/cover"
     if key == 'wall':
-        return f'background:{C.CREAM};box-shadow:inset 0 0 0 1px {S.STONE3}'
-    if key == 'cream':
+        return f'background:{C.WHITE};box-shadow:inset 0 0 0 1px {S.STONE3}'
+    if key == 'white':
         return f'background:{g};box-shadow:inset 0 0 0 1px {S.STONE3}'
     return f'background:{g}'
 
@@ -138,11 +133,7 @@ def sticker_variants():
     return out
 
 
-PHOTOS = {}
-
-
 def html():
-    PHOTOS[PHOTO] = b64(PHOTO); PHOTOS[PHOTO2] = b64(PHOTO2)
     C.reset_ids('kl-grounds-')
     cols = []
     for key, label, _, need in GROUNDS:
@@ -151,16 +142,16 @@ def html():
         cs = rows_for(key, need)
         cols.append(f'<div class="col"><h3>{label}</h3>{"".join(cs[:3])}'
                     f'<div class="v {cls}"><b>{v}</b>{why}</div>'
-                    f'<div class="rule">{"Rule: cream plate" if need else "Rule: as is"}</div>{cs[3]}</div>')
+                    f'<div class="rule">{"Rule: white plate" if need else "Rule: as is"}</div>{cs[3]}</div>')
     st = sticker_variants()
     chat = f'background:{S.STONE2}'
-    ph = f"background:url('{PHOTOS[PHOTO]}') center 70%/cover"
+    ph = f'background:{C.DEEP}'
     def strip(i, bg):
         return ''.join(f'<img src="{st[k][i]}" width="150" height="150" alt="">' for k in st)
     stick = (f'<div class="sab"><div><h3>A · holes cut through the sticker</h3>'
              f'<div class="sg" style="{chat}">{strip(0, chat)}</div><div class="sg" style="{ph}">{strip(0, ph)}</div>'
              f'<p class="cap">The pupil has nothing to sit on: it floats in a void. On the chat ground the eyes '
-             f'turn the same beige as the chat and go flat; on a photo they fill with noise and lose their shape.</p></div>'
+             f'turn the same grey as the chat and go flat; on deep the ink pupils sink into the hole.</p></div>'
              f'<div><h3>B · holes show the sticker’s own backing (shipped)</h3>'
              f'<div class="sg" style="{chat}">{strip(1, chat)}</div><div class="sg" style="{ph}">{strip(1, ph)}</div>'
              f'<p class="cap">The holes go through the block, not the sticker: the white vinyl is what sits '
@@ -169,9 +160,10 @@ def html():
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 {S.fonts()}
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; background: {C.CREAM}; color: {C.INK}; font-family: 'IBM Plex Sans'; width: 1600px;
+body {{ margin: 0; background: {C.WHITE}; color: {C.INK}; font-family: 'IBM Plex Sans'; width: 1600px;
   -webkit-font-smoothing: antialiased; }}
 .wrap {{ padding: 56px 64px 56px; }}
+code {{ font-family: 'IBM Plex Mono'; font-size: .9em; }}
 .eyebrow {{ font-family: 'IBM Plex Mono'; font-size: 12px; color: {S.TEXT2}; letter-spacing: .04em; margin-bottom: 16px; }}
 h1 {{ font-family: 'IBM Plex Sans'; font-size: 56px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.02; margin: 0 0 14px; }}
 p.lead {{ font-size: 19px; color: {S.TEXT2}; margin: 0 0 32px; max-width: 1180px; line-height: 1.45; }}
@@ -196,17 +188,17 @@ h3 {{ font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: 
 .sg {{ display: flex; justify-content: space-around; padding: 10px; border-radius: 10px; margin-bottom: 8px; }}
 .cap {{ font-size: 14px; color: {S.TEXT2}; line-height: 1.5; margin: 6px 0 0; }}
 </style></head><body><div class="wrap">
-<div class="eyebrow">KLARABLE · CREW · THE EYES ARE HOLES · GROUNDS TEST · HANDOFF V1.2 · 2 DEC 2026</div>
+<div class="eyebrow">KLARABLE · CREW · THE EYES ARE HOLES · GROUNDS TEST · BRAND KIT V1.3 · 2 DEC 2026</div>
 <h1>The eyes are holes</h1>
 <p class="lead">The option-14 eye shapes are cut out of the block, like a concrete block’s cores. Nothing is drawn in them:
 whatever is behind the block shows through, and the plain ink pupil sits in the hole. Rows: 64 px, 32 px
-(pleased, focused, asleep), 28 and 18 px. <b>Rule: on cream and Sky the crew stands as it is. On deep, ink, photos and
-walls it sits on a cream plate</b> (crew.py <code>plate()</code>), so the holes show cream and the pupils always read.</p>
+(pleased, focused, asleep), 28 and 18 px. <b>Rule: on white, the grey band and Sky the crew stands as it is. On deep,
+ink and walls it sits on a white plate</b> (crew.py <code>plate()</code>), so the holes show white and the pupils always read.</p>
 <div class="grid">{''.join(cols)}</div>
 <div class="box"><h2>The rule</h2><ul>
 <li>The eyes are holes. Never fill them with a colour, in any file, at any size.</li>
-<li>Cream (stone-100) and Sky are the crew’s grounds. Stone-200 and white surfaces work the same as cream.</li>
-<li>On deep, ink, any photo or a drawn wall behind it, put the crew on the cream plate: a course-cornered cream tile, 0.42 H of cream round the block and its bed.</li>
+<li>White, the light grey band (ground-2) and Sky are the crew’s grounds.</li>
+<li>On deep, ink or a drawn wall behind it, put the crew on the white plate: a course-cornered white tile, 0.42 H of white round the block and its bed.</li>
 <li>On a wall, lay the crew on the top course (behind it is the page), never in front of the wall face.</li>
 <li>Stickers keep their white backing behind the holes (B below). The holes are cut through the block, not the sticker.</li>
 </ul></div>

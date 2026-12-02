@@ -1,7 +1,7 @@
 # Sample data rules
 
 Every screen, mockup, chart, PDF, sticker scene and seed file shows sample data.
-These rules hold for all of it: the website, decks, product mockups, `packages/database-*`
+These rules hold for all of it: marketing, decks, product mockups, `packages/database-*`
 seed data and test fixtures. They come from the R11 and R12 Egypt judges (30 Nov 2026).
 
 ## 1. The work week follows the site's country

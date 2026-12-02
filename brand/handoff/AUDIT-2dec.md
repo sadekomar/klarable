@@ -1,10 +1,37 @@
-# Audit, 2 Dec 2026: every brand file against FINAL.md
+# Audits, 2 Dec 2026: every brand file against FINAL.md
+
+## Second pass (v1.3): Omar's later calls
+
+Omar, 2 Dec, later: "make the logo more bold", "no more cream background, only white background",
+"the image choices are wrong, remove them from the branding", "no landing page guidance, another
+agent will build it from scratch". Scope as before: `brand/` except `concepts/` and `reviews/`
+(history), plus a new `concepts/R17-bold/` for the weight studies.
+
+| Area | Was | Now |
+| --- | --- | --- |
+| Wordmark | R15 Section at stem 100 | Same drawing at stem 130 (bold), new 24 and 16 px cuts; lockup descriptors SemiBold |
+| Ground and labels | Cream #F8F2E8, surface #FFFDF9, cream button labels | White #FFFFFF; light grey bands |
+| Stone | Warm cream-to-plaster ramp | Neutral concrete greys (wall, lines, bands, crew) |
+| Token guard | Failed on a white ground | Fails on cream and its relatives, and on a non-white ground |
+| Favicon, app icons, avatar | Cream K on ink; cream tiles | White K on ink; white tiles (recoloured pixel for pixel) |
+| Crew plate, stickers | Cream plate; white backing | White plate; white backing |
+| Photography | 28 interim photos, credits, grade, rules | Removed everywhere |
+| Website guidance | BRAND.md as a website build brief, `apps/website` paths, OG card template, Next.js site check, website hero example | Removed; BRAND.md is a brand guide, manifest by purpose, components checked on their own |
+
+Every regenerated image was opened at full size. Checks: `build/validate.sh` (all pass), with the
+new `no-cream.py` (94 renders, no cream-family area), `eyes-check.py` (11 crew PNGs with their
+see-through holes, 6 stickers with white backing in them) and the components type-check.
+
+Left alone (logs and history): `brand/decisions.md`, `brand/taste.md`, `brand/index.md`,
+`brand/platform.md` and the other round notes still mention cream and photos as they were then.
+
+## First pass (v1.2)
 
 Scope: `brand/` except `concepts/` and `reviews/` (history). `decisions.md` and `taste.md` are logs and
 were left alone. Every image in scope was opened; every text file was searched. Result: handoff v1.2
 (`CHANGELOG.md`).
 
-## Images
+### Images
 
 | File | Problem | Fix |
 | --- | --- | --- |
@@ -26,7 +53,7 @@ were left alone. Every image in scope was opened; every text file was searched. 
 | `guidelines.png` | Embedded the old crew sheet; v1.1 | Re-shot (`build/shoot.mjs`); `device.png`, `do-dont.png`, `clear-space.png` re-shot, unchanged |
 | `eye-choice/img/*`, `review/img/*`, `runthrough*/img/*` | Sky-filled eyes, Humanist wordmark, old crew, killed palettes | History, not regenerated: a "superseded" banner on each page |
 
-## Build scripts
+### Build scripts
 
 | File | Problem | Fix |
 | --- | --- | --- |
@@ -39,7 +66,7 @@ were left alone. Every image in scope was opened; every text file was searched. 
 | `build/icons.py` | Copied the Klarable Sans sheet | Stops copying it |
 | `build/photography.py` | Would overwrite the fixed `grade.py` and `shoot-brief.md` from concepts | Stops copying them |
 
-## Tokens and type
+### Tokens and type
 
 | File | Problem | Fix |
 | --- | --- | --- |
@@ -47,7 +74,7 @@ were left alone. Every image in scope was opened; every text file was searched. 
 | `tokens/colour.md` (generated) | "Eye cores sky (sky-200 on the Planner)" | "The eyes are see-through holes with no colour" |
 | `type/fonts.ts`, `fonts.css`, `type.css`, `README.md`, `tokens.json`, 3 woff2 | IBM Plex Serif shipped, against "Plex Sans + Plex Mono only" (FINAL, BRAND rule 7) | Removed |
 
-## Docs
+### Docs
 
 | File | Problem | Fix |
 | --- | --- | --- |
@@ -61,12 +88,12 @@ were left alone. Every image in scope was opened; every text file was searched. 
 | `platform.md`, `verbal.md`, `brief.md`, `PROCESS.md`, `R9-brief.md`, `discovery/insights.md` | "Close the day" as master line, Arabic work, Humanist default, character-led brief | Superseded banners, inline marks on the banned line |
 | `eye-choice/`, `review/`, `runthrough/`, `runthrough-2/` `index.html` | Present old eyes, wordmarks and palettes | Superseded banners |
 
-## Open, for Omar
+### Open, for Omar
 
 - `research/` and `tools/wm-compare.mjs` mention the Humanist wordmark and old rounds: research and a
   comparison tool, left as history.
 
-## Checks run
+### Checks run
 
 `build/validate.sh` (tokens, Tailwind, manifest, logo SVGs, fonts and images in Chromium, Next.js 16
 build, wording), the colour check in `crew/build.py`, a font audit on every render (only IBM Plex Sans

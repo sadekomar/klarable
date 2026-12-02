@@ -11,26 +11,23 @@ tables. The wordmark is drawn artwork, not a font, so the type doesn't need to e
 
 | File | What |
 | --- | --- |
-| `fonts.ts` | Next.js 16 `next/font/google` setup: `plexSans` (`--font-sans`), `plexMono` (`--font-mono`), `fontVariables`. **The website uses only this** |
+| `fonts.ts` | Next.js 16 `next/font/google` setup: `plexSans` (`--font-sans`), `plexMono` (`--font-mono`), `fontVariables`, for Next.js apps |
 | `type.css` | Optional element defaults (h1-h4, lead, body, ui, caption, label, KPI, time) on the token variables |
-| `fonts.css` | The same fonts as plain `@font-face`, for pages without Next.js (guidelines, reference pages, emails) |
+| `fonts.css` | The same fonts as plain `@font-face`, for anything without Next.js (guidelines, reference pages, documents) |
 | `fonts/ibm-plex-sans-var-latin.woff2` | Plex Sans, variable, Latin (Google Fonts file). Used by `fonts.css` only |
 | `fonts/ibm-plex-mono-{400,500}.woff2` | Plex Mono, unmodified. Used by `fonts.css` only |
 | `fonts/OFL-IBM-Plex.txt` | The licence |
 
-Static TTFs for the OG card and design tools are in `../social/fonts/` (`next/og` can't read woff2).
+Static TTFs for design tools and image generators are in `../social/fonts/`.
 
-## Setup in the website
+## Use
 
-1. Copy `fonts.ts` to `apps/website/src/app/fonts.ts`. No font files to copy: `next/font/google`
-   downloads them at build time and serves them from the site (no request to Google from visitors).
-2. In `src/app/layout.tsx`: `<html lang="en" className={fontVariables}>` (snippet in `fonts.ts`).
-3. `globals.css`: `@import "tailwindcss";` then `@import "./brand/tokens.tailwind.css";`, then
-   optionally `type.css`.
-4. Headlines: `font-display text-h1` (or `<h1>` with `type.css`). `font-display` is the same
-   family as `font-sans` (the token points `--font-display` at `--font-sans`); it marks headings
-   so the scale and weight are applied together. Body and UI: `font-sans`, the default.
-   Times and IDs: `font-mono`.
+- Next.js: `fonts.ts` (`next/font/google` downloads the files at build time and serves them itself).
+  Anything else: `fonts.css` with the files in `fonts/`, or IBM Plex from Google Fonts.
+- Headlines: `font-display text-h1` (or `<h1>` with `type.css`). `font-display` is the same
+  family as `font-sans` (the token points `--font-display` at `--font-sans`); it marks headings
+  so the scale and weight are applied together. Body and UI: `font-sans`, the default.
+  Times and IDs: `font-mono`.
 
 ## Rules
 
@@ -54,7 +51,7 @@ line height, tracking and weight; add `font-display` for display, h1, h2 and h3.
 
 | Token | Size (360 → 1440) | Line height | Tracking | Weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `display` | 44 → 88 px | 1.02 | −0.025em | 600 | Hero headline, one per page |
+| `display` | 44 → 88 px | 1.02 | −0.025em | 600 | The largest headline, one per view |
 | `h1` | 36 → 56 | 1.06 | −0.02em | 600 | Page title |
 | `h2` | 28 → 40 | 1.10 | −0.015em | 600 | Section headline |
 | `h3` | 22 → 28 | 1.20 | −0.01em | 600 | Sub-section |

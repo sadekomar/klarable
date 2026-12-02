@@ -3,10 +3,10 @@
 
     python3 build/type.py
 
-The website loads Plex through next/font/google (type/fonts.ts) and needs none of these files.
+A Next.js app loads Plex through next/font/google (type/fonts.ts) and needs none of these files.
 They are for pages without Next.js and for tools that need a font file:
   type/fonts/ibm-plex-sans-var-latin.woff2   variable, Latin, for type/fonts.css (guidelines, reference pages)
-  social/fonts/IBMPlexSans-{Regular,Medium,SemiBold}.ttf   static, for the OG card (next/og needs TTF)
+  social/fonts/IBMPlexSans-{Regular,Medium,SemiBold}.ttf   static, for tools that need TTF (lockup outlines)
                                                           and for outlining the product-lockup descriptors
 Plex Mono woff2 in type/fonts/ are unmodified IBM files kept from earlier versions. No Plex Serif (v1.2).
 """

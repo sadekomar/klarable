@@ -12,7 +12,7 @@ within ±15% of the set's mean at 16 and 24 px (`weights.md`). Picture: `icons.p
 
 | File | Use |
 | --- | --- |
-| `Icon.tsx` | React: `<Icon name="send" size={20} />`. Copy to `apps/website/src/components/brand/Icon.tsx` |
+| `Icon.tsx` | React: `<Icon name="send" size={20} />`. A brand component: use as is |
 | `svg/<name>-{16,20,24}.svg` | The cuts as files (`currentColor`), for `<img>`, email or design tools |
 | `svg/<name>-marketing-24.svg` | Two-tone 24 px version (ink stroke, one Sky accent) for marketing feature lists only |
 | `icons.png` | Every cut at 1x and enlarged 8x |

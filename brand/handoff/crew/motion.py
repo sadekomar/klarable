@@ -34,7 +34,7 @@ def scaled_body():
     return C.unit_d(-C.W / 2 * S, -S, C.W * S, S, C.R_TOP, C.R_BOT)
 
 
-PAL = {"ground": C.CREAM, "line": C.tok('color.stone.300'), "shadow": C.CREAM,
+PAL = {"ground": C.WHITE, "line": C.tok('color.stone.300'), "shadow": C.WHITE,
        "bed": C.BED, "joint": C.BED, "dust": C.tok('color.stone.300'), "brand": C.SKY, "ink": C.INK,
        "sun": C.SUN, "coral": C.CORAL, "hero": C.CONC, "laid": C.tok('color.stone.300'),
        "fleck": C.FLECK,
@@ -94,6 +94,12 @@ def patch(html):
         html = html.replace('<style>', '<link rel="stylesheet" href="../../type/fonts.css">\n<style>', 1)
     html = html.replace('border: 1px solid #D9CFBF', f'border: 1px solid {C.tok("color.stone.300")}')
     html = html.replace("mix(hx, '#ffffff', k)", f"mix(hx, '{C.SURFACE}', k)")
+    # v1.3: white, not cream. The page ground, the replay button edge and the shade mix move to white and grey.
+    html = re.sub(r'--ground: #[0-9A-Fa-f]{6};', f'--ground: {C.WHITE};', html)
+    html = re.sub(r'border: 1px solid #[0-9A-Fa-f]{6};', f'border: 1px solid {C.tok("color.stone.300")};', html)
+    html = re.sub(r"mix\(hx, '#(?:FFFDF9|F8F2E8)', k\)", f"mix(hx, '{C.SURFACE}', k)", html)
+    for old in ('#F8F2E8', '#FFFDF9', '#E4DACB', '#CDC2B3', '#AEA394', '#F1E8DA'):
+        assert old.lower() not in html.lower(), ('cream or warm stone left in the crew motion page', old)
     return html
 
 

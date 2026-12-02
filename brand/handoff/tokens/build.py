@@ -244,7 +244,7 @@ def extra_root():
 tailwind_css = f"""/* Klarable tokens for Tailwind CSS 4.
  * {HEADER}
  *
- * In apps/website/src/app/globals.css:
+ * In the app's global CSS:
  *   @import "tailwindcss";
  *   @import "./brand/tokens.tailwind.css";
  *
@@ -286,7 +286,7 @@ ts_obj = {
     'motionColor': mcolor,
     'z': z, 'breakpoint': bp, 'layout': {camel(k): v for k, v in layout.items()},
 }
-tokens_ts = (f'// Klarable tokens for JS/TS (OG images, charts, emails). {HEADER}\n'
+tokens_ts = (f'// Klarable tokens for JS/TS (charts, emails, generated images). {HEADER}\n'
              f'export const tokens = {json.dumps(ts_obj, indent=2)} as const;\n\nexport default tokens;\n')
 
 
@@ -301,9 +301,9 @@ pairs = [  # (label, fg, bg, use, required ratio or None for "no text")
     ('link (sky-700) on ground', roles['link'], G, 'Inline links, body size OK', 4.5),
     ('link (sky-700) on surface', roles['link'], S, 'Inline links in cards', 4.5),
     ('link-hover (sky-800) on ground', roles['link-hover'], G, 'Link hover', 4.5),
-    ('cream label on ink button (action)', roles['on-action'], roles['action'], 'Primary button label', 4.5),
-    ('cream label on action-hover (ink-800)', roles['on-action'], roles['action-hover'], 'Button hover', 4.5),
-    ('cream label on action-pressed (ink-950)', roles['on-action'], roles['action-pressed'], 'Button pressed', 4.5),
+    ('white label on ink button (action)', roles['on-action'], roles['action'], 'Primary button label', 4.5),
+    ('white label on action-hover (ink-800)', roles['on-action'], roles['action-hover'], 'Button hover', 4.5),
+    ('white label on action-pressed (ink-950)', roles['on-action'], roles['action-pressed'], 'Button pressed', 4.5),
     ('ink button (action) on ground', roles['action'], G, 'Button edge against the page (3:1 non-text)', 3.0),
     ('ink on brand sky field', roles['on-brand'], roles['brand'], 'Text on the sky panel: ink only', 4.5),
     ('ink on sun', roles['on-accent'], roles['accent'], 'Badge text on sun', 4.5),
@@ -348,18 +348,36 @@ for k, v in all_colours.items():
     if 90 <= hh <= 170 and ss > 0.2 and not (k.startswith('success') or k.startswith('status')
                                              or k.startswith('chart-div') or 'success' in k):
         fails.append(f'{k} {v} is green outside status (no green brand)')
-if roles['ground'].upper() in ('#FFFFFF', '#FFF'):
-    fails.append('ground is white; it must stay cream')
+# v1.3: white, not cream, brand-wide. The guard fails on cream (#F8F2E8) and its close relatives: the old
+# cream family itself, or any light, warm, low-chroma off-white (what reads as cream next to white).
+CREAMS = ['#F8F2E8', '#F1E8DA', '#E4DACB']            # cream ground, old ground-2, old line
+OLD_WARM = CREAMS + ['#FFFDF9', '#FCF9F3']             # + old surface and stone-50 (caught by the chroma rule too)
+
+
+def creamy(h):
+    r, g, b = (round(c * 255) for c in rgb(h))
+    if any(math.dist((r, g, b), [int(c[i:i + 2], 16) for i in (1, 3, 5)]) < 8 for c in CREAMS):
+        return True
+    hh, ss, ll = hue(h); chroma = max(r, g, b) - min(r, g, b)
+    return ll > 0.85 and 20 <= hh <= 60 and 4 < chroma <= 28
+
+
+for bad in OLD_WARM:
+    if bad.lower() in src_text:
+        fails.append(f'tokens.json contains cream {bad} (white replaced cream, v1.3)')
+for k, v in all_colours.items():
+    if creamy(v):
+        fails.append(f'{k} {v} reads as cream (white replaced cream, v1.3)')
+for k in ('ground', 'surface', 'on-action', 'cta-text'):
+    if roles[k].upper() != '#FFFFFF':
+        fails.append(f'{k} is {roles[k]}; it must be white #FFFFFF')
 if roles['link'] == roles['brand'] or roles['action'] == roles['brand']:
     fails.append('brand sky used as link/action colour')
-# R12: buttons are ink with cream labels; deep blue is for links and focus only
+# R12: buttons are ink with white labels (v1.3); deep blue is for links and focus only
 ink_family = {v for k, v in colors.items() if k.startswith('ink-')}
 for k in ('action', 'action-hover', 'action-pressed', 'cta-bg'):
     if roles[k] not in ink_family:
         fails.append(f'{k} {roles[k]} is not in the ink family (buttons are ink)')
-for k in ('on-action', 'cta-text'):
-    if roles[k] != colors['stone-100']:
-        fails.append(f'{k} {roles[k]} is not cream stone-100 (button labels are cream)')
 if roles['link'] != colors['sky-700'] or roles['focus-ring'] != colors['sky-700']:
     fails.append('link and focus-ring must be deep blue sky-700')
 for k in ('action', 'action-hover', 'action-pressed', 'cta-bg'):
@@ -384,32 +402,36 @@ Light grounds only. No dark mode, no black, no green brand colour, no lavender, 
 
 ## What makes it ours (protect these)
 
-Light blue plus navy is common in SaaS. What makes Klarable distinctive is the
-**cream ground** and the **sun accent** (R9 strategy critic):
+Light blue plus navy is common in SaaS. What makes Klarable distinctive is the **Sky today unit
+on the grey wall** and the **sun accent**, on a clean white ground:
 
-1. **Cream is never swapped for white.** Pages sit on `ground` `{roles['ground']}`. Cards use
-   `surface` `{roles['surface']}`. There is no pure white token on purpose.
+1. **White ground, no cream.** Pages, cards and every brand file sit on white `{roles['ground']}`
+   (Omar, 2 Dec: "no more cream background, only white background"). Cards are white too, set off
+   by a `line` border; sunken bands are light grey `ground-2` `{roles['ground-2']}`. Cream
+   (#F8F2E8) and its warm off-white relatives are gone: `build.py` fails on them.
 2. **Sun appears once per view**: one small warm object (a disc, a badge, a highlight bar).
    Never text, never a status, never a large field.
-3. **Sky `{roles['brand']}` does one big field per view** (a panel, the hero band, today's unit,
+3. **Sky `{roles['brand']}` does one big field per view** (a panel, a band, today's unit,
    illustration, the symbol). Sky is never a text colour and never a status, and white text never
-   sits on it. Ink text on a Sky field is allowed (6.30 : 1), outdoors included (the billboard).
+   sits on it. Ink text on a Sky field is allowed (6.30 : 1), outdoors included.
    **Today is one unit: the last unit laid in the top course is Sky; earlier units in that course
-   are earlier days, in the batch tones. A data grid is one wall per site, so its today row has one
+   are earlier days, in the batch greys. A data grid is one wall per site, so its today row has one
    Sky unit per site that reported. Never a whole Sky course.** (Geometry: `device/README.md`.)
-4. **Buttons are ink `{roles['action']}` with cream `{roles['on-action']}` labels.** Primary, CTA and
+4. **Buttons are ink `{roles['action']}` with white `{roles['on-action']}` labels.** Primary, CTA and
    active nav. Never a blue button: deep blue buttons read as a bank or LinkedIn (R11 Egypt judge).
 5. **Deep `{roles['link']}` is for links and focus only**: underlined inline links and the focus ring.
 6. **Ink `{roles['text']}` replaces black** for all words and numbers.
+7. **Stone is concrete grey, not warm.** The wall, lines, bands and the crew's block are neutral
+   greys (stone-300 to 600), so nothing reads as cream next to white.
 
 ### Proportion and coral (the one statement; every other file points here)
 
 | Colour | Share per view | Job |
 | --- | --- | --- |
-| Ground (cream) | 60% | The page, always |
+| Ground (white) | 60% | The page, always |
 | Ink | 18% | Text, numbers, buttons |
 | Sky | 10% | One field per view: today's unit, a panel, the symbol |
-| Stone | 6% | The wall, lines, bands |
+| Stone (concrete grey) | 6% | The wall, lines, bands |
 | Deep | 3% | Links and the focus ring only |
 | Sun | 1.5% | One small object per view |
 | Coral | 1.5% | Missed days, the Chaser, illustration |
@@ -436,9 +458,9 @@ Use roles in components (`bg-ground`, `text-text`, `bg-action`), not primitives.
 ### Text rules in one place
 
 - All text: `text` (ink-900), `text-2` (ink-600). `text-3` only for placeholders and large hints.
-- Buttons: `action` (ink-900) fill, `on-action` (cream) label, `action-hover` (ink-800), `action-pressed` (ink-950).
+- Buttons: `action` (ink-900) fill, `on-action` (white) label, `action-hover` (ink-800), `action-pressed` (ink-950).
 - Links: `link` (deep sky-700), underlined. Focus: `focus-ring` (deep sky-700), 2 px ring on a 2 px ground offset.
-- Secondary button: `surface` fill, `text` label, `border-input` edge. Never a deep-blue fill or outline.
+- Secondary button: `surface` (white) fill, `text` label, `border-input` edge. Never a deep-blue fill or outline.
 - On the sky field: ink text only (6.30 : 1), outdoors included. On sun: ink text only.
 - **Never** `brand` (sky-400), `accent` (sun) or `accent-2` (coral) as a text colour, and never white text on any of them.
 
@@ -451,22 +473,22 @@ sun never marks a state; warning always has its triangle icon.
 ## Data
 
 Categorical order: {', '.join(f'{k.replace("chart-cat-", "")} `{v}`' for k, v in chart.items() if k.startswith('chart-cat'))}.
-Seven colours, no purple. Sequential runs on the sky ramp; diverging runs coral to sky through the ground.
+Seven colours, no purple. Sequential runs on the sky ramp; diverging runs coral to sky through a light grey.
 
 ## Crew
 
-Four members: Closer (the wall face, stone-400 `{crew['crew-closer']}`), Counter (sun), Planner (deep sky),
+Four members: Closer (the wall face, concrete grey stone-400 `{crew['crew-closer']}`), Counter (sun), Planner (deep sky),
 Chaser (coral). **The eyes are see-through holes with no colour** (whatever is behind the block shows
 through; the eye-core tokens were removed in v1.2); pupils ink. The crew block is never Sky: Sky is
-today's unit. Flat fills only. `crew/crew.py` reads these tokens to draw every crew file; the website never
-redraws the crew from them. The R12 crew tokens (`crew.concrete` #CFC3B1, lip, foot, fleck, bed, joint)
-were removed in v1.0: the crew uses the wall's stone-400 face and stone-500 mortar.
+today's unit. Flat fills only. `crew/crew.py` reads these tokens to draw every crew file; interfaces never
+redraw the crew from them. The crew uses the wall's stone-400 face and stone-500 mortar: neutral concrete
+grey since v1.3 (the warm stone read as cream next to white).
 
 ## Motion colours
 
 `--color-today` (sky-400): today's unit lands Sky and stays Sky. `--color-cured` (stone-400): yesterday's
-unit cures to its batch stone when today lands. `--color-fresh-on-ink` (ink-600, cures to ink; logo colours are ink or cream only, never deep): app-launch symbol build
-only, never on the website.
+unit cures to its batch grey when today lands. `--color-fresh-on-ink` (ink-600, cures to ink; logo colours are ink or white only, never deep): app-launch symbol build
+only.
 """
 
 open(os.path.join(HERE, 'tokens.css'), 'w').write(tokens_css)

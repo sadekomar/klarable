@@ -24,13 +24,13 @@ people. Professional first, playful second.
    - Don't: "Woohoo!! Amazing job, superstar!"
 
 (The example names and numbers above are voice samples, not claims. Never put
-them on the site as facts.)
+them anywhere as facts.)
 
 ## Registers
 
 | Where | Tone |
 | --- | --- |
-| Website headlines | Short, declarative, full stop at the end. One idea per line |
+| Headlines | Short, declarative, full stop at the end. One idea per line |
 | Body copy | Plain, second person ("you", "your sites"), active voice |
 | Errors, money, legal, safety | Straight. No character, no jokes, no crew |
 | Crew moments, stickers | Two or three words ("On it.", "Sent it.", "Tea first."). Never a sentence, never advice |
@@ -42,4 +42,4 @@ them on the site as facts.)
 - Numerals for numbers ("5 sites"), 12-hour time with "am/pm" in UI copy.
 - Oxford comma: no, unless needed for clarity.
 - No ALL CAPS except the 11 px overline label style.
-- British/international spelling ("colour", "organise") across the site.
+- British/international spelling ("colour", "organise") everywhere.

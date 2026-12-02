@@ -5,8 +5,8 @@ Every crew file in the handoff (poses, members, stickers, examples, motion colou
 is drawn from this module. Nothing else draws the crew.
 
 The crew block IS the wall's unit (device/README.md, R14):
-  body      1.90 x 1.00 H, the course unit's ratio, on the same stone-400 face as the wall's
-            second batch. Corners 0.20 H top / 0.08 H foot, circular, the exact outline the
+  body      1.90 x 1.00 H, the course unit's ratio, on the same stone-400 face (concrete
+            grey) as the wall's second batch. Corners 0.20 H top / 0.08 H foot, circular, the exact outline the
             wall itself uses below h 32. At h >= 32 the wall sharpens to 0.06 / 0.03; the
             crew alone keeps 0.20 / 0.08, because it is a character, not masonry.
   bed       the wall's mortar: stone-500, 0.10 H (min 1.5 px), flush under the block, no
@@ -47,7 +47,7 @@ FLECK = tok('color.stone.500')
 CORE = None   # the eyes are holes: no core colour exists (crew.core tokens removed in v1.2)
 PUPIL = tok('crew.pupil')
 SUN = tok('color.sun.300'); CORAL = tok('color.coral.500'); SKY = tok('color.sky.400')
-DEEP = tok('color.sky.700'); INK = tok('color.ink.900'); CREAM = tok('color.stone.100')
+DEEP = tok('color.sky.700'); INK = tok('color.ink.900'); WHITE = tok('color.white')
 SURFACE = tok('role.surface'); STONE = tok('color.stone.400'); STONE3 = tok('color.stone.300')
 STONE6 = tok('color.stone.600')
 MEMBERS = {   # name: (body, core); core is always None: the eyes are holes
@@ -278,10 +278,10 @@ def block(x, y, H, ex=None, body=CONC, core=None, rot=0.0, lift=0.0, detail=True
 
 
 def plate(x, y, H, fill=None, pad=0.42):
-    """The cream plate: the crew's ground on photos, deep, ink and busy walls (README, "The eyes
-    are holes"). A course-cornered tile with `pad` H of cream round the block and its bed, so the
-    holes always show cream and the ink pupils always read. (x, y) = the block's bottom-centre."""
-    fill = fill or CREAM
+    """The white plate: the crew's ground on deep, ink and busy walls (README, "The eyes are
+    holes"). A course-cornered tile with `pad` H of white round the block and its bed, so the
+    holes always show white and the ink pupils always read. (x, y) = the block's bottom-centre."""
+    fill = fill or WHITE
     bw = (W + 2 * pad) * H; top = y - (1 + pad) * H; ht = (1 + BED_T + 2 * pad) * H
     return f'<path fill="{fill}" d="{unit_d(x - bw / 2, top, bw, ht, 0.36 * H / ht, 0.36 * H / ht)}"/>'
 

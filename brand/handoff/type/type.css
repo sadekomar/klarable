@@ -1,5 +1,5 @@
 /* Klarable type: element defaults on the token variables (tokens.tailwind.css or tokens.css).
- * Optional: copy to apps/website/src/app/brand/type.css and import after the tokens. With Tailwind you can
+ * Optional element defaults: import after the tokens. With Tailwind you can
  * use the utilities instead: font-display text-h1, text-body, font-mono, tabular-nums.
  * One face, stock IBM Plex Sans: headings (display, h1-h4, KPI values) in 600, UI in 500, body in 400.
  * --font-display points at --font-sans, so headings and text are the same family.

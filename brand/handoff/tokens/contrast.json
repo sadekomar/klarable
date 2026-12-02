@@ -3,85 +3,85 @@
     {
       "pair": "text (ink-900) on ground",
       "fg": "#1D2B45",
-      "bg": "#F8F2E8",
-      "ratio": 12.71,
+      "bg": "#FFFFFF",
+      "ratio": 14.15,
       "required": 4.5
     },
     {
       "pair": "text (ink-900) on surface",
       "fg": "#1D2B45",
-      "bg": "#FFFDF9",
-      "ratio": 13.93,
+      "bg": "#FFFFFF",
+      "ratio": 14.15,
       "required": 4.5
     },
     {
       "pair": "text-2 (ink-600) on ground",
       "fg": "#556176",
-      "bg": "#F8F2E8",
-      "ratio": 5.62,
+      "bg": "#FFFFFF",
+      "ratio": 6.25,
       "required": 4.5
     },
     {
       "pair": "text-2 (ink-600) on surface",
       "fg": "#556176",
-      "bg": "#FFFDF9",
-      "ratio": 6.16,
+      "bg": "#FFFFFF",
+      "ratio": 6.25,
       "required": 4.5
     },
     {
       "pair": "text-3 (ink-500) on ground",
       "fg": "#7C8799",
-      "bg": "#F8F2E8",
-      "ratio": 3.26,
+      "bg": "#FFFFFF",
+      "ratio": 3.63,
       "required": 3.0
     },
     {
       "pair": "link (sky-700) on ground",
       "fg": "#2D6AA3",
-      "bg": "#F8F2E8",
-      "ratio": 5.09,
+      "bg": "#FFFFFF",
+      "ratio": 5.67,
       "required": 4.5
     },
     {
       "pair": "link (sky-700) on surface",
       "fg": "#2D6AA3",
-      "bg": "#FFFDF9",
-      "ratio": 5.58,
+      "bg": "#FFFFFF",
+      "ratio": 5.67,
       "required": 4.5
     },
     {
       "pair": "link-hover (sky-800) on ground",
       "fg": "#1E5082",
-      "bg": "#F8F2E8",
-      "ratio": 7.47,
+      "bg": "#FFFFFF",
+      "ratio": 8.32,
       "required": 4.5
     },
     {
-      "pair": "cream label on ink button (action)",
-      "fg": "#F8F2E8",
+      "pair": "white label on ink button (action)",
+      "fg": "#FFFFFF",
       "bg": "#1D2B45",
-      "ratio": 12.71,
+      "ratio": 14.15,
       "required": 4.5
     },
     {
-      "pair": "cream label on action-hover (ink-800)",
-      "fg": "#F8F2E8",
+      "pair": "white label on action-hover (ink-800)",
+      "fg": "#FFFFFF",
       "bg": "#2F3D57",
-      "ratio": 9.79,
+      "ratio": 10.9,
       "required": 4.5
     },
     {
-      "pair": "cream label on action-pressed (ink-950)",
-      "fg": "#F8F2E8",
+      "pair": "white label on action-pressed (ink-950)",
+      "fg": "#FFFFFF",
       "bg": "#0F1B32",
-      "ratio": 15.42,
+      "ratio": 17.17,
       "required": 4.5
     },
     {
       "pair": "ink button (action) on ground",
       "fg": "#1D2B45",
-      "bg": "#F8F2E8",
-      "ratio": 12.71,
+      "bg": "#FFFFFF",
+      "ratio": 14.15,
       "required": 3.0
     },
     {
@@ -108,22 +108,22 @@
     {
       "pair": "ink on ground-2",
       "fg": "#1D2B45",
-      "bg": "#F1E8DA",
-      "ratio": 11.66,
+      "bg": "#F3F3F3",
+      "ratio": 12.76,
       "required": 4.5
     },
     {
       "pair": "border-input on ground",
       "fg": "#7C8799",
-      "bg": "#F8F2E8",
-      "ratio": 3.26,
+      "bg": "#FFFFFF",
+      "ratio": 3.63,
       "required": 3.0
     },
     {
       "pair": "focus-ring on ground",
       "fg": "#2D6AA3",
-      "bg": "#F8F2E8",
-      "ratio": 5.09,
+      "bg": "#FFFFFF",
+      "ratio": 5.67,
       "required": 3.0
     },
     {
@@ -136,8 +136,8 @@
     {
       "pair": "warning text on its bg",
       "fg": "#945100",
-      "bg": "#FFF5E9",
-      "ratio": 5.67,
+      "bg": "#FFF1DC",
+      "ratio": 5.49,
       "required": 4.5
     },
     {
@@ -150,29 +150,29 @@
     {
       "pair": "brand sky-400 on ground",
       "fg": "#7AB3E0",
-      "bg": "#F8F2E8",
-      "ratio": 2.02,
+      "bg": "#FFFFFF",
+      "ratio": 2.25,
       "required": null
     },
     {
       "pair": "surface text on brand sky-400",
-      "fg": "#FFFDF9",
+      "fg": "#FFFFFF",
       "bg": "#7AB3E0",
-      "ratio": 2.21,
+      "ratio": 2.25,
       "required": null
     },
     {
       "pair": "sun-300 on ground",
       "fg": "#F3B23E",
-      "bg": "#F8F2E8",
-      "ratio": 1.68,
+      "bg": "#FFFFFF",
+      "ratio": 1.87,
       "required": null
     },
     {
       "pair": "coral-500 on ground",
       "fg": "#E6775A",
-      "bg": "#F8F2E8",
-      "ratio": 2.64,
+      "bg": "#FFFFFF",
+      "ratio": 2.94,
       "required": null
     }
   ]

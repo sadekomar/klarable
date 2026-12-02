@@ -91,7 +91,7 @@
     },
     "build": {
       "value": "1400ms",
-      "description": "App-launch symbol build (product only; the website logo never moves)."
+      "description": "App-launch symbol build (product only; anywhere else the logo never moves)."
     },
     "moment": {
       "value": "2800ms",
@@ -146,12 +146,12 @@
       "description": "Today's unit lands Sky and stays Sky while it is today (one per wall)."
     },
     "cured": {
-      "value": "#CDC2B3",
+      "value": "#C6C6C6",
       "description": "Yesterday's unit cures from Sky to its batch stone when today lands."
     },
     "fresh-on-ink": {
       "value": "#556176",
-      "description": "App-launch symbol build only: the K's courses arrive one step lighter (ink-600) and cure to ink. Logo colours are ink or cream only: never deep. Never on the website."
+      "description": "App-launch symbol build only: the K's courses arrive one step lighter (ink-600) and cure to ink. Logo colours are ink or white only: never deep. Nowhere else."
     }
   }
 }

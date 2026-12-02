@@ -19,9 +19,9 @@ Final state of the whole brand: `brand/FINAL.md`.
 
 | Level | What | Where | The crew |
 | --- | --- | --- | --- |
-| **1. Identity** | The R15 Section wordmark (alone, the default logo), the Coursed K symbol (alone, only on app icon, favicon, avatar, signage), IBM Plex Sans + Mono, Warm Sky colour on the cream ground, ink, real site photography | Everywhere, always present. The only thing on app icon, favicon, hero, deck cover, paperwork | **Never.** The crew is not the logo and never stands in for it |
+| **1. Identity** | The Section wordmark, bold (alone, the default logo), the Coursed K symbol (alone, only on app icon, favicon, avatar, signage), IBM Plex Sans + Mono, Warm Sky colour on the white ground, ink | Everywhere, always present. The only thing on app icon, favicon, deck cover, paperwork | **Never.** The crew is not the logo and never stands in for it |
 | **2. Product** | Klarable's screens | Inside the product, at specific moments: success, empty, offline, first-run | **Small, one block, silent**, tied to a real state. Never on data |
-| **3. Marketing** | Informal channels | WhatsApp stickers, social posts, events, merch, the "Meet the crew" page | **May lead**, because the channel is already informal and the user chose it |
+| **3. Marketing** | Informal channels | WhatsApp stickers, social posts, events, merch, "Meet the crew" pieces | **May lead**, because the channel is already informal and the user chose it |
 
 Two registers, as Aave runs them: a **strict** layer (Level 1, fixed, no
 faces) and a **loose** layer (the crew). The loose layer never replaces or
@@ -32,7 +32,7 @@ crew's geometry, but it never has the eyes.
 
 | Audience | Dial | What they see |
 | --- | --- | --- |
-| **Owner / buyer** (45-65, engineer, signs the contract) | **Low: 1 of 5** | Identity, numbers, real sites. The crew at most once a day, tiny, in the report-sent card. Never on the dashboard, money or anything he forwards to a client |
+| **Owner / buyer** (45-65, engineer, signs the contract) | **Low: 1 of 5** | Identity and numbers. The crew at most once a day, tiny, in the report-sent card. Never on the dashboard, money or anything he forwards to a client |
 | **Site engineer** (young graduate, writes the report) | **Medium: 3 of 5** | The crew at the success moment, empty states, offline, onboarding side notes. Small, one block |
 | **Foreman / site WhatsApp group** | **Higher: 4 of 5** | Stickers where the crew leads, with short work-humour lines. Still never silly about the work or the worker |
 
@@ -46,7 +46,6 @@ Sizes are the block's body height. "Pt" is screen points at 1x.
 | --- | --- | --- | --- | --- |
 | App icon | **No** | | | Everyone |
 | Favicon | **No** | | | Everyone |
-| Website hero | **No, or tiny in a product card** | ≤ 28 px, inside a UI card on the photo | pleased | Buyers |
 | Sales deck cover | **No** | | | Owner, his partners |
 | Sales deck inside | One product slide only, showing the real app | As in the app | as in the app | Owner |
 | Proposal, invoice, letterhead | **No** | | | Owner, his finance team, clients |
@@ -102,11 +101,9 @@ Plain UI and Klarable's voice, no face.
    alone on the app icon and favicon; never the two side by side. (Example 2.)
 2. Show the block once, small, when the daily report goes out, with the
    numbers right under it. (Example 4.)
-3. Lead the website with the headline and a real site photo; if the crew
-   shows at all, keep it inside a product card under 28 px. (Example 1.)
-4. Use one block in an onboarding side note, beside the form, never in front
+3. Use one block in an onboarding side note, beside the form, never in front
    of it. (Example 5.)
-5. Let the crew lead the WhatsApp sticker pack, with short lines and no logo
+4. Let the crew lead the WhatsApp sticker pack, with short lines and no logo
    on the sticker. (Example 6.)
 
 **Don't**
@@ -133,15 +130,14 @@ Plain UI and Klarable's voice, no face.
 
 ## 7. The examples
 
-All 1600 px wide, drawn only from the shipped handoff (v1.2): cream ground `#F8F2E8`, ink `#1D2B45`,
-Sky `#7AB3E0` (one field per view, today's unit), ink buttons, the R15 Section wordmark alone (the
-Coursed K only as the browser-tab favicon), IBM Plex Sans + Mono, the crew SVGs with see-through eyes,
-the R14 wall, licensed interim photos with credits, sample data from `handoff/copy/data-rules.md`.
-Each has a band at the bottom naming its level and the crew's role.
+All 1600 px wide, drawn only from the shipped brand kit (v1.3): white ground, ink `#1D2B45`,
+Sky `#7AB3E0` (one field per view, today's unit), ink buttons, the bold Section wordmark alone (the
+Coursed K only as the browser-tab favicon), IBM Plex Sans + Mono, the crew SVGs with see-through eyes
+on concrete grey, the R14 wall, sample data from `handoff/copy/data-rules.md`. No photography, no web
+pages. Each has a band at the bottom naming its level and the crew's role.
 
 | File | Level | Crew |
 | --- | --- | --- |
-| `mascot-role/01-website-hero.png` | 1 | One 24 px block, pleased, inside a "Report sent" card on the site photo |
 | `mascot-role/02-deck-cover.png` | 1 | None |
 | `mascot-role/03-owner-dashboard.png` | 2, no-crew zone | None |
 | `mascot-role/04-foreman-report.png` | 2 | None on Today and Daily report; one 62 pt block, "sent" (burst), on Sent |
@@ -149,5 +145,5 @@ Each has a band at the bottom naming its level and the crew's role.
 | `mascot-role/06-whatsapp-stickers.png` | 3 | Leads: six stickers and a site-group chat |
 
 Rebuild: `node brand/system/mascot-role/build.mjs` (uses `brand/handoff/build/kit.mjs`; fails on any
-font other than IBM Plex). Then `python3 brand/handoff/crew/examples.py` copies 01, 02, 04 and 06 into
+font other than IBM Plex). Then `python3 brand/handoff/crew/examples.py` copies 02, 04 and 06 into
 `handoff/crew/examples/`.

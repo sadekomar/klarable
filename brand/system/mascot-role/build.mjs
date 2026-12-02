@@ -1,49 +1,22 @@
-// Mascot role: six example compositions showing where the crew goes (system/mascot-role.md §7).
+// Mascot role: five example compositions showing where the crew goes (system/mascot-role.md §7).
 //   node brand/system/mascot-role/build.mjs      -> system/mascot-role/0*.png (1600 px wide)
 // Drawn only from the shipped handoff (brand/handoff/build/kit.mjs): the R15 Section wordmark, the Coursed K
 // (favicon and avatar only, never beside the wordmark), the crew SVGs with see-through eyes, the R14 wall
-// (device/wall.js), the 16 icons, licensed interim photos with credits, IBM Plex Sans + Mono, token colours.
+// (device/wall.js), the 16 icons, IBM Plex Sans + Mono, token colours (white ground, v1.3). No photography.
 // One dataset (handoff/copy/data-rules.md): Monday 30 Nov 2026. Tower B, New Cairo, Day 214 of 540 working days
 // (Egypt week, Saturday to Thursday), 46 on site, level 7 slab 62 m³, report sent 17:42 by Eng. Hany, 11 photos.
-// crew/examples/01, 02, 04 and 06 are copies of these (handoff/crew/examples.py).
+// crew/examples/02, 04 and 06 are copies of these (handoff/crew/examples.py).
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { C, wm, lockup, avatar, crew, crewTight, stickerImg, icon, photo, creditText, wallSvg, courseR, tick, band, browser, phone, shot, done } from '../../handoff/build/kit.mjs';
+import { C, wm, lockup, avatar, crew, crewTight, stickerImg, icon, wallSvg, courseR, tick, band, browser, phone, shot, done } from '../../handoff/build/kit.mjs';
 
 const OUT = path.dirname(fileURLToPath(import.meta.url));
 const W = 1600;
-const credit = (id, st) => `<div class="abs mono" style="${st};font-size:11px;color:${C.ink2}">Photo: ${creditText(id)} · Wikimedia Commons · graded by Klarable</div>`;
 const sample = (st) => `<span class="abs tag" style="${st};color:${C.ink2};box-shadow:inset 0 0 0 1px ${C.stone4};height:24px">Sample data</span>`;
-
-// ---------------- 01 · website hero (Level 1) ----------------
-function hero() {
-  const H = 1000;
-  const nav = ['Product', 'How it works', 'Pricing', 'About'].map((t) => `<span style="font-size:16px;font-weight:500">${t}</span>`).join('');
-  const card = `<div class="abs card" style="right:40px;bottom:40px;width:360px;padding:18px 20px;box-shadow:inset 0 0 0 1px ${C.stone3},0 6px 18px rgba(29,43,69,.10)">
-      <div class=row style="gap:14px">${crewTight('pleased', 24)}
-        <div><div style="font-size:16px;font-weight:600">Report sent, <span class=mono style="font-size:15px">17:42</span></div><div style="font-size:13px;color:${C.ink2};margin-top:2px">Tower B, New Cairo · Day 214 of 540</div></div></div>
-      <div class=row style="gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid ${C.stone3};font-size:13px;color:${C.ink2}">${tick(12, C.ink2)}Read by the owner at <span class=mono style="font-size:12.5px">18:03</span></div></div>`;
-  const div = wallSvg({ h: 14, rows: 0, today: 3, count: 3, stack: true, line: false }).html;
-  const html = `
-    <div class="abs row" style="left:64px;top:40px;right:64px;height:56px">${wm(28)}
-      <div class=row style="gap:44px;margin-left:auto;margin-right:56px">${nav}</div>
-      <span style="font-size:16px;font-weight:500;margin-right:28px">Sign in</span><span class="btn p">Book a demo</span></div>
-    <div class=abs style="left:64px;top:228px;width:560px">
-      <div class=lbl style="color:${C.ink2}">Daily site reports</div>
-      <div class=d style="font-size:76px;margin-top:20px">Before anyone asks.</div>
-      <p style="font-size:21px;line-height:1.5;color:${C.ink2};margin-top:28px">Operations software for construction, contracting and trading companies. Egypt first, then the Gulf.</p>
-      <div class=row style="gap:16px;margin-top:44px"><span class="btn p">Book a demo</span><span class="btn s">See a sample report</span></div>
-      <div style="margin-top:64px">${div}</div></div>
-    <div class=abs style="left:700px;top:140px;width:836px;height:700px;border-radius:${courseR(40)};overflow:hidden">${photo('r13-01', 836, 700, { crop: '4x3', pos: '50% 40%' })}${card}</div>
-    ${credit('r13-01', 'left:700px;top:852px')}
-    ${band('Level 1 · Identity', 'The wordmark and a real site lead.', 'Crew: one 24 px block inside a product card. Never the hero.', W, H)}`;
-  return { H, html };
-}
 
 // ---------------- 02 · deck cover (Level 1) ----------------
 function deck() {
   const H = 976;
-  const strip = wallSvg({ W: 640, h: 22, rows: 2, today: 5 }).html;
   const html = `
     <div class=abs style="left:0;top:0;width:900px;height:${H - 64}px;background:${C.ground}">
       <div class=abs style="left:80px;top:72px">${wm(40)}</div>
@@ -51,12 +24,11 @@ function deck() {
         <div class=lbl style="color:${C.ink2}">Proposal</div>
         <div class=d style="font-size:68px;margin-top:20px">Daily site reports for six sites</div>
         <p style="font-size:22px;color:${C.ink2};margin-top:24px">Klarable Field: rollout plan, December 2026</p></div>
-      <div class=abs style="left:80px;top:690px">${strip}</div>
       <div class=abs style="left:80px;top:772px;width:640px;border-top:1px solid ${C.stone3};padding-top:22px">
         <div class=row style="gap:10px;font-size:16px;font-weight:600">Prepared for <span style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:3px;box-shadow:inset 0 0 0 1.5px ${C.stone5};color:${C.ink2};font-weight:500;font-size:14px;border:1px dashed transparent">customer name: Omar fills it in</span></div>
         <div style="font-size:16px;color:${C.ink2};margin-top:8px">Omar Sadek and Mohammed Shoukry · Klarable</div></div></div>
-    <div class=abs style="left:900px;top:0;width:700px;height:${H - 64}px">${photo('r13-04', 700, H - 64, { crop: '4x5', pos: '50% 50%' })}
-      <div class="abs" style="left:0;right:0;bottom:0;height:40px;background:${C.ground};display:flex;align-items:center;padding:0 20px"><span class=mono style="font-size:11px;color:${C.ink2}">Photo: ${creditText('r13-04')} · Wikimedia Commons · graded by Klarable</span></div></div>
+    <div class=abs style="left:900px;top:0;width:700px;height:${H - 64}px;background:${C.ground2};overflow:hidden">
+      <div class=abs style="left:70px;bottom:0">${wallSvg({ W: 560, h: 40, rows: 8, today: 7 }).html}</div></div>
     ${band('Level 1 · Identity', 'Cover of a deck a buyer forwards: identity only.', 'Crew: none. It may appear inside, on one product slide.', W, H)}`;
   return { H, html };
 }
@@ -206,7 +178,7 @@ function stickers() {
     + band('Level 3 · Marketing', 'WhatsApp stickers: the crew can lead.', 'Short lines, work humour. No logo on the sticker.', W, H) };
 }
 
-const DOCS = { '01-website-hero': hero, '02-deck-cover': deck, '03-owner-dashboard': dashboard, '04-foreman-report': foreman, '05-onboarding': onboarding, '06-whatsapp-stickers': stickers };
+const DOCS = { '02-deck-cover': deck, '03-owner-dashboard': dashboard, '04-foreman-report': foreman, '05-onboarding': onboarding, '06-whatsapp-stickers': stickers };
 const only = process.argv.slice(2);
 for (const [name, fn] of Object.entries(DOCS)) {
   if (only.length && !only.some((o) => name.startsWith(o))) continue;
