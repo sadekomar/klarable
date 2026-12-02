@@ -4,7 +4,8 @@ import { useState } from "react";
 import { LiveBlock } from "@/components/crew/live-block";
 import { CREW, MEET_THE_CREW } from "@/lib/copy";
 
-// "Meet the crew." (approved): the four members, alive. They watch the cursor; hover one and it's pleased.
+// "Meet the crew." (approved): the four members, alive. They watch the cursor; hover one and it's pleased,
+// and the other three turn to look at it.
 export function Crew() {
   const [hover, setHover] = useState<number | null>(null);
   return (
@@ -28,6 +29,7 @@ export function Crew() {
               <LiveBlock
                 colour={m.colour}
                 expression={hover === i ? "pleased" : "neutral"}
+                gaze={hover !== null && hover !== i ? { x: hover > i ? 1 : -1, y: 0.2 } : null}
                 burst={false}
                 className="h-auto w-[62%] max-w-[180px]"
                 title={`${m.name}, the Klarable crew block that ${m.job.toLowerCase().replace(/\.$/, "")}`}

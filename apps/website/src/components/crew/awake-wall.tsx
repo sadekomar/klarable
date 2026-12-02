@@ -9,7 +9,17 @@ const v = (t: string) => `var(--color-${t})`;
 // The quiet wall with one block awake. A full-width wall in running bond; when it comes into view, today's
 // Sky unit is lowered into the top course, the crew block laid beside it watches it land and celebrates,
 // then settles and follows your cursor. Built from wall.js, so every brand rule of the wall still holds.
-export function AwakeWall({ className = "" }: { className?: string }) {
+export function AwakeWall({
+  className = "",
+  at = 0.52,
+  lookAt = null,
+}: {
+  className?: string;
+  /** Where today's unit lands, as a share of the wall's width. */
+  at?: number;
+  /** A gaze to hold once the block is awake (e.g. towards the phone under the cursor). */
+  lookAt?: { x: number; y: number } | null;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(1440);
@@ -45,7 +55,7 @@ export function AwakeWall({ className = "" }: { className?: string }) {
   const h = Math.round(Math.max(58, Math.min(80, cw / 16)));
   const rows = 2;
   const step0 = 2 * h;
-  const today = Math.max(2, Math.round((cw * 0.52) / step0));
+  const today = Math.max(2, Math.round((cw * at) / step0));
   const w = wall({ W: cw, h, rows, today, line: true, seed: 7 });
   const top = w.units.filter((u) => u.today);
   const sky = top[top.length - 1]!;
@@ -71,13 +81,13 @@ export function AwakeWall({ className = "" }: { className?: string }) {
   };
 
   const expression: Expression = phase === "landed" ? "done" : phase === "awake" ? "neutral" : "thinking";
-  const gaze = phase === "wait" || phase === "drop" ? { x: -0.9, y: -0.9 } : phase === "landed" ? null : null;
+  const gaze = phase === "wait" || phase === "drop" ? { x: -0.9, y: -0.9 } : phase === "awake" ? lookAt : null;
 
   return (
     <div ref={box} className={`relative w-full ${className}`}>
       <svg viewBox={`0 ${-extra} ${w.W} ${H}`} className="block h-auto w-full" aria-hidden>
         {mortar.map((m, i) => (
-          <rect key={i} x={m.x} y={m.y} width={m.w} height={m.h} style={{ fill: v(TONE.mortar) }} />
+          <rect key={i} x={m.x} y={m.y} width={Math.max(0, m.w)} height={Math.max(0, m.h)} style={{ fill: v(TONE.mortar) }} />
         ))}
         {w.units
           .filter((u) => !u.sky)

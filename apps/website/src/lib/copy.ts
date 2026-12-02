@@ -10,13 +10,13 @@ export const BUILT_ONE_DAY = "Built one day at a time.";
 export const BEFORE_ANYONE_ASKS = "Before anyone asks.";
 export const MEET_THE_CREW = "Meet the crew.";
 
-// COPY: draft. The hero headline isn't chosen yet (approved-copy.md). Alternative from the content review,
-// if the site should lead with Field only: "Every site's daily report, on your phone by evening."
-export const HERO_HEADLINE = "Your sites, sales and drawings, in one place.";
+// COPY: draft. The hero headline isn't chosen yet (approved-copy.md). Field-led, since Klarable sells Field first.
+// Alternative for the whole company: "Your sites, sales and drawings, in one place."
+export const HERO_HEADLINE = "Every site's daily report, on your phone by evening.";
 
 // COPY: draft
 export const META_TITLE = "Klarable: operations software for contractors";
-export const CTA_LABEL = "Talk to us";
+export const CTA_LABEL = "Book a walkthrough";
 
 // COPY: draft. Where the CTA goes is open: the content review recommends WhatsApp first (wa.me with the
 // company number) for this audience. Until there's a number and a settled domain, it's an email.
@@ -32,9 +32,36 @@ export const NAV = [
 
 // COPY: draft
 export const HERO = {
-  sub: "Three apps that share your projects and your people. For construction, contracting and trading companies.",
+  sub: "Klarable Field is the daily report your site engineers send from their phones: people on site, works done, delays, safety and photos. You read it before anyone calls.",
+  secondary: "See inside a report",
+  micro: "In Arabic, for the people on site. Egypt first, then the Gulf.",
+  caption: "The real app, with sample data. Point at a phone.",
   origin: "It grew out of apps built inside two working companies in Egypt.", // CONFIRM
 };
+
+// COPY: draft. Facts about Klarable Field, each true of the app today (checked in its code); CONFIRM wording.
+export const FACTS = [
+  { title: "In Arabic", text: "Written for site engineers, on the phone they already carry." },
+  { title: "A PDF every evening", text: "Each report goes out by email as a PDF when it's sent." },
+  { title: "Signed off", text: "The site engineer, the project manager and the safety officer sign each report." },
+  { title: "Built on real sites", text: "It grew out of apps two working companies in Egypt use every day." },
+];
+
+// COPY: draft. "Inside a report": each part of the real report, what it holds, and which crew member minds it.
+export const INSIDE = {
+  heading: "Inside a daily report.",
+  lead: "Every report has the same parts, in the same order, so you read it in a minute. Tap a part to see it on the phone.",
+  parts: [
+    { key: "العمالة", title: "Manpower by trade", text: "Who was on site: staff, workers and each subcontractor's crew, counted by trade.", colour: "counter", expression: "focused" },
+    { key: "المعدات", title: "Equipment", text: "What was on site and working: cranes, lifts, scaffolding, compressors.", colour: "counter", expression: "neutral" },
+    { key: "الأعمال المنفّذة اليوم", title: "Works done today", text: "Each activity, where it was, and how far it got.", colour: "closer", expression: "focused" },
+    { key: "المعوقات والتأخيرات", title: "Delays and obstacles", text: "What stopped work, and how many days each obstacle has been open.", colour: "chaser", expression: "thinking" },
+    { key: "السلامة (HSE)", title: "Safety", text: "The day's toolbox talk, incidents, near misses and permits.", colour: "planner", expression: "neutral" },
+    { key: "خطة عمل الغد والملاحظات", title: "Tomorrow's plan", text: "What the site will do tomorrow, written down tonight.", colour: "planner", expression: "pleased" },
+    { key: "التوقيعات", title: "Signatures", text: "Signed by the site engineer, then the project manager. Then it's on the record.", colour: "closer", expression: "done" },
+  ],
+} as const;
+
 
 // COPY: draft
 export const PRODUCTS_SECTION = {
@@ -91,14 +118,15 @@ export const DAY = {
   ],
 } as const;
 
-// COPY: draft
+// COPY: draft. The owner's side, shown on the real app.
 export const OWNERS = {
-  lead: "By the time you think to call the site, the report is already on your phone.",
+  lead: "By the time you think to call the site, the report is already on your phone. And the week is already added up.",
   points: [
-    { title: "Who has sent today.", text: "Sent, due or on its weekend, for every site." },
-    { title: "Each site keeps its own week.", text: "Egypt works Saturday to Thursday, Riyadh Sunday to Thursday, Dubai Monday to Friday. A weekend is never a missed day." },
-    { title: "Nothing to chase.", text: "The report comes to you. No calls, no voice notes, no screenshots in a group chat." },
+    { title: "Who has sent today.", text: "Every site, sent or not yet, on the first screen." },
+    { title: "The week, added up.", text: "Manpower, working hours, delays and deliveries across your projects, compared with last week." },
+    { title: "Delays that stay open.", text: "Each obstacle shows how many days it's been open, until someone closes it." },
   ],
+  hint: "The real period summary. Scroll inside the phone.",
 };
 
 // COPY: draft. The four crew members, each tied to the moment of the day they appeared in above.

@@ -141,6 +141,7 @@ export function LiveBlock({
   const burstRef = useRef<SVGGElement>(null);
   const target = useRef(expression);
   const hop = useRef(0);
+  const poke = useRef(0);
   const gazeRef = useRef(gaze);
   useEffect(() => {
     gazeRef.current = gaze;
@@ -217,7 +218,7 @@ export function LiveBlock({
     function tick(now: number) {
       raf = 0;
       if (!visible) return;
-      const t = { ...base, ...EXPR[target.current] };
+      const t = { ...base, ...EXPR[now - poke.current < 900 ? "pleased" : target.current] };
       // gaze: the expression's own gaze wins; otherwise the cursor, or a glance when the cursor rests
       let gx = 0, gy = 0;
       if (follow && now - lastMove < 2500) {
@@ -300,6 +301,7 @@ export function LiveBlock({
     if (!pressable) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     hop.current = performance.now();
+    poke.current = performance.now();
   };
 
   return (

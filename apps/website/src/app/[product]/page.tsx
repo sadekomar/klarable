@@ -8,6 +8,8 @@ import { ProductMock } from "@/components/mocks/product-mock";
 import { ProductCards } from "@/components/home/product-cards";
 import { Closing } from "@/components/home/closing";
 import { Start } from "@/components/home/start";
+import { Inside } from "@/components/home/inside";
+import { Owners } from "@/components/home/owners";
 import { CLOSING, CTA_LABEL, ctaHref } from "@/lib/copy";
 import { PRODUCTS, product } from "@/lib/products";
 
@@ -51,6 +53,13 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
           </div>
         </div>
       </section>
+
+      {p.slug === "field" ? (
+        <>
+          <Inside />
+          <Owners />
+        </>
+      ) : null}
 
       <section aria-labelledby="features-title" className="bg-ground-2 py-(--section-md)">
         <div className="mx-auto max-w-container-wide px-(--gutter)">

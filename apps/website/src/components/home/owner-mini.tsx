@@ -1,5 +1,6 @@
 import { SAMPLE_DAY, SITES } from "@/lib/sample";
-import { Status, WEEK } from "./owners";
+import { Icon } from "@/components/brand/Icon";
+import type { SiteStatus } from "@/lib/sample";
 
 const PICK = ["Tower B, New Cairo", "Warehouse 3, Sokhna", "Office fit-out, Dubai Marina"];
 
@@ -30,4 +31,25 @@ export function OwnerMini() {
       </ul>
     </div>
   );
+}
+
+export const WEEK = { Egypt: "Sat–Thu", KSA: "Sun–Thu", UAE: "Mon–Fri" } as const;
+
+/** Status always pairs an icon with a word; colours only for states (tokens/colour.md). */
+export function Status({ status }: { status: SiteStatus }) {
+  if (status.kind === "sent")
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-sm bg-success-bg px-2 py-0.5 text-success-text">
+        <Icon name="send" size={16} />
+        Received <time className="font-mono">{status.at}</time>
+      </span>
+    );
+  if (status.kind === "due")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-text-2">
+        <Icon name="time" size={16} />
+        Due <time className="font-mono">{status.at}</time>
+      </span>
+    );
+  return <span className="text-text-2">Weekend, resting</span>;
 }
