@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Logo";
-import { BUILT_ONE_DAY, CTA_HREF, CTA_LABEL, MARKET_LINE, NAV } from "@/lib/copy";
+import { BUILT_ONE_DAY, CONTACT, MARKET_LINE, NAV } from "@/lib/copy";
 
 export function Footer() {
   return (
@@ -23,10 +23,9 @@ export function Footer() {
               </li>
             ))}
             <li>
-              {/* COPY: draft (CTA label) */}
-              <Link href={CTA_HREF} className="text-text-2 hover:text-text">
-                {CTA_LABEL}
-              </Link>
+              <a href={`mailto:${CONTACT.email}`} className="text-text-2 hover:text-text">
+                {CONTACT.email}
+              </a>
             </li>
           </ul>
         </nav>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { LiveBlock } from "@/components/crew/live-block";
 import { CREW, MEET_THE_CREW } from "@/lib/copy";
 
@@ -39,6 +40,9 @@ export function Crew() {
                 {/* COPY: draft */}
                 <p className="text-ui text-text-2">{m.job}</p>
                 <p className="mt-1 font-mono text-caption text-text-2">{m.moment}</p>
+                <Link href={`/#inside-${m.part + 1}`} className="mt-3 text-ui text-link underline underline-offset-4">
+                  {m.minds.replace(/\.$/, "")}: see it in a report
+                </Link>
               </div>
             </li>
           ))}

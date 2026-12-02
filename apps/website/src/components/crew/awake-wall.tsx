@@ -56,7 +56,7 @@ export function AwakeWall({
   const rows = 2;
   const step0 = 2 * h;
   const today = Math.max(2, Math.round((cw * at) / step0));
-  const w = wall({ W: cw, h, rows, today, line: true, seed: 7 });
+  const w = wall({ W: cw, h, rows, today, line: false, seed: 7 });
   const top = w.units.filter((u) => u.today);
   const sky = top[top.length - 1]!;
   const step = w.step;

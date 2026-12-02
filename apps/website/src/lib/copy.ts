@@ -23,6 +23,14 @@ export const CTA_LABEL = "Book a walkthrough";
 export const ctaHref = (topic = "Klarable") => `mailto:hello@klarable.com?subject=${encodeURIComponent(topic)}`;
 export const CTA_HREF = ctaHref();
 
+// COPY: draft. Where "Book a walkthrough" leads. Add the company WhatsApp number (digits only, with the country
+// code, e.g. "2010...") and the WhatsApp row appears first.
+export const CONTACT = {
+  email: "hello@klarable.com", // CONFIRM: the domain isn't settled
+  whatsapp: null as string | null,
+  note: "Tell us your company and how many sites you run. Omar or Mohammed replies.", // CONFIRM
+};
+
 export const NAV = [
   { label: "Field", href: "/field" },
   { label: "CRM", href: "/crm" },
@@ -34,7 +42,7 @@ export const NAV = [
 export const HERO = {
   sub: "Klarable Field is the daily report your site engineers send from their phones: people on site, works done, delays, safety and photos. You read it before anyone calls.",
   secondary: "See inside a report",
-  micro: "In Arabic, for the people on site. Egypt first, then the Gulf.",
+  micro: "A thirty-minute walkthrough, at your office or on a call.", // CONFIRM
   caption: "The real app, with sample data. Point at a phone.",
   origin: "It grew out of apps built inside two working companies in Egypt.", // CONFIRM
 };
@@ -73,47 +81,52 @@ export const PRODUCTS_SECTION = {
 // COPY: draft. One day on Tower B, New Cairo (sample data). Each step is one crew member's moment.
 export const DAY = {
   heading: "One working day.",
-  lead: "A daily report on Tower B, New Cairo, from the first entry to the owner's phone. Sample data.",
+  lead: "Wednesday on Tower B, New Cairo, from the first entry to the owner's phone. This is the report on the phones above. Sample data.",
   steps: [
     {
       time: "7:10 am",
       title: "On site.",
-      text: "Eng. Hany starts today's report on his phone. There's no signal on level 7. The report saves anyway.", // CONFIRM offline
+      text: "Eng. Hany starts today's report on his phone. Rain, 24 degrees. Work runs from 7:00 to 17:00.",
       expression: "focused",
       colour: "closer",
       status: "Report started",
+      screen: "header",
     },
     {
       time: "10:20 am",
-      title: "Blocks arrive.",
-      text: "2,400 concrete blocks for the level 7 blockwork. He adds the delivery and a photo of the delivery note.",
+      title: "Manpower.",
+      text: "17 on site: 4 technical staff, 2 admin and 11 from subcontractors. One tower crane.",
       expression: "neutral",
       colour: "counter",
-      status: "Delivery: 2,400 blocks",
+      status: "17 on site",
+      screen: "العمالة",
     },
     {
       time: "1:30 pm",
-      title: "Manpower and a delay.",
-      text: "18 masons, 12 steel fixers, 9 carpenters and 7 helpers. The concrete pump for the level 8 slab came 40 minutes late.",
+      title: "Two delays.",
+      text: "Rain and wind stop the facade works for 4 hours. The tower crane stops for wind.",
       expression: "thinking",
       colour: "chaser",
-      status: "46 people, 1 delay",
+      status: "2 delays",
+      screen: "المعوقات والتأخيرات",
     },
     {
       time: "5:42 pm",
       title: "Sent.",
-      text: "One tap before he leaves site. The owner and the technical office have it: 46 people, 11 photos, one delay.",
+      text: "One tap before he leaves site. The owner and the technical office have it: 17 people, one crane, two delays.",
       expression: "done",
       colour: "closer",
       status: "Report sent",
+      screen: "التوقيعات",
     },
     {
       time: "5:50 pm",
       title: "The owner opens his phone.",
-      text: "Every site is on one screen, each in its own working week. Tap a site to read its day.",
+      text: "Every site is on the first screen, sent or not yet. Tap one to read its day.",
       expression: "pleased",
       colour: "planner",
       status: "The owner's view",
+      screen: "owner",
     },
   ],
 } as const;
@@ -126,17 +139,17 @@ export const OWNERS = {
     { title: "The week, added up.", text: "Manpower, working hours, delays and deliveries across your projects, compared with last week." },
     { title: "Delays that stay open.", text: "Each obstacle shows how many days it's been open, until someone closes it." },
   ],
-  hint: "The real period summary. Scroll inside the phone.",
+  hint: "Tap a line to see it on the phone. The summary scrolls.",
 };
 
 // COPY: draft. The four crew members, each tied to the moment of the day they appeared in above.
 export const CREW = {
   lead: "Four blocks, one job each. You just saw each of them at work on Tower B.",
   members: [
-    { colour: "counter", name: "Counter", job: "Counts what comes in: people, deliveries and photos.", moment: "10:20 am, the delivery." },
-    { colour: "chaser", name: "Chaser", job: "Waits on what's late, and chases it.", moment: "1:30 pm, the pump." },
-    { colour: "closer", name: "Closer", job: "Sends the day's report.", moment: "5:42 pm, sent." },
-    { colour: "planner", name: "Planner", job: "Keeps each country's working week.", moment: "5:50 pm, Dubai's weekend." },
+    { colour: "counter", name: "Counter", job: "Counts what comes in: people, equipment and deliveries.", minds: "Minds manpower and equipment.", moment: "10:20 am, 17 on site.", part: 0 },
+    { colour: "chaser", name: "Chaser", job: "Waits on what's late, and chases it.", minds: "Minds delays.", moment: "1:30 pm, the crane.", part: 3 },
+    { colour: "closer", name: "Closer", job: "Sends the day's report.", minds: "Minds works done and signatures.", moment: "5:42 pm, sent.", part: 6 },
+    { colour: "planner", name: "Planner", job: "Keeps each site's working week.", minds: "Minds safety and tomorrow's plan.", moment: "5:50 pm, the owner's view.", part: 4 },
   ],
 } as const;
 
@@ -154,9 +167,13 @@ export const ORIGIN = {
 // COPY: draft. Only answers that are true by design or Omar's own policy; each CONFIRM before launch.
 export const FAQ = {
   heading: "Questions.",
+  ask: "Something we didn't answer? Ask us in the walkthrough.",
   items: [
     { q: "Is Klarable new?", a: "Yes. We're setting up a small number of companies first, and the founders set up each one." },
     { q: "How much does it cost?", a: "A monthly subscription. We send you the price in writing after the first meeting." }, // CONFIRM
+    { q: "Does it work without signal?", a: "Yes. The report saves on the phone and sends when there's signal." }, // CONFIRM
+    { q: "Can our consultant get the PDF?", a: "Yes. You choose who gets each project's PDF every evening." },
+    { q: "What if an engineer doesn't send?", a: "The site shows as not sent on your first screen, so you know who to call." },
     { q: "Can we start small?", a: "Yes. One site or one team first. You use it on real work, then decide what to add." },
     { q: "Will my engineers use it?", a: "On the first day we sit with your engineers and set it up on their own phones. They fill it in during the day, as the work happens." }, // CONFIRM
     { q: "Who can see our records?", a: "Only the people in your company that you add. Each company's records are kept apart." }, // CONFIRM (multi-tenant by design)
@@ -168,7 +185,7 @@ export const FAQ = {
 // COPY: draft
 export const CLOSING = {
   heading: "Talk to the people behind it.",
-  body: "We'll show you how Klarable works with your own sites in mind. If it fits, we set up one team first.",
+  body: "Thirty minutes. We walk through one day on a sample site, then look at how your sites report today. If it fits, we set up one team first.", // CONFIRM
   productBody: "We'll walk you through a full day on Tower B, with sample data. If it fits, we set up one of your sites.",
   email: "hello@klarable.com", // CONFIRM: the domain isn't settled
 };

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Logo";
-import { Button } from "./button";
-import { CTA_HREF, CTA_LABEL, NAV } from "@/lib/copy";
+import { ContactButton } from "./contact-button";
+import { NAV } from "@/lib/copy";
 
 export function Header() {
   return (
@@ -25,10 +25,7 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        {/* COPY: draft (CTA label) */}
-        <Button href={CTA_HREF} className="h-10 px-4">
-          {CTA_LABEL}
-        </Button>
+        <ContactButton size="sm" align="right" />
       </div>
       <nav aria-label="Main" className="border-t border-line md:hidden">
         <ul className="flex gap-6 overflow-x-auto px-(--gutter) py-2.5">

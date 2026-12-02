@@ -1,8 +1,8 @@
 // Sample data for the product mockups (brand/handoff/copy/data-rules.md). Invented private sites only,
 // each site follows its own country's week, and every view that shows it says "Sample data".
-// The day is Sunday 29 Nov 2026: Egypt and KSA work, the UAE rests.
+// The day is Wednesday 2 Dec 2026, the date on the app screenshots.
 
-export const SAMPLE_DAY = { label: "Sunday 29 Nov 2026", short: "Sun 29 Nov" };
+export const SAMPLE_DAY = { label: "Wednesday 2 Dec 2026", short: "Wed 2 Dec" };
 
 export type SiteStatus =
   | { kind: "sent"; at: string; people: number; photos: number }

@@ -10,7 +10,8 @@ import { Closing } from "@/components/home/closing";
 import { Start } from "@/components/home/start";
 import { Inside } from "@/components/home/inside";
 import { Owners } from "@/components/home/owners";
-import { CLOSING, CTA_LABEL, ctaHref } from "@/lib/copy";
+import { CLOSING } from "@/lib/copy";
+import { ContactButton } from "@/components/site/contact-button";
 import { PRODUCTS, product } from "@/lib/products";
 
 // One page per product, so each has its own link to share: /field, /crm, /office.
@@ -42,7 +43,7 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
             </h1>
             <p className="max-w-[46ch] text-lead text-text-2">{p.summary}</p>
             <div className="flex flex-wrap gap-3">
-              <Button href={ctaHref(p.name)}>{CTA_LABEL}</Button>
+              <ContactButton topic={p.name} />
               <Button href="/#products" variant="secondary">
                 All products
               </Button>
@@ -124,7 +125,7 @@ export default async function ProductPage({ params }: PageProps<"/[product]">) {
         </div>
       </section>
 
-      <Closing heading={`See ${p.name} at work.`} body={CLOSING.productBody} href={ctaHref(p.name)} colour={p.crew.colour} />
+      <Closing heading={`See ${p.name} at work.`} body={CLOSING.productBody} topic={p.name} colour={p.crew.colour} />
     </>
   );
 }

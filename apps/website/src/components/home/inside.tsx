@@ -1,23 +1,51 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LiveBlock } from "@/components/crew/live-block";
-import { Phone, SCREENS } from "@/components/field/phone";
-import offsets from "@/lib/field-report-offsets.json";
+import { Phone } from "@/components/field/phone";
+import { HEADING_AT, ReportScreen } from "@/components/field/report-screen";
 import { INSIDE } from "@/lib/copy";
 
-const H = offsets.__height; // CSS px height of the captured report page
-const SCREEN_H = 844;
-
-// Inside a daily report: tap a part, the real report on the phone scrolls to it, and the crew member who minds
-// that part turns up beside it. Buttons, so it works with a keyboard; reduced motion jumps straight there.
+// Inside a daily report: pick a part and the real report on the phone scrolls to it, its heading is ringed for a
+// moment, and the crew member who minds that part turns to look at it. Each part shows the Arabic heading the
+// engineer sees. Up and Down arrows move through the list; /#inside-4 opens on part 4 (the crew cards link here).
 export function Inside() {
   const [active, setActive] = useState(0);
+  const [flash, setFlash] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const part = INSIDE.parts[active]!;
-  const top = Math.max(0, Math.min((offsets as Record<string, number>)[part.key]! - 96, H - SCREEN_H));
+
+  const pick = (i: number) => {
+    setActive(i);
+    setFlash((f) => f + 1);
+  };
+
+  useEffect(() => {
+    const read = () => {
+      const m = location.hash.match(/^#inside-(\d)$/);
+      if (m) {
+        setActive(Math.min(INSIDE.parts.length - 1, Number(m[1]) - 1));
+        setFlash((f) => f + 1);
+      }
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const n = (i + (e.key === "ArrowDown" ? 1 : -1) + INSIDE.parts.length) % INSIDE.parts.length;
+    pick(n);
+    buttons.current[n]?.focus();
+  };
+
   return (
-    <section id="inside" aria-labelledby="inside-title" className="scroll-mt-24 py-(--section-lg)">
+    <section id="inside" aria-labelledby="inside-title" className="relative scroll-mt-24 py-(--section-lg)">
+      {INSIDE.parts.map((_, i) => (
+        <span key={i} id={`inside-${i + 1}`} className="absolute top-0 scroll-mt-24" aria-hidden />
+      ))}
       <div className="mx-auto max-w-container-wide px-(--gutter)">
         <div data-reveal className="flex max-w-3xl flex-col gap-5">
           {/* COPY: draft */}
@@ -35,10 +63,13 @@ export function Inside() {
                 key={p.key}
                 type="button"
                 aria-pressed={active === i}
-                onClick={() => setActive(i)}
-                className={`k-press shrink-0 rounded-full border px-4 py-2 text-ui transition-colors duration-(--duration-quick) ease-set ${active === i ? "border-action bg-action text-on-action" : "border-line bg-surface"}`}
+                onClick={() => pick(i)}
+                className={`k-press flex shrink-0 flex-col items-start rounded-2xl border px-4 py-2 transition-colors duration-(--duration-quick) ease-set ${active === i ? "border-action bg-action text-on-action" : "border-line bg-surface"}`}
               >
-                {p.title}
+                <span className="text-ui">{p.title}</span>
+                <span dir="rtl" lang="ar" className="text-caption opacity-80">
+                  {p.key}
+                </span>
               </button>
             ))}
           </div>
@@ -46,17 +77,24 @@ export function Inside() {
             {INSIDE.parts.map((p, i) => (
               <li key={p.key}>
                 <button
+                  ref={(n) => {
+                    buttons.current[i] = n;
+                  }}
                   type="button"
                   aria-pressed={active === i}
-                  onClick={() => setActive(i)}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
+                  onClick={() => pick(i)}
+                  onKeyDown={(e) => onKey(e, i)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && active !== i && pick(i)}
                   className={`k-press flex w-full flex-col gap-1 rounded-xl px-5 py-4 text-left transition-colors duration-(--duration-quick) ease-set ${active === i ? "bg-ground-2" : "hover:bg-ground-2/60"}`}
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex items-baseline gap-3">
                     <span className="w-6 font-mono text-ui text-text-2 tabular-nums">{i + 1}</span>
                     <span className="text-h4 font-display">{p.title}</span>
+                    <span dir="rtl" lang="ar" className="ml-auto text-caption text-text-2">
+                      {p.key}
+                    </span>
                   </span>
-                  <span className={`pl-9 text-ui text-text-2 ${active === i ? "block" : "hidden sm:block"}`}>{p.text}</span>
+                  <span className="pl-9 text-ui text-text-2">{p.text}</span>
                 </button>
               </li>
             ))}
@@ -64,15 +102,24 @@ export function Inside() {
 
           <div className="relative flex flex-col items-center gap-4 lg:col-span-6 lg:col-start-7">
             <Phone className="w-[78%] max-w-[340px]">
-              <div
-                className="absolute inset-x-0 top-0 transition-transform duration-(--duration-move) ease-move motion-reduce:transition-none"
-                style={{ aspectRatio: `390 / ${H}`, transform: `translateY(-${(top / H) * 100}%)` }}
-              >
-                <Image src={SCREENS.report.src} alt={SCREENS.report.alt} fill sizes="340px" className="object-cover object-top" />
-              </div>
+              <ReportScreen part={part.key} />
+              {/* The part's heading, ringed for a moment each time a part is picked. */}
+              <span
+                key={flash}
+                aria-hidden
+                className="inside-flash pointer-events-none absolute inset-x-[3%] rounded-lg ring-2 ring-action"
+                style={{ top: `${HEADING_AT - 3}%`, height: "6%" }}
+              />
             </Phone>
             <div className="absolute -right-1 top-1/2 w-24 rounded-2xl border border-line bg-surface p-3 shadow-md sm:right-0 sm:w-36">
-              <LiveBlock colour={part.colour} expression={part.expression} burst={part.expression === "done"} className="h-auto w-full" title={`Klarable crew block, ${part.colour}`} />
+              <LiveBlock
+                colour={part.colour}
+                expression={part.expression}
+                gaze={{ x: -1, y: -0.4 }}
+                burst={part.expression === "done"}
+                className="h-auto w-full"
+                title={`Klarable crew block, ${part.colour}`}
+              />
             </div>
             <p className="max-w-[34ch] text-center text-ui text-text-2 lg:hidden">{part.text}</p>
           </div>

@@ -3,7 +3,7 @@ import { START } from "@/lib/copy";
 // How a company starts with Klarable: three plain steps.
 export function Start() {
   return (
-    <section aria-labelledby="start-title" className="py-(--section-md)">
+    <section id="start" aria-labelledby="start-title" className="scroll-mt-20 py-(--section-md)">
       <div className="mx-auto max-w-container-wide px-(--gutter)">
         <h2 id="start-title" className="font-display text-h1">
           {START.heading}

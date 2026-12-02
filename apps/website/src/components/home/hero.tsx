@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Button } from "@/components/site/button";
+import { ContactButton } from "@/components/site/contact-button";
 import { AwakeWall } from "@/components/crew/awake-wall";
 import { Phone, Screen, SCREENS } from "@/components/field/phone";
-import { CTA_HREF, CTA_LABEL, HERO, HERO_HEADLINE } from "@/lib/copy";
+import { HERO, HERO_HEADLINE } from "@/lib/copy";
 
 // Hero, Aave-style: one product (Klarable Field), one big line, two actions, and the real app on three phones
 // rising from behind the wall. The block on the wall watches whichever phone you point at.
@@ -26,7 +27,7 @@ export function Hero() {
         <p className="max-w-[48ch] text-lead text-balance text-text-2">{HERO.sub}</p>
         <div className="flex flex-wrap justify-center gap-3">
           {/* COPY: draft (both labels) */}
-          <Button href={CTA_HREF}>{CTA_LABEL}</Button>
+          <ContactButton topic="Klarable Field" />
           <Button href="/#inside" variant="secondary">
             {HERO.secondary}
           </Button>
