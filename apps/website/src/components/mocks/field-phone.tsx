@@ -1,46 +1,8 @@
-import Image from "next/image";
-import { ProductLockup } from "@/components/brand/Logo";
 import { Icon } from "@/components/brand/Icon";
-import { FIELD } from "@/lib/copy";
 import { REPORT, SAMPLE_DAY } from "@/lib/sample";
 
-// Klarable Field: the lockup, the features, and the daily report on a phone.
-export function Field() {
-  return (
-    <section id="field" aria-labelledby="field-title" className="scroll-mt-20 py-(--section-md)">
-      <div className="mx-auto grid max-w-container-wide items-center gap-16 px-(--gutter) lg:grid-cols-12 lg:gap-8">
-        <div className="flex flex-col gap-10 lg:col-span-6">
-          <div data-reveal className="flex flex-col gap-6">
-            <h2 id="field-title" className="text-text">
-              <ProductLockup product="field" ascender={36} />
-            </h2>
-            {/* COPY: draft */}
-            <p className="text-lead text-text-2 max-w-[40ch]">{FIELD.lead}</p>
-          </div>
-          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-            {FIELD.features.map((f) => (
-              <li key={f.title} data-reveal className="flex gap-4">
-                {/* Two-tone marketing cut, 24 px, marketing feature lists only (icons/README.md). */}
-                <Image src={`/brand/icons/${f.icon}-marketing-24.svg`} alt="" width={24} height={24} className="mt-0.5 size-6 shrink-0" />
-                <div className="flex flex-col gap-1">
-                  {/* COPY: draft */}
-                  <h3 className="text-ui-lg">{f.title}</h3>
-                  <p className="text-ui text-text-2">{f.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div data-reveal className="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:col-start-8">
-          <Phone />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Phone() {
+/** Klarable Field: the daily report on a phone. Sample data. */
+export function FieldPhone() {
   const total = REPORT.people.reduce((n, p) => n + p.count, 0);
   return (
     <div className="rounded-[40px] border border-line bg-ground-2 p-2.5 shadow-lg">

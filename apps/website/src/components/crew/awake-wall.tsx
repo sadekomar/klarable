@@ -31,7 +31,7 @@ export function AwakeWall({ className = "" }: { className?: string }) {
         timers.push(window.setTimeout(() => setPhase("landed"), 520));
         timers.push(window.setTimeout(() => setPhase("awake"), 2600));
       },
-      { threshold: 1 },
+      { threshold: 0.6 },
     );
     // Play once the top course (where today lands) is fully in view.
     if (sentinel.current) io.observe(sentinel.current);

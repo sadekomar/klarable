@@ -10,7 +10,7 @@ export const BEFORE_ANYONE_ASKS = "Before anyone asks.";
 export const MEET_THE_CREW = "Meet the crew.";
 
 // The hero headline isn't chosen yet (approved-copy.md). It uses an approved line for now; set your pick here.
-export const HERO_HEADLINE = BUILT_ONE_DAY;
+export const HERO_HEADLINE = "Your sites, sales and drawings, in one place."; // COPY: draft
 
 // COPY: draft (approved-copy.md suggests these as drafts)
 export const META_TITLE = "Klarable: operations software for contractors";
@@ -20,15 +20,16 @@ export const CTA_LABEL = "Book a demo";
 export const CTA_HREF = "mailto:hello@klarable.com?subject=Klarable%20Field%20demo";
 
 export const NAV = [
+  { label: "Field", href: "/field" },
+  { label: "CRM", href: "/crm" },
+  { label: "Office", href: "/office" },
   { label: "The crew", href: "/#crew" }, // COPY: draft
-  { label: "A working day", href: "/#day" }, // COPY: draft
-  { label: "For owners", href: "/#owners" }, // COPY: draft
-  { label: "Klarable Field", href: "/#field" }, // product name: approved
 ] as const;
 
 // COPY: draft
 export const HERO = {
-  secondary: "Meet the crew",
+  sub: "Klarable is operations software for construction, contracting and trading companies: daily site reports, a CRM and a technical office that share the same projects and people.",
+  secondary: "See the products",
 };
 
 // COPY: draft (the jobs come from brand/handoff/crew/README.md)
@@ -65,20 +66,13 @@ export const OWNERS = {
 };
 
 // COPY: draft
-export const FIELD = {
-  lead: "The daily site report, done on the phone the site engineer already carries.",
-  features: [
-    { icon: "offline", title: "Works without signal", text: "Fill it in on the slab or in the basement. It sends when the phone is back online." },
-    { icon: "photo", title: "Photos with time and place", text: "Every photo keeps when and where it was taken." },
-    { icon: "crew", title: "Manpower and materials", text: "Who was on site, by trade, and what was delivered." },
-    { icon: "issue", title: "Delays and issues", text: "What stopped work, written down the day it happened." },
-    { icon: "send", title: "Sent before they leave", text: "One tap, and the owner and the office have it." },
-    { icon: "daily-report", title: "The same report every day", text: "Every site, the same order, so you read it in a minute." },
-  ],
-} as const;
+export const PRODUCTS_SECTION = {
+  heading: "Three products, one picture of the company.",
+  lead: "Start with the one that hurts most. They share the same projects, companies and people, so each one you add makes the others clearer.",
+};
 
 // COPY: draft
 export const CLOSING = {
   heading: "See a working day on Klarable Field.",
-  body: "We'll walk you through a real daily report and set up your first site with you.",
+  body: "We'll walk you through it on your own projects, and set it up with your team.",
 };
