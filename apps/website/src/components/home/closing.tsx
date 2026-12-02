@@ -3,7 +3,7 @@ import { LiveBlock } from "@/components/crew/live-block";
 import { CLOSING, CTA_HREF, CTA_LABEL } from "@/lib/copy";
 
 // Closing: the block, pleased to see you, and one ink button.
-export function Closing({ heading = CLOSING.heading }: { heading?: string }) {
+export function Closing({ heading = CLOSING.heading, href = CTA_HREF }: { heading?: string; href?: string }) {
   return (
     <section aria-labelledby="closing-title" className="px-(--gutter) pb-(--section-md)">
       <div data-reveal className="mx-auto flex max-w-container-wide flex-col items-center gap-7 rounded-2xl border border-line bg-surface px-6 py-16 text-center sm:py-24">
@@ -14,7 +14,7 @@ export function Closing({ heading = CLOSING.heading }: { heading?: string }) {
         </h2>
         <p className="max-w-[46ch] text-lead text-text-2">{CLOSING.body}</p>
         {/* COPY: draft (CTA label) */}
-        <Button href={CTA_HREF}>{CTA_LABEL}</Button>
+        <Button href={href}>{CTA_LABEL}</Button>
       </div>
     </section>
   );

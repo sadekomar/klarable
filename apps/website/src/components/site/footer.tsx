@@ -38,7 +38,6 @@ export function Footer() {
         <p className="k-placeholder px-3 py-1 text-caption">
           Legal line placeholder: © 2026 and the registered company name, for Omar
         </p>
-        <p className="text-caption text-text-2">English only. Light only.</p>
       </div>
     </footer>
   );

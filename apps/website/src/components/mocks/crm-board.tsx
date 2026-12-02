@@ -1,24 +1,28 @@
 import { Icon } from "@/components/brand/Icon";
 
-// Klarable CRM: the pipeline. Sample data: invented private projects and companies (data-rules.md).
+// Klarable CRM: the pipeline. Sample data shared with the other mocks: Tower B is on site (Field), Office block,
+// Obour is in the technical office (Office); RFQs and quotes are projects not started yet (data-rules.md).
 const COLUMNS = [
   {
     name: "RFQ",
     deals: [
-      { title: "Warehouse 3, Sokhna", meta: "Steel structure, 4,200 m²", value: "EGP 6.2M", tag: { tone: "warning", text: "Due in 2 days" } },
-      { title: "Clinic fit-out, Maadi", meta: "Finishes and MEP", value: "EGP 3.1M", tag: null },
+      { title: "Towers C-D, Mostakbal City", meta: "Structure and blockwork", value: "EGP 38.5M", tag: { tone: "warning", text: "Due in 2 days" } },
+      { title: "Factory hall, 10th of Ramadan", meta: "Steel structure, 4,200 m²", value: "EGP 6.2M", tag: null },
     ],
   },
   {
     name: "Quoted",
     deals: [
-      { title: "Office block, Obour", meta: "Façade and glazing", value: "EGP 41.0M", tag: { tone: "neutral", text: "Follow up today" } },
-      { title: "Villa 12, Sheikh Zayed", meta: "Full construction", value: "EGP 18.4M", tag: null },
+      { title: "Villa 4, New Zayed", meta: "Full construction", value: "EGP 18.4M", tag: { tone: "neutral", text: "Follow up today" } },
+      { title: "Showroom fit-out, Heliopolis", meta: "Finishes and MEP", value: "EGP 3.1M", tag: null },
     ],
   },
   {
     name: "Won",
-    deals: [{ title: "Tower B, New Cairo", meta: "Blockwork, levels 1–12", value: "EGP 12.7M", tag: { tone: "success", text: "Signed" } }],
+    deals: [
+      { title: "Tower B, New Cairo", meta: "Structure and blockwork", value: "EGP 12.7M", tag: { tone: "success", text: "On site" } },
+      { title: "Office block, Obour", meta: "Façade and glazing", value: "EGP 41.0M", tag: { tone: "success", text: "In the technical office" } },
+    ],
   },
 ] as const;
 

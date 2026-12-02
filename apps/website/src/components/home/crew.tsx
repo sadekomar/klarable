@@ -36,6 +36,7 @@ export function Crew() {
                 <h3 className="font-display text-h3">{m.name}</h3>
                 {/* COPY: draft */}
                 <p className="text-ui text-text-2">{m.job}</p>
+                <p className="mt-1 font-mono text-caption text-text-2">{m.moment}</p>
               </div>
             </li>
           ))}

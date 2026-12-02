@@ -15,6 +15,7 @@ export function Products() {
             {PRODUCTS_SECTION.heading}
           </h2>
           <p className="max-w-[56ch] text-lead text-text-2">{PRODUCTS_SECTION.lead}</p>
+          <p className="text-ui text-text-2">{PRODUCTS_SECTION.example}</p>
         </div>
         <div className="mt-16 flex flex-col gap-6">
           {PRODUCTS.map((p, i) => (

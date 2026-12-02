@@ -17,6 +17,10 @@ export type Product = {
   who: string;
   features: { icon: IconName; title: string; text: string }[];
   crew: { expression: Expression; caption: string };
+  /** One section that shows how the product works, beyond the feature list. */
+  deep: { heading: string; body: string; steps?: { title: string; text: string }[] };
+  /** How it connects to the rest, specific to this product. */
+  together: string;
 };
 
 export const PRODUCTS: Product[] = [
@@ -37,14 +41,19 @@ export const PRODUCTS: Product[] = [
       { icon: "send", title: "Sent before they leave", text: "One tap, and the owner and the office have it." },
     ],
     crew: { expression: "done", caption: "Sent, 5:42 pm. The day is on the record." },
+    deep: {
+      heading: "Any day, kept and easy to find.",
+      body: "When a client or a consultant asks what happened on the 12th, open the 12th. Who was on site, what arrived and what stopped work, with the photos.", // CONFIRM earlier days open by date
+    },
+    together: "Sample data: Tower B was won in Klarable CRM, its drawings are in Klarable Office, and its site engineer reports it in Klarable Field.",
   },
   {
     slug: "crm",
     name: "Klarable CRM",
     short: "Sales and quotes",
-    headline: "Every opportunity, from the first inquiry to the signed quote.",
+    headline: "Every enquiry and quote stays with the company.",
     summary:
-      "Companies, people, meetings, RFQs and quotes in one place, so nothing waits on someone's memory or a lost WhatsApp message.",
+      "Clients, consultants, RFQs, cost sheets and quotes in one list. When a salesperson leaves, the history stays.",
     who: "For owners and sales teams at contracting and trading companies.",
     features: [
       { icon: "site", title: "Companies and people", text: "Every client, consultant and contact, with their history." },
@@ -55,14 +64,24 @@ export const PRODUCTS: Product[] = [
       { icon: "send", title: "Quotes out the door", text: "Send the quote and see where it stands." },
     ],
     crew: { expression: "focused", caption: "Chasing the quote that hasn't had a reply." },
+    deep: {
+      heading: "From RFQ to quote.",
+      body: "The RFQ comes in by WhatsApp, phone or email. It becomes a cost sheet, then a quote, on the same deal.", // CONFIRM the steps match the app
+      steps: [
+        { title: "The RFQ comes in.", text: "It goes on a deal with the client, the consultant and a due date." },
+        { title: "The cost sheet.", text: "Quantities and prices, worked out on the deal." },
+        { title: "The quote.", text: "Sent from the deal. Every follow-up has an owner and a next date." },
+      ],
+    },
+    together: "Sample data: when Tower B was won here, the project, the client and the team carried on into Klarable Office and Klarable Field.",
   },
   {
     slug: "office",
     name: "Klarable Office",
     short: "Technical office",
-    headline: "A technical office where drawings, materials and the site agree.",
+    headline: "Build from the approved revision.",
     summary:
-      "Shop drawings with their revisions and consultant status, takeoffs from the approved revision, and work orders that never use a superseded drawing.",
+      "The shop drawing register for each project: every drawing, its revision and where it stands with the consultant. Takeoffs and work orders come from the approved revision.",
     who: "For technical office engineers, and the project managers who depend on them.",
     features: [
       { icon: "daily-report", title: "Drawing register", text: "Every shop drawing, its revision and where it stands with the consultant." },
@@ -73,6 +92,11 @@ export const PRODUCTS: Product[] = [
       { icon: "checklist", title: "Submittals", text: "Material submittals with their status and comments." },
     ],
     crew: { expression: "thinking", caption: "Checking it's the approved revision." },
+    deep: {
+      heading: "Old revisions are marked superseded.",
+      body: "When rev E is approved, rev D is marked superseded wherever it appears: in the register, in takeoffs and on work orders. Work orders go out with their revision on them.", // CONFIRM
+    },
+    together: "Sample data: Office block, Obour was won in Klarable CRM and is in the technical office now. When work starts, its site engineer reports it in Klarable Field.",
   },
 ];
 

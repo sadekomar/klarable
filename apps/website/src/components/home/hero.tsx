@@ -13,16 +13,11 @@ export function Hero() {
         <h1 id="hero-title" className="max-w-[20ch] font-display text-[clamp(2.5rem,1.4rem+4.2vw,5.25rem)] leading-[1.02] tracking-[-0.035em] text-balance">
           {HERO_HEADLINE}
         </h1>
-        <p className="max-w-[54ch] text-lead text-text-2">
+        <p className="max-w-[52ch] text-lead text-text-2">
           {HERO.sub} {MARKET_LINE}
         </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          {/* COPY: draft (both labels) */}
-          <Button href={CTA_HREF}>{CTA_LABEL}</Button>
-          <Button href="/#products" variant="secondary">
-            {HERO.secondary}
-          </Button>
-        </div>
+        {/* COPY: draft (CTA label) */}
+        <Button href={CTA_HREF}>{CTA_LABEL}</Button>
         <ul className="mt-2 flex flex-wrap justify-center gap-2" aria-label="Products">
           {PRODUCTS.map((p) => (
             <li key={p.slug}>
@@ -36,6 +31,7 @@ export function Hero() {
             </li>
           ))}
         </ul>
+        <p className="max-w-[48ch] text-ui text-text-2">{HERO.origin}</p>
       </div>
       <AwakeWall className="mt-4 sm:mt-6" />
     </section>

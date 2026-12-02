@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /** Reveals every [data-reveal] element once, as it enters the viewport (motion/README.md: animate-enter, once).
  *  Reduced motion is handled by the tokens: the animation runs in 1 ms. */
 export function RevealObserver() {
+  const pathname = usePathname();
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])");
     const io = new IntersectionObserver(
@@ -21,6 +23,6 @@ export function RevealObserver() {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [pathname]); // re-scan after client navigation, or the new page's sections stay hidden
   return null;
 }
