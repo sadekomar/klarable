@@ -5,7 +5,7 @@ export const V2 = {
     h1: "Every site's daily report, on your phone by evening.",
     sub: "Klarable Field is an app your site engineers fill in on site. Each evening you see who sent, who was on site and what stopped work.",
     try: "See a sample report",
-    line: "A thirty-minute demo, at your office or on a call.", // CONFIRM
+    line: "At your office or on a call.", // CONFIRM
   },
   day: {
     h2: "One day on Tower B.",
@@ -14,13 +14,13 @@ export const V2 = {
     scenes: [
       { time: "10:20", title: "26 people, by trade.", text: "Steel fixers, carpenters, masons and labourers, counted on site. Subcontractors are counted on their own." },
       { time: "13:30", title: "Wind stops the crane.", text: "The delay goes in with its hours. It stays open until someone closes it." },
-      { time: "17:42", title: "Signed and sent.", text: "The engineer signs and sends before he leaves site. The office has it in seconds." },
+      { time: "17:42", title: "Signed and sent.", text: "The engineer signs and sends before he leaves site. You get it on your phone." },
     ],
   },
   owner: {
     h2: "Before anyone asks.", // APPROVED
     lead: "Every site on one screen: who has sent today's report, how many people were on site and which delays are still open.",
-    points: ["Who sent today, and when.", "A late site gets a reminder.", "Your week, added up from the daily reports."],
+    points: ["Who sent today, and when.", "Press Remind and the engineer gets a message.", "Your week, added up from the daily reports."],
     tryIt: "Try it: press Remind for the late site.",
     again: "Play again",
   },
@@ -31,10 +31,10 @@ export const V2 = {
     sample: "See a sample report",
   },
   try: {
-    h2: "Fill in one report yourself.",
-    lead: "This is what your engineer does on site. Four steps.",
+    h2: "See how fast your engineer sends it.",
+    lead: "Four taps on his phone. Then see what you get tonight.",
     steps: ["Who was on site?", "Any delay?", "Add a photo.", "Sign and send."],
-    done: "Sent. This is what you would see tonight.",
+    done: "This is what you would see tonight, from every site.",
     again: "Start again",
   },
   details: {
@@ -43,7 +43,7 @@ export const V2 = {
     items: [
       { title: "In Arabic for your engineers.", text: "They fill it in in Arabic, on the phone they already carry." },
       { title: "Photos keep their time.", text: "Every photo shows when it was taken and on which site." }, // CONFIRM
-      { title: "Works without signal.", text: "The report saves on the phone and sends when there's signal." }, // CONFIRM
+      { title: "Tomorrow's plan, written down.", text: "Each report ends with what the site does tomorrow, so you can check it the next evening." },
       { title: "Find any day.", text: "Pick a date and read that day's report." }, // CONFIRM
     ],
   },
@@ -57,7 +57,7 @@ export const V2 = {
   },
   founders: {
     h2: "Built one day at a time.", // APPROVED
-    body: "Klarable Field grew out of apps Omar built for two working contracting companies in Egypt, used on their sites every day. We still go to site to watch how reports get made.", // CONFIRM
+    body: "Klarable Field started as apps Omar built for two contracting companies in Egypt. Their engineers use them on site every day.", // CONFIRM
     people: [
       { name: "Omar Sadek", role: "Product and engineering", line: "Builds the app.", kind: "closer" },
       { name: "Mohammed Shoukry", role: "Customers", line: "Meets you and sets up your first site.", kind: "counter" }, // CONFIRM
@@ -66,6 +66,6 @@ export const V2 = {
   },
   finale: {
     h2: "See it on your own sites.",
-    lead: "Thirty minutes, at your office or on a call. Tell us about one site and we set up its first report.", // CONFIRM
+    lead: "30 minutes, at your office or on a call. Tell us about one site and we set up its first report.", // CONFIRM
   },
 };

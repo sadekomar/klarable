@@ -3,45 +3,40 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CONTACT, CTA_LABEL } from "@/lib/copy";
 
-// "Book a walkthrough" opens a small panel with ways to reach a person, instead of a bare mailto that does
-// nothing on a computer with no mail app. Esc or a click outside closes it and returns focus to the button.
+// The page's main action opens a small modal with ways to reach a person, instead of a bare mailto that does
+// nothing on a computer with no mail app. A native <dialog> so no section can clip it and it never sits off
+// screen on a phone. Esc, Close or a click on the backdrop closes it; focus returns to the button.
 export function ContactButton({
   topic = "Klarable",
   size = "md",
   onOpenChange,
   onCopied,
-  align = "center",
 }: {
   topic?: string;
   size?: "sm" | "md";
   onOpenChange?: (open: boolean) => void;
   onCopied?: () => void;
+  /** Kept for older call sites; the dialog is always centred. */
   align?: "center" | "right";
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const id = useId();
+  const titleId = useId();
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
 
   const set = (v: boolean) => {
     setOpen(v);
     onOpenChange?.(v);
-    if (!v) button.current?.focus();
+    if (!v) button.current?.focus({ preventScroll: true });
   };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && set(false);
-    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && set(false);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- set is stable enough for this listener's lifetime
-  }, [open]);
 
   const copy = async () => {
     try {
@@ -54,54 +49,53 @@ export function ContactButton({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`${topic}: walkthrough`)}`;
-  const h = size === "sm" ? "h-10 px-4" : "h-11 px-5";
+  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`${topic}: demo`)}`;
+  const h = size === "sm" ? "h-11 px-4" : "h-11 px-5";
+  const row = "flex min-h-11 w-full items-center rounded-lg px-3 text-left text-ui hover:bg-ground-2";
 
   return (
-    <div ref={box} className="relative inline-block text-left">
+    <>
       <button
         ref={button}
         type="button"
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={id}
         onClick={() => set(!open)}
         className={`k-press inline-flex items-center justify-center rounded-full bg-action text-ui-lg whitespace-nowrap text-on-action transition-colors duration-(--duration-quick) ease-set hover:bg-action-hover ${h}`}
       >
-        {/* COPY: draft (CTA label) */}
         {CTA_LABEL}
       </button>
-      {open ? (
-        <div
-          id={id}
-          role="dialog"
-          aria-label="Talk to Omar or Mohammed"
-          className={`animate-swap absolute top-full z-(--z-header) mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-2 shadow-lg ${align === "right" ? "right-0" : "left-1/2 -translate-x-1/2"}`}
-        >
-          {/* COPY: draft */}
-          <p className="px-3 pt-2 text-ui-lg">Talk to Omar or Mohammed.</p>
-          <p className="px-3 pb-2 text-ui-lg text-link select-all">{CONTACT.email}</p>
-          <ul className="flex flex-col">
-            {CONTACT.whatsapp ? (
-              <li>
-                <a href={`https://wa.me/${CONTACT.whatsapp}`} className="block rounded-lg px-3 py-2.5 text-ui hover:bg-ground-2">
-                  WhatsApp us
-                </a>
-              </li>
-            ) : null}
+      <dialog
+        ref={dialog}
+        aria-labelledby={titleId}
+        onClose={() => open && set(false)}
+        onClick={(e) => e.target === dialog.current && set(false)}
+        className="k-dialog m-auto w-[min(22rem,92vw)] rounded-2xl bg-surface p-3 text-left text-text backdrop:bg-[#1D2B45]/40"
+      >
+        <div className="flex items-start justify-between gap-3 px-3 pt-2">
+          <p id={titleId} className="text-ui-lg font-medium">Talk to Omar or Mohammed.</p>
+          <button type="button" onClick={() => set(false)} className="-mt-2 -mr-2 min-h-11 rounded-full px-3 text-ui text-text-2 hover:bg-ground-2">Close</button>
+        </div>
+        <p className="px-3 pb-2 text-ui-lg text-link select-all">{CONTACT.email}</p>
+        <ul className="flex flex-col">
+          {CONTACT.whatsapp ? (
             <li>
-              <button type="button" onClick={copy} className="w-full rounded-lg px-3 py-2.5 text-left text-ui hover:bg-ground-2" aria-live="polite">
-                {copied ? "Copied" : "Copy the email"}
-              </button>
-            </li>
-            <li>
-              <a href={mailto} className="block rounded-lg px-3 py-2.5 text-ui hover:bg-ground-2">
-                Write an email
+              <a href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("Hello, I want a 30-minute demo of Klarable Field.")}`} className={row}>
+                WhatsApp us
               </a>
             </li>
-          </ul>
-          <p className="px-3 pt-1 pb-2 text-[14px] text-text-2">{CONTACT.note}</p>
-        </div>
-      ) : null}
-    </div>
+          ) : null}
+          <li>
+            <a href={mailto} className={row}>Write an email</a>
+          </li>
+          <li>
+            <button type="button" onClick={copy} className={row} aria-live="polite">
+              {copied ? "Copied" : "Copy the email"}
+            </button>
+          </li>
+        </ul>
+        <p className="px-3 pt-1 pb-2 text-[14px] text-text-2">{CONTACT.note}</p>
+      </dialog>
+    </>
   );
 }

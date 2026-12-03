@@ -138,7 +138,7 @@ export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, 
 /** Per-member faces where the shared one doesn't suit the eye shape (slashes and half-moons can't take an arch). */
 export const EXPRESSIONS_BY_KIND: Partial<Record<CrewKind, Partial<Record<Expression, Partial<Face>>>>> = {
   planner: { pleased: { cheek: 0, scale: 1.12, fv: 0.015 }, happy: { cheek: 0, scale: 1.2, fv: 0.02 } },
-  chaser: { pleased: { cheek: 0, scale: 1.1, fv: 0.015 }, happy: { cheek: 0, scale: 1.18, lid: 0.15, tilt: 0.3 } },
+  chaser: { pleased: { cheek: 0, scale: 1.1, fv: 0.015 }, happy: { cheek: 0, scale: 1.18, lid: 0.15, tilt: 0.3 }, determined: { lid: 0.2, tilt: 0.22, scale: 1.08 }, worried: { lid: 0.1, tilt: -0.22, scale: 1.04 } },
   counter: { pleased: { cheek: 0.5 }, happy: { cheek: 0.62 } },
 };
 export function faceFor(kind: CrewKind, e: Expression): Face {
@@ -191,8 +191,28 @@ const cache = new Map<string, { prof: Pt[]; eyes: Pt[][] }>();
 function base(kind: CrewKind, seg: number) {
   const k = kind + seg;
   let c = cache.get(k);
-  if (!c) { const mm = MEMBERS[kind]; c = { prof: mm.profile(seg), eyes: mm.eyes(seg) }; cache.set(k, c); }
+  if (!c) { const mm = MEMBERS[kind]; c = { prof: mm.profile(seg), eyes: mm.eyes(seg).map((e) => resample(e, 64)) }; cache.set(k, c); }
   return c;
+}
+
+/** Even points along a closed outline, so lids and cheek arches bend straight edges instead of tearing at corners. */
+function resample(pts: Pt[], n: number): Pt[] {
+  const seg: number[] = [];
+  let total = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i]!, b = pts[(i + 1) % pts.length]!;
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    seg.push(l); total += l;
+  }
+  const out: Pt[] = [];
+  let i = 0, acc = 0;
+  for (let k = 0; k < n; k++) {
+    const d = (k / n) * total;
+    while (i < seg.length - 1 && acc + seg[i]! < d) { acc += seg[i]!; i++; }
+    const a = pts[i]!, b = pts[(i + 1) % pts.length]!, t = seg[i]! ? (d - acc) / seg[i]! : 0;
+    out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+  }
+  return out;
 }
 
 /** Build the four path layers for a member in a pose with a face. Output in model units (y up, H = 1):

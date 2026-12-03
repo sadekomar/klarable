@@ -4,12 +4,12 @@ import { DATA } from "./data";
 // Simplified, redrawn product screens in English (not screenshots). One sample dataset for the whole page:
 // Tower B, New Cairo on Wednesday 2 December 2026 (an Egyptian working day). Sample data, labelled.
 
-export function PhoneFrame({ children, className = "", label, interactive = false, tall = true }: { children: ReactNode; className?: string; label?: string; interactive?: boolean; tall?: boolean }) {
+export function PhoneFrame({ children, className = "", label, interactive = false, tall = true, time = "17:42" }: { children: ReactNode; className?: string; label?: string; interactive?: boolean; tall?: boolean; time?: string }) {
   return (
     <div className={`rounded-[46px] bg-[#1D2B45] p-[9px] shadow-[0_30px_60px_-30px_rgba(29,43,69,0.45)] ${className}`} role={interactive ? "group" : "img"} aria-label={label}>
       <div className={`relative flex flex-col overflow-hidden rounded-[38px] bg-surface ${tall ? "aspect-[390/800]" : "aspect-[390/720]"}`}>
         <div className="flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[13px] font-medium text-[#1D2B45]">
-          <span className="font-mono">17:42</span>
+          <span className="font-mono">{time}</span>
           <span className="h-[22px] w-[86px] rounded-full bg-[#1D2B45]" />
           <span className="flex items-end gap-[2px]" aria-hidden>
             {[5, 8, 11, 14].map((h) => (
@@ -38,9 +38,9 @@ function AppBar({ title, sub, step }: { title: string; sub?: string; step?: stri
 
 const Stepper = ({ n }: { n: number }) => (
   <span className="flex items-center gap-3">
-    <span className="grid size-8 place-items-center rounded-full border border-[#D8DDE5] text-[18px] leading-none text-[#1D2B45] opacity-60">−</span>
+    <span className="grid size-8 place-items-center rounded-full border border-[#D8DDE5] text-[18px] leading-none text-[#1D2B45]">−</span>
     <span className="w-6 text-center text-[17px] font-semibold tabular-nums text-[#1D2B45]">{n}</span>
-    <span className="grid size-8 place-items-center rounded-full bg-[#1D2B45] text-[18px] leading-none text-on-action opacity-60">+</span>
+    <span className="grid size-8 place-items-center rounded-full bg-[#1D2B45] text-[18px] leading-none text-on-action">+</span>
   </span>
 );
 
@@ -76,7 +76,7 @@ export function DelaysScreen() {
           <div key={d.what} className="rounded-2xl border border-[#EDF0F4] p-4">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[16px] leading-6 font-medium text-[#1D2B45]">{d.what}</p>
-              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium ${d.open ? "bg-[#FFF4D6] text-[#9A6700]" : "bg-[#EEF1F5] text-[#556176]"}`}>{d.open ? "Open" : "Closed"}</span>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-medium ${d.open ? "bg-[#FFF4D6] text-[#8A5A00]" : "bg-[#EEF1F5] text-[#556176]"}`}>{d.open ? "Open" : "Closed"}</span>
             </div>
             <p className="mt-1 text-[14px] text-[#556176]">{d.detail}</p>
           </div>
@@ -120,8 +120,8 @@ export function StatusPill({ row }: { row: SiteRow }) {
   if (row.status === "sent")
     return <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECF8F0] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-[#15803D]">✓ <span className="font-mono">{row.at}</span><span className="sr-only">sent</span></span>;
   if (row.status === "reminded")
-    return <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF3FA] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-[#2D6AA3]">Reminded <span className="font-mono">{row.at}</span></span>;
-  return <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1EC] px-2.5 py-1 text-[13px] font-medium text-[#C4320A]"><span className="size-1.5 rounded-full bg-[#C4320A]" /> Not sent</span>;
+    return <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF3FA] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-[#2D6AA3]">Reminded</span>;
+  return <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1EC] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-[#C4320A]"><span className="size-1.5 rounded-full bg-[#C4320A]" /> Not sent</span>;
 }
 
 export function OwnerScreen({ rows, onRemind }: { rows: SiteRow[]; onRemind?: () => void }) {
@@ -163,21 +163,24 @@ export function Laptop({ children, className = "" }: { children: ReactNode; clas
   );
 }
 
-export function Dashboard({ rows, tab, onTab }: { rows: SiteRow[]; tab: "today" | "week"; onTab?: (t: "today" | "week") => void }) {
+export function Dashboard({ rows, tab, onTab, compact = false }: { rows: SiteRow[]; tab: "today" | "week"; onTab?: (t: "today" | "week") => void; compact?: boolean }) {
   return (
     <div className="flex h-full text-[#1D2B45]">
-      <div className="hidden w-[22%] shrink-0 flex-col gap-2 border-r border-[#EDF0F4] bg-[#F7F9FC] p-4 text-[12px] sm:flex">
+      <div className={`hidden w-[22%] shrink-0 flex-col gap-2 border-r border-[#EDF0F4] bg-[#F7F9FC] p-4 text-[12px] ${compact ? "" : "sm:flex"}`}>
         <span className="mb-2 font-semibold">Klarable Field</span>
         {["Today", "Sites", "Reports", "Delays", "Week"].map((x, i) => (
           <span key={x} className={`rounded-lg px-2 py-1.5 ${i === 0 ? "bg-surface font-medium shadow-sm" : "text-[#556176]"}`}>{x}</span>
         ))}
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-[4%]">
-        <div className="flex items-center justify-between">
-          <span className="text-[clamp(12px,1.3vw,16px)] font-semibold">{tab === "today" ? `Today, ${DATA.day}` : "This week, Sat 28 Nov to Thu 3 Dec"}</span>
-          <span className="flex rounded-full bg-[#EEF1F5] p-0.5 text-[clamp(10px,1vw,12px)]">
+        <div className="flex items-start justify-between gap-3">
+          <span className="flex flex-col text-[clamp(12px,1.3vw,16px)] font-semibold whitespace-nowrap">
+            {tab === "today" ? `Today, ${DATA.dayShort}` : "This week"}
+            {tab === "week" ? <span className="text-[11px] font-normal text-[#556176]">Sat 28 Nov to Thu 3 Dec</span> : null}
+          </span>
+          <span className="flex shrink-0 rounded-full bg-[#EEF1F5] p-0.5 text-[clamp(10px,1vw,12px)]">
             {(["today", "week"] as const).map((t) => (
-              <button key={t} type="button" aria-pressed={tab === t} onClick={() => onTab?.(t)} className={`min-h-9 rounded-full px-4 font-medium ${tab === t ? "bg-[#1D2B45] text-on-action" : "text-[#556176]"}`}>
+              <button key={t} type="button" aria-pressed={tab === t} onClick={() => onTab?.(t)} className={`min-h-11 rounded-full px-4 font-medium ${tab === t ? "bg-[#1D2B45] text-on-action" : "text-[#556176]"}`}>
                 {t === "today" ? "Today" : "Week"}
               </button>
             ))}
@@ -191,8 +194,8 @@ export function Dashboard({ rows, tab, onTab }: { rows: SiteRow[]; tab: "today" 
             <tbody>
               {rows.map((r) => (
                 <tr key={r.site} className="border-t border-[#EDF0F4]">
-                  <td className="py-[1.4%] font-medium">{r.site}</td>
-                  <td><StatusPill row={r} /></td>
+                  <td className="max-w-0 truncate py-[1.4%] pr-2 font-medium whitespace-nowrap">{r.site}</td>
+                  <td className="whitespace-nowrap"><StatusPill row={r} /></td>
                   <td className="text-right tabular-nums">{r.people ?? "–"}</td>
                   <td className="text-right tabular-nums">{r.open ?? 0}</td>
                 </tr>

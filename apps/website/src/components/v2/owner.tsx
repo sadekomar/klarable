@@ -12,7 +12,7 @@ import { V2 } from "./copy";
 // "Before anyone asks." The owner's laptop and phone, with one thing to do: remind the late site (it's at the
 // top, because late sites come first). The Chaser, whose job is late sites, frets beside it; press Remind and he
 // travels over in three hops, the row changes to "Reminded", then to sent, and he's happy.
-const CHASER: Member[] = [{ kind: "chaser", x: 0, yaw: 20, pitch: 4, roll: -5, expression: "worried" }];
+const CHASER: Member[] = [{ kind: "chaser", x: 0, yaw: 10, pitch: 4, roll: -3, expression: "worried" }];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function Owner() {
@@ -20,6 +20,7 @@ export function Owner() {
   const [tab, setTab] = useState<"today" | "week">("today");
   const [done, setDone] = useState(false);
   const [said, setSaid] = useState("");
+  const [clock, setClock] = useState("17:42");
   const crew = useRef<CrewHandle>(null);
   const busy = useRef(false);
   const again = useRef<HTMLButtonElement>(null);
@@ -28,26 +29,27 @@ export function Owner() {
     if (busy.current) return;
     busy.current = true;
     const c = crew.current;
+    setRows((r) => r.map((x) => (x.status === "late" ? { ...x, status: "reminded", at: "17:43" } : x)));
+    setSaid("Reminder sent to Clinic fit-out, Maadi.");
     c?.setExpression("chaser", "determined");
     c?.nudge("chaser", 0.3);
     for (let i = 0; i < 3; i++) { c?.hop("chaser", 0.16); await wait(340); }
-    setRows((r) => r.map((x) => (x.status === "late" ? { ...x, status: "reminded", at: "18:12" } : x)));
-    setSaid("Reminder sent to Clinic fit-out, Maadi.");
-    await wait(1400);
-    setRows((r) => r.map((x) => (x.status === "reminded" ? { ...x, status: "sent", at: "18:31", people: 9 } : x)));
-    setSaid("Clinic fit-out, Maadi sent its report at 18:31.");
+    await wait(800);
+    setRows((r) => r.map((x) => (x.status === "reminded" ? { ...x, status: "sent", at: "17:58", people: 9 } : x)));
+    setClock("17:58");
+    setSaid("Done. Clinic fit-out, Maadi sent its report at 17:58.");
     c?.nudge("chaser", 0);
     c?.setExpression("chaser", "neutral");
     c?.setExpression("chaser", "happy", 1400);
     c?.hop("chaser", 0.22);
     setDone(true);
     busy.current = false;
-    setTimeout(() => again.current?.focus(), 50);
+    setTimeout(() => again.current?.focus({ preventScroll: true }), 50);
   };
-  const reset = () => { setRows(SITES_BEFORE); setDone(false); setSaid(""); crew.current?.setExpression("chaser", "worried"); };
+  const reset = () => { setRows(SITES_BEFORE); setDone(false); setSaid(""); setClock("17:42"); crew.current?.setExpression("chaser", "worried"); };
 
   return (
-    <section id="owners" aria-labelledby="owners-title" className="scroll-mt-20 py-[clamp(4rem,2.5rem+5vw,7rem)]">
+    <section id="owners" aria-labelledby="owners-title" className="scroll-mt-20 pt-[clamp(3rem,2rem+3vw,5rem)] pb-[clamp(4rem,2.5rem+5vw,7rem)]">
       <div className="mx-auto grid max-w-[1120px] items-center gap-14 px-(--gutter) lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-5 lg:col-span-5">
           <h2 id="owners-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.03em]">{V2.owner.h2}</h2>
@@ -62,20 +64,18 @@ export function Owner() {
           </ul>
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <ContactButton topic="Klarable Field" />
-            {done ? (
-              <button ref={again} type="button" onClick={reset} className="min-h-11 text-[16px] text-link underline underline-offset-4">{V2.owner.again}</button>
-            ) : null}
+            <button ref={again} type="button" onClick={reset} tabIndex={done ? 0 : -1} aria-hidden={!done} className={`min-h-11 text-[16px] text-link underline underline-offset-4 ${done ? "" : "invisible"}`}>{V2.owner.again}</button>
           </div>
-          {!done ? <p className="text-[16px] text-text-2">{V2.owner.tryIt}</p> : null}
+          <p className="min-h-6 text-[16px] text-text-2" aria-live="polite">{done ? "Done. The site sent its report." : said ? "Reminder sent. Waiting for the site." : V2.owner.tryIt}</p>
           <p className="sr-only" aria-live="polite">{said}</p>
         </div>
         <div className="relative lg:col-span-7">
           <div className="relative overflow-clip rounded-[28px] bg-[#F5F7FA] px-6 pt-16 pb-6 sm:h-[560px] sm:px-8 sm:pb-0">
-            <Laptop className="ml-[30%] hidden w-[70%] sm:block">
-              <Dashboard rows={rows} tab={tab} onTab={setTab} />
+            <Laptop className="ml-[34%] hidden w-[80%] sm:block">
+              <Dashboard compact rows={rows} tab={tab} onTab={setTab} />
             </Laptop>
             <div className="relative z-10 mx-auto w-[270px] sm:absolute sm:top-24 sm:left-8 sm:mx-0 sm:w-[260px]">
-              <PhoneFrame interactive label="The owner's phone: which sites have sent today's report (sample data)">
+              <PhoneFrame interactive time={clock} label="The owner's phone: which sites have sent today's report (sample data)">
                 <OwnerScreen rows={rows} onRemind={remind} />
               </PhoneFrame>
             </div>

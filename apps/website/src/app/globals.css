@@ -111,3 +111,15 @@
 }
 .k-dialog[open] { animation: k-word 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @media (prefers-reduced-motion: reduce) { .k-dialog[open] { animation: none; } }
+
+/* FAQ answers open and close with height, where the browser supports animating details content. */
+:root { interpolate-size: allow-keywords; }
+.k-details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 260ms cubic-bezier(.22, 1, .36, 1), content-visibility 260ms allow-discrete;
+}
+.k-details[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .k-details::details-content { transition: none; }
+}

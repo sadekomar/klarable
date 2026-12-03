@@ -14,10 +14,10 @@ export default function HomePage() {
       <Owner />
       <Pdf />
       <Day />
-      <Try />
-      <Details />
       <Founders />
       <StartAndQuestions />
+      <Try />
+      <Details />
       <Finale />
     </>
   );

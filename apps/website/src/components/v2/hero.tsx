@@ -10,9 +10,9 @@ import { V2 } from "./copy";
 // across them) on the right. They drop onto their spots on load, one after another, then watch the cursor.
 const LEFT: Member[] = [{ kind: "closer", x: 0, yaw: 16, pitch: 6 }];
 const RIGHT: Member[] = [
-  { kind: "chaser", x: -1.0, yaw: -14, pitch: 4, roll: -3 },
-  { kind: "counter", x: 0.75, yaw: -18, pitch: 6 },
-  { kind: "planner", x: 0, yaw: -10, pitch: 8, lintel: { left: "counter", right: "counter" } },
+  { kind: "chaser", x: -0.6, yaw: -14, pitch: 4 },
+  { kind: "counter", x: 0.95, yaw: -18, pitch: 6 },
+  { kind: "planner", x: 0, yaw: -10, pitch: 8, lintel: { left: "chaser", right: "chaser" } },
 ];
 const PHONE: Member[] = [
   { kind: "chaser", x: -1.9, yaw: 14, pitch: 4, roll: 3 },
@@ -30,8 +30,8 @@ const Wall = ({ n, w }: { n: number; w: string }) => (
 export function Hero() {
   const words = V2.hero.h1.split(" ");
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-(--gutter) pt-10 pb-12 sm:pt-20 sm:pb-16 xl:min-h-[640px] xl:justify-center xl:pt-12">
+    <section aria-labelledby="hero-title" className="relative overflow-x-clip">
+      <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-(--gutter) pt-10 pb-8 sm:pt-20 sm:pb-10 xl:min-h-[580px] xl:justify-center xl:pt-12">
         <div className="pointer-events-none absolute top-1/2 left-[1.5%] hidden w-[25%] -translate-y-[48%] xl:block" aria-hidden>
           <div className="relative">
             <Placed kind="sparkle" x="2%" y="4%" size={34} delay={420} />
@@ -50,7 +50,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute top-1/2 right-[1%] hidden w-[27%] -translate-y-[46%] xl:block" aria-hidden>
+        <div className="pointer-events-none absolute top-1/2 right-[1%] hidden w-[29%] -translate-y-[46%] xl:block" aria-hidden>
           <div className="relative">
             <Placed kind="cone" x="4%" y="10%" size={40} rotate={-12} delay={440} />
             <Placed kind="clipboard" x="84%" y="4%" size={42} rotate={10} delay={480} />
@@ -61,7 +61,7 @@ export function Hero() {
             <Placed kind="sparkle" x="0%" y="66%" size={20} color="#C45439" delay={680} />
             <Placed kind="hardhat" x="88%" y="64%" size={40} rotate={-12} color="#7AB3E0" delay={720} />
             <div className="pointer-events-auto relative flex justify-center pt-[24%]">
-              <CrewScene members={RIGHT} size={145} entrance label="Chaser, Counter and Planner, the rest of the crew" />
+              <CrewScene members={RIGHT} size={180} entrance label="Chaser, Counter and Planner, the rest of the crew" />
             </div>
             <Wall n={5} w="w-[86%]" />
           </div>
@@ -73,8 +73,8 @@ export function Hero() {
           <Wall n={7} w="w-full" />
         </div>
 
-        <div className="relative z-10 flex max-w-[640px] flex-col items-center text-center">
-          <h1 id="hero-title" className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance">
+        <div className="relative z-10 flex max-w-[720px] flex-col items-center text-center">
+          <h1 id="hero-title" className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.25rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
             {words.map((w, i) => (
               <span key={i}>
                 <span className="k-word" style={{ ["--d" as string]: `${i * 60}ms` }}>{w}</span>

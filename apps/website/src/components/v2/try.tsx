@@ -12,9 +12,9 @@ import { DATA } from "./data";
 // (and relaxes at "None"), Planner nods at the photo, and Send fires the page's one celebration, from the
 // button itself. Then the phone shows what the owner would see tonight, built from your answers.
 const CREW: Member[] = [
-  { kind: "counter", x: -0.7, yaw: 14, pitch: 6 },
-  { kind: "chaser", x: 1.0, yaw: -10, pitch: 4 },
-  { kind: "planner", x: 0, yaw: -6, pitch: 8, lintel: { left: "counter", right: "counter" } },
+  { kind: "counter", x: -0.95, yaw: 14, pitch: 6 },
+  { kind: "chaser", x: 0.6, yaw: -10, pitch: 4 },
+  { kind: "planner", x: 0, yaw: -6, pitch: 8, lintel: { left: "chaser", right: "chaser" } },
 ];
 const TRADES = ["Steel fixers", "Carpenters", "Masons", "Labourers"];
 const DELAYS = ["Rain", "Wind", "Late delivery", "None"];
@@ -60,8 +60,8 @@ export function Try() {
   const title = useRef<HTMLParagraphElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  useEffect(() => { setHint(false); if (moved.current) title.current?.focus(); }, [step]);
-  useEffect(() => { if (sent) result.current?.focus(); }, [sent]);
+  useEffect(() => { setHint(false); if (moved.current) title.current?.focus({ preventScroll: true }); }, [step]);
+  useEffect(() => { if (sent) result.current?.focus({ preventScroll: true }); }, [sent]);
   const next = () => { if (!canNext) { setHint(true); return; } moved.current = true; setStep((s) => s + 1); };
   const HINTS = ["Add at least one person.", "Pick a delay, or None.", "Pick a photo.", "Sign with your finger or mouse."];
 
@@ -83,7 +83,7 @@ export function Try() {
           </ol>
 
           <div className="relative mx-auto w-full max-w-[360px]">
-            <PhoneFrame label="A live demo of Klarable Field">
+            <PhoneFrame interactive time={sent ? "17:43" : "17:42"} label="A live demo of Klarable Field">
               {sent ? (
                 <Result ref={result} counts={counts} delay={delay} photo={photo} at={sent} />
               ) : (
@@ -122,13 +122,13 @@ export function Try() {
                     )}
                     {step === 3 && <SignPad onInk={setInk} />}
                   </div>
-                  <p className="min-h-5 px-5 pt-2 text-[13px] text-[#B4462E]" aria-live="polite">{hint && !canNext ? HINTS[step] : ""}</p>
+                  <p className={`min-h-5 px-5 pt-2 text-[13px] ${hint ? "text-[#B4462E]" : "text-[#556176]"}`} aria-live="polite">{!canNext ? HINTS[step] : ""}</p>
                   <div className="flex items-center justify-between gap-3 px-5 pt-1 pb-6">
-                    <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={`text-[15px] text-[#556176] ${step === 0 ? "invisible" : ""}`}>Back</button>
+                    <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={`-ml-3 min-h-11 min-w-11 px-3 text-[15px] text-[#556176] ${step === 0 ? "invisible" : ""}`}>Back</button>
                     {step < 3 ? (
-                      <button type="button" aria-disabled={!canNext} onClick={next} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action aria-disabled:opacity-40">Next</button>
+                      <button type="button" aria-disabled={!canNext} onClick={next} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action aria-disabled:bg-[#C9D1DD] aria-disabled:text-[#1D2B45]">Next</button>
                     ) : (
-                      <button type="button" aria-disabled={!canNext} onClick={send} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action aria-disabled:opacity-40">Send report</button>
+                      <button type="button" aria-disabled={!canNext} onClick={send} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action aria-disabled:bg-[#C9D1DD] aria-disabled:text-[#1D2B45]">Send report</button>
                     )}
                   </div>
                 </div>
@@ -137,10 +137,13 @@ export function Try() {
             <span className="pointer-events-none absolute right-[22%] bottom-[8%]"><Burst key={burst} on={burst > 0} /></span>
           </div>
 
-          <div className="flex flex-col items-center gap-6">
-            <CrewScene members={CREW} size={110} handle={crew} label="Counter, Chaser and Planner, reacting to your report" />
+          <div className="order-first flex flex-col items-center gap-6 lg:order-none">
+            <div className="-mb-4 flex flex-col items-center lg:mb-0">
+              <CrewScene members={CREW} size={110} handle={crew} label="Counter, Chaser and Planner, reacting to your report" className="origin-bottom scale-[0.7] lg:scale-100" />
+              <div className="flex w-[260px] gap-1">{Array.from({ length: 5 }, (_, i) => <span key={i} className="h-5 flex-1 rounded-t-md bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div>
+            </div>
             {sent ? (
-              <div className="flex flex-col items-center gap-3">
+              <div className="flex flex-col items-center gap-3 text-center">
                 <p className="text-[17px] text-text">{V2.try.done}</p>
                 <ContactButton topic="Klarable Field" />
                 <button type="button" onClick={reset} className="text-[15px] text-link underline underline-offset-4">{V2.try.again}</button>
@@ -169,13 +172,27 @@ function SitePhoto({ sky, ground, block }: { sky: string; ground: string; block:
 function SignPad({ onInk }: { onInk: (n: number) => void }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const len = useRef(0);
+  const ctx = useRef<CanvasRenderingContext2D | null>(null);
+  const signForMe = () => {
+    const c = cv.current, g = ctx.current;
+    if (!c || !g) return;
+    const w = c.getBoundingClientRect().width, h = 160;
+    const pts = Array.from({ length: 60 }, (_, i) => { const t = i / 59; return [w * (0.15 + 0.7 * t), h * (0.55 - 0.18 * Math.sin(t * 9) * (1 - t * 0.4))] as [number, number]; });
+    let i = 1;
+    const tick = () => {
+      for (let k = 0; k < 3 && i < pts.length; k++, i++) { g.beginPath(); g.moveTo(...pts[i - 1]!); g.lineTo(...pts[i]!); g.stroke(); }
+      if (i < pts.length) requestAnimationFrame(tick);
+      else { len.current = Math.max(len.current, 100); onInk(len.current); }
+    };
+    requestAnimationFrame(tick);
+  };
   useEffect(() => {
     const c = cv.current;
     if (!c) return;
     const r = c.getBoundingClientRect();
     c.width = r.width * 2; c.height = r.height * 2;
     const g = c.getContext("2d")!;
-    g.scale(2, 2); g.lineWidth = 2.6; g.lineCap = "round"; g.strokeStyle = "#1D2B45";
+    ctx.current = g; g.scale(2, 2); g.lineWidth = 2.6; g.lineCap = "round"; g.strokeStyle = "#1D2B45";
     let last: [number, number] | null = null;
     const pos = (e: PointerEvent): [number, number] => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     const down = (e: PointerEvent) => { c.setPointerCapture(e.pointerId); last = pos(e); };
@@ -193,8 +210,11 @@ function SignPad({ onInk }: { onInk: (n: number) => void }) {
   }, [onInk]);
   return (
     <div className="pt-2">
-      <canvas ref={cv} className="h-40 w-full touch-none rounded-2xl bg-surface shadow-[inset_0_0_0_1px_#D8DDE5]" aria-label="Sign here with your finger or mouse" />
-      <p className="mt-2 text-[13px] text-[#556176]">Sign here with your finger or mouse.</p>
+      <canvas ref={cv} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && signForMe()} className="h-40 w-full touch-none rounded-2xl bg-surface shadow-[inset_0_0_0_1px_#D8DDE5]" aria-label="Signature pad. Press Enter to sign for you." />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="text-[13px] text-[#556176]">Sign with your finger or mouse.</p>
+        <button type="button" onClick={signForMe} className="-mr-2 min-h-11 px-2 text-[14px] text-[#1D2B45] underline underline-offset-4">Sign for me</button>
+      </div>
     </div>
   );
 }

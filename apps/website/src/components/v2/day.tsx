@@ -49,9 +49,9 @@ export function Day() {
         <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
           <h2 id="day-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.08] font-medium tracking-[-0.03em]">{V2.day.h2}</h2>
           <p className="mt-4 max-w-[34rem] text-[19px] leading-7 text-text-2">{V2.day.lead}</p>
-          <ul className="mt-8 flex flex-wrap justify-center gap-2" aria-label="The nine parts of a daily report">
-            {V2.day.chips.map((c) => (
-              <li key={c} className="rounded-full bg-surface px-4 py-2 text-[15px] font-medium text-text shadow-[inset_0_0_0_1px_#E4E9F0]">{c}</li>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-2 gap-y-1 text-[15px] font-medium text-text-2" aria-label="The nine parts of a daily report">
+            {V2.day.chips.map((c, i) => (
+              <li key={c} className="flex items-center gap-2">{i > 0 ? <span aria-hidden className="text-[#B3BCC8]">·</span> : null}{c}</li>
             ))}
           </ul>
         </div>
@@ -60,23 +60,25 @@ export function Day() {
           {SCENES.map((sc, i) => {
             const t = V2.day.scenes[i]!;
             return (
-              <li key={t.time} data-reveal className={`relative h-[600px] overflow-hidden rounded-[24px] bg-[#F5F7FA] lg:h-[660px] ${i === 0 ? "hidden lg:block" : ""}`}>
-                <div className="relative z-10 flex flex-col gap-2 p-7 pt-[188px]">
-                  <time className="absolute top-7 right-7 font-mono text-[15px] leading-none font-medium text-text-2">{t.time}</time>
-                  <h3 className="mt-2 font-display text-[22px] leading-7 font-medium tracking-[-0.01em]">{t.title}</h3>
+              <li key={t.time} data-reveal className="relative flex h-[560px] flex-col overflow-hidden rounded-[24px] bg-[#F5F7FA] lg:h-[640px]">
+                <div className="relative h-[200px] shrink-0" aria-hidden>
+                  {sc.props.map(([k, x, y, size, r, color], j) => <Placed key={j} kind={k} x={x} y={y} size={Math.round(size * 0.9)} rotate={r} color={color} delay={j * 60} />)}
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+                    <CrewScene members={sc.crew} size={Math.round(sc.size * 0.8)} onEnter={sc.act} />
+                    <div className="flex w-[150px] gap-1">{[0, 1, 2].map((k) => <span key={k} className="h-4 flex-1 rounded-t-[4px] bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div>
+                  </div>
+                  <time className="absolute top-6 right-7 font-mono text-[15px] leading-none font-medium text-text-2">{t.time}</time>
+                </div>
+                <div className="relative z-10 flex flex-col gap-2 px-7 pt-4">
+                  <h3 className="font-display text-[22px] leading-7 font-medium tracking-[-0.01em]">{t.title}</h3>
                   <p className="text-[16px] leading-6 text-text-2">{t.text}</p>
                 </div>
-                <div className="pointer-events-none absolute top-12 right-6 h-[120px] w-[150px]">
-                  {sc.props.slice(0, 2).map(([k, x, y, size, r, color], j) => <Placed key={j} kind={k} x={x} y={y} size={Math.round(size * 0.6)} rotate={r} color={color} delay={j * 60} />)}
-                </div>
-                <div className="absolute top-5 left-7">
-                  <CrewScene members={sc.crew} size={Math.round(sc.size * 0.55)} onEnter={sc.act} />
-                </div>
-                <div className="absolute inset-x-0 top-[372px] flex justify-center">
+                <div className="mt-6 flex justify-center">
                   <PhoneFrame className="w-[260px]" label={`Klarable Field: ${t.title} (sample data)`}>
                     {sc.screen}
                   </PhoneFrame>
                 </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#F5F7FA] to-transparent" aria-hidden />
               </li>
             );
           })}

@@ -16,7 +16,7 @@ export const HERO_HEADLINE = "Every site's daily report, on your phone by evenin
 
 // COPY: draft
 export const META_TITLE = "Klarable: operations software for contractors";
-export const CTA_LABEL = "Ask for a demo";
+export const CTA_LABEL = "Book a 30-minute demo";
 
 // COPY: draft. Where the CTA goes is open: the content review recommends WhatsApp first (wa.me with the
 // company number) for this audience. Until there's a number and a settled domain, it's an email.
@@ -42,7 +42,7 @@ export const NAV = [
 export const HERO = {
   sub: "Klarable Field is the daily report your site engineers send from their phones: people on site, works done, delays, safety and photos. You read it before anyone calls.",
   secondary: "See inside a report",
-  micro: "A thirty-minute walkthrough, at your office or on a call.", // CONFIRM
+  micro: "A 30-minute demo, at your office or on a call.", // CONFIRM
   caption: "The real app, with sample data. Point at a phone.",
   origin: "It grew out of apps built inside two working companies in Egypt.", // CONFIRM
 };
@@ -167,12 +167,11 @@ export const ORIGIN = {
 // COPY: draft. Only answers that are true by design or Omar's own policy; each CONFIRM before launch.
 export const FAQ = {
   heading: "Questions.",
-  ask: "Something we didn't answer? Ask us in the walkthrough.",
+  ask: "Something we didn't answer? Ask us in the demo.",
   items: [
     { q: "Is Klarable new?", a: "Yes. We're setting up a small number of companies first, and the founders set up each one." },
-    { q: "How much does it cost?", a: "A monthly subscription. We send you the price in writing after the first meeting." }, // CONFIRM
+    { q: "How much does it cost?", a: "A monthly price. Ask us and we send it to you in writing." }, // CONFIRM
     { q: "Is it in Arabic?", a: "Yes. Your engineers fill it in in Arabic." },
-    { q: "Does it work without signal?", a: "Yes. The report saves on the phone and sends when there's signal." }, // CONFIRM
     { q: "Can our consultant get the PDF?", a: "Yes. You choose who gets each project's PDF every evening." },
     { q: "What if an engineer doesn't send?", a: "The site shows as not sent on your first screen, so you know who to call." },
     { q: "Can we start small?", a: "Yes. One site or one team first. You use it on real work, then decide what to add." },
@@ -186,7 +185,7 @@ export const FAQ = {
 // COPY: draft
 export const CLOSING = {
   heading: "Talk to the people behind it.",
-  body: "Thirty minutes. We walk through one day on a sample site, then look at how your sites report today. If it fits, we set up one team first.", // CONFIRM
+  body: "30 minutes. We walk through one day on a sample site, then look at how your sites report today. If it fits, we set up one team first.", // CONFIRM
   productBody: "We'll walk you through a full day on Tower B, with sample data. If it fits, we set up one of your sites.",
   email: "hello@klarable.com", // CONFIRM: the domain isn't settled
 };

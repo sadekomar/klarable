@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { PdfPage } from "./mocks";
 
 /** "See a sample report": opens the full-size sample PDF in a dialog. Esc, Close or a click outside closes it. */
 export function SampleButton({ label = "See a sample report" }: { label?: string }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     if (open) dialog.current?.showModal();
     else dialog.current?.close();
@@ -18,12 +19,13 @@ export function SampleButton({ label = "See a sample report" }: { label?: string
       </button>
       <dialog
         ref={dialog}
+        aria-labelledby={titleId}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === dialog.current && setOpen(false)}
         className="k-dialog m-auto max-h-[90vh] w-[min(640px,94vw)] overflow-y-auto rounded-2xl bg-surface p-5 backdrop:bg-[#1D2B45]/40"
       >
         <div className="mb-4 flex items-center justify-between gap-4">
-          <p className="text-ui-lg">Sample daily report (sample data)</p>
+          <p id={titleId} className="text-ui-lg">Sample daily report (sample data)</p>
           <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-full px-4 text-ui hover:bg-[#F2F6FB]" autoFocus>Close</button>
         </div>
         <PdfPage large />
