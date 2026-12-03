@@ -58,7 +58,7 @@ export function Pdf() {
   }, []);
 
   return (
-    <section aria-labelledby="pdf-title" className="py-[clamp(4rem,2.5rem+5vw,7rem)]">
+    <section aria-labelledby="pdf-title" className="pt-[clamp(4rem,2.5rem+5vw,7rem)] pb-[clamp(3rem,2rem+3vw,5rem)]">
       <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-(--gutter) lg:grid-cols-12 lg:gap-8">
         <div ref={card} className="relative overflow-hidden rounded-[28px] bg-[#F5F7FA] lg:col-span-7">
           <div className="relative h-[520px] sm:h-[560px]">
@@ -69,7 +69,7 @@ export function Pdf() {
               <div className="relative">
                 <PdfPage />
                 {stage >= 1 ? (
-                  <span className="k-stamp absolute top-[18%] right-[6%] grid aspect-square w-[28%] -rotate-[8deg] place-items-center rounded-full border-[3px] border-[#2D6AA3] bg-surface/85 text-[13px] font-semibold tracking-wide text-[#2D6AA3]">SENT</span>
+                  <span className="k-stamp absolute right-[4%] bottom-[4%] grid aspect-square w-[24%] -rotate-[12deg] place-items-center rounded-full border-[3px] border-[#2D6AA3] bg-surface text-[13px] font-semibold tracking-wide text-[#2D6AA3]">SENT</span>
                 ) : null}
               </div>
             </div>
@@ -93,7 +93,7 @@ export function Pdf() {
           <ul className="mt-1 flex flex-col gap-3">
             {V2.pdf.points.map((p) => (
               <li key={p} className="flex items-start gap-3 text-[17px] leading-[26px] text-text">
-                <span className="mt-[2px] shrink-0"><Prop kind="check" size={22} color="#7AB3E0" /></span>
+                <span className="mt-[2px] shrink-0"><Prop kind="check" size={22} /></span>
                 {p}
               </li>
             ))}

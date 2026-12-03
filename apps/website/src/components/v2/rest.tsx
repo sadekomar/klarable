@@ -136,7 +136,7 @@ export function StartAndQuestions() {
           ))}
         </ol>
 
-        <div id="faq" className="mt-24 grid scroll-mt-20 gap-10 border-t border-[#EDF0F4] pt-16 lg:grid-cols-12">
+        <div id="faq" className="mt-16 grid scroll-mt-20 gap-10 border-t border-[#EDF0F4] pt-12 lg:grid-cols-12">
           <div className="flex flex-col items-start gap-5 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <h2 className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.03em]">Questions, answered.</h2>
             <p className="text-[17px] text-text-2">{FAQ.ask}</p>
@@ -165,7 +165,7 @@ export function StartAndQuestions() {
 
 export function Founders() {
   return (
-    <section aria-labelledby="founders-title" className="bg-[#F7F9FC] py-[clamp(3rem,2rem+3vw,5rem)]">
+    <section aria-labelledby="founders-title" className="border-t border-[#EDF0F4] bg-surface py-[clamp(3rem,2rem+3vw,5rem)]">
       <div className="mx-auto flex max-w-[800px] flex-col items-center px-(--gutter) text-center">
         <h2 id="founders-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.03em]">{V2.founders.h2}</h2>
         <p className="mt-5 text-[19px] leading-7 text-text-2">{V2.founders.body}</p>
@@ -198,7 +198,7 @@ const cheer = async (c: CrewHandle) => {
 
 export function Finale() {
   return (
-    <section aria-labelledby="finale-title" className="overflow-x-clip bg-[#F2F6FB] pt-[clamp(5rem,3rem+6vw,8rem)]">
+    <section aria-labelledby="finale-title" className="overflow-x-clip bg-[#F7F9FC] pt-[clamp(5rem,3rem+6vw,8rem)]">
       <div className="mx-auto grid max-w-[1120px] items-end gap-10 px-(--gutter) lg:grid-cols-2">
         <div className="flex flex-col items-start gap-5 pb-16 lg:pb-28">
           <h2 id="finale-title" className="font-display text-[clamp(2.2rem,1.4rem+3vw,3.5rem)] leading-[1.05] font-medium tracking-[-0.03em]">{V2.finale.h2}</h2>

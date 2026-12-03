@@ -47,7 +47,7 @@ const rrect = (cx: number, cy: number, w: number, h: number, r: number, seg: num
 function stadium(cx: number, cy: number, w: number, h: number, seg = 12): Pt[] {
   const r = w / 2, pts: Pt[] = [];
   for (let k = 0; k <= seg; k++) { const a = (Math.PI * k) / seg; pts.push([cx + r * Math.cos(a), cy + h / 2 - r + r * Math.sin(a)]); }
-  for (let k = 0; k <= seg; k++) { const a = Math.PI + (Math.PI * k) / seg; pts.push([cx + r * Math.cos(a), cy - h / 2 + r + r * Math.sin(a)]); }
+  for (let k = 0; k <= seg; k++) { const a = Math.PI - 0.5 + ((Math.PI + 1.0) * k) / seg; pts.push([cx + r * Math.cos(a), cy - h / 2 + r + r * Math.sin(a)]); }
   return pts;
 }
 function slash(cx: number, cy: number, w: number, h: number, lean: number, r: number, seg: number): Pt[] {
@@ -56,7 +56,7 @@ function slash(cx: number, cy: number, w: number, h: number, lean: number, r: nu
 }
 function halfmoon(cx: number, cy: number, w: number, seg = 16): Pt[] {
   const r = w / 2, pts: Pt[] = [];
-  for (let k = 0; k <= seg; k++) { const a = Math.PI + (Math.PI * k) / seg; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  for (let k = 0; k <= seg; k++) { const a = Math.PI - 0.5 + ((Math.PI + 1.0) * k) / seg; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
   return pts;
 }
 
@@ -122,25 +122,26 @@ export type Face = {
   scale: number; // eye scale (surprised > 1)
   fu: number; fv: number; // eye slide in the face plane (gaze), in H
   blink: number; // 0 open .. 1 closed: the eye closes from both edges
+  flip: number; // 0 or 1: turn the eye upside down (the Planner's half-moons become smiling arches)
 };
 export type Expression = "neutral" | "pleased" | "happy" | "focused" | "worried" | "determined" | "surprised" | "drowsy" | "asleep";
 export const EXPRESSIONS: Record<Expression, Partial<Face>> = {
   neutral: {},
   pleased: { cheek: 0.34, scale: 1.06 },
   happy: { cheek: 0.58, scale: 1.14 },
-  focused: { lid: 0.32, tilt: 0.12 },
-  worried: { lid: 0.18, tilt: -0.3 },
+  focused: { lid: 0.28, tilt: 0 },
+  worried: { lid: 0.18, tilt: -0.22 },
   determined: { lid: 0.36, tilt: 0.34 },
   surprised: { scale: 1.16 },
   drowsy: { lid: 0.58, tilt: -0.08 },
   asleep: { lid: 0.88 },
 };
-export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, fv: 0, blink: 0 };
+export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, fv: 0, blink: 0, flip: 0 };
 /** Per-member faces where the shared one doesn't suit the eye shape (slashes and half-moons can't take an arch). */
 export const EXPRESSIONS_BY_KIND: Partial<Record<CrewKind, Partial<Record<Expression, Partial<Face>>>>> = {
-  planner: { pleased: { cheek: 0.35, scale: 1.1 }, happy: { cheek: 0.55, scale: 1.18, fv: 0.02 }, surprised: { scale: 1.28, fv: 0.03 } },
-  chaser: { pleased: { cheek: 0.25, scale: 1.08 }, happy: { cheek: 0.4, scale: 1.1 }, determined: { lid: 0.2, tilt: 0.22, scale: 1.08 }, worried: { lid: 0.3, tilt: -0.55, scale: 0.92, fv: -0.02 }, surprised: { scale: 1.3 } },
-  counter: { pleased: { cheek: 0.26, scale: 1.08 }, happy: { cheek: 0.3, scale: 1.14, fv: 0.02 } },
+  planner: { neutral: { scale: 1.06, fv: 0.015 }, pleased: { flip: 1, scale: 1.06, cheek: 0 }, happy: { flip: 1, scale: 1.15, fv: 0.03, cheek: 0 }, surprised: { scale: 1.28, fv: 0.03 } },
+  chaser: { pleased: { cheek: 0.4, scale: 1.08 }, happy: { cheek: 0.55, scale: 1.12, fv: 0.02 }, determined: { lid: 0.2, tilt: 0.22, scale: 1.08 }, worried: { lid: 0.2, tilt: -0.22, scale: 0.95, fv: -0.015 }, surprised: { scale: 1.3 } },
+  counter: { pleased: { cheek: 0.35, scale: 1.08 }, happy: { cheek: 0.5, scale: 1.12, fv: 0.02 } },
 };
 export function faceFor(kind: CrewKind, e: Expression): Face {
   return { ...NEUTRAL_FACE, ...EXPRESSIONS[e], ...(EXPRESSIONS_BY_KIND[kind]?.[e] ?? {}) };
@@ -152,7 +153,8 @@ function shapeEye(eye: Pt[], face: Face, side: -1 | 1): Pt[] {
   const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, w = maxx - minx, h = maxy - miny;
   const lidY = maxy - Math.min(0.9, face.lid) * h;
   const cheekH = Math.min(0.65, face.cheek) * h;
-  return eye.map(([x0, y0]) => {
+  return eye.map(([x0, yIn]) => {
+    const y0 = face.flip > 0.5 ? cy - (yIn - cy) : yIn;
     const x = cx + (x0 - cx) * face.scale;
     let y = cy + (y0 - cy) * face.scale;
     const u = Math.max(-1, Math.min(1, (x - cx) / (w / 2))); // -1 .. 1 across the eye
@@ -160,7 +162,7 @@ function shapeEye(eye: Pt[], face: Face, side: -1 | 1): Pt[] {
     const lineY = lidY + face.tilt * h * 0.5 * u * side;
     if (face.lid > 0 || face.tilt !== 0) y = Math.min(y, Math.max(lineY, miny + h * 0.06));
     // the cheek: an arch pushing the bottom edge up
-    if (cheekH > 0) y = Math.max(y, Math.min(miny + cheekH * Math.sqrt(Math.max(0, 1 - u * u)), maxy - h * 0.08));
+    if (cheekH > 0) y = Math.max(y, Math.min(miny + cheekH * (1 - 0.35 * u * u), maxy - h * 0.08));
     // the blink: top and bottom close toward a line a little below the middle, keeping a hairline gap
     let xx = x;
     if (face.blink > 0) {

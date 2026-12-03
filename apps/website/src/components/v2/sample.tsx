@@ -33,7 +33,7 @@ export function SampleButton({ label = "See a sample report" }: { label?: string
         <PdfPage large />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-ui-lg">Want this from your own sites every evening?</p>
-          <ContactButton topic="Klarable Field" />
+          <ContactButton topic="Klarable Field" onOpenChange={(o) => o && setOpen(false)} />
         </div>
         </div>
       </dialog>

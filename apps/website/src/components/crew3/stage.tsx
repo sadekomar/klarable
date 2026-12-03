@@ -129,15 +129,19 @@ export const CrewStage = forwardRef<CrewHandle, {
     let pointer: { x: number; y: number; t: number } | null = null;
     let forced: { x: number; y: number; until: number } | null = null;
 
+    // hidden until it starts to fall, so nobody hangs frozen in mid-air (the paths exist by now: refs run first)
+    const hide = (s: State) => { const g = els.current[s.p.kind]?.g; if (g) g.style.opacity = "0"; };
     if (entrance && !reduced) {
       let n = 0;
       for (const s of S) {
         if (s.p.lintel) continue;
-        s.ty = 2.4 + 0.2 * n; s.air = true; s.vy = 0; s.releaseAt = now0 + 220 + 120 * n; n++;
+        s.ty = 1.4 + 0.15 * n; s.air = true; s.vy = -3.5; s.releaseAt = s.showAt = now0 + 220 + 120 * n; n++;
+        hide(s);
       }
       // the lintel arrives last, after its supports, and falls under gravity onto them
       for (const s of lintels) {
-        s.lty.x += 3.6; s.releaseAt = now0 + 220 + 120 * Math.max(0, n - 1) + 260;
+        s.lty.x += 1.6; s.lty.v = -3.5; s.releaseAt = s.showAt = now0 + 220 + 120 * Math.max(0, n - 1) + 260;
+        hide(s);
       }
     }
 
@@ -214,8 +218,9 @@ export const CrewStage = forwardRef<CrewHandle, {
     io.observe(el);
 
     function fadeIn(s: State, now: number) {
+      if (now < s.showAt) return;
       const g = els.current[s.p.kind]?.g;
-      const t = (now - s.showAt) / 90;
+      const t = (now - s.showAt) / 60;
       if (g) g.style.opacity = String(Math.max(0, Math.min(1, t)));
       if (t >= 1) s.showAt = 0;
     }
@@ -223,9 +228,9 @@ export const CrewStage = forwardRef<CrewHandle, {
     // Now and then, while nobody is pointing at them, each member changes face on its own (different per member).
     const IDLE: Record<CrewKind, [Expression, number][]> = {
       closer: [["pleased", 900], ["focused", 1200], ["happy", 700]],
-      counter: [["surprised", 450], ["pleased", 800], ["focused", 900]],
+      counter: [["surprised", 450], ["pleased", 800], ["pleased", 800]],
       chaser: [["determined", 700], ["focused", 900], ["worried", 600]],
-      planner: [["drowsy", 1500], ["pleased", 900], ["focused", 1000]],
+      planner: [["drowsy", 1500], ["pleased", 900], ["surprised", 400]],
     };
     function idleFace(s: State, now: number, idle: boolean) {
       if (now < s.exprAt) return;
@@ -266,6 +271,7 @@ export const CrewStage = forwardRef<CrewHandle, {
       const tf = faceFor(s.p.kind, e);
       const k = 1 - Math.exp(-dtMs / 1000 / 0.06);
       s.face.tilt += (tf.tilt - s.face.tilt) * k;
+      s.face.flip = tf.flip;
       // lid, cheek and scale ride springs (w 18, z 0.55), so a new face overshoots a little and settles
       const dt = Math.min(0.05, dtMs / 1000);
       for (const f of ["lid", "cheek", "scale"] as const) {
@@ -362,6 +368,7 @@ export const CrewStage = forwardRef<CrewHandle, {
         const L = byKind(s.p.lintel!.left)!, R = byKind(s.p.lintel!.right)!;
         const target = lintelTarget(L, R);
         s.lroll.t = target.roll; s.lty.t = target.ty;
+        if (L === R) s.lroll.t = L.roll.x; // balanced on one unit: tilt with it, so neither end floats
         const { gx, gy } = gazeFor(s, now, rect, k);
         s.fu.t = 0.12 * gx; s.fv.t = -0.06 * gy;
         let a = acc;
