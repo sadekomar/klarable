@@ -72,3 +72,40 @@
 @media (prefers-reduced-motion: reduce) {
   .inside-flash { animation-duration: 1.5s; animation-timing-function: steps(1, jump-none); }
 }
+
+/* ---------- v2 ---------- */
+/* Crew stages that drop in: hidden until the first frame is drawn (only when scripts run). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .k-crew-enter:not([data-ready]) { opacity: 0; }
+}
+/* Props pop in once: scale 0 to 1.06 to 1, keeping their rotation. Paused until a revealing parent is in view. */
+.k-pop { transform: rotate(var(--r, 0deg)); animation: k-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
+@keyframes k-pop {
+  0% { transform: rotate(var(--r, 0deg)) scale(0); }
+  70% { transform: rotate(var(--r, 0deg)) scale(1.06); }
+  100% { transform: rotate(var(--r, 0deg)) scale(1); }
+}
+[data-reveal]:not([data-in]) .k-pop { animation-play-state: paused; }
+/* Headline words rise in on load, one after another. */
+.k-word { display: inline-block; animation: k-word 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+@keyframes k-word { from { opacity: 0; transform: translateY(0.45em); } }
+.k-fade-up { animation: k-word 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+/* A new inbox row slides in. */
+.k-slide-in { animation: k-slide 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes k-slide { from { opacity: 0; transform: translateY(-12px); } }
+/* The paper plane's flight from the PDF to the inbox. */
+.k-plane { offset-rotate: auto 12deg; animation: k-fly 1100ms cubic-bezier(0.45, 0, 0.2, 1) both; }
+@keyframes k-fly { from { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+/* Confetti chips from the Send button. */
+.k-chip { position: absolute; width: 10px; height: 14px; border-radius: 3px; animation: k-chip 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes k-chip {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--rot)); opacity: 0; }
+}
+/* The PDF stamp. */
+.k-stamp { animation: k-stamp 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes k-stamp { from { transform: scale(1.6) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .k-pop, .k-word, .k-fade-up, .k-slide-in, .k-plane, .k-chip, .k-stamp { animation: none !important; }
+  .k-plane, .k-chip { display: none; }
+}

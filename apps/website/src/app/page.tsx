@@ -1,32 +1,24 @@
-import { Hero } from "@/components/home/hero";
-import { Facts } from "@/components/home/facts";
-import { Inside } from "@/components/home/inside";
-import { Owners } from "@/components/home/owners";
-import { Day } from "@/components/home/day";
-import { Crew } from "@/components/home/crew";
-import { Start } from "@/components/home/start";
-import { Origin } from "@/components/home/origin";
-import { More } from "@/components/home/more";
-import { Faq } from "@/components/home/faq";
-import { Closing } from "@/components/home/closing";
+import { Hero } from "@/components/v2/hero";
+import { Day } from "@/components/v2/day";
+import { Owner } from "@/components/v2/owner";
+import { Pdf } from "@/components/v2/pdf";
+import { Try } from "@/components/v2/try";
+import { Details, Founders, Finale, StartAndQuestions } from "@/components/v2/rest";
 
-// Klarable Field first (the product on sale now), Aave-style: what it is with the real app in view, plain facts,
-// inside a report, the owner's side, one working day, the crew, how it starts, who's behind it, the other
-// products, questions, and a walkthrough to book.
+// Klarable Field, v2: one working day on one site, told by the crew, ending with the report on the owner's
+// phone by evening. Spec: the v2 research workflow (scratchpad v2-all.json), adapted to crew v3.
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <Facts />
-      <Inside />
-      <Owners />
       <Day />
-      <Crew />
-      <Start />
-      <Origin />
-      <More />
-      <Faq />
-      <Closing />
+      <Owner />
+      <Pdf />
+      <Try />
+      <Details />
+      <StartAndQuestions />
+      <Founders />
+      <Finale />
     </>
   );
 }
