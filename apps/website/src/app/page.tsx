@@ -11,13 +11,13 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Day />
       <Owner />
       <Pdf />
+      <Day />
       <Try />
       <Details />
-      <StartAndQuestions />
       <Founders />
+      <StartAndQuestions />
       <Finale />
     </>
   );

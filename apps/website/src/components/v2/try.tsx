@@ -12,9 +12,9 @@ import { DATA } from "./data";
 // (and relaxes at "None"), Planner nods at the photo, and Send fires the page's one celebration, from the
 // button itself. Then the phone shows what the owner would see tonight, built from your answers.
 const CREW: Member[] = [
-  { kind: "counter", x: -1.1, yaw: 14, pitch: 6 },
-  { kind: "chaser", x: 0.25, yaw: 8, pitch: 4 },
-  { kind: "planner", x: 0, yaw: -6, pitch: 8, lintel: { left: "counter", right: "chaser" } },
+  { kind: "counter", x: -0.7, yaw: 14, pitch: 6 },
+  { kind: "chaser", x: 1.0, yaw: -10, pitch: 4 },
+  { kind: "planner", x: 0, yaw: -6, pitch: 8, lintel: { left: "counter", right: "counter" } },
 ];
 const TRADES = ["Steel fixers", "Carpenters", "Masons", "Labourers"];
 const DELAYS = ["Rain", "Wind", "Late delivery", "None"];
@@ -47,20 +47,29 @@ export function Try() {
   };
   const pickPhoto = (i: number) => { setPhoto(i); crew.current?.hop("planner", 0.06); crew.current?.setExpression("planner", "pleased", 900); };
   const send = () => {
-    const t = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" }).format(new Date());
-    setSent(t);
+    if (!canNext) { setHint(true); return; }
     setBurst((b) => b + 1);
     crew.current?.sent();
+    // Let the chips leave the button before the screen swaps to the result. The time matches the phone's clock.
+    setTimeout(() => setSent("17:43"), 380);
   };
-  const reset = () => { setStep(0); setCounts([0, 0, 0, 0]); setDelay(null); setPhoto(null); setInk(0); setSent(null); };
+  const reset = () => { moved.current = true; setStep(0); setCounts([0, 0, 0, 0]); setDelay(null); setPhoto(null); setInk(0); setSent(null); };
 
   const canNext = [total > 0, delay !== null, photo !== null, ink > 40][step];
+  const [hint, setHint] = useState(false);
+  const title = useRef<HTMLParagraphElement>(null);
+  const result = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => { setHint(false); if (moved.current) title.current?.focus(); }, [step]);
+  useEffect(() => { if (sent) result.current?.focus(); }, [sent]);
+  const next = () => { if (!canNext) { setHint(true); return; } moved.current = true; setStep((s) => s + 1); };
+  const HINTS = ["Add at least one person.", "Pick a delay, or None.", "Pick a photo.", "Sign with your finger or mouse."];
 
   return (
     <section id="try" aria-labelledby="try-title" className="scroll-mt-20 bg-[#F7F9FC] py-[clamp(5rem,3rem+6vw,8rem)]">
       <div className="mx-auto max-w-[1120px] px-(--gutter)">
         <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
-          <h2 id="try-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.08] font-medium tracking-[-0.02em]">{V2.try.h2}</h2>
+          <h2 id="try-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.08] font-medium tracking-[-0.03em]">{V2.try.h2}</h2>
           <p className="mt-4 text-[19px] leading-7 text-text-2">{V2.try.lead}</p>
         </div>
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_360px_1fr]">
@@ -76,12 +85,12 @@ export function Try() {
           <div className="relative mx-auto w-full max-w-[360px]">
             <PhoneFrame label="A live demo of Klarable Field">
               {sent ? (
-                <Result counts={counts} delay={delay} photo={photo} at={sent} />
+                <Result ref={result} counts={counts} delay={delay} photo={photo} at={sent} />
               ) : (
                 <div className="flex min-h-0 flex-1 flex-col">
                   <div className="border-b border-[#EDF0F4] px-5 pt-2 pb-4">
                     <div className="flex justify-between text-[13px] text-[#556176]"><span>{DATA.site} · today</span><span className="font-mono">{step + 1} / 4</span></div>
-                    <p className="mt-2 text-[22px] leading-7 font-semibold text-[#1D2B45]">{V2.try.steps[step]}</p>
+                    <p ref={title} tabIndex={-1} className="mt-2 text-[22px] leading-7 font-semibold text-[#1D2B45] outline-none">{V2.try.steps[step]}</p>
                   </div>
                   <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-3">
                     {step === 0 && TRADES.map((t, i) => (
@@ -113,20 +122,19 @@ export function Try() {
                     )}
                     {step === 3 && <SignPad onInk={setInk} />}
                   </div>
-                  <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-6">
+                  <p className="min-h-5 px-5 pt-2 text-[13px] text-[#B4462E]" aria-live="polite">{hint && !canNext ? HINTS[step] : ""}</p>
+                  <div className="flex items-center justify-between gap-3 px-5 pt-1 pb-6">
                     <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={`text-[15px] text-[#556176] ${step === 0 ? "invisible" : ""}`}>Back</button>
                     {step < 3 ? (
-                      <button type="button" disabled={!canNext} onClick={() => setStep((s) => s + 1)} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action disabled:opacity-35">Next</button>
+                      <button type="button" aria-disabled={!canNext} onClick={next} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action aria-disabled:opacity-40">Next</button>
                     ) : (
-                      <span className="relative">
-                        <button type="button" disabled={!canNext} onClick={send} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action disabled:opacity-35">Send report</button>
-                        <Burst key={burst} on={burst > 0} />
-                      </span>
+                      <button type="button" aria-disabled={!canNext} onClick={send} className="k-press rounded-full bg-[#1D2B45] px-6 py-3 text-[15px] font-medium text-on-action aria-disabled:opacity-40">Send report</button>
                     )}
                   </div>
                 </div>
               )}
             </PhoneFrame>
+            <span className="pointer-events-none absolute right-[22%] bottom-[8%]"><Burst key={burst} on={burst > 0} /></span>
           </div>
 
           <div className="flex flex-col items-center gap-6">
@@ -204,11 +212,11 @@ function Burst({ on }: { on: boolean }) {
   );
 }
 
-function Result({ counts, delay, photo, at }: { counts: number[]; delay: string | null; photo: number | null; at: string }) {
+function Result({ counts, delay, photo, at, ref }: { counts: number[]; delay: string | null; photo: number | null; at: string; ref?: React.Ref<HTMLDivElement> }) {
   const total = counts.reduce((a, b) => a + b, 0);
   const p = photo === null ? null : PHOTOS[photo]!;
   return (
-    <div className="k-fade-up flex flex-1 flex-col">
+    <div ref={ref} tabIndex={-1} className="k-fade-up flex flex-1 flex-col outline-none">
       <div className="border-b border-[#EDF0F4] px-5 pt-2 pb-4">
         <p className="text-[13px] text-[#556176]">What the owner sees tonight</p>
         <p className="mt-2 text-[22px] leading-7 font-semibold text-[#1D2B45]">{DATA.site}</p>
@@ -220,7 +228,7 @@ function Result({ counts, delay, photo, at }: { counts: number[]; delay: string 
         <li className="flex justify-between border-b border-[#EDF0F4] py-3 text-[15px]"><span className="text-[#556176]">Delays</span><span className="font-medium text-[#1D2B45]">{delay === "None" || !delay ? "None" : `${delay}, open`}</span></li>
       </ul>
       {p ? <div className="flex items-center gap-3 px-5 pt-4"><SitePhoto {...p} /><span className="text-[14px] text-[#556176]">{p.name}</span></div> : null}
-      <p className="mt-auto px-5 pb-5 text-[12px] text-[#7C8799]">Your answers, nothing stored.</p>
+      <p className="mt-auto px-5 pb-5 text-[12px] text-[#5F6B7E]">Your answers, nothing stored.</p>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export type CrewKind = "closer" | "counter" | "chaser" | "planner";
 export type Pt = [number, number];
 
 const D = 0.32; // depth of every unit
-const FLARE = 1.7; // eye cores widen toward the back, like a hollow block's tapered cores
+const FLARE = 1.3; // eye cores widen toward the back, like a hollow block's tapered cores
 
 // ---------- shapes ----------
 function fillet(pts: Pt[], radii: number[], seg: number): Pt[] {
@@ -120,6 +120,7 @@ export type Face = {
   cheek: number; // 0 .. 0.65: bottom pushed up into an arch (pleased, happy)
   scale: number; // eye scale (surprised > 1)
   fu: number; fv: number; // eye slide in the face plane (gaze), in H
+  blink: number; // 0 open .. 1 closed: the eye closes from both edges
 };
 export type Expression = "neutral" | "pleased" | "happy" | "focused" | "worried" | "determined" | "surprised" | "drowsy" | "asleep";
 export const EXPRESSIONS: Record<Expression, Partial<Face>> = {
@@ -133,7 +134,16 @@ export const EXPRESSIONS: Record<Expression, Partial<Face>> = {
   drowsy: { lid: 0.58, tilt: -0.08 },
   asleep: { lid: 0.88 },
 };
-export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, fv: 0 };
+export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, fv: 0, blink: 0 };
+/** Per-member faces where the shared one doesn't suit the eye shape (slashes and half-moons can't take an arch). */
+export const EXPRESSIONS_BY_KIND: Partial<Record<CrewKind, Partial<Record<Expression, Partial<Face>>>>> = {
+  planner: { pleased: { cheek: 0, scale: 1.12, fv: 0.015 }, happy: { cheek: 0, scale: 1.2, fv: 0.02 } },
+  chaser: { pleased: { cheek: 0, scale: 1.1, fv: 0.015 }, happy: { cheek: 0, scale: 1.18, lid: 0.15, tilt: 0.3 } },
+  counter: { pleased: { cheek: 0.5 }, happy: { cheek: 0.62 } },
+};
+export function faceFor(kind: CrewKind, e: Expression): Face {
+  return { ...NEUTRAL_FACE, ...EXPRESSIONS[e], ...(EXPRESSIONS_BY_KIND[kind]?.[e] ?? {}) };
+}
 
 function shapeEye(eye: Pt[], face: Face, side: -1 | 1): Pt[] {
   let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
@@ -144,13 +154,21 @@ function shapeEye(eye: Pt[], face: Face, side: -1 | 1): Pt[] {
   return eye.map(([x0, y0]) => {
     const x = cx + (x0 - cx) * face.scale;
     let y = cy + (y0 - cy) * face.scale;
-    const u = (x - cx) / (w / 2); // -1 .. 1 across the eye
+    const u = Math.max(-1, Math.min(1, (x - cx) / (w / 2))); // -1 .. 1 across the eye
     // the lid: a line across the top, tilted (outer end up for +tilt)
     const lineY = lidY + face.tilt * h * 0.5 * u * side;
     if (face.lid > 0 || face.tilt !== 0) y = Math.min(y, Math.max(lineY, miny + h * 0.06));
     // the cheek: an arch pushing the bottom edge up
-    if (cheekH > 0) y = Math.max(y, Math.min(miny + cheekH * (1 - u * u * 0.75), maxy - h * 0.08));
-    return [x + face.fu, y + face.fv] as Pt;
+    if (cheekH > 0) y = Math.max(y, Math.min(miny + cheekH * (1 - u * u), maxy - h * 0.08));
+    // the blink: top and bottom close toward a line a little below the middle, keeping a hairline gap
+    let xx = x;
+    if (face.blink > 0) {
+      const b = face.blink, mid = miny + h * 0.42;
+      const top = Math.max(mid + h * 0.03, maxy - b * (maxy - mid)), bot = Math.min(mid - h * 0.0, miny + b * (mid - miny));
+      y = Math.max(bot, Math.min(top, y));
+      xx = cx + (x - cx) * (1 + 0.06 * b);
+    }
+    return [xx + face.fu, y + face.fv] as Pt;
   });
 }
 
@@ -159,7 +177,7 @@ export type Pose = { yaw: number; pitch: number; roll: number; tx: number; ty: n
 export const REST_POSE: Pose = { yaw: 0, pitch: 0, roll: 0, tx: 0, ty: 0, sy: 1 };
 export type Lod = { seg: number };
 
-export type Built = { side: string; face: string; wall: string; see: string; back: string; top: number; footX: number };
+export type Built = { side: string; face: string; wall: string; see: string[]; back: string[]; top: number; footX: number; bounds: [number, number, number, number] };
 
 const DEG = Math.PI / 180;
 const f = (n: number) => (Math.round(n * 1000) / 1000).toString();
@@ -213,15 +231,20 @@ export function build(kind: CrewKind, pose: Pose, face: Face, lod: Lod = { seg: 
     const j = (i + 1) % prof.length;
     side += poly([B[i]!, B[j]!, F[j]!, F[i]!]);
   }
-  let see = "", backHoles = "";
+  const see: string[] = [], backHoles: string[] = [];
+  let wall = "";
   eyes.forEach((e, i) => {
     const sideSign = (i === 0 ? -1 : 1) as -1 | 1;
     const shaped = shapeEye(e, face, sideSign);
     let cx = 0, cy = 0;
     for (const [x, y] of shaped) { cx += x; cy += y; }
     cx /= shaped.length; cy /= shaped.length;
-    see += poly(shaped.map(([x, y]) => T(proj3(x, y, D / 2))));
-    backHoles += poly(shaped.map(([x, y]) => T(proj3(cx + (x - cx) * FLARE, cy + (y - cy) * FLARE, -D / 2))));
+    const fp = poly(shaped.map(([x, y]) => T(proj3(x, y, D / 2))));
+    see.push(fp);
+    wall += fp;
+    backHoles.push(poly(shaped.map(([x, y]) => T(proj3(cx + (x - cx) * FLARE, cy + (y - cy) * FLARE, -D / 2)))));
   });
-  return { side, face: poly(F), wall: see, see, back: backHoles, top, footX: footX + pose.tx };
+  let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity;
+  for (const p of B.concat(F)) { if (p[0] < bx0) bx0 = p[0]; if (p[0] > bx1) bx1 = p[0]; if (p[1] < by0) by0 = p[1]; }
+  return { side, face: poly(F), wall, see, back: backHoles, top, footX: footX + pose.tx, bounds: [bx0, by0, bx1, top] };
 }

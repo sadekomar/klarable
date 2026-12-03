@@ -1,89 +1,95 @@
-import Link from "next/link";
 import { ContactButton } from "@/components/site/contact-button";
 import type { Placed as Member } from "@/components/crew3/stage";
 import { Placed } from "./props";
 import { CrewScene } from "./scene";
+import { SampleButton } from "./sample";
 import { V2 } from "./copy";
 
-// Hero, Family's composition: a calm centred headline with the crew on both sides. The Closer stands alone on
-// the left (the big character); the Chaser, Counter and the Planner (leaning across them) on the right. They
-// drop onto their spots on load, then watch the cursor.
+// Hero, Family's composition: a calm centred headline with the crew on both sides, each in a scatter of site
+// props. The Closer stands alone on the left (the big character); the Chaser, Counter and the Planner (leaning
+// across them) on the right. They drop onto their spots on load, one after another, then watch the cursor.
 const LEFT: Member[] = [{ kind: "closer", x: 0, yaw: 16, pitch: 6 }];
 const RIGHT: Member[] = [
-  { kind: "chaser", x: -0.95, yaw: -14, pitch: 4, roll: -4 },
-  { kind: "counter", x: 0.62, yaw: -18, pitch: 6, roll: 2 },
-  { kind: "planner", x: 0, yaw: -10, pitch: 8, lintel: { left: "chaser", right: "counter" } },
+  { kind: "chaser", x: -1.0, yaw: -14, pitch: 4, roll: -3 },
+  { kind: "counter", x: 0.75, yaw: -18, pitch: 6 },
+  { kind: "planner", x: 0, yaw: -10, pitch: 8, lintel: { left: "counter", right: "counter" } },
 ];
+const PHONE: Member[] = [
+  { kind: "chaser", x: -1.9, yaw: 14, pitch: 4, roll: 3 },
+  { kind: "closer", x: -0.3, yaw: 12, pitch: 6 },
+  { kind: "counter", x: 1.15, yaw: -16, pitch: 6, roll: 2 },
+  { kind: "planner", x: 0, yaw: -8, pitch: 8, lintel: { left: "closer", right: "counter" } },
+];
+
+const Wall = ({ n, w }: { n: number; w: string }) => (
+  <div className={`relative mx-auto -mt-1 flex gap-1 ${w}`}>
+    {Array.from({ length: n }, (_, i) => <span key={i} className="h-6 flex-1 rounded-md bg-[#E4E9F0] shadow-[inset_0_-5px_0_#CBD3DE]" />)}
+  </div>
+);
 
 export function Hero() {
   const words = V2.hero.h1.split(" ");
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div className="relative mx-auto flex min-h-[min(860px,calc(100svh-72px))] max-w-[1440px] flex-col items-center justify-center px-(--gutter) py-16 lg:py-10">
-        {/* left: the Closer on a short wall stub, with props */}
-        <div className="pointer-events-none absolute top-1/2 left-[2%] hidden w-[26%] -translate-y-[46%] lg:block xl:left-[4%]" aria-hidden>
+      <div className="relative mx-auto flex max-w-[1440px] flex-col items-center px-(--gutter) pt-10 pb-12 sm:pt-20 sm:pb-16 xl:min-h-[640px] xl:justify-center xl:pt-12">
+        <div className="pointer-events-none absolute top-1/2 left-[1.5%] hidden w-[25%] -translate-y-[48%] xl:block" aria-hidden>
           <div className="relative">
-            <span className="absolute inset-x-[8%] top-[6%] bottom-[18%] rounded-full bg-[#F0F3F7]" />
-            <Placed kind="sparkle" x="4%" y="2%" size={34} delay={420} />
-            <Placed kind="hardhat" x="70%" y="0%" size={58} rotate={14} delay={480} />
-            <Placed kind="dot" x="88%" y="40%" size={18} color="#C45439" delay={520} />
-            <Placed kind="brick" x="-4%" y="58%" size={64} rotate={-10} delay={560} />
-            <Placed kind="sparkle" x="84%" y="70%" size={22} color="#7AB3E0" delay={600} />
+            <Placed kind="sparkle" x="2%" y="4%" size={34} delay={420} />
+            <Placed kind="hardhat" x="74%" y="2%" size={56} rotate={14} delay={460} />
+            <Placed kind="dot" x="90%" y="36%" size={16} color="#C45439" delay={500} />
+            <Placed kind="trowel" x="-6%" y="34%" size={52} rotate={-18} delay={540} />
+            <Placed kind="brick" x="-2%" y="66%" size={58} rotate={-10} delay={580} />
+            <Placed kind="sparkle" x="88%" y="70%" size={22} color="#7AB3E0" delay={620} />
+            <Placed kind="dot" x="22%" y="-2%" size={12} color="#F3B23E" delay={660} />
+            <Placed kind="bolt" x="92%" y="56%" size={26} rotate={12} delay={700} />
+            <Placed kind="check" x="10%" y="20%" size={24} delay={740} />
             <div className="pointer-events-auto relative flex justify-center pt-[16%]">
-              <CrewScene members={LEFT} size={250} entrance label="Closer, the crew's blue concrete block" />
+              <CrewScene members={LEFT} size={240} entrance label="Closer, the crew's blue concrete block" />
             </div>
-            <div className="relative mx-auto -mt-1 flex w-[78%] gap-1">
-              {[0, 1, 2].map((i) => <span key={i} className="h-7 flex-1 rounded-md bg-[#E4E9F0] shadow-[inset_0_-6px_0_#CBD3DE]" />)}
-            </div>
+            <Wall n={3} w="w-[74%]" />
           </div>
         </div>
 
-        {/* right: Chaser, Counter and the Planner leaning across them, on a wall course, with props */}
-        <div className="pointer-events-none absolute top-1/2 right-[1%] hidden w-[28%] -translate-y-[44%] lg:block xl:right-[3%]" aria-hidden>
+        <div className="pointer-events-none absolute top-1/2 right-[1%] hidden w-[27%] -translate-y-[46%] xl:block" aria-hidden>
           <div className="relative">
-            <span className="absolute inset-x-[10%] top-[4%] bottom-[20%] rounded-full bg-[#F0F3F7]" />
-            <Placed kind="cone" x="2%" y="6%" size={40} rotate={-12} delay={440} />
-            <Placed kind="clipboard" x="82%" y="2%" size={44} rotate={10} delay={500} />
-            <Placed kind="plane" x="12%" y="-6%" size={48} rotate={-8} delay={540} />
-            <Placed kind="sparkle" x="94%" y="44%" size={28} delay={580} />
-            <Placed kind="check" x="-2%" y="56%" size={30} delay={620} />
-            <div className="pointer-events-auto relative flex justify-center pt-[22%]">
-              <CrewScene members={RIGHT} size={150} entrance label="Chaser, Counter and Planner, the rest of the crew" />
+            <Placed kind="cone" x="4%" y="10%" size={40} rotate={-12} delay={440} />
+            <Placed kind="clipboard" x="84%" y="4%" size={42} rotate={10} delay={480} />
+            <Placed kind="plane" x="20%" y="-6%" size={48} rotate={-8} delay={520} />
+            <Placed kind="sparkle" x="94%" y="40%" size={28} delay={560} />
+            <Placed kind="sun" x="58%" y="-4%" size={30} delay={600} />
+            <Placed kind="dot" x="-2%" y="40%" size={14} color="#2D6AA3" delay={640} />
+            <Placed kind="sparkle" x="0%" y="66%" size={20} color="#C45439" delay={680} />
+            <Placed kind="hardhat" x="88%" y="64%" size={40} rotate={-12} color="#7AB3E0" delay={720} />
+            <div className="pointer-events-auto relative flex justify-center pt-[24%]">
+              <CrewScene members={RIGHT} size={145} entrance label="Chaser, Counter and Planner, the rest of the crew" />
             </div>
-            <div className="relative mx-auto -mt-1 flex w-[86%] gap-1">
-              {[0, 1, 2, 3, 4].map((i) => <span key={i} className="h-6 flex-1 rounded-md bg-[#E4E9F0] shadow-[inset_0_-5px_0_#CBD3DE]" />)}
-            </div>
+            <Wall n={5} w="w-[86%]" />
           </div>
         </div>
 
-        {/* the words */}
-        <div className="relative z-10 flex max-w-[600px] flex-col items-center text-center">
-          <h1 id="hero-title" className="font-display text-[clamp(2.6rem,1.5rem+4vw,4.5rem)] leading-[1.04] font-medium tracking-[-0.025em] text-balance">
+        {/* phones and tablets: the whole crew above the headline */}
+        <div className="mb-6 flex w-full max-w-[360px] flex-col items-center xl:hidden">
+          <CrewScene members={PHONE} size={70} entrance label="The Klarable crew" />
+          <Wall n={7} w="w-full" />
+        </div>
+
+        <div className="relative z-10 flex max-w-[640px] flex-col items-center text-center">
+          <h1 id="hero-title" className="font-display text-[clamp(2.4rem,1.4rem+3.6vw,4.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance">
             {words.map((w, i) => (
               <span key={i}>
-                <span className="k-word" style={{ ["--d" as string]: `${i * 70}ms` }}>
-                  {w}
-                </span>
+                <span className="k-word" style={{ ["--d" as string]: `${i * 60}ms` }}>{w}</span>
                 {i < words.length - 1 ? " " : ""}
               </span>
             ))}
           </h1>
-          <p className="k-fade-up mt-6 max-w-[30rem] text-[19px] leading-7 text-text-2" style={{ ["--d" as string]: "700ms" }}>
+          <p className="k-fade-up mt-5 max-w-[32rem] text-[17px] leading-[26px] text-text-2 sm:text-[19px] sm:leading-7" style={{ ["--d" as string]: "600ms" }}>
             {V2.hero.sub}
           </p>
-          <div className="k-fade-up mt-8 flex flex-wrap items-center justify-center gap-3" style={{ ["--d" as string]: "760ms" }}>
+          <div className="k-fade-up relative z-20 mt-7 flex flex-wrap items-center justify-center gap-3" style={{ ["--d" as string]: "660ms" }}>
             <ContactButton topic="Klarable Field" />
-            <Link href="/#try" className="k-press inline-flex h-11 items-center rounded-full bg-surface px-5 text-ui-lg text-text shadow-[inset_0_0_0_2px_#1D2B45] transition-colors duration-(--duration-quick) ease-set hover:bg-[#F2F6FB]">
-              {V2.hero.try}
-            </Link>
+            <SampleButton label={V2.hero.try} />
           </div>
-          <p className="k-fade-up mt-5 text-[16px] text-text-2" style={{ ["--d" as string]: "820ms" }}>{V2.hero.line}</p>
-        </div>
-
-        {/* phones: the crew in a row under the words */}
-        <div className="relative mt-12 flex w-full max-w-[420px] items-end justify-center gap-2 lg:hidden" aria-hidden>
-          <CrewScene members={LEFT} size={92} entrance />
-          <CrewScene members={RIGHT} size={70} entrance />
+          <p className="k-fade-up mt-4 text-[16px] text-text-2" style={{ ["--d" as string]: "720ms" }}>{V2.hero.line}</p>
         </div>
       </div>
     </section>

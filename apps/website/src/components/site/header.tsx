@@ -3,22 +3,19 @@ import { Wordmark } from "@/components/brand/Logo";
 import { ContactButton } from "./contact-button";
 import { NAV } from "@/lib/copy";
 
+// One left edge with the page (1120 container). On phones: the wordmark and the action only, no second row.
 export function Header() {
   return (
     <header className="sticky top-0 z-(--z-header) border-b border-line bg-ground">
-      <div className="mx-auto flex h-18 max-w-container-wide items-center justify-between gap-6 px-(--gutter)">
-        {/* Clear space: the x-height (0.7 x ascender) on every side; the header height gives it. */}
-        <Link href="/" aria-label="Klarable home" className="text-text">
-          <Wordmark ascender={26} />
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-6 px-(--gutter) sm:h-18">
+        <Link href="/" aria-label="Klarable home" className="inline-flex min-h-11 items-center text-text">
+          <Wordmark ascender={24} />
         </Link>
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-7">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="text-ui-lg text-text-2 transition-colors duration-(--duration-quick) ease-set hover:text-text"
-                >
+                <Link href={item.href} className="inline-flex min-h-11 items-center text-ui-lg text-text-2 transition-colors duration-(--duration-quick) ease-set hover:text-text">
                   {item.label}
                 </Link>
               </li>
@@ -27,17 +24,6 @@ export function Header() {
         </nav>
         <ContactButton size="sm" align="right" />
       </div>
-      <nav aria-label="Main" className="border-t border-line md:hidden">
-        <ul className="flex gap-6 overflow-x-auto px-(--gutter) py-2.5">
-          {NAV.map((item) => (
-            <li key={item.href} className="shrink-0">
-              <Link href={item.href} className="text-ui-lg text-text-2 hover:text-text">
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }

@@ -16,7 +16,7 @@ export const HERO_HEADLINE = "Every site's daily report, on your phone by evenin
 
 // COPY: draft
 export const META_TITLE = "Klarable: operations software for contractors";
-export const CTA_LABEL = "Book a walkthrough";
+export const CTA_LABEL = "Ask for a demo";
 
 // COPY: draft. Where the CTA goes is open: the content review recommends WhatsApp first (wa.me with the
 // company number) for this audience. Until there's a number and a settled domain, it's an email.
@@ -28,13 +28,13 @@ export const CTA_HREF = ctaHref();
 export const CONTACT = {
   email: "hello@klarable.com", // CONFIRM: the domain isn't settled
   whatsapp: null as string | null,
-  note: "Tell us your company and how many sites you run. Omar or Mohammed replies.", // CONFIRM
+  note: "Tell us your company and how many sites you run.",
 };
 
 export const NAV = [
-  { label: "Field", href: "/field" },
-  { label: "CRM", href: "/crm" },
-  { label: "Office", href: "/office" },
+  { label: "How it works", href: "/#owners" }, // COPY: draft
+  { label: "Try it", href: "/#try" }, // COPY: draft
+  { label: "Questions", href: "/#faq" }, // COPY: draft
   { label: "About", href: "/about" }, // COPY: draft
 ] as const;
 
@@ -171,6 +171,7 @@ export const FAQ = {
   items: [
     { q: "Is Klarable new?", a: "Yes. We're setting up a small number of companies first, and the founders set up each one." },
     { q: "How much does it cost?", a: "A monthly subscription. We send you the price in writing after the first meeting." }, // CONFIRM
+    { q: "Is it in Arabic?", a: "Yes. Your engineers fill it in in Arabic." },
     { q: "Does it work without signal?", a: "Yes. The report saves on the phone and sends when there's signal." }, // CONFIRM
     { q: "Can our consultant get the PDF?", a: "Yes. You choose who gets each project's PDF every evening." },
     { q: "What if an engineer doesn't send?", a: "The site shows as not sent on your first screen, so you know who to call." },

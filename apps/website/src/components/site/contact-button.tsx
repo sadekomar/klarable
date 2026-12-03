@@ -74,11 +74,12 @@ export function ContactButton({
         <div
           id={id}
           role="dialog"
-          aria-label="How should we reach you?"
+          aria-label="Talk to Omar or Mohammed"
           className={`animate-swap absolute top-full z-(--z-header) mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-2 shadow-lg ${align === "right" ? "right-0" : "left-1/2 -translate-x-1/2"}`}
         >
           {/* COPY: draft */}
-          <p className="px-3 pt-2 pb-1 text-ui-lg">How should we reach you?</p>
+          <p className="px-3 pt-2 text-ui-lg">Talk to Omar or Mohammed.</p>
+          <p className="px-3 pb-2 text-ui-lg text-link select-all">{CONTACT.email}</p>
           <ul className="flex flex-col">
             {CONTACT.whatsapp ? (
               <li>
@@ -89,16 +90,16 @@ export function ContactButton({
             ) : null}
             <li>
               <button type="button" onClick={copy} className="w-full rounded-lg px-3 py-2.5 text-left text-ui hover:bg-ground-2" aria-live="polite">
-                {copied ? `Copied: ${CONTACT.email}` : "Copy our email"}
+                {copied ? "Copied" : "Copy the email"}
               </button>
             </li>
             <li>
               <a href={mailto} className="block rounded-lg px-3 py-2.5 text-ui hover:bg-ground-2">
-                Open your email app
+                Write an email
               </a>
             </li>
           </ul>
-          <p className="px-3 pt-1 pb-2 text-caption text-text-2">{CONTACT.note}</p>
+          <p className="px-3 pt-1 pb-2 text-[14px] text-text-2">{CONTACT.note}</p>
         </div>
       ) : null}
     </div>
