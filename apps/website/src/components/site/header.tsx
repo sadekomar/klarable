@@ -12,17 +12,20 @@ export function Header() {
           <Wordmark ascender={24} />
         </Link>
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7">
+          <ul className="flex items-center gap-3">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 items-center text-ui-lg text-text-2 transition-colors duration-(--duration-quick) ease-set hover:text-text">
+                <Link href={item.href} className="inline-flex min-h-11 items-center px-2 text-ui-lg text-text-2 transition-colors duration-(--duration-quick) ease-set hover:text-text">
                   {item.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <ContactButton size="sm" align="right" />
+        <div className="flex items-center gap-1">
+          <Link href="/#faq" className="inline-flex min-h-11 items-center px-2 text-ui text-text-2 md:hidden">Questions</Link>
+          <ContactButton size="sm" align="right" />
+        </div>
       </div>
     </header>
   );

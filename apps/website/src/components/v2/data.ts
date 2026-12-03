@@ -35,10 +35,8 @@ export const DATA = {
     { day: "Mon", people: 25 },
     { day: "Tue", people: 28 },
     { day: "Wed", people: 26 },
-    { day: "Thu", people: null as number | null },
-    { day: "Fri", people: null as number | null },
   ],
-  weekLine: "Tower B so far this week: 130 person-days, 1 open delay, 6 deliveries. Thursday not reported yet; Friday is off.",
+  weekLine: "Tower B so far this week: 130 person-days, 1 open delay, 6 deliveries.",
 };
 
 export const SITES_BEFORE: SiteRow[] = [

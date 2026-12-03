@@ -136,8 +136,8 @@ export function OwnerScreen({ rows, onRemind }: { rows: SiteRow[]; onRemind?: ()
         {rows.map((r) => (
           <li key={r.site} className="flex items-center justify-between gap-3 border-b border-[#EDF0F4] py-3.5">
             <span className="min-w-0">
-              <span className="line-clamp-2 block text-[15px] leading-5 font-medium text-balance text-[#1D2B45]">{r.site}</span>
-              <span className="text-[13px] text-[#556176]">{r.people ? `${r.people} people` : "No report yet"}{r.open ? ` · ${r.open} delay` : ""}</span>
+              <span className="line-clamp-2 block text-[14px] leading-5 font-medium text-[#1D2B45]">{r.site}</span>
+              <span className="block text-[13px] leading-5 whitespace-nowrap text-[#556176]">{r.people ? `${r.people} people` : "No report yet"}{r.open ? ` · ${r.open} delay` : ""}</span>
             </span>
             {r.status === "late" && onRemind ? (
               <button type="button" onClick={onRemind} className="k-press min-h-11 shrink-0 rounded-full bg-[#1D2B45] px-5 text-[14px] font-medium text-on-action">Remind</button>
@@ -172,11 +172,11 @@ export function Dashboard({ rows, tab, onTab, compact = false }: { rows: SiteRow
           <span key={x} className={`rounded-lg px-2 py-1.5 ${i === 0 ? "bg-surface font-medium shadow-sm" : "text-[#556176]"}`}>{x}</span>
         ))}
       </div>
-      <div className={`flex min-w-0 flex-1 flex-col p-[4%] ${compact ? "pl-[18%]" : ""}`}>
+      <div className={`flex min-w-0 flex-1 flex-col p-[4%] ${compact ? "pl-[6%]" : ""}`}>
         <div className="flex items-start justify-between gap-3">
           <span className="flex flex-col text-[clamp(12px,1.3vw,16px)] font-semibold whitespace-nowrap">
             {tab === "today" ? `Today, ${DATA.dayShort}` : "This week"}
-            {tab === "week" ? <span className="text-[11px] font-normal text-[#556176]">Sat 28 Nov to Thu 3 Dec</span> : null}
+            {tab === "week" ? <span className="text-[11px] font-normal text-[#556176]">Sat 28 Nov to Wed 2 Dec</span> : null}
           </span>
           <span className="flex shrink-0 rounded-full bg-[#EEF1F5] p-0.5 text-[clamp(10px,1vw,12px)]">
             {(["today", "week"] as const).map((t) => (
@@ -189,15 +189,15 @@ export function Dashboard({ rows, tab, onTab, compact = false }: { rows: SiteRow
         {tab === "today" ? (
           <table className="mt-[3%] w-full text-left text-[clamp(9px,0.95vw,12px)]">
             <thead className="text-[#5F6B7E]">
-              <tr><th className="py-1.5 font-medium">Site</th><th className="font-medium">Report</th><th className="text-right font-medium">People</th><th className={`text-right font-medium ${compact ? "hidden xl:table-cell" : ""}`}>Open delays</th></tr>
+              <tr><th className="w-[42%] py-1.5 font-medium">Site</th><th className="font-medium">Report</th><th className="text-right font-medium">People</th><th className={`text-right font-medium ${compact ? "hidden" : ""}`}>Open delays</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.site} className="border-t border-[#EDF0F4]">
-                  <td className="max-w-0 truncate py-[1.4%] pr-2 font-medium whitespace-nowrap">{r.site}</td>
+                  <td className="max-w-0 truncate py-[1.4%] pr-2 font-medium whitespace-nowrap">{compact ? r.site.split(",")[0] : r.site}</td>
                   <td className="whitespace-nowrap"><StatusPill row={r} /></td>
                   <td className="text-right tabular-nums">{r.people ?? "–"}</td>
-                  <td className={`text-right tabular-nums ${compact ? "hidden xl:table-cell" : ""}`}>{r.open ?? 0}</td>
+                  <td className={`text-right tabular-nums ${compact ? "hidden" : ""}`}>{r.open ?? 0}</td>
                 </tr>
               ))}
             </tbody>
@@ -225,7 +225,7 @@ function Week() {
             ) : (
               <div className="grid h-[110px] w-1/2 place-items-center rounded-md bg-[#F2F4F7] text-[11px] text-[#5F6B7E]">Off</div>
             )}
-            <span className="text-[clamp(9px,0.9vw,11px)] text-[#556176]">{d.day}</span>
+            <span className="text-[clamp(9px,0.9vw,11px)] whitespace-nowrap text-[#556176]">{d.day === "Wed" ? "Today" : d.day}</span>
           </div>
         ))}
       </div>
@@ -237,10 +237,10 @@ function Week() {
 const PDF_ROWS: [string, string][] = [
   ["People on site", "26"],
   ["Equipment", "Crane, pump"],
-  ["Work done", "L8 formwork, 70%"],
+  ["Work done", "Formwork 70%"],
   ["Deliveries", "Rebar, 12 t"],
   ["Delays", "Wind, crane, 3 h"],
-  ["Safety", "Talk done, no incidents"],
+  ["Safety", "No incidents"],
   ["Tomorrow", "Pour L8 slab"],
 ];
 const PDF_ROWS_LARGE: [string, string][] = [
@@ -257,7 +257,7 @@ export function PdfPage({ className = "", large = false }: { className?: string;
   const rows = large ? PDF_ROWS_LARGE : PDF_ROWS;
   return (
     <div
-      className={`rounded-md bg-surface text-[#1D2B45] shadow-[0_24px_50px_-28px_rgba(29,43,69,0.5)] ring-1 ring-[#E4E9F0] ${large ? "p-6" : "aspect-[210/297] p-[7%]"} ${className}`}
+      className={`rounded-md bg-surface text-left text-[#1D2B45] shadow-[0_24px_50px_-28px_rgba(29,43,69,0.5)] ring-1 ring-[#E4E9F0] ${large ? "p-6" : "aspect-[210/297] p-[7%]"} ${className}`}
       role="img"
       aria-label="A one-page PDF of the daily report (sample data)"
     >
@@ -266,7 +266,7 @@ export function PdfPage({ className = "", large = false }: { className?: string;
           <span className={`block font-semibold ${large ? "text-[20px]" : "text-[clamp(11px,1vw,13px)]"}`}>Daily site report</span>
           <span className={`block text-[#556176] ${large ? "text-[15px]" : "text-[clamp(11px,0.85vw,12px)]"}`}>{DATA.site} · {DATA.day}</span>
         </span>
-        <span className={`font-mono text-[#556176] ${large ? "text-[13px]" : "text-[11px]"}`}>{DATA.number}</span>
+        <span className={`font-mono whitespace-nowrap text-[#556176] ${large ? "text-[13px]" : "text-[10px]"}`}>{DATA.number}</span>
       </div>
       {rows.map(([k, v]) => (
         <div key={k} className={`flex justify-between gap-4 border-b border-[#EDF0F4] ${large ? "py-2.5 text-[15px] leading-6" : "py-[2.4%] text-[clamp(11px,0.8vw,12px)]"}`}>
@@ -278,7 +278,17 @@ export function PdfPage({ className = "", large = false }: { className?: string;
         <div className="flex items-center justify-between gap-4 border-b border-[#EDF0F4] py-2.5 text-[15px]">
           <span className="text-[#556176]">Photos</span>
           <span className="flex gap-2">
-            {["#CFE6F8", "#FCE9C4", "#F6D5CB"].map((c) => <span key={c} className="h-10 w-14 rounded-md" style={{ background: c }} />)}
+            {[["#CFE6F8", "#7AB3E0", "09:12"], ["#FCE9C4", "#F3B23E", "11:40"], ["#F6D5CB", "#C45439", "15:05"]].map(([sky, block, t]) => (
+              <span key={t} className="flex flex-col items-center gap-0.5">
+                <svg viewBox="0 0 56 40" className="h-10 w-14 rounded-lg" aria-hidden>
+                  <rect width="56" height="40" fill={sky} />
+                  <rect y="28" width="56" height="12" fill="#E4E9F0" />
+                  <rect x="10" y="13" width="22" height="15" fill={block} />
+                  <path d="M38 28V6h2v22M40 7h12" stroke="#1D2B45" strokeWidth="1.6" fill="none" />
+                </svg>
+                <span className="font-mono text-[10px] text-[#556176]">{t}</span>
+              </span>
+            ))}
           </span>
         </div>
       ) : null}
@@ -307,13 +317,13 @@ export function MailWindow({ arrived }: { arrived: boolean }) {
       </div>
       <ul>
         {shown.map((r) => (
-          <li key={r.subject} className={`flex items-center gap-3 border-b border-[#EDF0F4] px-4 py-3 text-[13px] last:border-0 ${r.fresh ? "k-slide-in bg-[#F5F9FE]" : ""}`}>
+          <li key={r.subject} className={`flex items-center gap-3 border-b border-[#EDF0F4] px-4 py-3 text-[13px] last:border-0 ${r.fresh ? "k-slide-in k-fresh" : ""}`}>
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#EEF3FA] text-[10px] font-semibold text-[#2D6AA3]">PDF</span>
             <span className="min-w-0 flex-1">
               <span className="block font-medium text-[#1D2B45]">{r.from}</span>
               <span className="block truncate text-[#556176]">{r.subject}</span>
             </span>
-            <span className="font-mono text-[12px] text-[#5F6B7E]">{r.at}</span>
+            <span className="flex items-center gap-1.5 font-mono text-[12px] text-[#5F6B7E]">{r.fresh ? <span className="size-2 rounded-full bg-[#2D6AA3]" /> : null}{r.at}</span>
           </li>
         ))}
       </ul>

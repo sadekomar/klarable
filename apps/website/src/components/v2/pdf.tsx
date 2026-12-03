@@ -69,17 +69,17 @@ export function Pdf() {
               <div className="relative">
                 <PdfPage />
                 {stage >= 1 ? (
-                  <span className="k-stamp absolute right-[4%] bottom-[4%] grid aspect-square w-[22%] place-items-center rounded-full border-[3px] border-[#2D6AA3] bg-surface/80 text-[11px] font-semibold tracking-wide text-[#2D6AA3]">SENT</span>
+                  <span className="k-stamp absolute top-[18%] right-[6%] grid aspect-square w-[28%] -rotate-[8deg] place-items-center rounded-full border-[3px] border-[#2D6AA3] bg-surface/85 text-[13px] font-semibold tracking-wide text-[#2D6AA3]">SENT</span>
                 ) : null}
               </div>
             </div>
             {stage === 2 && path ? (
               <span className="k-plane absolute top-0 left-0" style={{ offsetPath: path }} aria-hidden>
-                <Prop kind="plane" size={40} />
+                <Prop kind="plane" size={56} />
               </span>
             ) : null}
-            <span className="pointer-events-none absolute bottom-[8%] left-[38%] hidden sm:block" aria-hidden><Prop kind="check" size={28} /></span>
             <div className="absolute bottom-4 left-4 z-20 flex origin-bottom-left scale-[0.6] flex-col items-center sm:scale-100">
+              <span className="pointer-events-none absolute -right-2 bottom-8 z-10" aria-hidden><Prop kind="check" size={28} /></span>
               <CrewScene members={CLOSER} size={150} handle={crew} label="Closer, who sends the report" />
               <div className="flex w-[70%] gap-1">
                 {[0, 1].map((k) => <span key={k} className="h-6 flex-1 rounded-md bg-[#E4E9F0] shadow-[inset_0_-5px_0_#CBD3DE]" />)}

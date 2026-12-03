@@ -147,8 +147,8 @@ export function StartAndQuestions() {
             </div>
           </div>
           <div className="flex flex-col lg:col-span-8">
-            {FAQ.items.map((f) => (
-              <details key={f.q} className="k-details group border-b border-[#EDF0F4]">
+            {FAQ.items.map((f, i) => (
+              <details key={f.q} open={i === 0} className="k-details group border-b border-[#EDF0F4]">
                 <summary className="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-6 text-[19px] leading-7 font-medium [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <span aria-hidden className="text-[24px] text-text-2 transition-transform duration-200 group-open:rotate-45">+</span>

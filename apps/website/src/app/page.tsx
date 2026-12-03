@@ -1,5 +1,4 @@
 import { Hero } from "@/components/v2/hero";
-import { Day } from "@/components/v2/day";
 import { Owner } from "@/components/v2/owner";
 import { Pdf } from "@/components/v2/pdf";
 import { Try } from "@/components/v2/try";
@@ -14,10 +13,9 @@ export default function HomePage() {
       <Owner />
       <Try />
       <Pdf />
-      <Day />
+      <StartAndQuestions />
       <Details />
       <Founders />
-      <StartAndQuestions />
       <Finale />
     </>
   );

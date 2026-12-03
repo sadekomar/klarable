@@ -16,6 +16,7 @@ const CREW: Member[] = [
   { kind: "chaser", x: 0.6, yaw: -10, pitch: 4 },
   { kind: "planner", x: 0, yaw: -6, pitch: 8, lintel: { left: "chaser", right: "chaser" } },
 ];
+const SAMPLE = [8, 6, 7, 5]; // the sample crew, so Next works at once; change any number
 const TRADES = ["Steel fixers", "Carpenters", "Masons", "Labourers"];
 const DELAYS = ["Rain", "Wind", "Late delivery", "None"];
 const PHOTOS = [
@@ -27,7 +28,8 @@ const CHIP_COLORS = ["#2D6AA3", "#7AB3E0", "#F3B23E", "#C45439", "#1D2B45"];
 
 export function Try() {
   const [step, setStep] = useState(0);
-  const [counts, setCounts] = useState([0, 0, 0, 0]);
+  const [counts, setCounts] = useState(SAMPLE);
+  const [said, setSaid] = useState("");
   const [delay, setDelay] = useState<string | null>(null);
   const [photo, setPhoto] = useState<number | null>(null);
   const [ink, setInk] = useState(0);
@@ -37,7 +39,9 @@ export function Try() {
   const total = counts.reduce((a, b) => a + b, 0);
 
   const add = (i: number, d: number) => {
-    setCounts((c) => c.map((n, j) => (j === i ? Math.max(0, Math.min(40, n + d)) : n)));
+    const n = Math.max(0, Math.min(40, counts[i]! + d));
+    setCounts((c) => c.map((x, j) => (j === i ? n : x)));
+    setSaid(`${TRADES[i]}: ${n}. ${total - counts[i]! + n} people.`);
     if (d > 0) crew.current?.hop("counter", 0.16);
   };
   const pickDelay = (d: string) => {
@@ -49,11 +53,12 @@ export function Try() {
   const send = () => {
     if (!canNext) { setHint(true); return; }
     setBurst((b) => b + 1);
+    setTimeout(() => setBurst(0), 900);
     crew.current?.sent();
     // Let the chips leave the button before the screen swaps to the result. The time matches the phone's clock.
     setTimeout(() => setSent("17:43"), 380);
   };
-  const reset = () => { moved.current = true; setStep(0); setCounts([0, 0, 0, 0]); setDelay(null); setPhoto(null); setInk(0); setSent(null); };
+  const reset = () => { moved.current = true; setStep(0); setCounts(SAMPLE); setDelay(null); setPhoto(null); setInk(0); setSent(null); };
 
   const canNext = [total > 0, delay !== null, photo !== null, ink > 40][step];
   const [hint, setHint] = useState(false);
@@ -63,7 +68,7 @@ export function Try() {
   useEffect(() => { setHint(false); if (moved.current) title.current?.focus({ preventScroll: true }); }, [step]);
   useEffect(() => { if (sent) { result.current?.focus({ preventScroll: true }); if (innerWidth < 1024) result.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, [sent]);
   const next = () => { if (!canNext) { setHint(true); return; } moved.current = true; setStep((s) => s + 1); };
-  const HINTS = ["Add at least one person.", "Pick a delay, or None.", "Pick a photo.", "Sign with your finger or mouse."];
+  const HINTS = ["Add at least one person.", "Pick a delay, or None.", "Pick a photo.", "Sign first, then send."];
 
   const done = (
     <div className="flex flex-col items-center gap-3 text-center">
@@ -74,7 +79,8 @@ export function Try() {
   );
 
   return (
-    <section id="try" aria-labelledby="try-title" className="scroll-mt-20 bg-[#F7F9FC] py-[clamp(5rem,3rem+6vw,8rem)]">
+    <section id="try" aria-labelledby="try-title" className="scroll-mt-20 overflow-x-clip bg-[#F7F9FC] py-[clamp(4rem,2.5rem+4vw,6rem)]">
+      <p className="sr-only" aria-live="polite">{said}</p>
       <div className="mx-auto max-w-[1120px] px-(--gutter)">
         <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
           <h2 id="try-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.08] font-medium tracking-[-0.03em]">{V2.try.h2}</h2>
@@ -91,7 +97,7 @@ export function Try() {
           </ol>
 
           <div className="relative mx-auto w-full max-w-[360px]">
-            <PhoneFrame interactive time={sent ? "17:43" : "17:42"} label="A live demo of Klarable Field">
+            <PhoneFrame interactive tall={false} time={sent ? "17:43" : "17:42"} label="A live demo of Klarable Field">
               {sent ? (
                 <Result ref={result} counts={counts} delay={delay} photo={photo} at={sent} />
               ) : (
@@ -106,7 +112,7 @@ export function Try() {
                         <span className="text-[16px] font-medium text-[#1D2B45]">{t}</span>
                         <span className="flex items-center gap-2">
                           <button type="button" aria-label={`One fewer ${t}`} onClick={() => add(i, -1)} className="k-press grid size-11 place-items-center rounded-full border border-[#D8DDE5] text-[20px] text-[#1D2B45]">−</button>
-                          <span className="w-7 text-center text-[18px] font-semibold tabular-nums" aria-live="polite">{counts[i]}</span>
+                          <span className="w-7 text-center text-[18px] font-semibold tabular-nums">{counts[i]}</span>
                           <button type="button" aria-label={`One more ${t}`} onClick={() => add(i, 1)} className="k-press grid size-11 place-items-center rounded-full bg-[#1D2B45] text-[20px] text-on-action">+</button>
                         </span>
                       </div>
@@ -142,7 +148,7 @@ export function Try() {
                 </div>
               )}
             </PhoneFrame>
-            <span className="pointer-events-none absolute right-[22%] bottom-[8%]"><Burst key={burst} on={burst > 0} /></span>
+            <span className="pointer-events-none absolute right-[22%] bottom-[8%]">{burst > 0 ? <Burst key={burst} on /> : null}</span>
           </div>
 
           <div className="order-first flex flex-col items-center gap-6 lg:order-none">
@@ -176,6 +182,12 @@ function SignPad({ onInk }: { onInk: (n: number) => void }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const len = useRef(0);
   const ctx = useRef<CanvasRenderingContext2D | null>(null);
+  const clear = () => {
+    const c = cv.current, g = ctx.current;
+    if (!c || !g) return;
+    g.clearRect(0, 0, c.width, c.height);
+    len.current = 0; onInk(0);
+  };
   const signForMe = () => {
     const c = cv.current, g = ctx.current;
     if (!c || !g) return;
@@ -215,8 +227,11 @@ function SignPad({ onInk }: { onInk: (n: number) => void }) {
     <div className="pt-2">
       <canvas ref={cv} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && signForMe()} className="h-40 w-full touch-none rounded-2xl bg-surface shadow-[inset_0_0_0_1px_#D8DDE5]" aria-label="Signature pad. Press Enter to sign for you." />
       <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="text-[13px] text-[#556176]">Sign with your finger or mouse.</p>
-        <button type="button" onClick={signForMe} className="-mr-2 min-h-11 px-2 text-[14px] text-[#1D2B45] underline underline-offset-4">Sign for me</button>
+        <p className="text-[13px] text-[#556176]">Sign with your finger.</p>
+        <span className="-mr-2 flex">
+          <button type="button" onClick={clear} className="min-h-11 px-2 text-[14px] text-[#556176]">Clear</button>
+          <button type="button" onClick={signForMe} className="min-h-11 px-2 text-[14px] text-[#1D2B45] underline underline-offset-4">Sign for me</button>
+        </span>
       </div>
     </div>
   );

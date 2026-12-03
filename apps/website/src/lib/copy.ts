@@ -169,9 +169,9 @@ export const FAQ = {
   heading: "Questions.",
   ask: "Something we didn't answer? Ask us in the demo.",
   items: [
+    { q: "How much does it cost?", a: "A monthly price. Tell us how many sites you run and we send you the price in writing." }, // CONFIRM
     { q: "Is Klarable new?", a: "Yes. We're setting up a small number of companies first, and the founders set up each one." },
-    { q: "How much does it cost?", a: "A monthly price. Ask us and we send it to you in writing." }, // CONFIRM
-    { q: "Is it in Arabic?", a: "Yes. Your engineers fill it in in Arabic." },
+    { q: "Is it in Arabic?", a: "Yes. Your engineers fill in the report in Arabic." },
     { q: "Can our consultant get the PDF?", a: "Yes. You choose who gets each project's PDF every evening." },
     { q: "What if an engineer doesn't send?", a: "The site shows as not sent on your first screen, so you know who to call." },
     { q: "Can we start small?", a: "Yes. One site or one team first. You use it on real work, then decide what to add." },

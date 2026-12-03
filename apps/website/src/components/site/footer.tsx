@@ -16,7 +16,7 @@ export function Footer() {
           <Link href="/" aria-label="Klarable home" className="w-fit text-text">
             <Wordmark ascender={22} />
           </Link>
-          <p className="text-[16px] text-text-2">Cairo, Egypt. {MARKET_LINE}</p>
+          <p className="text-[16px] text-text-2">Cairo. {MARKET_LINE}</p>
         </div>
         {[
           { title: "Products", items: PRODUCTS },

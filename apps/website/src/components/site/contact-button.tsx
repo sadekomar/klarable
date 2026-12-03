@@ -63,7 +63,14 @@ export function ContactButton({
         onClick={() => set(!open)}
         className={`k-press inline-flex items-center justify-center rounded-full bg-action text-ui-lg whitespace-nowrap text-on-action transition-colors duration-(--duration-quick) ease-set hover:bg-action-hover ${h}`}
       >
-        {CTA_LABEL}
+        {size === "sm" ? (
+          <>
+            <span className="sm:hidden">Book a demo</span>
+            <span className="hidden sm:inline">{CTA_LABEL}</span>
+          </>
+        ) : (
+          CTA_LABEL
+        )}
       </button>
       <dialog
         ref={dialog}

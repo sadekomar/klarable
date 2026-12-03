@@ -3,9 +3,9 @@
 export const V2 = {
   hero: {
     h1: "Every site's daily report, on your phone by evening.",
-    sub: "Klarable Field is an app your site engineers fill in on site. Each evening you see who sent, who was on site and what stopped work.",
+    sub: "Your site engineers fill in one report a day on their phones. Each evening you see which sites sent it, how many people worked and what stopped work.",
     try: "See a sample report",
-    line: "At your office or on a call.", // CONFIRM
+    line: "We show it to you in 30 minutes, at your office or on a call.", // CONFIRM
   },
   day: {
     h2: "One day on Tower B.",

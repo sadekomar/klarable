@@ -53,7 +53,7 @@ type State = {
   blinkAt: number; blinkStart: number; repeat: boolean; lastG: number;
   glance: { x: number; y: number; until: number };
   beatAt: number; beatT: number; nudge: number;
-  lastBlinkEnd: number; calmUntil: number;
+  lastBlinkEnd: number; calmUntil: number; look: { x: number; y: number; until: number }; beatStep: number; gAvg: number;
   showAt: number; exprAt: number; pokes: number; lastPoke: number; fvel: { lid: number; cheek: number; scale: number }; crouchSy: number; takeoffSy: number;
   top: number; footX: number; W: number;
 };
@@ -115,7 +115,7 @@ export const CrewStage = forwardRef<CrewHandle, {
       face: faceFor(p.kind, p.expression ?? "neutral"), target: p.expression ?? "neutral", override: null,
       blinkAt: now0 + 1100 + i * 900 + ((i * 997) % 1700), blinkStart: -1, repeat: false, lastG: 0,
       glance: { x: 0, y: 0, until: 0 }, beatAt: now0 + 5000 + i * 1700, beatT: -1, nudge: 0,
-      lastBlinkEnd: 0, calmUntil: 0,
+      lastBlinkEnd: 0, calmUntil: 0, look: { x: 0, y: 0, until: 0 }, beatStep: 0, gAvg: 0,
       showAt: 0, exprAt: now0 + 2600 + i * 700 + ((i * 1663) % 2400), pokes: 0, lastPoke: 0, fvel: { lid: 0, cheek: 0, scale: 0 }, crouchSy: 0.94, takeoffSy: 1.06,
       top: rest[p.kind]!.top, footX: rest[p.kind]!.footX, W: MEMBERS[p.kind].W,
     }));
@@ -137,7 +137,7 @@ export const CrewStage = forwardRef<CrewHandle, {
       }
       // the lintel arrives last, after its supports, and falls under gravity onto them
       for (const s of lintels) {
-        s.lty.x += 2.4; s.releaseAt = now0 + 220 + 120 * Math.max(0, n - 1) + 260;
+        s.lty.x += 3.6; s.releaseAt = now0 + 220 + 120 * Math.max(0, n - 1) + 260;
       }
     }
 
@@ -156,7 +156,7 @@ export const CrewStage = forwardRef<CrewHandle, {
       write(s, build(s.p.kind, base, faceFor(s.p.kind, e)));
     };
 
-    const doHop = (s: State, h: number, crouchMs = 80, crouchSy = 0.94, takeoffSy = 1.06) => {
+    const doHop = (s: State, h: number, crouchMs = 120, crouchSy = 0.94, takeoffSy = 1.06) => {
       if (reduced) return;
       if (s.p.lintel) { s.lty.v += Math.sqrt(2 * G * h) * 0.9; s.sy.x = 0.95; return; }
       if (s.air || s.crouch > 0) { s.queued = Math.max(s.queued, h); return; }
@@ -176,6 +176,12 @@ export const CrewStage = forwardRef<CrewHandle, {
       sent: () => S.forEach((s, i) => setTimeout(() => { doHop(s, 0.32); timedFace(s, "happy", 1700); }, i * 90)),
       poke: (k) => {
         const s = byKind(k); if (!s) return;
+        S.filter((o) => o !== s).forEach((o, j) => setTimeout(() => {
+          const dir = Math.sign(s.footX - o.footX) || 1;
+          o.look = { x: dir * 0.85, y: s.top - o.top > 0.2 ? -0.5 : 0.1, until: performance.now() + 1100 };
+          timedFace(o, "surprised", 260);
+          if (!o.p.lintel) o.roll.v += dir * 25;
+        }, 70 + j * 60));
         s.blinkStart = -1; s.calmUntil = performance.now() + 700;
         const now = performance.now();
         s.pokes = now - s.lastPoke < 2000 ? s.pokes + 1 : 1; s.lastPoke = now;
@@ -235,6 +241,7 @@ export const CrewStage = forwardRef<CrewHandle, {
     }
 
     function gazeFor(s: State, now: number, rect: DOMRect, k: number) {
+      if (now < s.look.until) return { gx: s.look.x, gy: s.look.y };
       const cx = rect.left + (s.footX - vb.minx) * k;
       const cy = rect.top + (vb.top - s.top * 0.7) * k;
       const pt = forced && now < forced.until ? forced : pointer && now - pointer.t < 2600 ? pointer : null;
@@ -298,18 +305,19 @@ export const CrewStage = forwardRef<CrewHandle, {
         if (s.p.lintel) continue;
         const [w, z] = BODY[s.p.kind];
         const { gx, gy } = gazeFor(s, now, rect, k);
-        if (Math.abs(gx - s.lastG) > 0.9 && s.blinkStart < 0 && now > s.calmUntil && now - s.lastBlinkEnd > 2200) s.blinkStart = now;
+        s.gAvg += (gx - s.gAvg) * 0.08;
+        if (Math.abs(gx - s.gAvg) > 0.6 && s.blinkStart < 0 && now > s.calmUntil && now - s.lastBlinkEnd > 1200) s.blinkStart = now;
         s.lastG = gx;
         // breathing and an idle beat every 6 to 9 s, different per member
         const breathe = Math.sin((2 * Math.PI * now) / (3200 + 450 * s.i));
         const sway = 0.7 * Math.sin((2 * Math.PI * now) / (4100 + 600 * s.i));
         const idle = !pointer || now - pointer.t > 2600;
-        if (now > s.beatAt && idle) { s.beatT = now; s.beatAt = now + 4000 + Math.abs(Math.sin(now + s.i)) * 3000; }
+        if (now > s.beatAt && idle) { s.beatT = now; s.beatStep = 0; s.beatAt = now + 4000 + Math.abs(Math.sin(now + s.i)) * 3000; }
         let beatYaw = 0, beatTx = 0;
         if (s.beatT > 0) {
           const t = (now - s.beatT) / 1000;
           if (t > 1.6) s.beatT = -1;
-          else if (s.p.kind === "counter") { if (t < 0.02 || Math.abs(t - 0.42) < dtMs / 2000) doHop(s, 0.09); }
+          else if (s.p.kind === "counter") { if (s.beatStep === 0) { doHop(s, 0.09); s.beatStep = 1; } else if (s.beatStep === 1 && t >= 0.42) { doHop(s, 0.11); s.beatStep = 2; } }
           else if (s.p.kind === "chaser") beatTx = 0.08 * Math.sin(t * Math.PI * 2.5) * (1 - t / 1.6);
           else if (s.p.kind === "closer") beatYaw = 16 * Math.sin((t * Math.PI) / 1.6);
         }
@@ -362,7 +370,7 @@ export const CrewStage = forwardRef<CrewHandle, {
         const sv = Math.min(L.air ? L.vy : 0, R.air ? R.vy : 0);
         if (sv < 0 && s.lty.x > s.lty.t + 1e-4 && sv < s.lty.v) s.lty.v = sv;
         while (a >= DT) {
-          step(s.lroll, 10, 0.55); step(s.fu, 24, 0.8); step(s.fv, 24, 0.8);
+          step(s.lroll, 10, 0.55); step(s.yaw, 8, 0.9); step(s.pitch, 8, 0.9); step(s.fu, 24, 0.8); step(s.fv, 24, 0.8);
           if (s.hold > 0) s.hold -= DT; else step(s.sy, 26, 0.7);
           if (now >= s.releaseAt) {
             if (s.lty.x > s.lty.t + 1e-4 || s.lty.v > 0) { s.lty.v -= G * DT; s.lty.x += s.lty.v * DT; }
@@ -375,7 +383,8 @@ export const CrewStage = forwardRef<CrewHandle, {
           a -= DT;
         }
         const face = faceStep(s, now, dtMs);
-        const pose: Pose = { yaw: s.p.yaw ?? -8, pitch: s.p.pitch ?? 8, roll: s.lroll.x + (s.p.roll ?? 0), tx: target.tx, ty: s.lty.x, sy: s.sy.x };
+        s.yaw.t = (s.p.yaw ?? -8) + Math.max(-14, Math.min(14, 10 * gx)); s.pitch.t = (s.p.pitch ?? 8) + 6 * gy;
+        const pose: Pose = { yaw: s.yaw.x, pitch: s.pitch.x, roll: s.lroll.x + (s.p.roll ?? 0), tx: target.tx, ty: s.lty.x, sy: s.sy.x };
         const b = build(s.p.kind, pose, face);
         write(s, b);
         s.top = b.top; s.footX = b.footX;

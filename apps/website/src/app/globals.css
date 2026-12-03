@@ -126,3 +126,8 @@
 
 /* No page scroll behind an open dialog. */
 html:has(dialog[open]) { overflow: hidden; }
+
+/* A newly arrived email row glows blue, then settles. */
+.k-fresh { animation: k-fresh 1600ms ease-out both; }
+@keyframes k-fresh { from { background: #EEF3FA; } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .k-fresh { animation: none; } }

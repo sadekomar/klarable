@@ -105,7 +105,7 @@ export const MEMBERS: Record<CrewKind, Member> = {
   chaser: m("#C45439", {
     W: 1.4, Ht: 0.62,
     profile: (s) => fillet([[-0.7, 0], [0.7, 0], [0.7, 0.3], [0.4, 0.62], [-0.7, 0.62]], [R, 0.08, 0.06, 0.08, R], s),
-    eyes: (s) => [slash(-0.04, 0.34, 0.17, 0.32, 20, 0.06, s), slash(0.22, 0.34, 0.17, 0.32, 20, 0.06, s)],
+    eyes: (s) => [slash(-0.04, 0.34, 0.17, 0.32, 8, 0.06, s), slash(0.22, 0.34, 0.17, 0.32, 8, 0.06, s)],
   }),
   planner: m("#7AB3E0", {
     W: 1.7, Ht: 0.5,
@@ -138,9 +138,9 @@ export const EXPRESSIONS: Record<Expression, Partial<Face>> = {
 export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, fv: 0, blink: 0 };
 /** Per-member faces where the shared one doesn't suit the eye shape (slashes and half-moons can't take an arch). */
 export const EXPRESSIONS_BY_KIND: Partial<Record<CrewKind, Partial<Record<Expression, Partial<Face>>>>> = {
-  planner: { pleased: { cheek: 0, scale: 1.12, fv: 0.015 }, happy: { cheek: 0, scale: 1.2, fv: 0.02 }, surprised: { scale: 1.28, fv: 0.03 } },
-  chaser: { pleased: { cheek: 0, scale: 1.1, fv: 0.015 }, happy: { cheek: 0, scale: 1.18, lid: 0.15, tilt: 0.3 }, determined: { lid: 0.2, tilt: 0.22, scale: 1.08 }, worried: { lid: 0.1, tilt: -0.22, scale: 1.04 } },
-  counter: { pleased: { cheek: 0.5 }, happy: { cheek: 0.62 } },
+  planner: { pleased: { cheek: 0.35, scale: 1.1 }, happy: { cheek: 0.55, scale: 1.18, fv: 0.02 }, surprised: { scale: 1.28, fv: 0.03 } },
+  chaser: { pleased: { cheek: 0.25, scale: 1.08 }, happy: { cheek: 0.4, scale: 1.1 }, determined: { lid: 0.2, tilt: 0.22, scale: 1.08 }, worried: { lid: 0.3, tilt: -0.55, scale: 0.92, fv: -0.02 }, surprised: { scale: 1.3 } },
+  counter: { pleased: { cheek: 0.26, scale: 1.08 }, happy: { cheek: 0.3, scale: 1.14, fv: 0.02 } },
 };
 export function faceFor(kind: CrewKind, e: Expression): Face {
   return { ...NEUTRAL_FACE, ...EXPRESSIONS[e], ...(EXPRESSIONS_BY_KIND[kind]?.[e] ?? {}) };
@@ -160,13 +160,13 @@ function shapeEye(eye: Pt[], face: Face, side: -1 | 1): Pt[] {
     const lineY = lidY + face.tilt * h * 0.5 * u * side;
     if (face.lid > 0 || face.tilt !== 0) y = Math.min(y, Math.max(lineY, miny + h * 0.06));
     // the cheek: an arch pushing the bottom edge up
-    if (cheekH > 0) y = Math.max(y, Math.min(miny + cheekH * (1 - u * u), maxy - h * 0.08));
+    if (cheekH > 0) y = Math.max(y, Math.min(miny + cheekH * Math.sqrt(Math.max(0, 1 - u * u)), maxy - h * 0.08));
     // the blink: top and bottom close toward a line a little below the middle, keeping a hairline gap
     let xx = x;
     if (face.blink > 0) {
+      // squash the whole (shaped) eye toward a line a little below the middle, so it keeps its shape as it closes
       const b = face.blink, mid = miny + h * 0.42;
-      const top = Math.max(mid + h * 0.03, maxy - b * (maxy - mid)), bot = Math.min(mid - h * 0.0, miny + b * (mid - miny));
-      y = Math.max(bot, Math.min(top, y));
+      y = mid + (y - mid) * Math.max(0.07, 1 - b);
       xx = cx + (x - cx) * (1 + 0.06 * b);
     }
     return [xx + face.fu, y + face.fv] as Pt;
