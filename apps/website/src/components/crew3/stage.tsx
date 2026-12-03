@@ -53,6 +53,7 @@ type State = {
   blinkAt: number; blinkStart: number; repeat: boolean; lastG: number;
   glance: { x: number; y: number; until: number };
   beatAt: number; beatT: number; nudge: number;
+  lastBlinkEnd: number; calmUntil: number;
   showAt: number; exprAt: number; pokes: number; lastPoke: number; fvel: { lid: number; cheek: number; scale: number }; crouchSy: number; takeoffSy: number;
   top: number; footX: number; W: number;
 };
@@ -114,7 +115,8 @@ export const CrewStage = forwardRef<CrewHandle, {
       face: faceFor(p.kind, p.expression ?? "neutral"), target: p.expression ?? "neutral", override: null,
       blinkAt: now0 + 1100 + i * 900 + ((i * 997) % 1700), blinkStart: -1, repeat: false, lastG: 0,
       glance: { x: 0, y: 0, until: 0 }, beatAt: now0 + 5000 + i * 1700, beatT: -1, nudge: 0,
-      showAt: 0, exprAt: now0 + 3500 + i * 900 + ((i * 1663) % 3000), pokes: 0, lastPoke: 0, fvel: { lid: 0, cheek: 0, scale: 0 }, crouchSy: 0.94, takeoffSy: 1.06,
+      lastBlinkEnd: 0, calmUntil: 0,
+      showAt: 0, exprAt: now0 + 2600 + i * 700 + ((i * 1663) % 2400), pokes: 0, lastPoke: 0, fvel: { lid: 0, cheek: 0, scale: 0 }, crouchSy: 0.94, takeoffSy: 1.06,
       top: rest[p.kind]!.top, footX: rest[p.kind]!.footX, W: MEMBERS[p.kind].W,
     }));
     const byKind = (k: CrewKind) => S.find((s) => s.p.kind === k);
@@ -131,13 +133,11 @@ export const CrewStage = forwardRef<CrewHandle, {
       let n = 0;
       for (const s of S) {
         if (s.p.lintel) continue;
-        s.ty = 1.4 + 0.2 * n; s.air = true; s.vy = 0; s.releaseAt = now0 + 220 + 160 * n; s.showAt = s.releaseAt; n++;
-        const g = els.current[s.p.kind]?.g; if (g) g.style.opacity = "0";
+        s.ty = 2.4 + 0.2 * n; s.air = true; s.vy = 0; s.releaseAt = now0 + 220 + 120 * n; n++;
       }
       // the lintel arrives last, after its supports, and falls under gravity onto them
       for (const s of lintels) {
-        s.lty.x += 1.4; s.releaseAt = s.showAt = now0 + 220 + 160 * Math.max(0, n - 1) + 260;
-        const g = els.current[s.p.kind]?.g; if (g) g.style.opacity = "0";
+        s.lty.x += 2.4; s.releaseAt = now0 + 220 + 120 * Math.max(0, n - 1) + 260;
       }
     }
 
@@ -168,6 +168,7 @@ export const CrewStage = forwardRef<CrewHandle, {
 
     const timedFace = (s: State, e: Expression, ms: number) => {
       s.override = { e, until: performance.now() + ms };
+      s.blinkStart = -1; s.calmUntil = performance.now() + 700;
       if (reduced) { paintRest(s, e); setTimeout(() => paintRest(s, s.target), ms); }
     };
 
@@ -175,16 +176,17 @@ export const CrewStage = forwardRef<CrewHandle, {
       sent: () => S.forEach((s, i) => setTimeout(() => { doHop(s, 0.32); timedFace(s, "happy", 1700); }, i * 90)),
       poke: (k) => {
         const s = byKind(k); if (!s) return;
+        s.blinkStart = -1; s.calmUntil = performance.now() + 700;
         const now = performance.now();
         s.pokes = now - s.lastPoke < 2000 ? s.pokes + 1 : 1; s.lastPoke = now;
-        if (s.p.lintel) { doHop(s, 0.18); timedFace(s, s.pokes > 1 ? "happy" : "surprised", 700); return; }
+        if (s.p.lintel) { doHop(s, 0.26); s.lroll.v += (s.pokes % 2 ? -1 : 1) * 90; timedFace(s, "happy", 900); return; }
         s.roll.v += (s.p.kind === "chaser" || s.p.kind === "counter" ? -1 : 1) * 60;
         if (s.pokes === 1) { timedFace(s, "surprised", 260); setTimeout(() => timedFace(s, "pleased", 900), 260); doHop(s, 0.24, 130, 0.88, 1.1); }
         else if (s.pokes === 2) { timedFace(s, "happy", 1200); doHop(s, 0.3, 120, 0.86, 1.12); }
         else { timedFace(s, "happy", 1500); doHop(s, 0.42, 150, 0.84, 1.14); s.yaw.v += 900; }
         s.blinkAt = now + 1400;
       },
-      hop: (k, h = 0.16) => { const s = byKind(k); if (s) doHop(s, h); },
+      hop: (k, h = 0.16) => { const s = byKind(k); if (!s) return; doHop(s, h); if (s.p.lintel) s.lroll.v += 60; else s.roll.v += (s.i % 2 ? -1 : 1) * 45; },
       setExpression: (k, e, ms) => {
         for (const s of S) if (k === "all" || s.p.kind === k) {
           if (ms) timedFace(s, e, ms);
@@ -214,15 +216,16 @@ export const CrewStage = forwardRef<CrewHandle, {
 
     // Now and then, while nobody is pointing at them, each member changes face on its own (different per member).
     const IDLE: Record<CrewKind, [Expression, number][]> = {
-      closer: [["pleased", 900], ["focused", 1200]],
-      counter: [["surprised", 450]],
-      chaser: [["determined", 700]],
-      planner: [["drowsy", 1500], ["pleased", 900]],
+      closer: [["pleased", 900], ["focused", 1200], ["happy", 700]],
+      counter: [["surprised", 450], ["pleased", 800], ["focused", 900]],
+      chaser: [["determined", 700], ["focused", 900], ["worried", 600]],
+      planner: [["drowsy", 1500], ["pleased", 900], ["focused", 1000]],
     };
     function idleFace(s: State, now: number, idle: boolean) {
       if (now < s.exprAt) return;
-      s.exprAt = now + 5000 + Math.abs(Math.sin(now * 0.37 + s.i * 5)) * 4000;
-      if (!idle || (s.override && now < s.override.until) || s.target !== "neutral") return;
+      s.exprAt = now + 2600 + Math.abs(Math.sin(now * 0.37 + s.i * 5)) * 2400;
+      if (!idle && Math.sin(now * 0.11 + s.i) > 0.3) return;
+      if ((s.override && now < s.override.until) || s.target !== "neutral") return;
       const opts = IDLE[s.p.kind];
       const [e, ms] = opts[Math.floor(Math.abs(Math.sin(now + s.i)) * opts.length) % opts.length]!;
       timedFace(s, e, ms);
@@ -268,13 +271,13 @@ export const CrewStage = forwardRef<CrewHandle, {
       s.face.fu += (tf.fu - s.face.fu) * k;
       s.face.fv += (tf.fv - s.face.fv) * k;
       // blinks: on their own clock, never during a hop or a happy face; at most one quick repeat
-      if (now > s.blinkAt && s.blinkStart < 0 && tf.cheek < 0.1 && tf.lid < 0.5 && !s.air) s.blinkStart = now;
+      if (now > s.blinkAt && now > s.calmUntil && s.blinkStart < 0 && tf.cheek < 0.1 && tf.lid < 0.5 && !s.air) s.blinkStart = now;
       let b = 0;
       if (s.blinkStart >= 0) {
         const t = now - s.blinkStart;
         b = blinkCurve(t);
         if (t > 260) {
-          s.blinkStart = -1;
+          s.blinkStart = -1; s.lastBlinkEnd = now;
           const again = !s.repeat && Math.sin(now * 1.37 + s.i) > 0.55;
           s.repeat = again;
           s.blinkAt = now + (again ? 220 : 2800 + Math.abs(Math.sin(now * 0.77 + s.i)) * 3200);
@@ -295,22 +298,24 @@ export const CrewStage = forwardRef<CrewHandle, {
         if (s.p.lintel) continue;
         const [w, z] = BODY[s.p.kind];
         const { gx, gy } = gazeFor(s, now, rect, k);
-        if (Math.abs(gx - s.lastG) > 0.4 && s.blinkStart < 0 && Math.sin(now * 0.9) > -0.2) s.blinkStart = now;
+        if (Math.abs(gx - s.lastG) > 0.9 && s.blinkStart < 0 && now > s.calmUntil && now - s.lastBlinkEnd > 2200) s.blinkStart = now;
         s.lastG = gx;
         // breathing and an idle beat every 6 to 9 s, different per member
         const breathe = Math.sin((2 * Math.PI * now) / (3200 + 450 * s.i));
         const sway = 0.7 * Math.sin((2 * Math.PI * now) / (4100 + 600 * s.i));
         const idle = !pointer || now - pointer.t > 2600;
-        if (now > s.beatAt && idle) { s.beatT = now; s.beatAt = now + 6000 + Math.abs(Math.sin(now + s.i)) * 3000; }
+        if (now > s.beatAt && idle) { s.beatT = now; s.beatAt = now + 4000 + Math.abs(Math.sin(now + s.i)) * 3000; }
         let beatYaw = 0, beatTx = 0;
         if (s.beatT > 0) {
           const t = (now - s.beatT) / 1000;
           if (t > 1.6) s.beatT = -1;
-          else if (s.p.kind === "counter") { if (t < 0.02 || Math.abs(t - 0.42) < dtMs / 2000) doHop(s, 0.05); }
-          else if (s.p.kind === "chaser") beatTx = 0.04 * Math.sin(t * Math.PI * 2.5) * (1 - t / 1.6);
-          else if (s.p.kind === "closer") beatYaw = 10 * Math.sin((t * Math.PI) / 1.6);
+          else if (s.p.kind === "counter") { if (t < 0.02 || Math.abs(t - 0.42) < dtMs / 2000) doHop(s, 0.09); }
+          else if (s.p.kind === "chaser") beatTx = 0.08 * Math.sin(t * Math.PI * 2.5) * (1 - t / 1.6);
+          else if (s.p.kind === "closer") beatYaw = 16 * Math.sin((t * Math.PI) / 1.6);
         }
-        s.yaw.t = (s.p.yaw ?? 0) + Math.max(-30, Math.min(30, YAW_GAIN * gx)) + beatYaw;
+        s.yaw.t = Math.max(-26, Math.min(26, (s.p.yaw ?? 0) + Math.max(-30, Math.min(30, YAW_GAIN * gx)) + beatYaw));
+        // the Closer never turns fully flat-on, so it keeps reading as a block
+        if (s.p.kind === "closer" && (s.p.yaw ?? 0) !== 0) { const sg = Math.sign(s.p.yaw ?? 1); s.yaw.t = sg * Math.max(9, sg * s.yaw.t); }
         s.pitch.t = (s.p.pitch ?? 0) + 10 * gy;
         s.roll.t = (s.p.roll ?? 0) - 3 * gx + sway;
         s.tx.t = beatTx + s.nudge;
@@ -354,6 +359,8 @@ export const CrewStage = forwardRef<CrewHandle, {
         let a = acc;
         if (s.showAt) fadeIn(s, now);
         idleFace(s, now, !pointer || now - pointer.t > 2600);
+        const sv = Math.min(L.air ? L.vy : 0, R.air ? R.vy : 0);
+        if (sv < 0 && s.lty.x > s.lty.t + 1e-4 && sv < s.lty.v) s.lty.v = sv;
         while (a >= DT) {
           step(s.lroll, 10, 0.55); step(s.fu, 24, 0.8); step(s.fv, 24, 0.8);
           if (s.hold > 0) s.hold -= DT; else step(s.sy, 26, 0.7);

@@ -61,15 +61,15 @@ export function Pdf() {
     <section aria-labelledby="pdf-title" className="py-[clamp(4rem,2.5rem+5vw,7rem)]">
       <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-(--gutter) lg:grid-cols-12 lg:gap-8">
         <div ref={card} className="relative overflow-hidden rounded-[28px] bg-[#F5F7FA] lg:col-span-7">
-          <div className="relative h-[460px] sm:h-[560px]">
-            <div ref={mail} className="absolute top-6 left-5 w-[78%] sm:top-8 sm:left-8 sm:w-[52%]">
+          <div className="relative h-[520px] sm:h-[560px]">
+            <div ref={mail} className="absolute top-4 left-4 w-[86%] sm:top-8 sm:left-8 sm:w-[52%]">
               <MailWindow arrived={stage >= 3} />
             </div>
-            <div ref={page} className="absolute right-3 bottom-3 w-[56%] rotate-2 sm:right-6 sm:bottom-4 sm:w-[38%]">
+            <div ref={page} className="absolute right-3 bottom-3 w-[46%] rotate-2 sm:right-6 sm:bottom-4 sm:w-[38%]">
               <div className="relative">
                 <PdfPage />
                 {stage >= 1 ? (
-                  <span className="k-stamp absolute right-[6%] bottom-[16%] grid size-[20%] place-items-center rounded-full border-[3px] border-[#2D6AA3] bg-surface/80 text-[11px] font-semibold tracking-wide text-[#2D6AA3]">SENT</span>
+                  <span className="k-stamp absolute right-[4%] bottom-[4%] grid aspect-square w-[22%] place-items-center rounded-full border-[3px] border-[#2D6AA3] bg-surface/80 text-[11px] font-semibold tracking-wide text-[#2D6AA3]">SENT</span>
                 ) : null}
               </div>
             </div>
@@ -78,10 +78,9 @@ export function Pdf() {
                 <Prop kind="plane" size={40} />
               </span>
             ) : null}
-            <span className="pointer-events-none absolute bottom-[42%] left-[30%] hidden sm:block" aria-hidden><Prop kind="sparkle" size={24} /></span>
             <span className="pointer-events-none absolute bottom-[8%] left-[38%] hidden sm:block" aria-hidden><Prop kind="check" size={28} /></span>
-            <div className="absolute -bottom-2 -left-6 z-20 flex origin-bottom-left scale-[0.55] flex-col items-center sm:scale-100">
-              <CrewScene members={CLOSER} size={200} handle={crew} label="Closer, who sends the report" />
+            <div className="absolute bottom-4 left-4 z-20 flex origin-bottom-left scale-[0.6] flex-col items-center sm:scale-100">
+              <CrewScene members={CLOSER} size={150} handle={crew} label="Closer, who sends the report" />
               <div className="flex w-[70%] gap-1">
                 {[0, 1].map((k) => <span key={k} className="h-6 flex-1 rounded-md bg-[#E4E9F0] shadow-[inset_0_-5px_0_#CBD3DE]" />)}
               </div>
@@ -93,8 +92,8 @@ export function Pdf() {
           <p className="max-w-[30rem] text-[17px] leading-[26px] text-text-2 sm:text-[19px] sm:leading-7">{V2.pdf.lead}</p>
           <ul className="mt-1 flex flex-col gap-3">
             {V2.pdf.points.map((p) => (
-              <li key={p} className="flex items-center gap-3 text-[17px] text-text">
-                <Prop kind="check" size={22} color="#7AB3E0" />
+              <li key={p} className="flex items-start gap-3 text-[17px] leading-[26px] text-text">
+                <span className="mt-[2px] shrink-0"><Prop kind="check" size={22} color="#7AB3E0" /></span>
                 {p}
               </li>
             ))}

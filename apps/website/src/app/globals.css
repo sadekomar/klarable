@@ -123,3 +123,6 @@
 @media (prefers-reduced-motion: reduce) {
   .k-details::details-content { transition: none; }
 }
+
+/* No page scroll behind an open dialog. */
+html:has(dialog[open]) { overflow: hidden; }

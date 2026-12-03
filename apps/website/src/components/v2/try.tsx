@@ -38,14 +38,14 @@ export function Try() {
 
   const add = (i: number, d: number) => {
     setCounts((c) => c.map((n, j) => (j === i ? Math.max(0, Math.min(40, n + d)) : n)));
-    if (d > 0) crew.current?.hop("counter", 0.08);
+    if (d > 0) crew.current?.hop("counter", 0.16);
   };
   const pickDelay = (d: string) => {
     setDelay(d);
     if (d === "None") crew.current?.setExpression("chaser", "pleased", 1200);
-    else { crew.current?.setExpression("chaser", "worried", 2000); crew.current?.hop("chaser", 0.06); }
+    else { crew.current?.setExpression("chaser", "worried", 2000); crew.current?.hop("chaser", 0.12); crew.current?.nudge("chaser", -0.08); setTimeout(() => crew.current?.nudge("chaser", 0), 700); }
   };
-  const pickPhoto = (i: number) => { setPhoto(i); crew.current?.hop("planner", 0.06); crew.current?.setExpression("planner", "pleased", 900); };
+  const pickPhoto = (i: number) => { setPhoto(i); crew.current?.hop("planner", 0.14); crew.current?.setExpression("planner", "pleased", 900); };
   const send = () => {
     if (!canNext) { setHint(true); return; }
     setBurst((b) => b + 1);
@@ -61,9 +61,17 @@ export function Try() {
   const result = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
   useEffect(() => { setHint(false); if (moved.current) title.current?.focus({ preventScroll: true }); }, [step]);
-  useEffect(() => { if (sent) result.current?.focus({ preventScroll: true }); }, [sent]);
+  useEffect(() => { if (sent) { result.current?.focus({ preventScroll: true }); if (innerWidth < 1024) result.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, [sent]);
   const next = () => { if (!canNext) { setHint(true); return; } moved.current = true; setStep((s) => s + 1); };
   const HINTS = ["Add at least one person.", "Pick a delay, or None.", "Pick a photo.", "Sign with your finger or mouse."];
+
+  const done = (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <p className="max-w-[22rem] text-[17px] text-text">{V2.try.done}</p>
+      <ContactButton topic="Klarable Field" />
+      <button type="button" onClick={reset} className="min-h-11 px-3 text-[15px] text-link underline underline-offset-4">{V2.try.again}</button>
+    </div>
+  );
 
   return (
     <section id="try" aria-labelledby="try-title" className="scroll-mt-20 bg-[#F7F9FC] py-[clamp(5rem,3rem+6vw,8rem)]">
@@ -142,14 +150,9 @@ export function Try() {
               <CrewScene members={CREW} size={110} handle={crew} label="Counter, Chaser and Planner, reacting to your report" className="origin-bottom scale-[0.7] lg:scale-100" />
               <div className="flex w-[260px] gap-1">{Array.from({ length: 5 }, (_, i) => <span key={i} className="h-5 flex-1 rounded-t-md bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div>
             </div>
-            {sent ? (
-              <div className="flex flex-col items-center gap-3 text-center">
-                <p className="text-[17px] text-text">{V2.try.done}</p>
-                <ContactButton topic="Klarable Field" />
-                <button type="button" onClick={reset} className="text-[15px] text-link underline underline-offset-4">{V2.try.again}</button>
-              </div>
-            ) : null}
+            <div className="hidden min-h-[150px] lg:block">{sent ? done : null}</div>
           </div>
+          <div className="lg:hidden">{sent ? done : null}</div>
         </div>
       </div>
     </section>

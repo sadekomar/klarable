@@ -12,7 +12,7 @@ export const V2 = {
     lead: "Your engineer fills in the report as the day goes. Nine parts, in the same order every day.",
     chips: ["People", "Equipment", "Work done", "Deliveries", "Delays", "Safety", "Tomorrow's plan", "Photos", "Signatures"],
     scenes: [
-      { time: "10:20", title: "26 people, by trade.", text: "Steel fixers, carpenters, masons and labourers, counted on site. Subcontractors are counted on their own." },
+      { time: "10:20", title: "26 people, by trade.", text: "Steel fixers, carpenters, masons and labourers, counted on site. Subcontractors are counted separately." },
       { time: "13:30", title: "Wind stops the crane.", text: "The delay goes in with its hours. It stays open until someone closes it." },
       { time: "17:42", title: "Signed and sent.", text: "The engineer signs and sends before he leaves site. You get it on your phone." },
     ],
@@ -20,19 +20,19 @@ export const V2 = {
   owner: {
     h2: "Before anyone asks.", // APPROVED
     lead: "Every site on one screen: who has sent today's report, how many people were on site and which delays are still open.",
-    points: ["Who sent today, and when.", "Press Remind and the engineer gets a message.", "Your week, added up from the daily reports."],
+    points: ["Who sent today, and when.", "Press Remind and the engineer gets a message.", "Weekly totals, from the daily reports."],
     tryIt: "Try it: press Remind for the late site.",
     again: "Play again",
   },
   pdf: {
     h2: "A PDF every evening.",
     lead: "Each evening the report also comes as a PDF by email, to the people you choose. Same parts, same order, every day.",
-    points: ["The same layout every day.", "Sent to the people you choose.", "Kept, so you can find any day again."],
+    points: ["The same layout every day.", "Sent to the people you choose.", "Every report is saved. Open any day again."],
     sample: "See a sample report",
   },
   try: {
     h2: "See how fast your engineer sends it.",
-    lead: "Four taps on his phone. Then see what you get tonight.",
+    lead: "Four short steps on his phone. Then see what you get tonight.",
     steps: ["Who was on site?", "Any delay?", "Add a photo.", "Sign and send."],
     done: "This is what you would see tonight, from every site.",
     again: "Start again",
@@ -41,7 +41,7 @@ export const V2 = {
     h2: "Made for real sites.",
     lead: "",
     items: [
-      { title: "In Arabic for your engineers.", text: "They fill it in in Arabic, on the phone they already carry." },
+      { title: "In Arabic for your engineers.", text: "They fill in the report in Arabic, on the phone they already carry." },
       { title: "Photos keep their time.", text: "Every photo shows when it was taken and on which site." }, // CONFIRM
       { title: "Tomorrow's plan, written down.", text: "Each report ends with what the site does tomorrow, so you can check it the next evening." },
       { title: "Find any day.", text: "Pick a date and read that day's report." }, // CONFIRM

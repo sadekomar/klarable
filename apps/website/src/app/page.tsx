@@ -12,12 +12,12 @@ export default function HomePage() {
     <>
       <Hero />
       <Owner />
+      <Try />
       <Pdf />
       <Day />
+      <Details />
       <Founders />
       <StartAndQuestions />
-      <Try />
-      <Details />
       <Finale />
     </>
   );

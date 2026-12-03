@@ -33,8 +33,8 @@ export function Owner() {
     setSaid("Reminder sent to Clinic fit-out, Maadi.");
     c?.setExpression("chaser", "determined");
     c?.nudge("chaser", 0.3);
-    for (let i = 0; i < 3; i++) { c?.hop("chaser", 0.16); await wait(340); }
-    await wait(800);
+    for (let i = 0; i < 3; i++) { c?.hop("chaser", 0.22); await wait(80); c?.nudge("chaser", 0.35 * (i + 1)); await wait(360); }
+    await wait(500);
     setRows((r) => r.map((x) => (x.status === "reminded" ? { ...x, status: "sent", at: "17:58", people: 9 } : x)));
     setClock("17:58");
     setSaid("Done. Clinic fit-out, Maadi sent its report at 17:58.");
@@ -56,8 +56,8 @@ export function Owner() {
           <p className="max-w-[30rem] text-[17px] leading-[26px] text-text-2 sm:text-[19px] sm:leading-7">{V2.owner.lead}</p>
           <ul className="mt-1 flex flex-col gap-3">
             {V2.owner.points.map((p) => (
-              <li key={p} className="flex items-center gap-3 text-[17px] text-text">
-                <Prop kind="check" size={22} />
+              <li key={p} className="flex items-start gap-3 text-[17px] leading-[26px] text-text">
+                <span className="mt-[2px] shrink-0"><Prop kind="check" size={22} /></span>
                 {p}
               </li>
             ))}
@@ -71,14 +71,15 @@ export function Owner() {
         </div>
         <div className="relative lg:col-span-7">
           <div className="relative overflow-clip rounded-[28px] bg-[#F5F7FA] px-6 pt-16 pb-6 sm:h-[560px] sm:px-8 sm:pb-0">
-            <Laptop className="ml-[34%] hidden w-[80%] sm:block">
+            <Laptop className="mt-6 ml-[30%] hidden w-[68%] sm:block">
               <Dashboard compact rows={rows} tab={tab} onTab={setTab} />
             </Laptop>
-            <div className="relative z-10 mx-auto w-[270px] sm:absolute sm:top-24 sm:left-8 sm:mx-0 sm:w-[260px]">
+            <div className="relative z-10 mx-auto w-[270px] sm:absolute sm:top-20 sm:left-6 sm:mx-0 sm:w-[240px]">
               <PhoneFrame interactive time={clock} label="The owner's phone: which sites have sent today's report (sample data)">
                 <OwnerScreen rows={rows} onRemind={remind} />
               </PhoneFrame>
             </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-24 bg-gradient-to-t from-[#F5F7FA] to-transparent sm:block" aria-hidden />
           </div>
           <div className="absolute -top-14 left-4 sm:-top-16 sm:left-10">
             <CrewScene members={CHASER} size={96} handle={crew} label="Chaser, who looks after late sites" />

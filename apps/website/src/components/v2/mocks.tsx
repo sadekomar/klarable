@@ -27,7 +27,7 @@ function AppBar({ title, sub, step }: { title: string; sub?: string; step?: stri
   return (
     <div className="border-b border-[#EDF0F4] px-5 pt-2 pb-4">
       <div className="flex items-center justify-between gap-2 text-[13px] text-[#556176]">
-        <span className="min-w-0 truncate">{DATA.site} · {DATA.dayShort}</span>
+        <span className="min-w-0 truncate">{DATA.site}</span>
         {step ? <span className="shrink-0 font-mono whitespace-nowrap">{step}</span> : null}
       </div>
       <p className="mt-2 text-[22px] leading-7 font-semibold tracking-[-0.01em] text-[#1D2B45]">{title}</p>
@@ -136,8 +136,8 @@ export function OwnerScreen({ rows, onRemind }: { rows: SiteRow[]; onRemind?: ()
         {rows.map((r) => (
           <li key={r.site} className="flex items-center justify-between gap-3 border-b border-[#EDF0F4] py-3.5">
             <span className="min-w-0">
-              <span className="line-clamp-2 block text-[15px] leading-5 font-medium text-[#1D2B45]">{r.site}</span>
-              <span className="text-[13px] text-[#556176]">{r.people ? `${r.people} people` : "No report yet"}{r.open ? ` · ${r.open} open delay` : ""}</span>
+              <span className="line-clamp-2 block text-[15px] leading-5 font-medium text-balance text-[#1D2B45]">{r.site}</span>
+              <span className="text-[13px] text-[#556176]">{r.people ? `${r.people} people` : "No report yet"}{r.open ? ` · ${r.open} delay` : ""}</span>
             </span>
             {r.status === "late" && onRemind ? (
               <button type="button" onClick={onRemind} className="k-press min-h-11 shrink-0 rounded-full bg-[#1D2B45] px-5 text-[14px] font-medium text-on-action">Remind</button>
@@ -172,7 +172,7 @@ export function Dashboard({ rows, tab, onTab, compact = false }: { rows: SiteRow
           <span key={x} className={`rounded-lg px-2 py-1.5 ${i === 0 ? "bg-surface font-medium shadow-sm" : "text-[#556176]"}`}>{x}</span>
         ))}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col p-[4%]">
+      <div className={`flex min-w-0 flex-1 flex-col p-[4%] ${compact ? "pl-[18%]" : ""}`}>
         <div className="flex items-start justify-between gap-3">
           <span className="flex flex-col text-[clamp(12px,1.3vw,16px)] font-semibold whitespace-nowrap">
             {tab === "today" ? `Today, ${DATA.dayShort}` : "This week"}
@@ -189,7 +189,7 @@ export function Dashboard({ rows, tab, onTab, compact = false }: { rows: SiteRow
         {tab === "today" ? (
           <table className="mt-[3%] w-full text-left text-[clamp(9px,0.95vw,12px)]">
             <thead className="text-[#5F6B7E]">
-              <tr><th className="py-1.5 font-medium">Site</th><th className="font-medium">Report</th><th className="text-right font-medium">People</th><th className="text-right font-medium">Open delays</th></tr>
+              <tr><th className="py-1.5 font-medium">Site</th><th className="font-medium">Report</th><th className="text-right font-medium">People</th><th className={`text-right font-medium ${compact ? "hidden xl:table-cell" : ""}`}>Open delays</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -197,7 +197,7 @@ export function Dashboard({ rows, tab, onTab, compact = false }: { rows: SiteRow
                   <td className="max-w-0 truncate py-[1.4%] pr-2 font-medium whitespace-nowrap">{r.site}</td>
                   <td className="whitespace-nowrap"><StatusPill row={r} /></td>
                   <td className="text-right tabular-nums">{r.people ?? "–"}</td>
-                  <td className="text-right tabular-nums">{r.open ?? 0}</td>
+                  <td className={`text-right tabular-nums ${compact ? "hidden xl:table-cell" : ""}`}>{r.open ?? 0}</td>
                 </tr>
               ))}
             </tbody>
@@ -297,7 +297,7 @@ export function MailWindow({ arrived }: { arrived: boolean }) {
     { from: "Klarable Field", subject: "Villa 12, Sheikh Zayed: daily report, Wed 2 Dec", at: "16:59" },
     { from: "Klarable Field", subject: `${DATA.site}: daily report, Tue 1 Dec`, at: "Yesterday" },
   ];
-  const shown = arrived ? rows : rows.slice(1);
+  const shown = (arrived ? rows : rows.slice(1)).slice(0, 3);
   return (
     <div className="overflow-hidden rounded-2xl bg-surface shadow-[0_24px_50px_-30px_rgba(29,43,69,0.45)] ring-1 ring-[#E4E9F0]" role="img" aria-label="An email inbox with the daily report PDFs (sample data)">
       <div className="flex items-center gap-1.5 border-b border-[#EDF0F4] px-4 py-3">

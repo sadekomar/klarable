@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { ContactButton } from "@/components/site/contact-button";
 import { PdfPage } from "./mocks";
 
 /** "See a sample report": opens the full-size sample PDF in a dialog. Esc, Close or a click outside closes it. */
@@ -22,13 +23,19 @@ export function SampleButton({ label = "See a sample report" }: { label?: string
         aria-labelledby={titleId}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === dialog.current && setOpen(false)}
-        className="k-dialog m-auto max-h-[90vh] w-[min(640px,94vw)] overflow-y-auto rounded-2xl bg-surface p-5 backdrop:bg-[#1D2B45]/40"
+        className="k-dialog m-auto max-h-[90vh] w-[min(640px,94vw)] overflow-y-auto rounded-2xl bg-surface p-0 backdrop:bg-[#1D2B45]/40"
       >
+        <div className="p-5">
         <div className="mb-4 flex items-center justify-between gap-4">
           <p id={titleId} className="text-ui-lg">Sample daily report (sample data)</p>
           <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-full px-4 text-ui hover:bg-[#F2F6FB]" autoFocus>Close</button>
         </div>
         <PdfPage large />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-ui-lg">Want this from your own sites every evening?</p>
+          <ContactButton topic="Klarable Field" />
+        </div>
+        </div>
       </dialog>
     </>
   );

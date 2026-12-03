@@ -7,7 +7,8 @@ export type CrewKind = "closer" | "counter" | "chaser" | "planner";
 export type Pt = [number, number];
 
 const D = 0.32; // depth of every unit
-const FLARE = 1.3; // eye cores widen toward the back, like a hollow block's tapered cores
+const FLARE = 1.3;
+const EYE_D = 0.18; // the eye cores are this deep; the back opening sits inside the block, not on its far face // eye cores widen toward the back, like a hollow block's tapered cores
 
 // ---------- shapes ----------
 function fillet(pts: Pt[], radii: number[], seg: number): Pt[] {
@@ -137,7 +138,7 @@ export const EXPRESSIONS: Record<Expression, Partial<Face>> = {
 export const NEUTRAL_FACE: Face = { lid: 0, tilt: 0, cheek: 0, scale: 1, fu: 0, fv: 0, blink: 0 };
 /** Per-member faces where the shared one doesn't suit the eye shape (slashes and half-moons can't take an arch). */
 export const EXPRESSIONS_BY_KIND: Partial<Record<CrewKind, Partial<Record<Expression, Partial<Face>>>>> = {
-  planner: { pleased: { cheek: 0, scale: 1.12, fv: 0.015 }, happy: { cheek: 0, scale: 1.2, fv: 0.02 } },
+  planner: { pleased: { cheek: 0, scale: 1.12, fv: 0.015 }, happy: { cheek: 0, scale: 1.2, fv: 0.02 }, surprised: { scale: 1.28, fv: 0.03 } },
   chaser: { pleased: { cheek: 0, scale: 1.1, fv: 0.015 }, happy: { cheek: 0, scale: 1.18, lid: 0.15, tilt: 0.3 }, determined: { lid: 0.2, tilt: 0.22, scale: 1.08 }, worried: { lid: 0.1, tilt: -0.22, scale: 1.04 } },
   counter: { pleased: { cheek: 0.5 }, happy: { cheek: 0.62 } },
 };
@@ -256,13 +257,16 @@ export function build(kind: CrewKind, pose: Pose, face: Face, lod: Lod = { seg: 
   eyes.forEach((e, i) => {
     const sideSign = (i === 0 ? -1 : 1) as -1 | 1;
     const shaped = shapeEye(e, face, sideSign);
+    // The back opening is the open eye (no lid, cheek or blink), so an expression only reshapes the front hole and
+    // never fills the eye with wall colour.
+    const open = shapeEye(e, { ...face, lid: 0, tilt: 0, cheek: 0, blink: 0 }, sideSign);
     let cx = 0, cy = 0;
-    for (const [x, y] of shaped) { cx += x; cy += y; }
-    cx /= shaped.length; cy /= shaped.length;
+    for (const [x, y] of open) { cx += x; cy += y; }
+    cx /= open.length; cy /= open.length;
     const fp = poly(shaped.map(([x, y]) => T(proj3(x, y, D / 2))));
     see.push(fp);
     wall += fp;
-    backHoles.push(poly(shaped.map(([x, y]) => T(proj3(cx + (x - cx) * FLARE, cy + (y - cy) * FLARE, -D / 2)))));
+    backHoles.push(poly(open.map(([x, y]) => T(proj3(cx + (x - cx) * FLARE, cy + (y - cy) * FLARE, D / 2 - EYE_D)))));
   });
   let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity;
   for (const p of B.concat(F)) { if (p[0] < bx0) bx0 = p[0]; if (p[0] > bx1) bx1 = p[0]; if (p[1] < by0) by0 = p[1]; }

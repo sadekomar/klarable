@@ -70,8 +70,9 @@ export function ContactButton({
         aria-labelledby={titleId}
         onClose={() => open && set(false)}
         onClick={(e) => e.target === dialog.current && set(false)}
-        className="k-dialog m-auto w-[min(22rem,92vw)] rounded-2xl bg-surface p-3 text-left text-text backdrop:bg-[#1D2B45]/40"
+        className="k-dialog m-auto w-[min(22rem,92vw)] rounded-2xl bg-surface p-0 text-left text-text backdrop:bg-[#1D2B45]/40"
       >
+        <div className="p-3">
         <div className="flex items-start justify-between gap-3 px-3 pt-2">
           <p id={titleId} className="text-ui-lg font-medium">Talk to Omar or Mohammed.</p>
           <button type="button" onClick={() => set(false)} className="-mt-2 -mr-2 min-h-11 rounded-full px-3 text-ui text-text-2 hover:bg-ground-2">Close</button>
@@ -95,6 +96,7 @@ export function ContactButton({
           </li>
         </ul>
         <p className="px-3 pt-1 pb-2 text-[14px] text-text-2">{CONTACT.note}</p>
+        </div>
       </dialog>
     </>
   );

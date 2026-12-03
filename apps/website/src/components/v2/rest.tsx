@@ -25,8 +25,10 @@ export function Details() {
           {V2.details.items.map((d, i) => (
             <li key={d.title} data-reveal className={`flex flex-col overflow-hidden rounded-[24px] bg-[#F5F7FA] ${i === 0 ? "lg:row-span-2" : i === 3 ? "lg:col-span-2" : ""}`}>
               {i === 0 ? (
-                <div className="hidden flex-1 flex-col items-center justify-end pt-8 lg:flex" aria-hidden>
-                  <CrewScene members={COUNTER} size={120} label="" />
+                <div className="relative hidden flex-1 flex-col items-center justify-end pt-8 lg:flex" aria-hidden>
+                  <Placed kind="hardhat" x="62%" y="8%" size={44} rotate={10} />
+                  <Placed kind="sparkle" x="16%" y="18%" size={22} delay={80} />
+                  <CrewScene members={COUNTER} size={160} label="" />
                   <div className="flex w-[200px] gap-1">{[0, 1, 2].map((k) => <span key={k} className="h-5 flex-1 rounded-t-md bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div>
                 </div>
               ) : null}
@@ -94,12 +96,12 @@ function PlanFragment() {
 function DayFragment() {
   const days = ["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"];
   return (
-    <div className="h-[184px] w-[85%] max-w-[300px] overflow-hidden rounded-2xl bg-surface p-4 shadow-[0_18px_40px_-26px_rgba(29,43,69,0.5)]">
+    <div className="w-[85%] max-w-[300px] overflow-hidden rounded-2xl bg-surface p-4 shadow-[0_18px_40px_-26px_rgba(29,43,69,0.5)]">
       <p className="text-[15px] font-medium text-text">December 2026</p>
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[12px] text-text-2 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[12px] text-text-2">
         {days.map((d) => <span key={d}>{d}</span>)}
         {Array.from({ length: 3 }, (_, i) => <span key={`b${i}`} />)}
-        {Array.from({ length: 25 }, (_, i) => {
+        {Array.from({ length: 18 }, (_, i) => {
           const fri = (i + 3) % 7 === 6, picked = i === 1;
           return <span key={i} className={`rounded-md py-1 tabular-nums ${picked ? "bg-[#1D2B45] text-on-action" : fri ? "text-[#6B7585]" : "text-text"}`}>{i + 1}</span>;
         })}
@@ -109,29 +111,40 @@ function DayFragment() {
 }
 
 const STEP_PROPS: PropKind[] = ["hardhat", "check", "clipboard"];
+const STEP_CREW: Member[] = [
+  { kind: "closer", x: 0, yaw: 14, pitch: 6 },
+  { kind: "counter", x: 0, yaw: -12, pitch: 6, roll: 3 },
+  { kind: "planner", x: 0, yaw: -10, pitch: 8, roll: -3 },
+];
 export function StartAndQuestions() {
   return (
     <section id="start" aria-labelledby="start-title" className="scroll-mt-20 py-[clamp(5rem,3rem+6vw,8rem)]">
       <div className="mx-auto max-w-[1120px] px-(--gutter)">
         <h2 id="start-title" className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.03em]">{V2.start.h2}</h2>
-        <ol data-reveal className="relative mt-12 grid gap-10 md:grid-cols-3">
-          <span className="absolute top-7 right-[calc(33.333%+1.5rem)] left-[56px] hidden h-px bg-[#EDF0F4] md:block" aria-hidden />
+        <ol data-reveal className="mt-12 grid gap-5 md:grid-cols-3">
           {V2.start.steps.map((s, i) => (
-            <li key={s.title} className="relative flex flex-col gap-3">
-              <span className="k-pop relative grid size-14 place-items-center rounded-full bg-surface shadow-[inset_0_0_0_1px_#EDF0F4]" style={{ ["--d" as string]: `${i * 200}ms` }}>
-                <Prop kind={STEP_PROPS[i]!} size={32} />
-              </span>
-              <h3 className="font-display text-[20px] leading-[26px] font-medium">{s.title}</h3>
-              <p className="max-w-[20rem] text-[17px] leading-[26px] text-text-2">{s.text}</p>
+            <li key={s.title} className="relative flex flex-col gap-3 rounded-[24px] bg-[#F5F7FA] p-7">
+              <span className="absolute top-6 right-7 font-mono text-[15px] text-text-2">{i + 1}</span>
+              <div className="relative flex h-[170px] flex-col items-center justify-end" aria-hidden>
+                <span className="absolute top-2 left-2"><Prop kind={STEP_PROPS[i]!} size={30} /></span>
+                <CrewScene members={[STEP_CREW[i]!]} size={i === 2 ? 90 : 100} label="" />
+                <div className="flex w-[140px] gap-1">{[0, 1].map((k) => <span key={k} className="h-4 flex-1 rounded-t-[4px] bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div>
+              </div>
+              <h3 className="mt-3 font-display text-[20px] leading-[26px] font-medium">{s.title}</h3>
+              <p className="text-[17px] leading-[26px] text-text-2">{s.text}</p>
             </li>
           ))}
         </ol>
 
         <div id="faq" className="mt-24 grid scroll-mt-20 gap-10 border-t border-[#EDF0F4] pt-16 lg:grid-cols-12">
-          <div className="flex flex-col items-start gap-5 lg:col-span-4">
+          <div className="flex flex-col items-start gap-5 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <h2 className="font-display text-[clamp(2rem,1.3rem+2.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.03em]">Questions, answered.</h2>
             <p className="text-[17px] text-text-2">{FAQ.ask}</p>
             <ContactButton />
+            <div className="mt-8 hidden flex-col items-center lg:flex" aria-hidden>
+              <CrewScene members={[{ kind: "chaser", x: 0, yaw: 14, pitch: 4, expression: "focused" }]} size={120} label="" />
+              <div className="flex w-[180px] gap-1">{[0, 1].map((k) => <span key={k} className="h-4 flex-1 rounded-t-[4px] bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div>
+            </div>
           </div>
           <div className="flex flex-col lg:col-span-8">
             {FAQ.items.map((f) => (
@@ -159,12 +172,13 @@ export function Founders() {
         <ul className="mt-10 grid w-full max-w-[760px] gap-8 sm:grid-cols-2">
           {V2.founders.people.map((p) => (
             <li key={p.name} className="flex flex-col items-center gap-1 text-balance">
-              <div className="flex h-[150px] flex-col items-center justify-end" aria-hidden><CrewScene members={[{ kind: p.kind as Member["kind"], x: 0, yaw: p.kind === "closer" ? 14 : -14, pitch: 6 }]} size={96} label="" /><div className="flex gap-1">{[0, 1].map((i) => <span key={i} className="h-4 w-14 rounded-t-[4px] bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div></div>
+              <div className="flex h-[180px] flex-col items-center justify-end" aria-hidden><CrewScene members={[{ kind: p.kind as Member["kind"], x: 0, yaw: p.kind === "closer" ? 14 : -14, pitch: 6 }]} size={120} label="" /><div className="flex gap-1">{[0, 1].map((i) => <span key={i} className="h-4 w-14 rounded-t-[4px] bg-[#E4E9F0] shadow-[inset_0_-4px_0_#CBD3DE]" />)}</div></div>
               <span className="mt-2 text-[20px] leading-[26px] font-medium text-text">{p.name}</span>
-              <span className="text-[16px] text-text-2">{p.role}. {p.line}</span>
+              <span className="mx-auto max-w-[18rem] text-[16px] text-balance text-text-2">{p.role}. {p.line}</span>
             </li>
           ))}
         </ul>
+        <div className="mt-10"><ContactButton topic="Klarable Field" /></div>
       </div>
     </section>
   );
