@@ -1,9 +1,9 @@
 const TRADES = [
-  { name: "General contracting", line: "blockwork, pours, cranes" },
-  { name: "MEP", line: "pipework and ductwork done, pressure tests" },
-  { name: "Aluminium and facades", line: "panels installed by elevation and floor, brackets, sealant, access" },
-  { name: "Finishing", line: "plaster, tiles" },
-  { name: "Steel structures", line: "erection, bolting" },
+  { name: "General contracting", line: "Blockwork, pours, cranes." },
+  { name: "MEP", line: "Pipework and ductwork done, pressure tests." },
+  { name: "Aluminium and facades", line: "Panels installed by elevation and floor, brackets, sealant, access." },
+  { name: "Finishing", line: "Plaster, tiles." },
+  { name: "Steel structures", line: "Erection, bolting." },
 ];
 
 export function Who() {
@@ -17,6 +17,7 @@ export function Who() {
           Klarable Field is for contractors and subcontractors in Egypt with work on two or more sites, and for the technical office that keeps their
           records.
         </p>
+        {/* Round 3: the bento, two wide tiles over three, in the rounded grey of the Try-it container. */}
         <ul className="lb-who-grid" aria-label="Trades">
           {TRADES.map((t) => (
             <li key={t.name}>

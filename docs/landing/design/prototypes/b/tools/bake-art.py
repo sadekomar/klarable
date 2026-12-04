@@ -31,14 +31,14 @@ def blur_uri(im):
 
 
 # Hero: Roland Holst's sunlit pit, untoned apart from a small lift (round 2: the round 1 bake read as a sepia filter).
-# Desktop: the dug sand with the three labourers left and the wheelbarrow right; open sand in the middle for the PDF.
+# Desktop (round 3): the plank, the struts and the barrow man on the right, so the PDF can stand left of him and leave him in view.
 def sun(im):
     im = ImageEnhance.Brightness(im.convert("RGB")).enhance(1.05)
     return ImageEnhance.Color(im).enhance(1.06)
 
 
 a05 = Image.open(SRC + "a05-roland-holst-building-site-amsterdam-1891.jpg")
-sun(a05.crop((200, 150, 2000, 1000))).save(OUT + "a05-holst-pit.jpg", quality=82, optimize=True, progressive=True)
+sun(a05.crop((220, 430, 2000, 1135))).save(OUT + "a05-holst-pit.jpg", quality=82, optimize=True, progressive=True)
 # Phone band: the street and the two figures on the slope, 2.33:1.
 sun(a05.crop((100, 0, 1500, 600))).resize((840, 360)).save(OUT + "a05-holst-sun-m.jpg", quality=82, optimize=True, progressive=True)
 

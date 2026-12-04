@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { SitesSlider } from "./pricing";
 
@@ -29,10 +28,6 @@ export function Pricing() {
 
         <div className="lb-price-grid">
           <div className="lb-figure">
-            <p className="fig">
-              EGP <span className="slotv" title="Price not set yet">x</span>
-            </p>
-            <p className="per">per site, per month</p>
             <SitesSlider />
             <p className="body lb-founders">We price by site, the way contractors run their work. Bring the whole site team.</p>
           </div>
@@ -97,25 +92,11 @@ export function YourData() {
           ]}
         />
 
-        <h3 className="h3">Who makes Klarable.</h3>
-        <p className="body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
-        <p className="body" style={{ marginTop: 8 }}>
-          Klarable is new, so we set up every company ourselves. You will know both of us by name.
-        </p>
-        <ul className="lb-people">
-          <li>
-            <Link href="/about#omar-sadek">
-              <b>Omar Sadek</b>
-              <span>Builds Klarable Field.</span>
-            </Link>
-          </li>
-          <li>
-            <Link href="/about#mohammed-shoukry">
-              <b>Mohammed Shoukry</b>
-              <span>Sets up your sites with you.</span>
-            </Link>
-          </li>
-        </ul>
+        <div className="lb-about" id="about">
+          <h3 className="h3">Who makes Klarable.</h3>
+          <p className="body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
+          <p className="body">Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
+        </div>
       </div>
     </section>
   );

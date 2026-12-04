@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { SAMPLE, hhmm } from "./sample-day";
 
 /** Four small line drawings for the sample photos (code-drawn, no real photos exist yet). */
@@ -117,7 +117,7 @@ export function Pdf({
   const eq = SAMPLE.equipment.filter((_, i) => state.equipment[i]);
   const photos = state.photos.filter(Boolean).length;
   return (
-    <figure className={`pdf ${className}`} role="img" aria-label={label} data-nosnippet="">
+    <figure className={`pdf ${className}`} role="img" aria-label={label} data-nosnippet="" data-press={seal === "press" ? "" : undefined} data-draft={sent ? undefined : ""}>
       <div className="phead">
         <div>
           <div className="pco">{SAMPLE.company}</div>
@@ -137,7 +137,16 @@ export function Pdf({
         </Row>
         <Row k="Manpower" lift={lift} wet={wet}>
           <b className="pnum">{n} on site</b>
-          <small>{SAMPLE.trades.map((t, i) => `${t.label} ${state.trades[i]}`).join(" · ")}</small>
+          <small>
+            {SAMPLE.trades.map((t, i) => (
+              <Fragment key={t.key}>
+                {i ? "\u00a0· " : null}
+                <span className="nw">
+                  {t.label}&nbsp;{state.trades[i]}
+                </span>
+              </Fragment>
+            ))}
+          </small>
         </Row>
         <Row k="Equipment" lift={lift} wet={wet}>
           {eq.length ? eq.join(" · ") : "None on site"}

@@ -35,10 +35,10 @@ export const fmtMid = (d: Day) => `${WEEKDAYS[d.wd]} ${d.d} ${MONTHS[d.m]}`;
 
 export type Course = { month: string; monthLong: string; days: Day[] };
 
-/** Tower B's wall: one unit per working day from 1 June 2026 up to the sample date, one course per month. */
+/** Tower B's wall: one unit per working day from 1 March 2026 up to the sample date, one course per month. */
 export function wallCourses(last: Day): Course[] {
   const out: Course[] = [];
-  let day: Day = toDay(new Date(Date.UTC(2026, 5, 1)));
+  let day: Day = toDay(new Date(Date.UTC(2026, 2, 1)));
   const end = Date.UTC(last.y, last.m, last.d);
   while (Date.UTC(day.y, day.m, day.d) <= end) {
     if (day.wd !== 5) {

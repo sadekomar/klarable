@@ -34,7 +34,7 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
 
       <Who />
 
-      <section className="sec" id="daily-site-report" aria-labelledby="lb-try" style={{ paddingTop: 48 }}>
+      <section className="sec" id="daily-site-report" aria-labelledby="lb-try">
         <div className="wrap">
           <h2 id="lb-try" className="h2">
             What goes into a daily site report.

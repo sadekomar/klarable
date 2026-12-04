@@ -8,6 +8,8 @@ import { CONTACT, CTA_LABEL } from "@/lib/copy";
 // The page's main action opens a small modal with ways to reach a person, instead of a bare mailto that does
 // nothing on a computer with no mail app. A native <dialog> so no section can clip it and it never sits off
 // screen on a phone. Esc, Close or a click on the backdrop closes it; focus returns to the button.
+// Round 3: the address shows once, in the sentence; two real buttons (filled, outline with a copied state);
+// on phones the dialog is a bottom sheet (lab.css .lb-sheet).
 export function Contact({
   topic = "Klarable",
   size = "md",
@@ -53,7 +55,7 @@ export function Contact({
 
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`${topic}: demo`)}`;
   const h = size === "sm" ? "h-11 px-4" : "h-11 px-5";
-  const row = "flex min-h-11 w-full items-center rounded-lg px-3 text-left text-ui hover:bg-ground-2";
+  const btn = "k-press inline-flex h-11 w-full items-center justify-center rounded-full text-ui-lg transition-colors duration-(--duration-quick) ease-set";
 
   return (
     <>
@@ -79,32 +81,32 @@ export function Contact({
         aria-labelledby={titleId}
         onClose={() => open && set(false)}
         onClick={(e) => e.target === dialog.current && set(false)}
-        className="k-dialog m-auto w-[min(22rem,92vw)] rounded-2xl bg-surface p-0 text-left text-text backdrop:bg-[#1D2B45]/40"
+        className="k-dialog lb-sheet m-auto w-[min(22rem,92vw)] rounded-2xl bg-surface p-0 text-left text-text backdrop:bg-[#1D2B45]/40"
       >
         <div className="p-3">
         <div className="flex items-start justify-between gap-3 px-3 pt-2">
           <p id={titleId} className="text-ui-lg font-medium">Talk to Omar or Mohammed.</p>
           <button type="button" onClick={() => set(false)} className="-mt-2 -mr-2 min-h-11 rounded-full px-3 text-ui text-text-2 hover:bg-ground-2">Close</button>
         </div>
-        <p className="px-3 pb-3 text-[15px] leading-snug text-text-2">Email us and we reply within a working day with times for the call.</p>
-        <p className="px-3 pb-2 text-ui-lg text-link select-all">{CONTACT.email}</p>
-        <ul className="flex flex-col">
+        <p className="px-3 pb-4 text-[15px] leading-snug text-text-2">
+          Email <span className="font-medium text-text select-all">{CONTACT.email}</span> and we reply within a working day with times for the call.
+        </p>
+        <div className="flex flex-col gap-2 px-3 pb-2">
+          <a href={mailto} className={`${btn} bg-action text-on-action hover:bg-action-hover`}>
+            Write an email
+          </a>
+          <button type="button" onClick={copy} className={`${btn} border border-line bg-surface hover:bg-ground-2`} aria-live="polite">
+            {copied ? "Copied" : "Copy the email"}
+          </button>
           {CONTACT.whatsapp ? (
-            <li>
-              <a href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("Hello, I want a 30-minute demo of Klarable Field.")}`} className={row}>
-                WhatsApp us
-              </a>
-            </li>
+            <a
+              href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent("Hello, I want a 30-minute demo of Klarable Field.")}`}
+              className={`${btn} border border-line bg-surface hover:bg-ground-2`}
+            >
+              WhatsApp us
+            </a>
           ) : null}
-          <li>
-            <a href={mailto} className={row}>Write an email</a>
-          </li>
-          <li>
-            <button type="button" onClick={copy} className={row} aria-live="polite">
-              {copied ? "Copied" : "Copy the email"}
-            </button>
-          </li>
-        </ul>
+        </div>
         <p className="px-3 pt-1 pb-2 text-[14px] text-text-2">{CONTACT.note}</p>
         </div>
       </dialog>

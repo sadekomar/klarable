@@ -1,8 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { SAMPLE, hhmm } from "./sample-day";
-import { Strip } from "./strip";
 
 const MIN = 7 * 60;
 const MAX = 18 * 60;
@@ -41,9 +40,7 @@ function valueText(t: number) {
   return `${hhmm(t)}, ${e ? e.what : "report not opened yet"}`;
 }
 
-type Ghost = { top: number; left: number; width: number; dx: number; dy: number; s: number; n: number };
-
-/** The report lines as the phone shows them at time t. Rendered in the phone and, at 17:42, in the shrinking card. */
+/** The report lines as the engineer's phone shows them at time t. */
 function Lines({ t }: { t: number }) {
   const crane = t >= 11 * 60 ? (t >= 14 * 60 ? "11:00 to 14:00" : "from 11:00, still stopped") : null;
   const row = (on: boolean, k: string, v: React.ReactNode) => (
@@ -78,38 +75,56 @@ function Lines({ t }: { t: number }) {
   );
 }
 
+/**
+ * The evening (round 3): at 18:00 the phone is yours, not the engineer's. Your inbox holds one PDF per site; Tower B's
+ * is the one you have just watched being written. The two other sites are faded and marked as samples.
+ */
+function Inbox({ dateShort }: { dateShort: string }) {
+  return (
+    <div className="lb-inbox">
+      <p className="lb-inbox-h">
+        <b>Your inbox</b>
+        <span>{dateShort}</span>
+      </p>
+      <ul>
+        <li data-new="true">
+          <span className="pdfi" aria-hidden="true">
+            PDF
+          </span>
+          <span className="tx">
+            <b>Daily site report, Tower B</b>
+            <span>Sent by {SAMPLE.engineer}, {SAMPLE.sent}</span>
+          </span>
+        </li>
+        <li>
+          <span className="pdfi" aria-hidden="true">
+            PDF
+          </span>
+          <span className="tx">
+            <b>Daily site report, Villa compound</b>
+            <span>Sample site, sent 17:15</span>
+          </span>
+        </li>
+        <li>
+          <span className="pdfi" aria-hidden="true">
+            PDF
+          </span>
+          <span className="tx">
+            <b>Daily site report, Warehouse</b>
+            <span>Sample site, sent 16:58</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 export function DragTheDay({ dateShort }: { dateShort: string }) {
   const [t, setT] = useState(7 * 60 + 10);
-  const [ghost, setGhost] = useState<Ghost | null>(null);
-  const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const report = useRef<HTMLDListElement>(null);
-  const wallRef = useRef<HTMLDivElement>(null);
   const pointer = useRef(false);
   const sent = t >= SENT;
-
-  // At 17:42 a copy of the report leaves the phone and scales down into today's Sky unit in the wall under it
-  // (FLIP, not a morph). The phone keeps the report, now marked sent.
-  useLayoutEffect(() => {
-    if (!sent) {
-      setGhost(null);
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const st = stage.current?.getBoundingClientRect();
-    const rr = report.current?.getBoundingClientRect();
-    const br = wallRef.current?.querySelector(".today")?.getBoundingClientRect();
-    if (!st || !rr || !br) return;
-    setGhost((g) => ({
-      top: rr.top - st.top,
-      left: rr.left - st.left,
-      width: rr.width,
-      dx: br.left + br.width / 2 - (rr.left + rr.width / 2),
-      dy: br.top + br.height / 2 - (rr.top + rr.height / 2),
-      s: br.width / rr.width,
-      n: (g?.n ?? 0) + 1,
-    }));
-  }, [sent]);
+  const evening = t >= MAX;
 
   // On phones the phone sits above the list: bring it back into view when a step is chosen.
   const pick = (v: number) => {
@@ -137,7 +152,7 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
   };
 
   return (
-    <div className="lb-day-grid" ref={root}>
+    <div className="lb-day-grid">
       <ol className="lb-steps">
         {STEPS.map((s, i) => (
           <li key={s.time} data-on={i === activeIdx && s.t !== null} data-past={s.t !== null && t >= s.t}>
@@ -147,38 +162,47 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
                 <span>{s.text}</span>
               </button>
             ) : (
-              <div>
+              <a href="#record" className="press">
                 <span className="t">{s.time}</span>
                 <span>{s.text}</span>
-              </div>
+              </a>
             )}
           </li>
         ))}
       </ol>
 
       <div className="lb-day-stage" ref={stage}>
-        <div className="ph" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${hhmm(Math.min(t, SENT))}.`}>
-          <div className="ph-scr">
+        <div
+          className="ph"
+          role="img"
+          aria-label={
+            evening
+              ? "Sample evening: your inbox, with one daily site report PDF per site, Tower B's sent by Eng. Hany at 17:42."
+              : `Sample day at Tower B: the site engineer's phone at ${hhmm(t)}.`
+          }
+        >
+          <div className="ph-scr" data-evening={evening}>
             <div className="ph-bar">
               <span>{hhmm(t)}</span>
               <span className="tag">Sample</span>
             </div>
-            <div className="ph-head">
-              <b>{SAMPLE.site}</b>
-              <span>{dateShort}</span>
-            </div>
-            <dl className="lb-day-lines lb-day-report" ref={report}>
-              <Lines t={t} />
-            </dl>
-            <p className="lb-day-sentline" data-on={sent}>
-              {sent ? `Sent by ${SAMPLE.engineer}, ${SAMPLE.sent}` : "Not sent yet"}
-            </p>
+            {evening ? (
+              <Inbox dateShort={dateShort} />
+            ) : (
+              <>
+                <div className="ph-head">
+                  <b>{SAMPLE.site}</b>
+                  <span>{dateShort}</span>
+                </div>
+                <dl className="lb-day-lines lb-day-report">
+                  <Lines t={t} />
+                </dl>
+                <p className="lb-day-sentline" data-on={sent}>
+                  {sent ? `Sent by ${SAMPLE.engineer}, ${SAMPLE.sent}` : "Not sent yet"}
+                </p>
+              </>
+            )}
           </div>
-        </div>
-
-        <div className="lb-day-wall" ref={wallRef} aria-hidden="true">
-          <Strip W={300} h={16} rows={2} today={6} mode="slot" sent={sent} look={{ x: 0, y: -1 }} fluid />
-          <span className="cap">{sent ? `Today, sent ${SAMPLE.sent}` : "Today, not sent yet"}</span>
         </div>
 
         <div className="slider">
@@ -186,9 +210,11 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
             <div className="base" />
             <div className="fill" style={{ width: `${pct(t)}%` }} />
             <div className="stop" style={{ left: `${pct(11 * 60)}%`, width: `${pct(14 * 60) - pct(11 * 60)}%` }} />
-            {DETENTS.filter((d) => d < MAX).map((d) => (
+            {/* Ticks for the day's events; 17:30 shares its place with the send, which is a Sky dot of its own. */}
+            {DETENTS.filter((d) => d < SENT && d !== PLAN).map((d) => (
               <span key={d} className="det" style={{ left: `${pct(d)}%` }} />
             ))}
+            <span className="det-sent" style={{ left: `${pct(SENT)}%` }} />
             <input
               type="range"
               min={MIN}
@@ -222,25 +248,6 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
           </p>
         </div>
 
-        {ghost ? (
-          <dl
-            key={ghost.n}
-            className="lb-day-lines lb-day-ghost"
-            aria-hidden="true"
-            style={
-              {
-                top: ghost.top,
-                left: ghost.left,
-                width: ghost.width,
-                "--dx": `${ghost.dx}px`,
-                "--dy": `${ghost.dy}px`,
-                "--s": ghost.s,
-              } as React.CSSProperties
-            }
-          >
-            <Lines t={SENT} />
-          </dl>
-        ) : null}
       </div>
     </div>
   );

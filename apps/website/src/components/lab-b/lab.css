@@ -116,15 +116,21 @@ body:has([data-lab="b"]) > footer {
   max-width: 40rem;
   text-wrap: pretty;
 }
+/* Round 3: links are ink, underlined in a hairline, with a soft tint on hover. No blue links. */
 .lb .tl {
-  color: var(--deep);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #c3c8d0;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   border-radius: 4px;
-  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  transition: background-color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .lb .tl:hover {
-    color: #1e5082;
-    background: #f0f8fe;
+    background: var(--tile);
+    text-decoration-color: var(--ink4);
   }
 }
 .lb .press {
@@ -133,8 +139,9 @@ body:has([data-lab="b"]) > footer {
 .lb .press:active {
   transform: scale(0.97);
 }
+/* One vertical scale (round 3): 160 px between sections, 16 heading to lead, 40 lead to object. */
 .lb .sec {
-  padding: 128px 0;
+  padding: 80px 0;
 }
 .lb .note {
   font-size: 13.5px;
@@ -169,7 +176,7 @@ body:has([data-lab="b"]) > footer {
     font-size: 16px;
   }
   .lb .sec {
-    padding: 80px 0;
+    padding: 48px 0;
   }
 }
 
@@ -224,7 +231,7 @@ body:has([data-lab="b"]) > footer {
 
 /* Hero */
 .lb-hero {
-  padding-top: 56px;
+  padding-top: 36px;
 }
 .lb-hero-text {
   display: flex;
@@ -233,7 +240,7 @@ body:has([data-lab="b"]) > footer {
   text-align: center;
 }
 .lb-hero-sub {
-  margin-top: 20px;
+  margin-top: 16px;
   font-size: 18px;
   line-height: 1.55;
   color: var(--ink6);
@@ -246,27 +253,30 @@ body:has([data-lab="b"]) > footer {
   justify-content: center;
   align-items: center;
   gap: 8px 20px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .lb-status {
-  margin-top: 14px;
+  margin-top: 10px;
   font-size: 15px;
   color: var(--ink6);
 }
 .lb-stage {
   position: relative;
-  margin-top: 44px;
+  margin-top: 28px;
   container-type: inline-size;
   --wall-h: 5.81cqw;
-  height: 604px;
+  height: 424px;
 }
-/* The hero PDF keeps the headline rows only, so it stands inside the stage. */
-.pdf.hero .pr dd small {
+/* The hero PDF keeps the headline rows only, so it stands inside the stage and the fold. */
+.pdf.hero .pr dd small,
+.pdf.hero .pr[data-k="Work done"],
+.pdf.hero .pr[data-k="Tomorrow"] {
   display: none;
 }
+/* The painting runs down behind today's course, so the course is laid in the pit. */
 .lb-art {
   position: absolute;
-  inset: 0 0 var(--wall-h) 0;
+  inset: 0 0 calc(var(--wall-h) * 2 / 3) 0;
   border-radius: 20px 20px 0 0;
   overflow: hidden;
   background: #efe6d2;
@@ -276,7 +286,7 @@ body:has([data-lab="b"]) > footer {
 }
 .lb-art img {
   object-fit: cover;
-  object-position: 50% 50%;
+  object-position: 50% 92%;
 }
 /* Three courses run along the painting's lower edge, edge to edge of the stage: the wall the PDF stands on. */
 .lb-hero-wall {
@@ -288,17 +298,17 @@ body:has([data-lab="b"]) > footer {
 .lb-hero-wall .wallbox {
   margin-top: 0;
 }
+/* The PDF stands left of centre on today's course, leaving the barrow man and his plank in view. */
 .lb-obj {
   position: absolute;
-  left: 50%;
+  left: 6%;
   bottom: calc(var(--wall-h) - 1px);
-  transform: translateX(-50%);
-  width: clamp(340px, 37%, 430px);
+  width: clamp(340px, 36%, 410px);
 }
 .lb-obj .pdf {
   width: 100%;
   font-size: 13px;
-  padding: 26px 26px 16px;
+  padding: 22px 24px 14px;
   box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.1), -16px 22px 40px -10px rgba(64, 44, 14, 0.3), -2px 3px 6px rgba(64, 44, 14, 0.1);
 }
 .lb-obj .pdf .pr dt {
@@ -320,37 +330,19 @@ body:has([data-lab="b"]) > footer {
   width: 30px;
   height: 24px;
 }
-/* A museum label: plain white card, one hairline, sans. */
-.lb-plate {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  max-width: 260px;
-  padding: 7px 10px 8px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.14);
-  border-radius: 2px;
+/* Round 3 (ruling 2.13): art credits are one Mono caption line under the image, never a box on it. */
+.lb .lb-caption {
+  margin-top: 10px;
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink6);
-}
-.lb-art .lb-plate {
-  left: auto;
-  bottom: auto;
-  right: 16px;
-  top: 16px;
+  text-align: right;
 }
 .lb-hero-m {
   display: none;
 }
 .lb-art-m {
   position: relative;
-}
-.lb-credit-m {
-  margin-top: 10px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--ink6);
 }
 @media (max-width: 760px) {
   .lb-hero {
@@ -367,7 +359,8 @@ body:has([data-lab="b"]) > footer {
   .lb-status {
     margin-top: 10px;
   }
-  .lb-stage {
+  .lb-stage,
+  .lb-caption-d {
     display: none;
   }
   .lb-hero-m {
@@ -495,6 +488,56 @@ body:has([data-lab="b"]) > footer {
   color: var(--ink6);
   font-size: 11px;
 }
+.pdf .nw {
+  white-space: nowrap;
+}
+/* Round 3: a draft is written in pencil grey; at Send the ink dries left to right across every row (300 ms,
+   rows 30 ms apart, a pen-blue edge leading), then the seal is pressed. */
+.pdf[data-draft] .pr:not([data-wet="true"]) dd {
+  color: var(--ink6);
+}
+.pdf[data-press] .pr dd,
+.pdf[data-press] .pr dd small {
+  background-image: linear-gradient(90deg, var(--ink) 0 44%, var(--deep) 50%, var(--ink6) 56% 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lb-dry 300ms var(--ease-out) both;
+}
+.pdf[data-press] .pr dd small {
+  background-image: linear-gradient(90deg, var(--ink6) 0 44%, var(--deep) 50%, var(--ink4) 56% 100%);
+}
+.pdf[data-press] .pr:nth-child(2) dd,
+.pdf[data-press] .pr:nth-child(2) dd small {
+  animation-delay: 30ms;
+}
+.pdf[data-press] .pr:nth-child(3) dd,
+.pdf[data-press] .pr:nth-child(3) dd small {
+  animation-delay: 60ms;
+}
+.pdf[data-press] .pr:nth-child(4) dd,
+.pdf[data-press] .pr:nth-child(4) dd small {
+  animation-delay: 90ms;
+}
+.pdf[data-press] .pr:nth-child(5) dd,
+.pdf[data-press] .pr:nth-child(5) dd small {
+  animation-delay: 120ms;
+}
+.pdf[data-press] .pr:nth-child(6) dd,
+.pdf[data-press] .pr:nth-child(6) dd small {
+  animation-delay: 150ms;
+}
+.pdf[data-press] .pr:nth-child(7) dd,
+.pdf[data-press] .pr:nth-child(7) dd small {
+  animation-delay: 180ms;
+}
+@keyframes lb-dry {
+  to {
+    background-position: 0 0;
+  }
+}
 .pdf .pr .pnum {
   font-variant-numeric: tabular-nums;
 }
@@ -581,9 +624,9 @@ body:has([data-lab="b"]) > footer {
   position: absolute;
   right: 2px;
   top: 50%;
-  width: 56px;
-  height: 56px;
-  margin-top: -28px;
+  width: 60px;
+  height: 60px;
+  margin-top: -30px;
   border-radius: 50%;
   border: 1.5px solid var(--ink);
   box-shadow: inset 0 0 0 2.5px #fff, inset 0 0 0 3.5px var(--ink);
@@ -597,17 +640,22 @@ body:has([data-lab="b"]) > footer {
   transform: rotate(-5deg);
   pointer-events: none;
 }
-.seal span {
-  font-size: 9.5px;
+/* Round 3: the time is set small enough to keep clear air inside the inner ring. */
+.lb .pdf .psite .seal span {
+  color: var(--ink);
+  font-size: 9px;
   line-height: 1;
+  letter-spacing: 0.02em;
 }
-.seal b {
-  font-size: 13.5px;
+.lb .pdf .psite .seal b {
+  margin-top: 2px;
+  font-size: 11.5px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 .seal[data-press="press"] {
-  animation: lb-seal 380ms var(--ease-lay) both;
+  animation: lb-seal 380ms var(--ease-lay) 420ms both;
 }
 .seal[data-press="load"] {
   animation: lb-seal 340ms var(--ease-lay) 380ms both;
@@ -629,9 +677,9 @@ body:has([data-lab="b"]) > footer {
   }
 }
 .pdf.crop .seal {
-  width: 52px;
-  height: 52px;
-  margin-top: -31px;
+  width: 58px;
+  height: 58px;
+  margin-top: -34px;
 }
 
 /* Wall strips and crew */
@@ -720,27 +768,34 @@ body:has([data-lab="b"]) > footer {
 
 /* Who it's for */
 .lb-who-grid {
-  margin-top: 48px;
+  margin-top: 40px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
 }
 .lb-who-grid li {
-  padding: 20px 20px 24px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  min-height: 136px;
+  grid-column: span 2;
+  padding: 24px;
+  background: var(--tile);
+  border-radius: 20px;
+  min-height: 132px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lb-who-grid li:nth-child(-n + 2) {
+  grid-column: span 3;
 }
 .lb-who-grid b {
   font-weight: 600;
-  font-size: 16px;
+  font-size: 19px;
+  letter-spacing: -0.01em;
 }
 .lb-who-grid li > span {
   color: var(--ink6);
+  font-size: 16px;
+  max-width: 26rem;
 }
 .lb-who-foot {
   margin-top: 32px;
@@ -748,25 +803,31 @@ body:has([data-lab="b"]) > footer {
   grid-template-columns: 1fr 1fr;
   gap: 24px 48px;
 }
-@media (max-width: 1000px) {
-  .lb-who-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 @media (max-width: 760px) {
   .lb-who-grid {
-    margin-top: 32px;
+    margin-top: 28px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-  .lb-who-grid li {
+  .lb-who-grid li,
+  .lb-who-grid li:nth-child(-n + 2) {
+    grid-column: span 1;
     min-height: 0;
     padding: 16px;
+    border-radius: 16px;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .lb-who-grid li:first-child {
+    grid-column: 1 / -1;
+  }
+  .lb-who-grid b {
+    font-size: 16px;
+  }
+  .lb-who-grid li > span {
+    font-size: 14.5px;
   }
   .lb-who-foot {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 420px) {
-  .lb-who-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -827,9 +888,6 @@ body:has([data-lab="b"]) > footer {
   margin-top: 40px;
   text-align: center;
 }
-#daily-site-report {
-  padding-bottom: 96px;
-}
 @media (max-width: 1000px) {
   .lb-try-box {
     grid-template-columns: minmax(0, 1fr);
@@ -843,6 +901,53 @@ body:has([data-lab="b"]) > footer {
   }
   .lb-try-ph .ph-scr {
     height: 520px;
+  }
+}
+
+/* Phones only: the open part's PDF row, under the phone, held at the screen's foot while you edit. */
+.lb-peek {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .lb-peek {
+    display: block;
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+    width: min(380px, 100%);
+    margin-top: -12px;
+    padding: 8px 10px 4px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.1), 0 12px 28px -10px rgba(29, 43, 69, 0.35);
+    animation: lb-swap 200ms var(--ease-out) both;
+  }
+  .lb-peek > .mono {
+    display: block;
+    font-size: 11px;
+    color: var(--ink6);
+  }
+  .lb-peek .pdf.peek {
+    padding: 0;
+    box-shadow: none;
+    font-size: 12px;
+  }
+  .lb-peek .pdf.peek .phead,
+  .lb-peek .pdf.peek .psite,
+  .lb-peek .pdf.peek .pfoot,
+  .lb-peek .pdf.peek .pr:not([data-lift="true"]) {
+    display: none;
+  }
+  .lb-peek .pdf.peek .pr[data-lift="true"] {
+    transform: none;
+    box-shadow: none;
+    border-bottom: 0;
+  }
+  .lb-peek .pdf.peek .pr dd {
+    font-size: 13px;
+  }
+  .lb-peek .pdf.peek .pr[data-wet="false"] dd {
+    color: var(--ink);
   }
 }
 
@@ -1210,6 +1315,41 @@ body:has([data-lab="b"]) > footer {
   font-size: 13px;
   color: var(--ink6);
 }
+.ph-file {
+  margin-top: auto;
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--tile);
+  animation: lb-arrive 420ms var(--ease-lay) 700ms both;
+}
+.ph-file .pdfi {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9.5px;
+  color: var(--ink6);
+}
+.ph-file .tx {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ph-file .tx span {
+  color: var(--ink6);
+  font-size: 12.5px;
+}
+.ph-sent .ph-file b {
+  font-size: 13.5px;
+}
 .ph-sent b {
   font-size: 19px;
   font-weight: 600;
@@ -1225,7 +1365,7 @@ body:has([data-lab="b"]) > footer {
 
 /* Drag the day */
 .lb-day-grid {
-  margin-top: 56px;
+  margin-top: 40px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   grid-template-areas: "list stage";
@@ -1238,7 +1378,7 @@ body:has([data-lab="b"]) > footer {
   gap: 2px;
 }
 .lb-steps li > button,
-.lb-steps li > div {
+.lb-steps li > a {
   width: 100%;
   display: grid;
   grid-template-columns: 88px 1fr;
@@ -1250,7 +1390,7 @@ body:has([data-lab="b"]) > footer {
   transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
 }
 .lb-steps li > button .t,
-.lb-steps li > div .t {
+.lb-steps li > a .t {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 13px;
   padding-top: 3px;
@@ -1265,9 +1405,15 @@ body:has([data-lab="b"]) > footer {
   color: var(--ink);
 }
 @media (hover: hover) and (pointer: fine) {
-  .lb-steps li > button:hover {
+  .lb-steps li > button:hover,
+  .lb-steps li > a:hover {
     background: var(--tile);
   }
+}
+/* Month end is a link down to the record, so it reads as one, with an arrow, not as a stop on the slider. */
+.lb-steps li > a > span:last-child::after {
+  content: " \2193";
+  color: var(--ink4);
 }
 /* Hand and result in one glance: phone, today's wall and the slider stack in one sticky column. */
 .lb-day-stage {
@@ -1301,17 +1447,6 @@ body:has([data-lab="b"]) > footer {
   color: var(--ink);
   font-weight: 500;
   animation: lb-write 420ms var(--ease-out) 380ms both;
-}
-.lb-day-wall {
-  width: 300px;
-  margin-top: 26px;
-}
-.lb-day-wall .cap {
-  display: block;
-  margin-top: 8px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 13px;
-  color: var(--ink6);
 }
 .lb-day-stage .slider {
   width: 300px;
@@ -1358,35 +1493,84 @@ body:has([data-lab="b"]) > footer {
   color: var(--ink6);
   font-size: 12px;
 }
-/* At 17:42 this copy of the report leaves the phone and scales down into today's block under it. */
-.lb-day-ghost {
-  position: absolute;
-  z-index: 3;
-  margin: 0;
-  padding: 2px 18px 6px;
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.08), 0 18px 32px -16px rgba(29, 43, 69, 0.35);
-  transform-origin: 50% 50%;
-  pointer-events: none;
-  animation: lb-shrink 640ms var(--ease-lay) both;
+/* The evening: your inbox, one PDF per site. */
+.lb-inbox {
+  padding: 6px 14px 0;
+  animation: lb-swap 300ms var(--ease-out) both;
 }
-@keyframes lb-shrink {
-  0% {
-    transform: none;
-    opacity: 1;
-  }
-  20% {
-    transform: translateY(-6px) scale(1.02);
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(var(--s));
+.lb-inbox-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 4px 10px;
+}
+.lb-inbox-h b {
+  font-size: 18px;
+  font-weight: 600;
+}
+.lb-inbox-h span {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--ink6);
+}
+.lb-inbox ul {
+  display: grid;
+  gap: 6px;
+}
+.lb-inbox li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  opacity: 0.45;
+}
+.lb-inbox li[data-new="true"] {
+  opacity: 1;
+  background: var(--tile);
+  animation: lb-arrive 420ms var(--ease-lay) 120ms both;
+}
+@keyframes lb-arrive {
+  from {
     opacity: 0;
+    transform: translateY(-10px) scale(0.98);
   }
+}
+.lb-inbox .pdfi {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9.5px;
+  color: var(--ink6);
+  position: relative;
+}
+.lb-inbox li[data-new="true"] .pdfi::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sky);
+  box-shadow: 0 0 0 2px #fff;
+}
+.lb-inbox .tx {
+  display: grid;
+  min-width: 0;
+}
+.lb-inbox .tx b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.lb-inbox .tx span {
+  font-size: 12.5px;
+  color: var(--ink6);
 }
 .slider {
   width: 100%;
@@ -1474,6 +1658,17 @@ body:has([data-lab="b"]) > footer {
   background: var(--coral);
   z-index: 1;
 }
+.slider .det-sent {
+  position: absolute;
+  top: 17px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--sky);
+  box-shadow: 0 0 0 2px #fff;
+  z-index: 1;
+}
 .slider .det {
   position: absolute;
   top: 16px;
@@ -1525,7 +1720,6 @@ body:has([data-lab="b"]) > footer {
     margin-top: 24px;
   }
   .lb-day-stage .ph,
-  .lb-day-wall,
   .lb-day-stage .slider {
     width: min(300px, 100%);
   }
@@ -1534,9 +1728,6 @@ body:has([data-lab="b"]) > footer {
   }
   .lb-day-stage .ph-scr {
     height: 390px;
-  }
-  .lb-day-wall {
-    margin-top: 20px;
   }
   .lb-day-stage .ph-bar {
     padding-top: 12px;
@@ -1552,7 +1743,7 @@ body:has([data-lab="b"]) > footer {
 }
 @media (max-width: 760px) {
   .lb-steps li > button,
-  .lb-steps li > div {
+  .lb-steps li > a {
     grid-template-columns: 76px 1fr;
     gap: 8px;
     padding: 12px;
@@ -1561,14 +1752,13 @@ body:has([data-lab="b"]) > footer {
 
 /* The record: the wall of days, inside the content width. */
 .lb-record {
-  padding: 128px 0 0;
+  padding: 80px 0;
 }
 .lb-wall {
   position: relative;
-  margin-top: 48px;
-  margin-left: -64px;
+  margin-top: 40px;
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   grid-template-areas: "rod run" ". meta";
 }
 .lb-wall-run {
@@ -1590,15 +1780,17 @@ body:has([data-lab="b"]) > footer {
 }
 .lb-wall-svg .lb-day {
   cursor: default;
+  outline: none;
   transition: fill 160ms var(--ease-out);
 }
 .lb-wall-svg .lb-day[data-on="true"]:not(.today) {
   fill: #c9bda9;
 }
-.lb-wall-crew {
-  position: absolute;
+.lb-wall-svg .lb-day:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2;
 }
-/* A kept day's report, as a small card over its block. */
+/* A kept day's report, as a small card over its block; it never leaves the wall's edges. */
 .lb-daycard {
   position: absolute;
   z-index: 3;
@@ -1615,8 +1807,11 @@ body:has([data-lab="b"]) > footer {
   pointer-events: none;
   animation: lb-card 160ms var(--ease-out) both;
 }
-.lb-daycard[data-flip="true"] {
+.lb-daycard[data-side="end"] {
   transform: translate(calc(-100% + 24px), calc(-100% - 10px));
+}
+.lb-daycard[data-side="start"] {
+  transform: translate(-24px, calc(-100% - 10px));
 }
 .lb-daycard b {
   font-weight: 600;
@@ -1635,36 +1830,17 @@ body:has([data-lab="b"]) > footer {
 .lb-rod {
   grid-area: rod;
   position: relative;
-  margin-right: 12px;
-}
-.lb-rod .timber {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 6px;
-  border-radius: 1.5px;
-  background: #e9dcc3;
-  box-shadow: inset 0 0 0 0.8px #c9b48e;
+  border-right: 1px solid var(--line);
+  margin-right: 10px;
 }
 .lb-rod .mark {
   position: absolute;
   left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
   transform: translateY(-50%);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 12px;
   line-height: 1;
   color: var(--ink6);
-}
-.lb-rod .mark i {
-  display: block;
-  width: 10px;
-  height: 1px;
-  background: var(--ink);
 }
 .lb-wall-meta {
   grid-area: meta;
@@ -1694,36 +1870,34 @@ body:has([data-lab="b"]) > footer {
   rotate: 0deg;
   transition: translate var(--t-lay) var(--ease-lay), rotate calc(var(--t-lay) * 0.82) var(--ease-out), opacity 140ms linear;
 }
-@media (max-width: 1300px) {
-  .lb-wall {
-    margin-left: 0;
-  }
-}
 @media (max-width: 760px) {
-  .lb-record {
-    padding-top: 80px;
-  }
   .lb-wall {
-    margin-top: 32px;
-    grid-template-columns: 40px minmax(0, 1fr);
+    margin-top: 28px;
+    grid-template-columns: 34px minmax(0, 1fr);
   }
+  /* Phones: the wall scrolls sideways inside the gutter and fades at its right edge, so it reads as running on. */
   .lb-wall-run {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+  }
+  .lb-wall-run::-webkit-scrollbar {
+    display: none;
   }
   .lb-wall-box {
-    width: calc(var(--ww) * 0.62px);
+    width: calc(var(--ww) * 0.5px);
   }
   .lb-rod {
     margin-right: 6px;
   }
   .lb-rod .mark {
     font-size: 11px;
-    gap: 3px;
   }
-  .lb-rod .mark i {
-    width: 5px;
+  /* The day's line shows in the caption under the wall instead of a floating card. */
+  .lb-daycard {
+    display: none;
   }
   .lb-wall-meta {
     flex-direction: column;
@@ -1741,7 +1915,6 @@ body:has([data-lab="b"]) > footer {
 .lb-facts {
   margin-top: 40px;
   border-top: 1px solid var(--line);
-  max-width: 60rem;
 }
 .lb-facts > div {
   display: grid;
@@ -1757,10 +1930,19 @@ body:has([data-lab="b"]) > footer {
 .lb-facts dd {
   font-size: 16px;
   color: var(--ink6);
-  max-width: 36rem;
+  max-width: 40rem;
+}
+.lb-about {
+  scroll-margin-top: 80px;
+}
+.lb-about .body + .body {
+  margin-top: 8px;
+}
+.lb .h3 + .body {
+  margin-top: 16px;
 }
 .lb-price-grid {
-  margin-top: 48px;
+  margin-top: 40px;
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
   gap: 72px;
@@ -1772,19 +1954,8 @@ body:has([data-lab="b"]) > footer {
 .lb-price-grid .lb-facts > div {
   grid-template-columns: 180px 1fr;
 }
-.lb-figure .fig {
-  font-weight: 600;
-  font-size: 56px;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.lb-figure .per {
-  margin-top: 8px;
-  font-size: 16px;
-  color: var(--ink6);
-}
 .lb-sites {
-  margin-top: 32px;
+  margin-top: 0;
   padding: 20px 20px 12px;
   background: var(--tile);
   border-radius: 16px;
@@ -1815,11 +1986,6 @@ body:has([data-lab="b"]) > footer {
   font-size: 0.82em;
   color: var(--ink6);
   vertical-align: 0.06em;
-}
-.lb-figure .fig .slotv {
-  font-size: 0.62em;
-  padding: 0.04em 0.34em;
-  vertical-align: 0.14em;
 }
 .lb-sites-row {
   display: grid;
@@ -1865,44 +2031,27 @@ body:has([data-lab="b"]) > footer {
   color: var(--ink6);
 }
 .lb-plain .lb-cta-row {
-  margin-top: 56px;
+  margin-top: 40px;
 }
-.lb-people {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 300px));
-  gap: 16px;
-}
-.lb-people a {
-  display: grid;
-  gap: 2px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  transition: background-color 160ms var(--ease-out);
-}
-.lb-people b {
-  font-weight: 600;
-}
-.lb-people span {
-  color: var(--ink6);
-  font-size: 15px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .lb-people a:hover {
-    background: var(--tile);
-  }
-}
+/* Round 3: one column, each question beside its answer, so no cell is left empty. */
 .lb-qa {
   margin-top: 40px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 48px;
   border-top: 1px solid var(--line);
 }
 .lb-qa .item {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 8px 48px;
   padding: 24px 0;
   border-bottom: 1px solid var(--line);
+}
+.lb-qa .item > p,
+.lb-qa .item > ul {
+  margin-top: 0;
+}
+.lb-qa .item > p,
+.lb-qa .item li {
+  margin-top: 0;
 }
 .lb-qa h3 {
   font-weight: 600;
@@ -1917,7 +2066,7 @@ body:has([data-lab="b"]) > footer {
   max-width: 34rem;
 }
 .lb-plain {
-  padding: 112px 0 0;
+  padding: 80px 0;
 }
 @media (max-width: 1000px) {
   .lb-price-grid {
@@ -1927,7 +2076,7 @@ body:has([data-lab="b"]) > footer {
 }
 @media (max-width: 760px) {
   .lb-plain {
-    padding-top: 80px;
+    padding: 48px 0;
   }
   .lb .h3 {
     margin-top: 48px;
@@ -1938,45 +2087,32 @@ body:has([data-lab="b"]) > footer {
     grid-template-columns: 1fr;
     gap: 4px;
   }
-  .lb-figure .fig {
-    font-size: 44px;
-  }
   .lb-start,
-  .lb-people,
-  .lb-qa {
+  .lb-qa .item {
     grid-template-columns: 1fr;
   }
 }
 
-/* Plate above the close: baked light like the hero, never taller than half a screen. */
-/* Close: Breitner edge to edge, the founders' letter standing on its lower edge. */
+/* Close (round 3): the painting inside the content width, at most half a screen, the letter fully below it. */
 .lb-close {
-  padding: 120px 0 96px;
+  padding: 80px 0;
 }
 .lb-close-art {
   position: relative;
-  height: clamp(320px, 46vh, 460px);
+  height: clamp(240px, 50vh, 440px);
+  border-radius: 20px;
+  overflow: hidden;
   background-color: #d8d1bd;
   background-size: cover;
-  background-position: 50% 62%;
+  background-position: 50% 30%;
 }
 .lb-close-art img {
   object-fit: cover;
-  object-position: 50% 62%;
-}
-.lb-close-plate {
-  position: relative;
-  height: 100%;
-}
-.lb-close-plate .lb-plate {
-  left: var(--gut);
-  top: 20px;
-  bottom: auto;
+  object-position: 50% 30%;
 }
 .lb-letter {
   position: relative;
-  z-index: 1;
-  margin: -168px auto 0;
+  margin: 40px auto 0;
   width: min(580px, 100%);
   padding: 40px 44px 32px;
   font-size: 16px;
@@ -2039,20 +2175,20 @@ body:has([data-lab="b"]) > footer {
 }
 @media (max-width: 760px) {
   .lb-close {
-    padding: 80px 0 64px;
+    padding: 48px 0;
   }
   .lb-close-art {
-    height: 260px;
+    height: 220px;
+    border-radius: 14px;
   }
   .lb-close-art img {
-    object-position: 66% 60%;
+    object-position: 66% 40%;
   }
-  .lb-close-plate .lb-plate {
-    top: 12px;
-    max-width: calc(100% - 2 * var(--gut));
+  .lb .lb-caption {
+    text-align: left;
   }
   .lb-letter {
-    margin-top: -72px;
+    margin-top: 28px;
     padding: 24px 20px 18px;
   }
   .lb-letter blockquote {
@@ -2066,14 +2202,45 @@ body:has([data-lab="b"]) > footer {
 /* Footer */
 .lb-foot {
   padding: 0 0 40px;
+  border-top: 1px solid var(--line);
 }
-.lb-foot-wall {
-  margin-top: -1px;
+.lb-foot-sign {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  color: var(--ink) !important;
 }
-.lb-foot-wall svg {
-  display: block;
-  width: 100%;
-  height: 73px;
+.lb-foot-block {
+  display: inline-block;
+  width: 38px;
+  height: 20px;
+  flex: none;
+  margin-bottom: 3px;
+}
+.lb-foot-block .lid {
+  transform: scaleY(0);
+}
+.lb-foot-block[data-seen="true"] .lid {
+  animation: lb-sleep 1.6s linear 300ms both;
+}
+/* One blink, then the eyes close for the night. */
+@keyframes lb-sleep {
+  0%,
+  30% {
+    transform: scaleY(0);
+  }
+  36% {
+    transform: scaleY(1);
+  }
+  44% {
+    transform: scaleY(0);
+  }
+  80% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
 }
 .lb-foot-grid {
   margin-top: 48px;
@@ -2129,9 +2296,6 @@ body:has([data-lab="b"]) > footer {
 
 /* Reduced motion: every press, seal, lay and shrink shows its end state at once. */
 @media (prefers-reduced-motion: reduce) {
-  .lb-day-ghost {
-    display: none;
-  }
   .seal,
   .hero-lay,
   .pdf .psite .psent[data-sent="true"] {
@@ -2147,5 +2311,33 @@ body:has([data-lab="b"]) > footer {
   }
   .crew.blink .lid {
     animation: none !important;
+  }
+  .lb-foot-block .lid {
+    animation: none !important;
+    transform: scaleY(1) !important;
+  }
+}
+
+/* Contact on phones (round 3): a bottom sheet, full width, rising from the foot of the screen. */
+@media (max-width: 760px) {
+  .lb-sheet {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .lb-sheet[open] {
+    animation: lb-sheet-up 320ms var(--ease-lay) both;
+  }
+}
+@keyframes lb-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-sheet[open] {
+    animation: none;
   }
 }

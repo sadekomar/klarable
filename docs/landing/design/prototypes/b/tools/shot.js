@@ -90,6 +90,9 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
     await page.screenshot({ path: `${OUT}/b-day-shrink-${tag}.png` });
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/b-day-sent-${tag}.png` });
+    await page.click(".lb-steps li:nth-child(6) button");
+    await page.waitForTimeout(tag === "390" ? 900 : 600);
+    await page.screenshot({ path: `${OUT}/b-day-evening-${tag}.png` });
     // Record wall: hover a kept day
     await page.evaluate(() => document.querySelector(".lb-wall").scrollIntoView({ block: "center" }));
     await page.waitForTimeout(300);
@@ -100,6 +103,13 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${OUT}/b-record-hover-${tag}.png` });
     }
+    // Contact: the dialog (a bottom sheet on phones)
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    await page.click(".lb-hero .lb-actions button");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/b-contact-${tag}.png` });
+    await page.keyboard.press("Escape");
     report.push({ tag, errorsAfter: errors.slice() });
     await page.close();
   }

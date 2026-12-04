@@ -32,9 +32,9 @@ function Stepper({ value, min, max, onChange, label, format = String }: {
 }
 
 export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateShort: string; label: string }) {
-  // `base` is what the report holds; `r` is what the PDF shows. A change in an open part shows in wet ink and
-  // is kept only by "Add to report". Leaving the part any other way puts the report back as it was.
-  const [base, setBase] = useState<ReportState>(INITIAL);
+  // `r` is the report the PDF shows. A change in an open part shows in wet ink until the part is closed.
+  // Round 3: every way out of a part keeps the change (Add to report, another tab, Send); only Start again puts the
+  // sample back. Nothing a visitor typed is ever dropped without a word.
   const [r, setR] = useState<ReportState>(INITIAL);
   const pdfRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab | null>(null);
@@ -81,14 +81,13 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
   };
 
   const open = (t: Tab | null) => {
-    setR(base); // an unadded change is dropped
+    // the change is kept, and its wet ink dries
     setPending(null);
     setTab(t);
     setHash(t);
   };
 
   const add = () => {
-    setBase(r);
     setPending(null); // the wet ink dries
     setTab(null);
     setHash(null);
@@ -105,15 +104,20 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
     setSent(true);
     setHash("sent");
     setLive("Report sent at 17:42. The PDF beside it is what you get.");
-    // On phones the PDF sits under the phone: bring it up so the seal is seen as it lands.
+    // The seal must land on screen. On phones the PDF sits under the phone: bring it up. On a desktop, if the
+    // PDF's head has scrolled above the header, scroll gently until it shows.
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = pdfRef.current;
+    if (!el) return;
     if (window.matchMedia("(max-width: 1000px)").matches) {
-      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      pdfRef.current?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+      el.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    } else {
+      const top = el.getBoundingClientRect().top;
+      if (top < 88) window.scrollBy({ top: top - 104, behavior: smooth ? "smooth" : "auto" });
     }
   };
 
   const reset = () => {
-    setBase(INITIAL);
     setR(INITIAL);
     setPending(null);
     setTab(null);
@@ -164,6 +168,13 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
                       </span>
                     </div>
                   ))}
+                </div>
+                <div className="ph-file" aria-hidden="true">
+                  <span className="pdfi">PDF</span>
+                  <span className="tx">
+                    <b>Daily site report, Tower B</b>
+                    <span>{dateShort}, sent {SAMPLE.sent}</span>
+                  </span>
                 </div>
               </div>
             ) : (
@@ -346,6 +357,15 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
             </div>
           </div>
         </div>
+
+        {/* Phones: while a part is open, its PDF row shows right under the phone (sticky to the screen's foot),
+            so the change and the report are on screen together. */}
+        {lifted ? (
+          <div className="lb-peek" aria-hidden="true">
+            <span className="mono">In the PDF</span>
+            <Pdf dateLong={dateLong} dateShort={dateShort} label={label} state={r} lift={lifted} wet={wet} sent={false} className="peek" />
+          </div>
+        ) : null}
 
         <div className="lb-try-right" ref={pdfRef}>
           <Pdf dateLong={dateLong} dateShort={dateShort} label={label} state={r} lift={lifted} wet={wet} sent={sent} seal={sent ? "press" : null} />
