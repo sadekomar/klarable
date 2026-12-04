@@ -36,6 +36,11 @@ const OUT = path.join(__dirname, "..", "shots");
     await page.evaluate(() => document.querySelector(".la-sp1").scrollIntoView({ block: "start" }));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-try-sent.png` });
+    for (const [k, label] of [["p2", /Work and delays/], ["p3", /Photos and tomorrow/]]) {
+      await page.getByRole("button", { name: label }).click();
+      await page.waitForTimeout(600);
+      await page.locator(".la-evening").screenshot({ path: `${OUT}/${name}-evening-${k}.png` });
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-full.png`, fullPage: true });

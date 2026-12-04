@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/brand/Logo";
 import { DayStage } from "@/components/lab-a/day";
 import { EveningPdf } from "@/components/lab-a/evening-pdf";
 import { HeroStage } from "@/components/lab-a/hero-stage";
-import { PdfPage1, Sheet, StampPlate, WallStrip, coursePieces, unitD } from "@/components/lab-a/parts";
+import { PdfPage1, Sheet, StampPlate, WallStrip } from "@/components/lab-a/parts";
 import { RecordWall } from "@/components/lab-a/record";
 import { sampleDate } from "@/components/lab-a/sample-day";
 import { TakenApart } from "@/components/lab-a/taken-apart";
@@ -48,12 +48,11 @@ const QUESTIONS = [
 ];
 
 function FooterCourse() {
-  const h = 14, ps = coursePieces(9, h, false);
   return (
-    <svg className="la-fcourse" viewBox="0 0 2000 18" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
-      <path fill="#DDD8CF" d={ps.map((p) => unitD(p.x, 2, p.w, h)).join("")} />
-      <path d={`M${ps[8]!.x + ps[8]!.w} 3Q1300 6 2000 3`} stroke="#1D2B45" strokeOpacity="0.7" fill="none" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <div className="la-fcourse" aria-hidden="true">
+      {Array.from({ length: 14 }, (_, i) => <i key={i} />)}
+      <b />
+    </div>
   );
 }
 

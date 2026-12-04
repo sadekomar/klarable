@@ -397,16 +397,16 @@ body:has([data-lab="a"]) > footer { display: none; }
 .la-evening { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
 .la-estack { position: relative; width: 360px; height: 560px; }
 .la-esheet { position: absolute; left: 0; top: 10px; cursor: pointer; transform-origin: 0% 100%; transition: transform 420ms var(--ease-lay), filter 300ms; }
-.la-esheet .la-pdf { width: 340px; min-height: 481px; box-shadow: 0 0 0 1px var(--ink), 0 18px 36px -24px rgba(29, 43, 69, 0.35); }
+.la-esheet .la-pdf { width: 340px; height: 481px; overflow: hidden; box-shadow: 0 0 0 1px var(--ink), 0 18px 36px -24px rgba(29, 43, 69, 0.35); }
 .la-esheet[data-rank="0"] { z-index: 3; cursor: default; transform: none; }
 .la-esheet[data-rank="1"] { z-index: 2; transform: translate(14px, 14px) rotate(2deg); }
 .la-esheet[data-rank="2"] { z-index: 1; transform: translate(28px, 28px) rotate(4deg); }
 .la-esheet[data-rank="1"] .la-pdf, .la-esheet[data-rank="2"] .la-pdf { box-shadow: 0 0 0 1px #9AA3B1; }
 .la-epage .la-seal { top: 62px; }
-.la-ebody { flex: 1; display: grid; align-content: start; gap: 6px; padding-top: 10px; }
-.la-eh { font-weight: 600; font-size: 12px; margin-top: 8px; }
+.la-ebody { flex: 1; display: grid; align-content: start; gap: 4px; padding-top: 8px; min-height: 0; }
+.la-eh { font-weight: 600; font-size: 12px; margin-top: 6px; }
 .la-etable { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-.la-etable td { padding: 4px 0; border-bottom: 1px solid var(--line2); }
+.la-etable td { padding: 2px 0; border-bottom: 1px solid var(--line2); }
 .la-etable td:last-child { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .la-etable .is-total td { font-weight: 600; border-bottom: 1px solid var(--ink); }
 .la-elist { display: grid; gap: 2px; font-size: 11.5px; }
@@ -496,7 +496,9 @@ body:has([data-lab="a"]) > footer { display: none; }
 .la-foot-note { margin-top: 40px; }
 .la-foot-mark { margin-top: 64px; position: relative; }
 .la-foot-wm { display: block; width: min(560px, 100%); height: auto; color: var(--ink); }
-.la-fcourse { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+.la-fcourse { display: flex; align-items: flex-start; gap: 2px; margin-top: 6px; }
+.la-fcourse i { width: 27px; height: 14px; flex: none; background: var(--unit); border-radius: 2.8px 2.8px 1.1px 1.1px; }
+.la-fcourse b { flex: 1; height: 6px; margin-top: 1px; border-top: 1px solid rgba(29, 43, 69, 0.7); }
 .la-foot-line { margin-top: 18px; font: 400 13px/1 var(--mono); color: var(--ink6); }
 
 /* ---------- Under 1100: stack the hero ---------- */
@@ -574,8 +576,10 @@ body:has([data-lab="a"]) > footer { display: none; }
   .la-day-steps button { font-size: 15px; padding: 10px 8px; }
   .la-evening-wrap { margin-top: 64px; }
   .la-evening { grid-template-columns: 1fr; gap: 20px; justify-items: center; }
-  .la-estack { width: 320px; height: 500px; }
-  .la-esheet .la-pdf { width: 300px; min-height: 452px; }
+  .la-estack { width: 340px; height: 520px; }
+  .la-esheet .la-pdf { width: 316px; height: 470px; padding: 16px 16px 12px; }
+  .la-ebody { gap: 4px; }
+  .la-eh { margin-top: 5px; }
   .la-epager ol { display: flex; flex-wrap: wrap; justify-content: center; }
   .la-readers { margin-top: 64px; }
   .la-readers ol { grid-template-columns: 1fr; gap: 20px; }
@@ -603,6 +607,7 @@ body:has([data-lab="a"]) > footer { display: none; }
   .la-note { font-size: 18px; }
   .la-foot-cols { grid-template-columns: 1fr 1fr; }
   .la-foot-co { grid-column: 1 / -1; }
+  .la-fcourse i:nth-child(n + 10) { display: none; }
 }
 
 /* Reduced motion: end states, no movement. */

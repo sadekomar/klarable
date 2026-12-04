@@ -35,7 +35,7 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
         </tbody>
       </table>
       <p className="la-eh">Equipment</p>
-      <ul className="la-elist">{EQUIPMENT.map((e) => <li key={e}>{e}</li>)}</ul>
+      <p className="la-ep">{EQUIPMENT.join(" · ")}</p>
       <p className="la-eh">Work done</p>
       <ul className="la-elist">{WORK.map((w) => <li key={w}>{w}</li>)}</ul>
       <p className="la-eh">Delays</p>
