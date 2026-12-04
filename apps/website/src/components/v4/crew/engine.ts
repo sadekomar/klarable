@@ -231,7 +231,9 @@ class Member {
   readonly svg: SVGSVGElement | null;
   readonly eyes: { p: Element | null; s: Element | null; l: Element | null; c: Element | null }[];
   readonly st = { sy: 1, roll: 0, px: 0, py: 0, lid: 0 };
-  readonly tz: [number, number];
+  get tz(): [number, number] {
+    return bodySpring(this.kind);
+  }
   readonly pz: [number, number];
 
   // layout (px), measured
@@ -326,7 +328,6 @@ class Member {
       e.c = n.querySelector("[data-c]");
     });
     Object.assign(this.st, STANCE[kind]);
-    this.tz = bodySpring(kind);
     this.pz = TEMPER[kind].pupil;
     this.roll = sp(this.st.roll);
     this.sy = sp(this.st.sy);
@@ -387,7 +388,8 @@ class Member {
   hop(h: number, o: HopOpts = {}) {
     if (world.reduced || this.held) return;
     if (this.air || this.crouchEnd) {
-      this.queued = { h, o };
+      // asked mid-air: queued for the landing; the bigger ask wins
+      if (!this.queued || h >= this.queued.h) this.queued = { h, o };
       return;
     }
     const now = performance.now();
@@ -696,9 +698,9 @@ class Member {
           this.blinkAt = now + 220;
           window.setTimeout(() => this.blinkNow(), 220);
         }
-        stage.wakeAt(this.blinkAt);
+        if (this.mode !== "asleep") stage.wakeAt(this.blinkAt);
       }
-    } else stage.wakeAt(this.blinkAt);
+    } else if (this.mode !== "asleep" && !R) stage.wakeAt(this.blinkAt);
 
     // ---- springs still moving?
     if (
@@ -1136,6 +1138,7 @@ class Member {
 
   render(blink: number) {
     const H = this.H;
+    if (this.el.dataset.mode !== this.mode) this.el.dataset.mode = this.mode;
     const t = bodyTransform((this.bx + this.x.x) * H, this.y * H, this.roll.x, this.sy.x);
     if (t !== this.writes.body) {
       this.writes.body = t;
@@ -1146,7 +1149,7 @@ class Member {
       const eye = this.eyes[i];
       if (!eye) return;
       const l0 = lids[i] ?? 0;
-      const lid = l0 + (1 - l0) * blink;
+      const lid = blink >= 0.999 ? 1.06 : l0 + (1 - l0) * blink;
       const tr = eyeTransforms(e, lid, this.cheek.x, this.scale.x, this.px.x, this.py.x, clamp(this.pk.x, 0, 1.1));
       const w = this.writes.eyes;
       const k = i * 4;

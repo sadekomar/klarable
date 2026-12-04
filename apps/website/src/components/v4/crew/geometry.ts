@@ -130,7 +130,8 @@ export function eyeTransforms(e: { cx: number; cy: number }, lid: number, cheek:
   return {
     pupil: `translate(${r3(e.cx + px)} ${r3(e.cy + py)}) scale(${r3(pk)})`,
     scale: `matrix(${s} 0 0 ${s} ${r3(e.cx * (1 - s))} ${r3(e.cy * (1 - s))})`,
-    lid: `translate(0 ${r3(Math.max(0, Math.min(1, lid)) * HOLE.h)})`,
+    // a shut lid runs a hair past the hole's foot, so no seam shows
+    lid: `translate(0 ${r3(Math.max(0, Math.min(1.06, lid >= 0.995 ? 1.06 : lid)) * HOLE.h)})`,
     cheek: `translate(0 ${r3(-Math.max(0, cheek) * HOLE.h)})`,
   };
 }

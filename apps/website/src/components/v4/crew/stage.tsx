@@ -114,6 +114,8 @@ export function CrewStage({
       window.removeEventListener("pointermove", near);
       window.clearTimeout(idle);
     }
+    // the tuning panel: ?tune, dev builds only (never in the production bundle)
+    if (process.env.NODE_ENV !== "production" && /[?&]tune\b/.test(location.search)) void import("./tune").then((t) => t.mountTune());
     const unsub = crewBus.on((e) => {
       if (handle) handle.event(e);
       else {
