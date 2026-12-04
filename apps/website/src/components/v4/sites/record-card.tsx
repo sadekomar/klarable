@@ -10,27 +10,35 @@ export function RecordCard({ date }: { date: SampleDate }) {
   const eq = equipmentOn(r);
   const rows = [
     { term: "Manpower", value: `${onSiteOf(r)} on site` },
-    // Each machine on one line: no break inside "Concrete pump".
-    { term: "Equipment", value: eq.length ? eq.map((m) => m.replaceAll(" ", "\u00a0")).join(" · ") : "No machines on site" },
-    { term: "Delays", value: r.parts.delays.value.wind ? windLine(r) : testLine() },
+    // Each machine on its own line, whole.
+    {
+      term: "Equipment",
+      value: eq.length ? eq.map((m) => <span key={m}>{m}</span>) : "No machines on site",
+    },
+    {
+      term: "Delays",
+      value: r.parts.delays.value.wind ? windLine(r) : testLine(),
+    },
   ];
   return (
     <div className={styles.card} data-nosnippet="">
-      <p className={styles.cardSite}>{sampleDay.site}</p>
-      <div className={styles.cardMeta}>
-        <p className={styles.cardDate}>{date.short}</p>
-        <p className={styles.cardSent}>
-          Sent by {sampleDay.engineer}, {sampleDay.sentAt}
-        </p>
+      <div className={styles.cardPaper}>
+        <p className={styles.cardSite}>{sampleDay.site}</p>
+        <div className={styles.cardMeta}>
+          <p className={styles.cardDate}>{date.short}</p>
+          <p className={styles.cardSent}>
+            Sent by {sampleDay.engineer}, {sampleDay.sentAt}
+          </p>
+        </div>
+        <dl className={styles.cardRows}>
+          {rows.map((row) => (
+            <div key={row.term}>
+              <dt>{row.term}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <dl className={styles.cardRows}>
-        {rows.map((row) => (
-          <div key={row.term}>
-            <dt>{row.term}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }

@@ -70,7 +70,9 @@ export function Record() {
         <li className={styles.credits}>
           <Stamp>
             {PLATES.map((p) => (
-              <span key={p.year}>{p.art.credit}</span>
+              <span key={p.year}>
+                <span className={styles.creditYear}>{p.year}</span> {p.art.credit}
+              </span>
             ))}
           </Stamp>
         </li>

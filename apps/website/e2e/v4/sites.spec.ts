@@ -42,6 +42,9 @@ test.describe("which sites have sent", () => {
     await expect(owner).toContainText("5 of 5 sites sent");
     await expect(owner).toContainText("22 minutes later");
     await expect(owner.getByRole("link", { name: "See it with your own sites: book a 30-minute demo" })).toHaveAttribute("href", "#book");
+    // The Chaser lays today's unit once band 5 is in view.
+    await expect(ownerBand(page)).toHaveAttribute("data-today", "waiting");
+    await ownerBand(page).scrollIntoViewIfNeeded();
     await expect(ownerBand(page)).toHaveAttribute("data-today", "filled", { timeout: 4000 });
 
     await owner.getByRole("button", { name: "Reset sample" }).click();
@@ -59,6 +62,24 @@ test.describe("which sites have sent", () => {
     await expect(page.locator("#owner [aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 500 });
     await expect(ownerBand(page)).toHaveAttribute("data-today", "filled", { timeout: 1000 });
     await ctx.close();
+  });
+
+  test("the Chaser answers a pet, and a site opens its report", async ({ page }) => {
+    await page.goto(PAGE);
+    const actor = page.locator("#owner [data-mood]");
+    await actor.scrollIntoViewIfNeeded();
+    await page.locator("#owner [data-crew-stage] span[data-kind='chaser']").click();
+    await expect(actor).toHaveAttribute("data-act", "worry");
+    const tower = page.getByRole("button", { name: "Tower B, New Cairo: open its report" });
+    await tower.click();
+    await expect(tower).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#owner")).toContainText("Tower crane");
+  });
+
+  test("a deep link lays band 5 under the Chaser", async ({ page }) => {
+    await page.goto(`${PAGE}#owner`);
+    await page.locator("#owner div[data-band='owner'][data-today]").scrollIntoViewIfNeeded();
+    await expect(page.locator("#owner div[data-band='owner'][data-today]")).toHaveAttribute("data-lay", /laying|laid/, { timeout: 2000 });
   });
 
   test("the key plan is labelled and the crew stays outside it", async ({ page }) => {
@@ -88,6 +109,15 @@ test.describe("the record", () => {
     await wall.scrollIntoViewIfNeeded();
     await expect(wall).toHaveAttribute("data-lay", /laid|standing/, { timeout: 4000 });
     expect(errors).toEqual([]);
+  });
+
+  test("a block reads its date and the time its report was sent", async ({ page }) => {
+    await page.goto(PAGE);
+    const svg = page.locator("#record svg[role='img']").first();
+    await svg.scrollIntoViewIfNeeded();
+    const b = (await svg.boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.4, b.y + b.height * 0.6);
+    await expect(page.locator("#record")).toContainText(/Sent by Eng\. Hany, \d\d:\d\d/);
   });
 
   test("with reduced motion the wall is standing at once", async ({ browser }) => {

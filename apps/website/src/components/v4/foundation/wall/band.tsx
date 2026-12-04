@@ -141,9 +141,20 @@ export function WallBand({ id, slot: slotProp, className = "" }: WallBandProps) 
       { rootMargin: "0px 0px -15% 0px" },
     );
     io.observe(el);
+    // Landed on it by a jump (an anchor, the End key, a deep link) and stopped with the band low in the viewport, below
+    // the 85% line: once it has been in view for a moment, lay it anyway, so nothing stands on a course that is not
+    // there.
+    let dwell = 0;
+    const seen = new IntersectionObserver((entries) => {
+      window.clearTimeout(dwell);
+      if (entries.some((e) => e.isIntersecting)) dwell = window.setTimeout(start, 350);
+    });
+    seen.observe(el);
     return () => {
       io.disconnect();
+      seen.disconnect();
       window.clearTimeout(timer);
+      window.clearTimeout(dwell);
     };
   }, [band.lay, laidCourse, wall]);
 

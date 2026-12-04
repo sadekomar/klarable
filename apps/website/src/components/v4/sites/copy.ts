@@ -20,6 +20,21 @@ export const OWNER = {
   reset: "Reset sample",
   cta: "See it with your own sites: book a 30-minute demo",
   planNote: "Sample company. Invented sites.",
+  open: (name: string) => `${name}: open its report`,
+  manpower: "Manpower",
+  equipment: "Equipment",
+  delays: "Delays",
+  onSite: (n: number) => `${n} on site`,
+  noMachines: "No machines on site",
+  noDelays: "None",
+} as const;
+
+/** The other four sites' sample reports, as the owner opens them (Tower B's is the shared report). Invented. */
+export const SITE_REPORTS = {
+  villa: { equipment: ["Mini excavator"], delays: null },
+  warehouse: { equipment: ["Mobile crane", "Forklift"], delays: null },
+  office: { equipment: ["Concrete pump"], delays: null },
+  clinic: { equipment: [], delays: null },
 } as const;
 
 export const RECORD = {
@@ -29,6 +44,10 @@ export const RECORD = {
   wallLabel: "Tower B, sample project. One block per working day, one row per month.",
   hand: "Built one day at a time.",
   leader: (dateShort: string) => `Latest report, ${dateShort}, sent ${sampleDay.sentAt}`,
+  /** the phone's shorter leader */
+  leaderShort: (dateShort: string) => `${dateShort}, ${sampleDay.sentAt}`,
+  /** a block's date and the time its report was sent */
+  tipSent: (t: string) => `Sent by ${sampleDay.engineer}, ${t}`,
   wallAria:
     "Drawing of a wall for Tower B, a sample project: one block for each working day, one row for each month. The newest block, the latest report, is light blue.",
   sample: "Sample company and invented data.",

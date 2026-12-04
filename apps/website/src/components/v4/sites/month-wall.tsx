@@ -4,27 +4,52 @@
 // one course per month, laid bottom up in running bond. Every finished month fills the wall's width (its units are
 // cut a few percent to fit, as a mason's perpends are) and odd courses end in bats; only the current month runs
 // short, and its last unit, today's report, is light blue. The months already seen are standing at first paint; the
-// last three are laid bottom up once at 40% in view (420 ms each, 70 ms apart), today's unit last. A fine pointer
-// reads each day's date. No missed day (STRATEGY.md 6.6). On phones the last three months are drawn at a larger
-// unit, two courses to a month, so a working day is still a readable block.
+// last three build up as you scroll, course by course from the bottom, today's unit last, then the leader and the
+// pencilled "Built one day at a time." write in. A fine pointer lifts a day's block out of the wall and reads its date
+// and the time its report was sent. No missed day (STRATEGY.md 6.6). On phones the last three months are drawn at a
+// larger unit, two courses to a month, so a working day is still a readable block.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cornersFor, jointFor, unitPath } from "@/components/brand/wall";
-import { tokens, type Month, type SampleDate } from "../foundation";
+import { hhmm, sampleDay, type Month, type SampleDate } from "../foundation";
 import { RECORD } from "./copy";
+import { HAND_STROKES, HAND_TOTAL, HAND_VIEWBOX } from "./hand-strokes";
 import styles from "./record.module.css";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 /** The months laid in front of the reader (PAGE.md 4: October, November and December). */
 const FRESH = 3;
-const COURSE_GAP = 70;
+/** How long the pencil takes to write the line. */
+const WRITE_MS = 1500;
 
-type Unit = { x: number; w: number; label?: string; today?: boolean };
+type Unit = {
+  x: number;
+  w: number;
+  label?: string;
+  sent?: string;
+  today?: boolean;
+};
 type Course = { y: number; units: Unit[]; end: number; fresh: number | null };
-type Rail = { label: string; y: number; h: number };
-type Built = { W: number; H: number; h: number; j: number; courses: Course[]; rail: Rail[]; today: { x: number; w: number; y: number }; topEnd: number };
+type Rail = { label: string; y: number; h: number; fresh: boolean };
+type Built = {
+  W: number;
+  H: number;
+  h: number;
+  j: number;
+  courses: Course[];
+  rail: Rail[];
+  today: { x: number; w: number; y: number };
+  topEnd: number;
+  fresh: number;
+};
 
 function dayLabel(m: Month, d: number) {
   return `${WEEKDAYS[new Date(Date.UTC(m.year, m.month, d)).getUTCDay()]} ${d} ${m.label}`;
+}
+
+/** The sample's send time for a past day: an evening time between 17:05 and 18:20, fixed per day. Invented. */
+function sentTime(m: Month, d: number) {
+  const k = (d * 37 + m.month * 53 + d * d * 7) % 76;
+  return hhmm(17 * 60 + 5 + k);
 }
 
 /** Lay the months bottom up: `split` courses per month, finished months cut to width W. */
@@ -46,11 +71,20 @@ function build(ms: Month[], W: number, split: number): Built {
       let at = 0;
       for (let k = 0; k < split; k++) {
         const size = Math.floor(m.days.length / split) + (k < m.days.length % split ? 1 : 0);
-        chunks.push({ month: i, days: m.days.slice(at, at + size), full: true });
+        chunks.push({
+          month: i,
+          days: m.days.slice(at, at + size),
+          full: true,
+        });
         at += size;
       }
     } else {
-      for (let at = 0; at < m.days.length; at += per) chunks.push({ month: i, days: m.days.slice(at, at + per), full: false });
+      for (let at = 0; at < m.days.length; at += per)
+        chunks.push({
+          month: i,
+          days: m.days.slice(at, at + per),
+          full: false,
+        });
     }
   });
 
@@ -69,33 +103,97 @@ function build(ms: Month[], W: number, split: number): Built {
       units.push({ x: 0, w: (u - j) / 2 });
       x = (u - j) / 2 + j;
     }
-    c.days.forEach((d, k) => units.push({ x: x + k * (u + j), w: u, label: dayLabel(m, d) }));
+    c.days.forEach((d, k) =>
+      units.push({
+        x: x + k * (u + j),
+        w: u,
+        label: dayLabel(m, d),
+        sent: sentTime(m, d),
+      }),
+    );
     if (odd && c.full) units.push({ x: W - (u - j) / 2, w: (u - j) / 2 });
     const lastU = units[units.length - 1]!;
-    return { y, units, end: lastU.x + lastU.w, fresh: c.month >= freshFrom ? freshK++ : null };
+    return {
+      y,
+      units,
+      end: lastU.x + lastU.w,
+      fresh: c.month >= freshFrom ? freshK++ : null,
+    };
   });
 
   const top = courses[R - 1]!;
   const t = top.units[top.units.length - 1]!;
   t.today = true;
+  t.sent = sampleDay.sentAt;
 
   const rail: Rail[] = ms.map((m, i) => {
     const rs = chunks.map((c, r) => (c.month === i ? r : -1)).filter((r) => r >= 0);
     const yTop = courses[rs[rs.length - 1]!]!.y;
     const yBottom = courses[rs[0]!]!.y + h;
-    return { label: m.label, y: yTop, h: yBottom - yTop };
+    return {
+      label: m.label,
+      y: yTop,
+      h: yBottom - yTop,
+      fresh: i >= freshFrom,
+    };
   });
 
-  return { W, H, h, j, courses, rail, today: { x: t.x, w: t.w, y: top.y }, topEnd: top.end };
+  return {
+    W,
+    H,
+    h,
+    j,
+    courses,
+    rail,
+    today: { x: t.x, w: t.w, y: top.y },
+    topEnd: top.end,
+    fresh: freshK,
+  };
 }
 
-type Tip = { label: string; x: number; y: number; key: string };
+type Tip = {
+  label: string;
+  sent: string;
+  x: number;
+  y: number;
+  key: string;
+  d: string;
+};
 
-function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" | "phone"; leader: string }) {
+function Hand() {
+  return (
+    <svg className={styles.hand} viewBox={HAND_VIEWBOX} aria-hidden="true" focusable="false">
+      {HAND_STROKES.map((s, i) => (
+        <path
+          key={i}
+          d={s.d}
+          pathLength={1}
+          style={
+            {
+              "--at": `${Math.round((s.at / HAND_TOTAL) * WRITE_MS)}ms`,
+              "--dur": `${Math.max(40, Math.round((s.len / HAND_TOTAL) * WRITE_MS))}ms`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </svg>
+  );
+}
+
+function WallDrawing({
+  built,
+  scale,
+  leader,
+  laid,
+}: {
+  built: Built;
+  scale: "desktop" | "phone";
+  leader: string;
+  laid: number;
+}) {
   const { W, H, h, j, courses, rail, today } = built;
   const [rtF, rbF] = cornersFor(h);
   const [tip, setTip] = useState<Tip | null>(null);
-  const freshCount = courses.filter((c) => c.fresh !== null).length;
 
   const at = (e: PointerEvent<SVGSVGElement>): Tip | null => {
     const el = e.target as Element;
@@ -103,23 +201,37 @@ function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" 
     if (!label) return null;
     const x = Number(el.getAttribute("data-cx"));
     const y = Number(el.getAttribute("data-y"));
-    return { label, x: (x / W) * 100, y: (y / H) * 100, key: el.getAttribute("data-key") ?? label };
+    return {
+      label,
+      sent: el.getAttribute("data-sent") ?? "",
+      x: (x / W) * 100,
+      y: (y / H) * 100,
+      key: el.getAttribute("data-key") ?? label,
+      d: el.getAttribute("d") ?? "",
+    };
   };
 
   const style = {
     "--sky-x": `${((today.x + today.w / 2) / W) * 100}%`,
     "--sky-y": `${(today.y / H) * 100}%`,
     "--top-end": `${(built.topEnd / W) * 100}%`,
-    "--course-h": `${((h + j) / H) * 100}%`,
-    "--today-delay": `${(freshCount - 1) * COURSE_GAP + tokens.motion.lay}ms`,
+    "--top-h": `${((today.y + h) / H) * 100}%`,
   } as CSSProperties;
+  const todayLaid = laid > built.fresh;
 
   return (
-    <div className={`${styles.drawing} ${styles[scale]}`} style={style}>
+    <div className={`${styles.drawing} ${styles[scale]}`} style={style} data-today-laid={todayLaid || undefined}>
       <div className={styles.wallBody}>
         <div className={styles.rail} aria-hidden="true">
           {rail.map((r) => (
-            <span key={r.label} style={{ top: `${(r.y / H) * 100}%`, height: `${(r.h / H) * 100}%` }}>
+            <span
+              key={r.label}
+              data-fresh={r.fresh || undefined}
+              style={{
+                top: `${(r.y / H) * 100}%`,
+                height: `${(r.h / H) * 100}%`,
+              }}
+            >
               {r.label}
             </span>
           ))}
@@ -141,9 +253,15 @@ function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" 
               <g
                 key={r}
                 className={c.fresh !== null ? styles.fresh : undefined}
-                style={c.fresh !== null ? ({ "--k": c.fresh } as CSSProperties) : undefined}
+                data-laid={(c.fresh !== null && c.fresh < laid) || undefined}
               >
-                <rect x={0} y={c.y} width={c.end} height={h + (r === 0 ? 0 : j)} className={styles.bed} />
+                <rect
+                  x={0}
+                  y={c.y}
+                  width={r === courses.length - 1 ? today.x - j : c.end}
+                  height={h + (r === 0 ? 0 : j)}
+                  className={styles.bed}
+                />
                 {c.units.map((u, i) => {
                   if (u.today) return null;
                   const key = `${r}-${i}`;
@@ -151,8 +269,8 @@ function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" 
                     <path
                       key={i}
                       d={unitPath(u.x, c.y, u.w, h, rtF, rbF)}
-                      className={tip?.key === key ? styles.on : undefined}
                       data-day={u.label}
+                      data-sent={u.sent}
                       data-key={u.label ? key : undefined}
                       data-cx={u.label ? (u.x + u.w / 2).toFixed(1) : undefined}
                       data-y={u.label ? c.y.toFixed(1) : undefined}
@@ -161,7 +279,8 @@ function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" 
                 })}
               </g>
             ))}
-            <g className={styles.today}>
+            <g className={styles.today} data-laid={todayLaid || undefined}>
+              <rect x={today.x - j} y={today.y} width={today.w + j} height={h + j} className={styles.bed} />
               <path
                 d={unitPath(today.x, today.y, today.w, h, rtF, rbF)}
                 data-day={leader}
@@ -170,65 +289,99 @@ function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" 
                 data-y={today.y.toFixed(1)}
               />
             </g>
+            {/* The hovered day, lifted out of the wall: its bed shows where it sat. */}
+            {tip && tip.key !== "today" && (
+              <g className={styles.lift} aria-hidden="true">
+                <path d={tip.d} className={styles.liftShadow} />
+                <path d={tip.d} className={styles.liftFace} />
+              </g>
+            )}
           </svg>
           {tip && tip.key !== "today" && (
-            <span className={styles.tip} style={{ left: `${tip.x}%`, top: `${tip.y}%` }} aria-hidden="true">
-              {tip.label}
+            <span
+              key={tip.key}
+              className={styles.tip}
+              style={{ left: `${tip.x}%`, top: `${tip.y}%` }}
+              aria-hidden="true"
+            >
+              <span className={styles.tipDate}>{tip.label}</span>
+              <span>{RECORD.tipSent(tip.sent)}</span>
             </span>
           )}
           <div className={styles.leader} aria-hidden="true">
             <span>{leader}</span>
           </div>
-          <p className={styles.hand} aria-hidden="true">
-            {RECORD.hand}
-          </p>
+          <Hand />
         </div>
       </div>
     </div>
   );
 }
 
-type Lay = "standing" | "pending" | "laying" | "laid";
+type Lay = "standing" | "pending" | "building";
+
+/** How many fresh courses are laid for a scroll position: none until the wall's top is at 88% of the viewport,
+ *  then one by one from the bottom, all of them and today's unit by the time its top reaches 45%. */
+function laidFor(el: Element, n: number) {
+  const top = el.getBoundingClientRect().top;
+  const vh = window.innerHeight;
+  const p = (vh * 0.88 - top) / (vh * 0.43);
+  return Math.max(0, Math.min(n + 1, Math.floor(p * (n + 1) + 0.0001)));
+}
 
 export function MonthWall({ months, date }: { months: Month[]; date: SampleDate }) {
   const ref = useRef<HTMLDivElement>(null);
+  const desktop = build(months, 1144, 1);
+  const phone = build(months.slice(-FRESH), 322, 2);
+  const all = Math.max(desktop.fresh, phone.fresh) + 1;
   // Server HTML and first paint: the fresh months wait (only when scripts run and motion is welcome; see the CSS).
   const [lay, setLay] = useState<Lay>("pending");
+  // How many fresh courses are down (today's unit is course `fresh`); scrolling back never unlays one.
+  const [laid, setLaid] = useState({ desktop: 0, phone: 0 });
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Already past it (a reload lower on the page), reduced motion or no observer: the wall is simply built.
-    if (reduced || typeof IntersectionObserver === "undefined" || el.getBoundingClientRect().bottom < 0) {
+    // Already past it (a reload lower on the page) or reduced motion: the wall is simply built.
+    if (reduced || el.getBoundingClientRect().bottom < 0) {
       setLay("standing");
+      setLaid({ desktop: all, phone: all });
       return;
     }
-    let timer = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        setLay("laying");
-        timer = window.setTimeout(() => setLay("laid"), FRESH * 2 * COURSE_GAP + 2 * tokens.motion.lay + 200);
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(timer);
+    setLay("building");
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const d = laidFor(el, desktop.fresh);
+      const p = laidFor(el, phone.fresh);
+      setLaid((cur) =>
+        d > cur.desktop || p > cur.phone ? { desktop: Math.max(d, cur.desktop), phone: Math.max(p, cur.phone) } : cur,
+      );
+      if (d > desktop.fresh && p > phone.fresh) off();
     };
-  }, []);
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    function off() {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+    return () => {
+      off();
+      cancelAnimationFrame(raf);
+    };
+  }, [all, desktop.fresh, phone.fresh]);
 
-  const desktop = build(months, 1144, 1);
-  const phone = build(months.slice(-FRESH), 322, 2);
-  const leader = RECORD.leader(date.short);
+  const done = laid.desktop > desktop.fresh && laid.phone > phone.fresh;
 
   return (
-    <div ref={ref} className={styles.wall} data-lay={lay}>
-      <WallDrawing built={desktop} scale="desktop" leader={leader} />
-      <WallDrawing built={phone} scale="phone" leader={leader} />
+    <div ref={ref} className={styles.wall} data-lay={lay === "building" && done ? "laid" : lay}>
+      <WallDrawing built={desktop} scale="desktop" leader={RECORD.leader(date.short)} laid={laid.desktop} />
+      <WallDrawing built={phone} scale="phone" leader={RECORD.leaderShort(date.short)} laid={laid.phone} />
       <p className={styles.wallLabel}>{RECORD.wallLabel}</p>
     </div>
   );
