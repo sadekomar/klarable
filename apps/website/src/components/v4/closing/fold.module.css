@@ -1,0 +1,69 @@
+/* Folds: <details> on phones, open rows on desktop. */
+.folds {
+  display: grid;
+}
+.fold {
+  border-bottom: 1px solid var(--color-line);
+}
+.summary {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.summary::-webkit-details-marker {
+  display: none;
+}
+.summaryText {
+  min-width: 0;
+}
+.chev {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  /* Open on desktop without script; the summary reads as a term or a heading. */
+  .fold::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .summary {
+    cursor: text;
+  }
+  .summary:focus-visible {
+    outline: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .summary {
+    min-height: 48px;
+    align-items: center;
+    padding-block: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chev {
+    display: block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-right: 1.5px solid var(--color-text-3);
+    border-bottom: 1.5px solid var(--color-text-3);
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform var(--dur-ui) var(--ease-set);
+  }
+  .fold[open] > .summary .chev {
+    transform: translateY(1px) rotate(225deg);
+  }
+  .body {
+    padding-bottom: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chev {
+      transition: none;
+    }
+  }
+}

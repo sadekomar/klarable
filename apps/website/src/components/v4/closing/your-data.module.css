@@ -1,0 +1,244 @@
+/* Your data: ledger and Lachaise (7 / 5), then the founders. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  align-items: start;
+}
+.words {
+  grid-column: 1 / span 7;
+}
+.book {
+  grid-column: 9 / span 4;
+  margin-top: 8px;
+}
+.lead {
+  margin-top: 20px;
+}
+
+.ledger {
+  margin-top: 40px;
+  border-top: 1px solid var(--color-line);
+}
+.row {
+  display: block;
+}
+@media (min-width: 768px) {
+  /* A ruled ledger: the term in its own column, the sentence beside it. */
+  .row {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    column-gap: 24px;
+    padding-block: 18px 19px;
+  }
+}
+.term {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.desc {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--color-text-2);
+  text-wrap: pretty;
+}
+.slot {
+  display: inline-block;
+  width: 14em;
+  max-width: 100%;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  border: 1px dashed var(--color-text-3);
+  border-radius: 4px;
+}
+
+/* Who makes Klarable. */
+.founders {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  align-items: end;
+  margin-top: 96px;
+  padding-top: 40px;
+  border-top: 1px solid var(--color-line);
+}
+.foundersWords {
+  grid-column: 1 / span 5;
+  align-self: start;
+}
+.h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+.foundersLead {
+  margin-top: 12px;
+  color: var(--color-text-2);
+}
+.cards {
+  grid-column: 7 / span 6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--column-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-panel);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--ease-set);
+}
+.card:active {
+  transform: scale(0.97);
+}
+.photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-panel);
+  background: var(--color-ground-2);
+  overflow: hidden;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A name plate: the name set large, as the card's picture until a photo exists. */
+.plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  aspect-ratio: 4 / 3;
+  padding: 20px 22px 20px;
+  border-radius: var(--radius-panel);
+  background: var(--color-ground-2);
+  transition: background-color var(--dur-ui) var(--ease-set);
+}
+.plate[data-photo] {
+  aspect-ratio: auto;
+  padding: 0 4px;
+  background: none;
+}
+.name span {
+  display: block;
+  font-size: 34px;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+.name span + span {
+  color: var(--color-text-3);
+}
+.plate[data-photo] .name span {
+  display: inline;
+  font-size: var(--type-body-size);
+  letter-spacing: 0;
+  color: var(--color-text);
+}
+.role {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-text-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .plate:not([data-photo]) {
+    background: var(--color-wall);
+  }
+}
+
+@media (max-width: 1023.98px) and (min-width: 768px) {
+  .words {
+    grid-column: 1 / span 7;
+  }
+  .book {
+    grid-column: 8 / span 5;
+  }
+  .foundersWords {
+    grid-column: 1 / span 12;
+  }
+  .cards {
+    grid-column: 1 / span 12;
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .grid,
+  .founders {
+    display: block;
+  }
+  .ledger {
+    margin-top: 20px;
+  }
+  .term {
+    font-size: 16px;
+  }
+  .desc {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .book {
+    margin-top: 20px;
+  }
+  .founders {
+    margin-top: 32px;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .h3 {
+    font-size: 18px;
+  }
+  .foundersLead {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .cards {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .plate {
+    aspect-ratio: auto;
+    gap: 4px;
+    padding: 12px 12px 11px;
+    border-radius: 16px;
+  }
+  .photo {
+    border-radius: 16px;
+  }
+  .name span {
+    display: inline;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+  .card {
+    border-radius: 16px;
+  }
+  .role {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .plate {
+    transition: none;
+  }
+  .card:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,257 @@
+/* Pricing: the one dark section. Ink ground, white text; the ink tints below are the ground mixed with white. */
+.section {
+  --on-ink: #fff;
+  --on-ink-2: color-mix(in srgb, #fff 72%, var(--color-ink-900));
+  --on-ink-3: color-mix(in srgb, #fff 52%, var(--color-ink-900));
+  --ink-line: color-mix(in srgb, #fff 16%, var(--color-ink-900));
+  --ink-700: color-mix(in srgb, #fff 22%, var(--color-ink-900));
+  --ink-600: color-mix(in srgb, #fff 34%, var(--color-ink-900));
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  align-items: end;
+}
+.words {
+  grid-column: 1 / span 7;
+}
+.walls {
+  grid-column: 9 / span 4;
+  display: grid;
+  gap: 32px;
+  padding-bottom: 8px;
+}
+.h2 {
+  color: var(--on-ink);
+}
+.lead {
+  margin-top: 20px;
+  color: var(--on-ink-2);
+}
+.figure {
+  margin-top: 40px;
+}
+.big {
+  margin: 0;
+  font-size: 72px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-ink);
+}
+.cur {
+  font-size: 0.5em;
+  letter-spacing: 0;
+  vertical-align: 0.42em;
+  color: var(--on-ink-2);
+}
+.under,
+.example {
+  margin: 8px 0 0;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  color: var(--on-ink-2);
+}
+.example {
+  margin-top: 4px;
+  color: var(--on-ink-3);
+}
+.founders {
+  margin-top: 28px;
+  color: var(--on-ink-2);
+}
+.slot {
+  display: inline-block;
+  width: 2.6em;
+  height: 0.9em;
+  vertical-align: -0.08em;
+  border: 1px dashed var(--on-ink-3);
+  border-radius: 4px;
+}
+.big .slot {
+  width: 2.2em;
+  height: 0.78em;
+  border-width: 2px;
+  border-radius: 8px;
+}
+
+.wall {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.wall svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+}
+.unit {
+  fill: var(--ink-700);
+}
+.today {
+  fill: var(--color-brand);
+}
+.empty {
+  fill: none;
+  stroke: var(--ink-600);
+  stroke-dasharray: 3 3;
+}
+.wall figcaption {
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+}
+.site {
+  color: var(--on-ink);
+}
+.wallLine {
+  color: var(--on-ink-2);
+}
+
+.facts {
+  margin-top: 72px;
+  border-top: 1px solid var(--ink-line);
+}
+.fact {
+  border-bottom-color: var(--ink-line);
+}
+@media (min-width: 768px) {
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+    border-top: 0;
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    column-gap: 20px;
+    padding-block: 16px 17px;
+    border-top: 1px solid var(--ink-line);
+    border-bottom: 0;
+  }
+}
+.term {
+  font-weight: 600;
+  color: var(--on-ink);
+}
+.desc {
+  margin: 0;
+  color: var(--on-ink-2);
+  text-wrap: pretty;
+}
+
+.starts {
+  margin-top: 64px;
+}
+.h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--on-ink);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--column-gap);
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink-line);
+  color: var(--on-ink-2);
+  text-wrap: pretty;
+}
+.n {
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  color: var(--on-ink-3);
+}
+
+/* The button alone, centred, then the doors. The live button is ink; on ink it turns white. */
+.cta {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 72px;
+  text-align: center;
+}
+.cta > button[aria-haspopup] {
+  background: #fff;
+  color: var(--color-text);
+}
+.cta > button[aria-haspopup]:hover {
+  background: var(--color-wall);
+}
+.door,
+.doorUnder {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--on-ink-2);
+}
+.door a {
+  color: var(--on-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.doorUnder {
+  max-width: 34rem;
+  color: var(--on-ink-3);
+}
+.section :focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 767.98px) {
+  .grid {
+    display: block;
+  }
+  .figure {
+    margin-top: 24px;
+  }
+  .big {
+    font-size: 52px;
+  }
+  .walls {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .facts {
+    margin-top: 32px;
+  }
+  .starts {
+    margin-top: 32px;
+  }
+  .h3 {
+    font-size: 20px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .steps li {
+    grid-template-columns: 20px 1fr;
+    gap: 8px;
+    padding-top: 12px;
+  }
+  .cta {
+    margin-top: 36px;
+  }
+  .cta > button[aria-haspopup] {
+    width: 100%;
+  }
+}

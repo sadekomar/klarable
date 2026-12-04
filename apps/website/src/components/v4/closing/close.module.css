@@ -1,0 +1,176 @@
+/* Close: the letter, the button, the links, then the finished wall with the crew asleep on top. */
+.head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.h2 {
+  max-width: 14em;
+}
+
+/* The signed note: a flat hairline card, paper corners, set like a letter. */
+.letter {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 40rem;
+  margin: 36px 0 0;
+  padding: 30px 34px 26px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-paper);
+  text-align: left;
+}
+.note {
+  margin: 0;
+}
+.note p {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+.sign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 26px;
+}
+.signer {
+  display: grid;
+  align-content: end;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-text-2);
+}
+.sig img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+
+.actions {
+  margin-top: 36px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.share {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+.share:hover {
+  color: var(--color-link-hover);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 300;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 160ms var(--ease-set),
+    transform 160ms var(--ease-set);
+}
+.toast[data-show] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-duration: 220ms;
+}
+
+/* The finished wall. The crew row is full bleed like the band, so both measure from the viewport's left edge. */
+.wallWrap {
+  margin-top: 88px;
+}
+.crewRow {
+  position: relative;
+  z-index: 1; /* in front of tomorrow's string line, which runs one course up, behind them */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  /* the Closer's centre, px from the viewport's left edge; refined after mount */
+  --closer-c: calc(50vw + var(--slot-d));
+}
+/* The box ends at the Closer's right edge (its body is 2.14 H wide, centred on its foot). */
+.crewBox {
+  width: calc(var(--closer-c) + 56px * 1.07);
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .letter {
+    margin-top: 20px;
+    padding: 18px 18px 16px;
+  }
+  .note p {
+    font-size: 17px;
+  }
+  .sign {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-line);
+  }
+  .signer {
+    padding-top: 0;
+    border-top: 0;
+    font-size: 14px;
+  }
+  .actions {
+    width: 100%;
+    margin-top: 20px;
+  }
+  .actions > button {
+    width: 100%;
+  }
+  .links {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .wallWrap {
+    margin-top: 16px;
+  }
+  .crewRow {
+    --closer-c: calc(50vw + var(--slot-p));
+  }
+  .crewBox {
+    width: calc(var(--closer-c) + 40px * 1.07);
+  }
+  /* Four at 40 px are wider than a 390 px phone at the crew's usual spacing; on the close they stand shoulder to
+     shoulder (their bodies keep 0.12 H of air each side). */
+  .crewBox [data-crew-stage] {
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
