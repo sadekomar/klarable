@@ -1,0 +1,475 @@
+/* Section 5, which sites have sent (PAGE.md 5.5). Tokens only; no colour is declared here. */
+
+.h2 {
+  max-width: 900px;
+}
+.intro {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: var(--measure);
+}
+.body {
+  color: var(--color-text-2);
+}
+
+/* A 5 / 7 grid standing on band 5: the panel and the Chaser on the left, sheet K-02 on the right. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    "left sheet"
+    "crew sheet";
+  grid-template-rows: auto 1fr;
+  column-gap: var(--column-gap);
+  margin-top: 48px;
+}
+.left {
+  grid-area: left;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding-top: 30px; /* level with the sheet's frame, under its zone numbers */
+}
+.sheetCol {
+  grid-area: sheet;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.crew {
+  grid-area: crew;
+  align-self: end;
+  justify-self: end;
+  margin-right: 14px;
+}
+
+/* The line above the panel: the hint, then the two statuses, swapped in place; the mock's "Sample" label at its end. */
+.over {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 4px;
+}
+.status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-2);
+}
+.status[data-step="waiting"] {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* The owner panel: the bento card style of pick 10 (24 px radius, the light panel, white fragments). */
+.panel {
+  padding: 22px 12px 12px;
+  border-radius: var(--radius-panel);
+  background: var(--color-ground-2);
+  outline: none;
+}
+.head {
+  display: grid;
+  row-gap: 4px;
+  padding: 0 12px 16px;
+}
+.when {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.jump {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ground);
+  color: var(--color-text-3);
+}
+.sample {
+  font-family: var(--font-data);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-text-3);
+}
+.count {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "glyph site action"
+    "glyph line action";
+  align-items: center;
+  column-gap: 12px;
+  min-height: 60px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--color-ground);
+  transition: box-shadow var(--dur-ui) var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row {
+    cursor: default;
+  }
+}
+.row[data-hot] {
+  box-shadow: inset 0 0 0 1px var(--color-text);
+}
+.site {
+  grid-area: site;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.line {
+  grid-area: line;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+.row[data-late] .line {
+  color: var(--color-text);
+}
+
+/* Each row's site as a small wall unit, the same as on the plan: a dashed coral slot until its report is in. */
+.glyph {
+  grid-area: glyph;
+  position: relative;
+  width: 22px;
+  height: 12px;
+  border-radius: 2.5px 2.5px 1px 1px;
+  background: var(--color-wall);
+  box-shadow: 0 2px 0 var(--color-wall-bed);
+  transition:
+    background-color var(--dur-lay) var(--ease-lay),
+    box-shadow var(--dur-lay) var(--ease-lay);
+}
+.row[data-late] .glyph {
+  background: transparent;
+  box-shadow: none;
+  outline: 1.4px dashed var(--color-accent-2);
+  outline-offset: -1.4px;
+}
+.row[data-landed] .glyph {
+  animation: glyph-in var(--dur-lay) var(--ease-lay) both;
+}
+@keyframes glyph-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.remind {
+  grid-area: action;
+  position: relative;
+  height: 36px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: 500 15px/1 var(--font-text);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-set),
+    transform 90ms var(--ease-set);
+}
+/* a 44 px hit area around the 36 px pill */
+.remind::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .remind:hover {
+    background: var(--color-action-hover);
+  }
+}
+.remind:active {
+  transform: scale(0.97);
+}
+
+/* Values swap, never count up: the new value arrives with a short fade. */
+.swap {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swap {
+    animation: swap var(--dur-ui) var(--ease-set) both;
+  }
+  .status span {
+    display: inline-block;
+    animation: swap var(--dur-ui) var(--ease-set) both;
+  }
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* After the report lands: the link to book, and a quiet reset. The row's height is kept, so nothing moves. */
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.cta {
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color var(--dur-ui) var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    color: var(--color-link);
+  }
+}
+.reset {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-3);
+  font: 400 14px/1 var(--font-text);
+  cursor: pointer;
+  transition:
+    color var(--dur-ui) var(--ease-set),
+    transform 90ms var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reset:hover {
+    color: var(--color-text);
+  }
+}
+.reset:active,
+.cta:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .after[data-show] > * {
+    animation: swap var(--dur-ui) var(--ease-set) both;
+  }
+}
+
+/* ---- Sheet K-02 and the key plan ---- */
+.sheet {
+  margin-bottom: 0;
+}
+.figure {
+  position: relative;
+  margin: 0;
+}
+.plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.planFaint text,
+.planText text {
+  font-family: var(--font-data);
+  font-size: 11px;
+}
+.planFaint text {
+  fill: var(--color-text-3);
+}
+.planText text {
+  fill: var(--color-text-2);
+}
+.planName {
+  font-family: var(--font-data);
+  font-size: 12px;
+  fill: var(--color-text);
+  transition: font-weight var(--dur-ui);
+}
+.note {
+  margin: 8px 0 0;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  color: var(--color-text-2);
+}
+
+.place {
+  cursor: default;
+}
+.ring {
+  fill: var(--color-ground);
+  stroke: var(--color-text);
+  stroke-width: 1.2;
+  opacity: 0;
+  transition: opacity 160ms var(--ease-set);
+}
+.place[data-hot] .ring {
+  opacity: 1;
+}
+.place[data-hot] .planName {
+  font-weight: 600;
+}
+.slot {
+  fill: var(--color-ground);
+  stroke: var(--color-accent-2);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+  opacity: 0;
+}
+.place[data-late] .slot {
+  opacity: 1;
+}
+.place[data-late] .block {
+  opacity: 0;
+}
+.blockFace {
+  fill: var(--color-wall-bed);
+}
+.blockBed {
+  fill: var(--color-text-3);
+  opacity: 0.55;
+}
+.place[data-today] .blockFace {
+  fill: var(--color-brand);
+}
+.place[data-today] .blockBed {
+  fill: var(--color-brand-bed);
+  opacity: 1;
+}
+.block {
+  transform-box: fill-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .place[data-today] .block {
+    animation: lower var(--dur-lay) var(--ease-lay) both;
+  }
+}
+@keyframes lower {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* ---- Phones (390 x 844; check 360 x 640) ---- */
+@media (max-width: 767.98px) {
+  .intro {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "left"
+      "sheet"
+      "crew";
+    grid-template-rows: auto;
+    margin-top: 24px;
+  }
+  .left {
+    padding-top: 0;
+    gap: 10px;
+  }
+  .panel {
+    padding: 16px 8px 8px;
+    border-radius: 18px;
+  }
+  .head {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 8px 10px;
+  }
+  .count {
+    grid-row: 1;
+    font-size: 18px;
+  }
+  .rows {
+    gap: 2px;
+  }
+  .row {
+    min-height: 44px;
+    padding: 4px 10px;
+    column-gap: 10px;
+    border-radius: 12px;
+  }
+  .site {
+    font-size: 14px;
+  }
+  .line {
+    font-size: 12px;
+  }
+  .after {
+    min-height: 0;
+  }
+  .after[data-show] {
+    min-height: 44px;
+  }
+  .sheet {
+    margin-top: 6px;
+  }
+  .planFaint text,
+  .planText text {
+    font-size: 15px;
+  }
+  .planName {
+    font-size: 17px;
+  }
+  .note {
+    font-size: 12px;
+  }
+  /* The title block on one row (PAGE.md 5.5). */
+  .sheet > div:last-child {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    width: auto;
+    margin: 10px -6px 6px;
+    font-size: 11px;
+  }
+  .sheet > div:last-child > div {
+    padding: 5px 7px 6px;
+    border-right: 1px solid var(--color-line);
+    border-top: 0;
+  }
+  .sheet > div:last-child > div:last-child {
+    border-right: 0;
+  }
+  .crew {
+    justify-self: start;
+    margin: 4px 0 0 calc(50vw - 56px);
+  }
+}

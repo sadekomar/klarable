@@ -1,0 +1,362 @@
+/* Section 6, the record (PAGE.md 5.6, pick 8). Tokens only; no colour is declared here. */
+
+.intro {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: var(--measure);
+}
+.line1 {
+  color: var(--color-text-2);
+}
+
+/* Four dated records, oldest first. One row of subgrids, so the years and the stamps line up across the four. */
+.plates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  column-gap: var(--column-gap);
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plate {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-ground-2);
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.year {
+  margin-top: 12px;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.credit,
+.cardStamp {
+  margin-top: 10px;
+  align-self: start;
+}
+.credits {
+  display: none;
+}
+
+/* The 2026 record: pick 8's card, white paper with a hairline. */
+.card {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 16px 18px 4px;
+  border-radius: 6px;
+  background: var(--color-ground);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.cardSite,
+.cardDate,
+.cardSent {
+  margin: 0;
+}
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding-bottom: 10px;
+}
+.cardSite {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.cardDate {
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  color: var(--color-text-2);
+}
+.cardSent {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.cardRows {
+  margin: 0;
+}
+.cardRows > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--color-line);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.cardRows dt {
+  color: var(--color-text-2);
+}
+.cardRows dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* ---- The month wall ---- */
+.wall {
+  margin-top: 64px;
+}
+.drawing {
+  padding-top: 48px; /* room for the leader */
+}
+.phone {
+  display: none;
+}
+.wallBody {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+.rail {
+  position: relative;
+}
+.rail span {
+  position: absolute;
+  left: 0;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--font-data);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-text-3);
+}
+.svgBox {
+  position: relative;
+}
+.svgBox svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.svgBox path {
+  fill: var(--color-wall);
+  transition: fill 120ms var(--ease-set);
+}
+.svgBox path.on {
+  fill: var(--color-wall-bed);
+}
+.bed {
+  fill: var(--color-wall-bed);
+}
+.svgBox .today path {
+  fill: var(--color-brand);
+}
+.today {
+  transform-box: fill-box;
+}
+
+/* The leader to today's unit: a hairline up from its top, the words beside it. */
+.leader {
+  position: absolute;
+  left: var(--sky-x);
+  bottom: calc(100% - var(--sky-y) + 4px);
+  height: 40px;
+  border-left: 1px solid var(--color-text-3);
+  pointer-events: none;
+}
+.leader span {
+  position: absolute;
+  top: -3px;
+  left: 8px;
+  width: max-content;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+/* The handwritten line, pencilled where the wall goes on: in the top course, past today's unit. */
+.hand {
+  position: absolute;
+  top: 0;
+  left: calc(var(--top-end) + 56px);
+  margin: 0;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-text-3);
+  transform: translateY(-2px) rotate(-1.5deg);
+  transform-origin: 0 50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  padding: 4px 8px 5px;
+  border-radius: 6px;
+  background: var(--color-text);
+  color: var(--color-on-action);
+  font-family: var(--font-data);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 6px));
+  pointer-events: none;
+}
+
+.wallLabel {
+  margin: 14px 0 0 56px;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  color: var(--color-text-2);
+}
+
+/* The last three months are laid bottom up once in view, today's unit last. Without scripts or with reduced motion
+   the wall is simply built. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .wall[data-lay="pending"] .fresh,
+  .wall[data-lay="pending"] .today,
+  .wall[data-lay="pending"] .leader,
+  .wall[data-lay="pending"] .hand {
+    opacity: 0;
+  }
+  .wall[data-lay="laying"] .fresh {
+    animation: lay var(--dur-lay) var(--ease-lay) calc(var(--k) * 70ms) backwards;
+  }
+  .wall[data-lay="laying"] .today {
+    animation: lay var(--dur-lay) var(--ease-lay) var(--today-delay) backwards;
+  }
+  .wall[data-lay="laying"] .leader,
+  .wall[data-lay="laying"] .hand {
+    animation: appear var(--dur-ui) var(--ease-set) calc(var(--today-delay) + var(--dur-lay)) backwards;
+  }
+}
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Phones ---- */
+@media (max-width: 767.98px) {
+  .intro {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .plates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 0 8px;
+    margin-top: 28px;
+  }
+  .plate {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+  .photo {
+    aspect-ratio: 1;
+    border-radius: 4px;
+  }
+  .year {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .credit {
+    display: none;
+  }
+  .credits {
+    display: block;
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+  .credits p {
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 9px 12px 10px;
+  }
+  .credits span + span::before {
+    content: " ";
+  }
+  .plateCard {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+  .plateCard .year {
+    display: none;
+  }
+  .cardStamp {
+    display: none;
+  }
+  .card {
+    padding: 12px 14px 2px;
+  }
+  .cardMeta {
+    padding-bottom: 8px;
+  }
+  .cardRows > div {
+    grid-template-columns: 78px minmax(0, 1fr);
+    padding: 6px 0;
+  }
+  .wall {
+    margin-top: 28px;
+  }
+  .desktop {
+    display: none;
+  }
+  .phone {
+    display: block;
+  }
+  .drawing {
+    padding-top: 40px;
+  }
+  .wallBody {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .rail span {
+    right: 8px;
+    font-size: 11px;
+  }
+  .leader {
+    height: 32px;
+  }
+  .leader span {
+    max-width: 236px;
+    font-size: 11px;
+  }
+  .hand {
+    left: calc(var(--top-end) + 20px);
+    font-size: 16px;
+    transform: translateY(-1px) rotate(-1.5deg);
+  }
+  .wallLabel {
+    margin: 10px 0 0 36px;
+    font-size: 12px;
+  }
+}

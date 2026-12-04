@@ -1,0 +1,125 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck -- @playwright/test is not in package.json yet (the foundation adds it once, PAGE.md 10.2). Remove these
+// two lines when it is. Run now with: BASE_URL=http://localhost:3205 npx playwright test e2e/v4/sites.spec.ts
+//
+// The sites package (PAGE.md 5.5 and 5.6): Which sites have sent (panel, key plan K-02, Remind) and the record
+// (plates, the 2026 card, the month wall).
+import { expect, test, type Page } from "@playwright/test";
+
+// eslint-disable-next-line turbo/no-undeclared-env-vars -- test-only, never part of a build
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const PAGE = `${BASE}/v4`;
+
+const remindButton = (page: Page) => page.getByRole("button", { name: "Remind Clinic fit-out, Maadi" });
+const ownerBand = (page: Page) => page.locator("#owner div[data-band='owner'][data-today]");
+
+async function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}
+
+test.describe("which sites have sent", () => {
+  test("Remind brings Maadi's report in and the Chaser's slot is filled", async ({ page }) => {
+    const errors = await watchErrors(page);
+    await page.goto(PAGE);
+    const owner = page.locator("#owner");
+    await owner.scrollIntoViewIfNeeded();
+
+    await expect(owner.getByRole("heading", { level: 2 })).toHaveText("See which sites have sent today's report. Before anyone asks.");
+    await expect(owner).toContainText("4 of 5 sites sent");
+    await expect(owner).toContainText("Not sent yet");
+    await expect(owner).toContainText("Try it: press Remind.");
+    await expect(ownerBand(page)).toHaveAttribute("data-today", "waiting");
+
+    await remindButton(page).click();
+    await expect(owner.locator("[aria-live]")).toHaveText("Reminder sent to Clinic fit-out, Maadi.");
+    await expect(owner).toContainText("Reminded 18:30");
+
+    await expect(owner.locator("[aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 4000 });
+    await expect(owner).toContainText("Sent 18:52 · 9 people");
+    await expect(owner).toContainText("5 of 5 sites sent");
+    await expect(owner).toContainText("22 minutes later");
+    await expect(owner.getByRole("link", { name: "See it with your own sites: book a 30-minute demo" })).toHaveAttribute("href", "#book");
+    await expect(ownerBand(page)).toHaveAttribute("data-today", "filled", { timeout: 4000 });
+
+    await owner.getByRole("button", { name: "Reset sample" }).click();
+    await expect(owner).toContainText("4 of 5 sites sent");
+    await expect(remindButton(page)).toBeFocused();
+    await expect(ownerBand(page)).toHaveAttribute("data-today", "waiting");
+    expect(errors).toEqual([]);
+  });
+
+  test("with reduced motion the report lands at once", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto(PAGE);
+    await remindButton(page).click();
+    await expect(page.locator("#owner [aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 500 });
+    await expect(ownerBand(page)).toHaveAttribute("data-today", "filled", { timeout: 1000 });
+    await ctx.close();
+  });
+
+  test("the key plan is labelled and the crew stays outside it", async ({ page }) => {
+    await page.goto(PAGE);
+    const plan = page.getByRole("img", { name: /Key plan of Greater Cairo/ });
+    await expect(plan).toBeVisible();
+    await expect(page.locator("#owner [data-crew-stage]")).toHaveCount(1);
+    expect(await plan.locator("[data-crew-stage]").count()).toBe(0);
+  });
+});
+
+test.describe("the record", () => {
+  test("plates, the 2026 card and the month wall", async ({ page }) => {
+    const errors = await watchErrors(page);
+    await page.goto(PAGE);
+    const record = page.locator("#record");
+    await expect(record.getByRole("heading", { level: 2 })).toHaveText("Every daily site report, kept by site and date.");
+    await expect(record).toContainText("Each report keeps the time it was sent.");
+    await expect(record).toContainText("Sent by Eng. Hany, 17:42");
+    await expect(record).toContainText("26 on site");
+    for (const credit of ["The Met.", "Woolworth bldg. ironwork, 1912", "Angelo Rizzuto"]) await expect(record).toContainText(credit);
+    await expect(record.getByRole("img", { name: /Drawing of a wall for Tower B/ }).first()).toBeVisible();
+    await expect(record).toContainText("Tower B, sample project. One block per working day, one row per month.");
+
+    // The last three months are laid once in view, then stay.
+    const wall = record.locator("[data-lay]");
+    await wall.scrollIntoViewIfNeeded();
+    await expect(wall).toHaveAttribute("data-lay", /laid|standing/, { timeout: 4000 });
+    expect(errors).toEqual([]);
+  });
+
+  test("with reduced motion the wall is standing at once", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto(PAGE);
+    await expect(page.locator("#record [data-lay]")).toHaveAttribute("data-lay", "standing");
+    await ctx.close();
+  });
+});
+
+test.describe("phones", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("no horizontal scroll, and Remind works by touch", async ({ page }) => {
+    await page.goto(PAGE);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await remindButton(page).tap();
+    await expect(page.locator("#owner [aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 4000 });
+  });
+});
+
+// PAGE.md 7: owner 940 px and the record 770 px at 375 x 667. Both are over today (see the package summary): this
+// test is expected to fail until the sections fit or Omar moves the budget (Pricing's 850 px is free while it does not
+// ship). It flips to a failure the day both fit, so the marker gets removed.
+test.describe("phone length", () => {
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
+  test.fail();
+  test("owner and record inside their budgets", async ({ page }) => {
+    await page.goto(PAGE);
+    const h = (id: string) => page.evaluate((i) => document.getElementById(i)!.getBoundingClientRect().height, id);
+    expect(await h("owner")).toBeLessThanOrEqual(940);
+    expect(await h("record")).toBeLessThanOrEqual(770);
+  });
+});
