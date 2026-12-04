@@ -442,6 +442,13 @@ function SentScreen({ values, onReset }: { values: ReportValues; onReset: () => 
   ];
   return (
     <div className="lc-screen lc-sent">
+      {/* ?t5=large only: a big mark above the title. Hidden at the other sizes. */}
+      <span className="lc-sent-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+          <path d="M6 12.5 l4 4 L18 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="lc-mono">{SENT}</span>
+      </span>
       <p className="lc-sent-title">Report sent.</p>
       <dl className="lc-sent-rows">
         {rows.map(([k, v]) => (

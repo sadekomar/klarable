@@ -727,3 +727,80 @@ body:has([data-lab="c"]) > a[href="#main"] {
 .lc-list-2 .lc-stepper-ctl button { width: 28px; height: 28px; }
 .lc-list-2 .lc-stepper-ctl output { min-width: 40px; font-size: 13px; }
 .lc-placeholder-btn { cursor: default; }
+
+/* ---------- taste calls (tune.ts): each option is the real page, switched by a query param ---------- */
+
+/* T1 b: the block, big and alive, standing on the wall beside the PDF. It sinks one course, so it stands on the
+   middle course in the top course's empty slot. Never on the PDF. */
+.lc-hero-char { display: none; }
+[data-t1="b"] .lc-hero .lc-herowall-awake { display: none; }
+[data-t1="b"] .lc-hero-char { display: block; position: absolute; left: calc(50% + 192px + 20px); bottom: calc(-56px / 1.9 - 2.95px); z-index: 1; }
+[data-t1="b"] .lc-hero-char .lc-awake { filter: drop-shadow(0 6px 10px rgba(29, 43, 69, 0.08)); }
+@media (max-width: 1100px) { [data-t1="b"] .lc-hero-char { left: auto; right: 0; } [data-t1="b"] .lc-sheet-hero { width: 340px; margin-right: 140px; } }
+@media (max-width: 760px) {
+  [data-t1="b"] .lc-hero-pdf .lc-sheet.is-crop { width: calc(100% - 112px); }
+  [data-t1="b"] .lc-hero-char { left: auto; right: 0; bottom: calc(-46px / 1.9 - 2.42px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lc-alive .lc-lids rect { animation: lc-blink-loop 5200ms var(--ease-set) 1600ms infinite both; }
+  .lc-alive .lc-pupils { animation: lc-gaze 9000ms var(--ease-move) 800ms infinite both; }
+}
+@keyframes lc-blink-loop { 0%, 3.6%, 100% { transform: scaleY(0); } 1.6%, 2.2% { transform: scaleY(1); } }
+@keyframes lc-gaze { 0%, 38% { transform: translateX(var(--look)); } 44%, 66% { transform: translateX(0); } 72%, 100% { transform: translateX(var(--look)); } }
+
+/* T5: the Sent moment. Middle is the build default. Small: no seal, the Sky unit and "Report sent." only.
+   Large: a bigger seal with one ring, the paper takes the press, and a big mark on the phone. */
+.lc-sent-mark { display: none; }
+[data-t5="small"] .lc-stage .lc-seal { display: none; }
+[data-t5="small"] .lc-stage .lc-sheet.is-crop .lc-sheet-site:has(.lc-seal) { padding-right: 0; }
+[data-t5="large"] .lc-stage .lc-seal { width: 84px; height: 84px; font-size: 13px; top: calc(50% - 44px); }
+[data-t5="large"] .lc-stage .lc-seal span:first-child { font-size: 16px; }
+[data-t5="large"] .lc-stage .lc-sheet.is-crop .lc-seal { width: 70px; height: 70px; font-size: 12px; top: calc(50% - 38px); }
+[data-t5="large"] .lc-stage .lc-sheet.is-crop .lc-sheet-site:has(.lc-seal) { padding-right: 88px; min-height: 72px; }
+[data-t5="large"] .lc-sent-mark { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+[data-t5="large"] .lc-sent-mark svg { box-sizing: content-box; padding: 10px; border-radius: 50%; background: var(--sky); color: #fff; }
+[data-t5="large"] .lc-sent-mark .lc-mono { font-size: 22px; font-weight: 500; color: var(--ink); }
+[data-t5="large"] .lc-sent-title { font-size: 22px; letter-spacing: -0.01em; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-t5="large"] .lc-stage .lc-seal.is-pressed::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--sky); animation: lc-ring 640ms var(--ease-set) 1000ms both; }
+  [data-t5="large"] .lc-stage.is-sent .lc-stage-paper { animation: lc-take 320ms var(--ease-set) 760ms both; }
+  [data-t5="large"] .lc-sent-mark svg { animation: lc-mark 420ms var(--ease-lay) 120ms both; }
+}
+@keyframes lc-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes lc-take { 30% { transform: translateY(3px) scale(0.995); } }
+@keyframes lc-mark { from { transform: scale(0.4); opacity: 0; } 60% { opacity: 1; } }
+
+/* T6 off: the record wall is already built when it scrolls in. */
+[data-t6="off"] .lc-wcourse, [data-t6="off"] .lc-wsky, [data-t6="off"] .lc-wall-leader { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+/* T7: headline type. Serif: every headline in Plex Serif. Slab: the H1 and the close only. */
+[data-t7="serif"] :is(.lc-h1, .lc-h2, .lc-h3) { font-family: var(--lc-serif), Georgia, serif; font-weight: 600; letter-spacing: -0.018em; }
+[data-t7="slab"] :is(.lc-h1, #lc-close) { font-family: var(--lc-slab), Rockwell, serif; font-weight: 700; letter-spacing: -0.012em; }
+[data-t7="slab"] .lc-h1 { font-size: 60px; line-height: 1; }
+[data-t7="slab"] #lc-close { font-size: 44px; }
+@media (max-width: 1100px) { [data-t7="slab"] .lc-h1 { font-size: 52px; } }
+@media (max-width: 760px) { [data-t7="slab"] .lc-h1 { font-size: 36px; line-height: 1.04; } [data-t7="slab"] #lc-close { font-size: 32px; } }
+
+/* T8 a: the founders' hand (a stand-in face until their real handwriting is scanned). */
+.lc-close-sign { display: flex; justify-content: center; gap: 48px; margin-top: 28px; font-family: var(--lc-hand), cursive; font-weight: 600; font-size: 34px; line-height: 1; color: var(--ink); }
+.lc-close-sign span:first-child { transform: rotate(-3deg); }
+.lc-close-sign span:last-child { transform: rotate(-1.5deg) translateY(4px); }
+.lc-close-sign + .lc-close-names { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+.lc-close-line { margin: 96px auto 0; width: max-content; font-family: var(--lc-hand), cursive; font-weight: 500; font-size: 28px; line-height: 1; color: var(--ink-2); transform: translateX(-64px) rotate(-2deg); }
+.lc-close-line + .lc-close-wall { margin-top: 14px; }
+@media (max-width: 760px) {
+  .lc-close-sign { gap: 28px; font-size: 28px; margin-top: 22px; }
+  .lc-close-line { margin-top: 64px; font-size: 24px; transform: translateX(-44px) rotate(-2deg); }
+}
+
+/* T8 b: ink line studies of each trade (stand-ins for the commissioned drawings). */
+.lc-trade-draw { display: block; width: 64px; height: 50px; color: var(--ink); margin-bottom: 10px; }
+@media (max-width: 760px) {
+  .lc-trades li.lc-trade-drawn { grid-template-columns: 56px 1fr; column-gap: 16px; align-items: center; }
+  .lc-trades li.lc-trade-drawn .lc-trade-draw { grid-row: span 2; width: 56px; height: 44px; margin: 0; }
+  .lc-trades li.lc-trade-drawn b, .lc-trades li.lc-trade-drawn span { grid-column: 2; }
+}
+
+/* T10 off: no crew at the close; today's Sky unit is the last block on the wall. */
+[data-t10="off"] .lc-close-wall .lc-herowall-awake { display: none; }
+.lc-close-names span { white-space: nowrap; }

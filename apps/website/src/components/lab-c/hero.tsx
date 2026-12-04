@@ -3,9 +3,11 @@ import { BOOK_HREF } from "./book";
 import { CALL } from "./chrome";
 import { ReportSheet } from "./report-sheet";
 import type { SampleDate } from "./sample-day";
+import { AwakeBlock } from "./crew";
+import { TradeDrawing } from "./trade-drawings";
 import { HeroWall } from "./wall";
 
-export function Hero({ date, confirm }: { date: SampleDate; confirm: boolean }) {
+export function Hero({ date, confirm, character = false }: { date: SampleDate; confirm: boolean; character?: boolean }) {
   return (
     <section className="lc-hero" id="top" aria-labelledby="lc-h1">
       <div className="lc-container lc-hero-grid">
@@ -36,6 +38,16 @@ export function Hero({ date, confirm }: { date: SampleDate; confirm: boolean }) 
         <div className="lc-hero-pdf">
           <ReportSheet date={date} className="lc-hide-sm lc-sheet-hero" />
           <ReportSheet date={date} crop className="lc-show-sm" />
+          {character && (
+            <div className="lc-hero-char">
+              <div className="lc-hide-sm">
+                <AwakeBlock width={168} look={-1} className="lc-alive" />
+              </div>
+              <div className="lc-show-sm">
+                <AwakeBlock width={96} look={-1} className="lc-alive" />
+              </div>
+            </div>
+          )}
         </div>
       </div>
       <div className="lc-container lc-hero-wallrow">
@@ -60,7 +72,7 @@ const TRADES = [
   ["Steel structures", "erection, bolting"],
 ] as const;
 
-export function Who() {
+export function Who({ drawn = false }: { drawn?: boolean }) {
   return (
     <section className="lc-section" id="who-its-for" aria-labelledby="lc-who">
       <div className="lc-container">
@@ -83,7 +95,8 @@ export function Who() {
           </figure>
           <ul className="lc-trades" aria-label="Trades">
             {TRADES.map(([name, line]) => (
-              <li key={name}>
+              <li key={name} className={drawn ? "lc-trade-drawn" : undefined}>
+                {drawn && <TradeDrawing trade={name} />}
                 <b>{name}</b>
                 <span>{line}</span>
               </li>
