@@ -5,7 +5,8 @@ import { Close, PlateBand } from "@/components/lab-b/close";
 import { DragTheDay } from "@/components/lab-b/day";
 import { Hero } from "@/components/lab-b/hero";
 import { RecordWall } from "@/components/lab-b/record";
-import { fmtLong, fmtMid, fmtShort, pdfLabel, sampleDate, wallCourses } from "@/components/lab-b/sample-day";
+import { fmtLong, fmtShort, pdfLabel, sampleDate, wallCourses } from "@/components/lab-b/sample-day";
+import { Pricing, Questions, YourData } from "@/components/lab-b/plain";
 import { TryIt } from "@/components/lab-b/try-it";
 import { Who } from "@/components/lab-b/who";
 import "@/components/lab-b/lab.css";
@@ -46,31 +47,44 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
           <TryIt dateLong={dateLong} dateShort={dateShort} label={label} />
           <div className="lb-cta-row">
             <ContactButton topic="Klarable Field" />
-            <p className="note">We will show you this with one of your own sites.</p>
+            <p className="small">We will show you this with one of your own sites.</p>
           </div>
         </div>
       </section>
 
-      <section className="sec" id="how-it-works" aria-labelledby="lb-how" style={{ paddingTop: 48 }}>
+      <section className="sec" id="how-it-works" aria-labelledby="lb-how">
         <div className="wrap">
           <h2 id="lb-how" className="h2">
             How a day on site becomes one report by evening.
           </h2>
           <p className="lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
           <DragTheDay dateShort={dateShort} />
-          <ol className="lb-readers" aria-label="Who reads the report">
-            <li className="node">
-              Site engineer sends it<span className="mono">17:42</span>
-            </li>
-            <li className="arrow" aria-hidden="true" />
-            <li className="node">
-              You read it by evening<span className="mono">One PDF per site</span>
-            </li>
-            <li className="arrow" aria-hidden="true" />
-            <li className="node">
-              Technical office, at month end<span className="mono">Kept by site and date</span>
-            </li>
-          </ol>
+          <div className="lb-route" aria-label="Who reads the report" role="group">
+            <div className="track" aria-hidden="true">
+              <span className="seg s1" />
+              <span className="seg s2" />
+              <span className="run">
+                <span className="sheet" />
+              </span>
+            </div>
+            <ol>
+              <li>
+                <span className="dot" aria-hidden="true" />
+                <b>Site engineer sends it</b>
+                <span>17:42, from site</span>
+              </li>
+              <li>
+                <span className="dot" aria-hidden="true" />
+                <b>You read it by evening</b>
+                <span>One PDF per site</span>
+              </li>
+              <li>
+                <span className="dot" aria-hidden="true" />
+                <b>Technical office, at month end</b>
+                <span>Kept by site and date</span>
+              </li>
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -87,12 +101,12 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
             Each report keeps the time it was sent.
           </p>
         </div>
-        <RecordWall courses={courses} latest={`Latest report, ${dateShort}, sent 17:42`} />
-        <div className="lb-wall-meta">
-          <span className="mono">Tower B, sample project. One block per working day, one row per month.</span>
-          <span className="mono">June to {fmtMid(day)}</span>
-        </div>
+        <RecordWall courses={courses} latest={`Latest report, ${dateShort}, sent 17:42`} dateShort={dateShort} />
       </section>
+
+      <Pricing />
+      <YourData />
+      <Questions />
 
       <PlateBand />
       <Close dateShort={dateShort} />

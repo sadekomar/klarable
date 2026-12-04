@@ -37,8 +37,8 @@ export function AwakeBlock({
     >
       <path fill="var(--crew)" fillRule="evenodd" d={BODY} />
       <g className="pupils" style={{ transform: `translate(${px}px, ${py}px)` }}>
-        <circle cx={-0.187} cy={-0.387} r={0.1045} fill="var(--ink)" />
-        <circle cx={0.293} cy={-0.387} r={0.1045} fill="var(--ink)" />
+        <circle cx={-0.187} cy={-0.387} r={0.122} fill="var(--ink)" />
+        <circle cx={0.293} cy={-0.387} r={0.122} fill="var(--ink)" />
       </g>
       <path className="lid" d={HOLE_L} fill="var(--crew)" />
       <path className="lid" d={HOLE_R} fill="var(--crew)" />

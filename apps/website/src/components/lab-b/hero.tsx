@@ -5,6 +5,7 @@ import { Pdf, PdfCrop } from "./pdf";
 import { Strip } from "./strip";
 
 const CREDIT = "Richard Roland Holst, Building Site in Amsterdam, 1891. Rijksmuseum.";
+const CREDIT_SHORT = "Roland Holst, 1891. Rijksmuseum.";
 
 export function Hero({ dateLong, dateShort, label, art }: { dateLong: string; dateShort: string; label: string; art: "painting" | "none" }) {
   return (
@@ -24,19 +25,19 @@ export function Hero({ dateLong, dateShort, label, art }: { dateLong: string; da
               See a sample daily report
             </a>
           </div>
-          <p className="lb-status mono">Free sample report, no email needed</p>
+          <p className="lb-status">Free sample report, no email needed</p>
         </div>
 
         <div className="lb-stage">
           {art === "painting" ? (
             <div className="lb-art">
-              <Image src="/lab/b/a05-holst-light.jpg" alt="" fill priority sizes="(max-width: 1200px) 100vw, 1136px" />
+              <Image src="/lab/b/a05-holst-wide.jpg" alt="" fill loading="eager" fetchPriority="high" sizes="(max-width: 1200px) 100vw, 1136px" />
               <Plate>{CREDIT}</Plate>
             </div>
           ) : null}
           <div className="lb-obj">
-            <Pdf dateLong={dateLong} dateShort={dateShort} label={label} />
-            <Strip W={600} h={20} rows={2} today={11} look={{ x: -0.6, y: -0.8 }} />
+            <Pdf dateLong={dateLong} dateShort={dateShort} label={label} seal="load" className="hero" />
+            <Strip W={300} h={24} rows={2} today={4} look={{ x: -0.7, y: -0.9 }} />
           </div>
         </div>
 
@@ -44,8 +45,8 @@ export function Hero({ dateLong, dateShort, label, art }: { dateLong: string; da
           <PdfCrop dateShort={dateShort} label={label} />
           {art === "painting" ? (
             <div className="lb-art-m">
-              <Image src="/lab/b/a05-holst-light.jpg" alt="" fill sizes="100vw" />
-              <Plate>{CREDIT}</Plate>
+              <Image src="/lab/b/a05-holst-band.jpg" alt="" fill loading="eager" sizes="100vw" />
+              <Plate>{CREDIT_SHORT}</Plate>
             </div>
           ) : null}
         </div>

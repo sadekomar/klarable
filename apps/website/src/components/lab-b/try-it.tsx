@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { INITIAL, Pdf, total, type ReportState, type RowKey } from "./pdf";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AwakeBlock } from "./crew";
+import { INITIAL, Pdf, Seal, SenderLine, total, type ReportState, type RowKey } from "./pdf";
 import { SAMPLE, hhmm } from "./sample-day";
-import { Strip } from "./strip";
 
 type Tab = "manpower" | "equipment" | "delays" | "photos";
 const TABS: { id: Tab; label: string; row: RowKey }[] = [
@@ -35,38 +35,72 @@ function Stepper({ value, min, max, onChange, label, format = String }: {
 function PhotoArt({ i }: { i: number }) {
   const k = i % 4;
   return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#7C8799" strokeWidth="1.2" strokeLinecap="round">
+    <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#7C8799" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">
       {k === 0 ? (
+        // blockwork
         <>
           <path d="M6 30h28M6 25h28M6 20h20" />
           <path d="M14 30v-5M24 30v-5M10 25v-5M20 25v-5" />
         </>
       ) : k === 1 ? (
+        // tower crane: lattice mast, jib, counter-jib with its weight, apex ties, trolley and hook block
         <>
-          <path d="M14 34V8M14 8h20M14 12l6-4M30 8v7" />
-          <path d="M10 34h10" />
+          <path d="M17 35V9M21 35V9M17 35l4-4-4-4 4-4-4-4 4-4-4-4" />
+          <path d="M19 4v5M8 9h29M8 12h29M8 9v3M37 9v3" />
+          <path d="M19 4L8 9M19 4l18 5" />
+          <path d="M9 12h5v3H9z" />
+          <path d="M30 12v9" />
+          <path d="M28.5 21h3v2.5h-3z" />
+          <path d="M14 35h10" />
         </>
       ) : k === 2 ? (
+        // riser with a valve
         <>
           <path d="M20 6v28M15 6v28" />
           <circle cx="17.5" cy="20" r="4" />
         </>
       ) : (
-        <>
-          <path d="M6 14h28M6 14v4M34 14v4M10 18v14M30 18v14M20 18v14" />
-        </>
+        // slab formwork on props
+        <path d="M6 14h28M6 14v4M34 14v4M10 18v14M30 18v14M20 18v14" />
       )}
     </svg>
+  );
+}
+
+/** A small Sky unit glyph: the shape a sent report takes on the wall. */
+function UnitGlyph({ w = 44 }: { w?: number }) {
+  return (
+    <svg width={w} height={w / 1.9} viewBox="0 0 38 20" aria-hidden="true">
+      <path d="M4 0H34A4 4 0 0 1 38 4V18.4A1.6 1.6 0 0 1 36.4 20H1.6A1.6 1.6 0 0 1 0 18.4V4A4 4 0 0 1 4 0Z" fill="var(--sky)" />
+    </svg>
+  );
+}
+
+/** The single block under the PDF: awake above an empty slot until Send, then lowered and set as today's Sky unit. */
+function SendBlock({ sent, look, w = 60, cap = false }: { sent: boolean; look: { x: number; y: number }; w?: number; cap?: boolean }) {
+  const h = w / 1.9;
+  return (
+    <div className="lb-sendwrap" aria-hidden="true">
+      <div className="lb-sendblock" data-sent={sent} style={{ width: w, height: h * 2.1 }}>
+        <span className="slot" style={{ height: h }} />
+        <span className="unit" style={{ height: h }}>
+          <UnitGlyph w={w} />
+        </span>
+        <AwakeBlock width={w} look={look} className="who" />
+      </div>
+      {cap ? <span className="cap">{sent ? `Today, sent ${SAMPLE.sent}` : "Today, not sent yet"}</span> : null}
+    </div>
   );
 }
 
 export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateShort: string; label: string }) {
   const [r, setR] = useState<ReportState>(INITIAL);
   const [tab, setTab] = useState<Tab | null>(null);
-  const [wet, setWet] = useState<Partial<Record<RowKey, number>>>({});
+  const [pending, setPending] = useState<RowKey | null>(null);
   const [sent, setSent] = useState(false);
   const [live, setLive] = useState("");
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
 
   // Restore a shared state from the hash once (#try-manpower ... #try-sent).
   useEffect(() => {
@@ -75,22 +109,48 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
     else if (TABS.some((t) => t.id === h)) setTab(h as Tab);
   }, []);
 
+  // Tell the record wall below whether this reader sent the sample.
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem("lb-sent", sent ? "1" : "0");
+    } catch {
+      // storage blocked: the wall keeps its default caption
+    }
+    window.dispatchEvent(new CustomEvent("lb:sent", { detail: sent }));
+  }, [sent]);
+
+  const tabIndex = tab ? TABS.findIndex((t) => t.id === tab) : -1;
+
+  // The sliding pill follows the chosen tab's real width.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = tabIndex >= 0 ? tabRefs.current[tabIndex] : null;
+      setPill(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [tabIndex, sent]);
+
   const setHash = (h: string | null) => {
     const url = h ? `#try-${h}` : window.location.pathname + window.location.search;
     window.history.replaceState(null, "", url);
   };
 
   const open = (t: Tab | null) => {
+    setPending(null); // leaving a part sets its change: the wet ink dries
     setTab(t);
     setHash(t);
   };
 
   const change = (row: RowKey, next: ReportState) => {
     setR(next);
-    setWet((w) => ({ ...w, [row]: (w[row] ?? 0) + 1 }));
+    setPending(row);
   };
 
   const send = () => {
+    setPending(null);
     setTab(null);
     setSent(true);
     setHash("sent");
@@ -99,7 +159,7 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
 
   const reset = () => {
     setR(INITIAL);
-    setWet({});
+    setPending(null);
     setTab(null);
     setSent(false);
     setHash(null);
@@ -109,12 +169,24 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
   const lifted = tab ? TABS.find((t) => t.id === tab)!.row : null;
   const photoCount = r.photos.filter(Boolean).length;
   const eqCount = r.equipment.filter(Boolean).length;
-  const tabIndex = tab ? TABS.findIndex((t) => t.id === tab) : -1;
+  const wet = pending ? [pending] : [];
+  const look = tab ? { x: 1, y: -0.6 } : sent ? { x: 0, y: 0 } : { x: 0.3, y: -1 };
+
+  // The phone-width crop under the phone: the row being changed, then the sender line and the seal.
+  const miniRow: RowKey = lifted ?? pending ?? "Manpower";
+  const miniValue =
+    miniRow === "Manpower"
+      ? `${total(r)} on site`
+      : miniRow === "Equipment"
+        ? SAMPLE.equipment.filter((_, i) => r.equipment[i]).join(" · ") || "None on site"
+        : miniRow === "Delays"
+          ? `${SAMPLE.delay.what}, ${hhmm(r.delayFrom)} to ${hhmm(r.delayTo)}`
+          : `${photoCount} photos`;
 
   return (
     <>
-      <div className="lb-try-box">
-        <div className="ph">
+      <div className="lb-try-box" data-sent={sent}>
+        <div className="ph lb-try-ph">
           <div className="ph-scr">
             <div className="ph-bar">
               <span>{sent ? "17:42" : "17:41"}</span>
@@ -127,9 +199,9 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
 
             {sent ? (
               <div className="ph-sent">
-                <div className="tick" aria-hidden="true" />
+                <UnitGlyph w={52} />
                 <b>Report sent. 17:42</b>
-                <p className="note">Sample only. Nothing leaves this page.</p>
+                <p className="note">Sent by {SAMPLE.engineer}</p>
               </div>
             ) : (
               <>
@@ -137,11 +209,14 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
                   <span
                     className="pill"
                     aria-hidden="true"
-                    style={{ transform: `translateX(${Math.max(0, tabIndex) * 100}%)`, opacity: tab ? 1 : 0 }}
+                    style={{ transform: `translateX(${pill?.x ?? 0}px)`, width: pill?.w ?? 0, opacity: pill ? 1 : 0 }}
                   />
-                  {TABS.map((t) => (
+                  {TABS.map((t, i) => (
                     <button
                       key={t.id}
+                      ref={(el) => {
+                        tabRefs.current[i] = el;
+                      }}
                       type="button"
                       role="tab"
                       aria-selected={tab === t.id}
@@ -152,7 +227,7 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
                     </button>
                   ))}
                 </div>
-                <div className="ph-body" id="lb-try-part" ref={bodyRef} role="tabpanel">
+                <div className="ph-body" id="lb-try-part" role="tabpanel">
                   {tab === null ? (
                     <div className="ph-part" key="home">
                       <p className="cap">Filled in during the day. Change anything.</p>
@@ -232,9 +307,6 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
                         />
                         <div className="ticks">
                           <span style={{ left: 0 }}>07:00</span>
-                          <span style={{ left: `${((r.delayFrom - DAY_START) / (DAY_END - DAY_START)) * 100}%`, color: "var(--ink)" }}>
-                            {hhmm(r.delayFrom)}
-                          </span>
                           <span style={{ right: 0 }}>18:00</span>
                         </div>
                       </div>
@@ -312,11 +384,27 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
           </div>
         </div>
 
-        <div className="lb-try-right">
-          <Pdf dateLong={dateLong} dateShort={dateShort} label={label} state={r} lift={lifted} wet={wet} seal={sent ? "press" : null} />
-          <div className="lb-try-strip">
-            <Strip W={440} h={18} rows={1} today={7} mode="slot" sent={sent} lay={false} look={tab ? { x: -1, y: -0.4 } : { x: -0.2, y: -1 }} />
+        {/* Phones only: the change lands here, right under the thumb. */}
+        <div className="lb-try-mini" aria-hidden="true">
+          <div className="pdf crop">
+            <div className="psite">
+              <b>{SAMPLE.site}</b>
+              <SenderLine sent={sent} />
+              {sent ? <Seal press="press" /> : null}
+            </div>
+            <dl className="prows">
+              <div className="pr" data-wet={pending === miniRow}>
+                <dt>{miniRow}</dt>
+                <dd key={miniRow}>{miniValue}</dd>
+              </div>
+            </dl>
           </div>
+          <SendBlock sent={sent} look={look} w={52} />
+        </div>
+
+        <div className="lb-try-right">
+          <Pdf dateLong={dateLong} dateShort={dateShort} label={label} state={r} lift={lifted} wet={wet} sent={sent} seal={sent ? "press" : null} />
+          <SendBlock sent={sent} look={look} cap />
         </div>
       </div>
       <p className="lb-after" data-on={sent}>

@@ -21,7 +21,7 @@ export function Who() {
           {TRADES.map((t) => (
             <li key={t.name}>
               <b>{t.name}</b>
-              <span className="mono">{t.line}</span>
+              <span>{t.line}</span>
             </li>
           ))}
         </ul>

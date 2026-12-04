@@ -36,17 +36,18 @@ export function LabHeader() {
 
 const toneClass = (t: string) => (t === "sky-400" ? "u-sky" : t === "stone-400" ? "u-face2" : "u-face1");
 
-/** Two plain courses along the top of the footer: the close and the footer read as one family. */
+/** The footer's wall: two courses and today's, whose last block is lowered once as it comes into view. */
 function FootCourse() {
-  const g = wall({ W: 1440, h: 22, rows: 2, seed: 9 });
+  const g = wall({ W: 1440, h: 22, rows: 2, today: 19, seed: 9 });
   return (
     <svg viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden="true" preserveAspectRatio="xMidYMax slice">
       {g.mortar.map((m, i) => (
         <rect key={i} className="u-mortar" x={m.x} y={m.y} width={m.w} height={m.h} />
       ))}
       {g.units.map((u, i) => (
-        <path key={i} d={u.d} className={toneClass(u.tone)} />
+        <path key={i} d={u.d} className={`${toneClass(u.tone)} ${u.sky ? "foot-lay" : ""}`} />
       ))}
+      {g.line ? <path d={`M${g.line.x1} ${g.line.y}H${g.line.x2}`} className="u-line" strokeWidth={g.line.width} opacity={0.7} /> : null}
     </svg>
   );
 }

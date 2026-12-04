@@ -1,24 +1,46 @@
-"""Bake the two paintings for lab B: tone light at build time (no runtime filters).
+"""Bake the two paintings for lab B: crop and tone light at build time (no runtime filters).
 Run from the worktree root: python3 docs/landing/design/prototypes/b/tools/bake-art.py"""
-from PIL import Image, ImageEnhance
+import base64, io
+from PIL import Image, ImageEnhance, ImageFilter
 
 SRC = "apps/website/public/art/candidates/"
 OUT = "apps/website/public/lab/b/"
 
 
-def tone(im, lift, sat, contrast):
+def tone(im, lift, sat, contrast, bright=1.0):
     im = im.convert("RGB")
     im = ImageEnhance.Color(im).enhance(sat)
     im = ImageEnhance.Contrast(im).enhance(contrast)
+    im = ImageEnhance.Brightness(im).enhance(bright)
     white = Image.new("RGB", im.size, (255, 255, 255))
     return Image.blend(im, white, lift)
 
 
-# Hero: Roland Holst's sunlit pit, toned light so the PDF reads on top.
-a05 = Image.open(SRC + "a05-roland-holst-building-site-amsterdam-1891.jpg")
-tone(a05, 0.16, 0.82, 0.92).save(OUT + "a05-holst-light.jpg", quality=84, optimize=True, progressive=True)
+def crop(im, box1400):
+    # boxes are given on the 1400 px wide preview; scale to the source
+    k = im.width / 1400
+    return im.crop(tuple(round(v * k) for v in box1400))
 
-# Plate above the close: Breitner's Lunchtime, lightly toned, kept as a painting.
+
+def blur_uri(im):
+    t = im.copy()
+    t.thumbnail((24, 24))
+    buf = io.BytesIO()
+    t.filter(ImageFilter.GaussianBlur(0.6)).save(buf, "JPEG", quality=60)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+# Hero: Roland Holst's sunlit pit. Desktop: the three labourers left of the PDF, the wheelbarrow right of it.
+a05 = Image.open(SRC + "a05-roland-holst-building-site-amsterdam-1891.jpg")
+hero = tone(crop(a05, (80, 360, 1150, 802)), 0.1, 0.78, 1.14, 1.06)
+hero.save(OUT + "a05-holst-wide.jpg", quality=84, optimize=True, progressive=True)
+# Phone band: the three labourers, 2:1.
+band = tone(crop(a05, (70, 360, 730, 690)), 0.1, 0.78, 1.14, 1.06)
+band.save(OUT + "a05-holst-band.jpg", quality=82, optimize=True, progressive=True)
+
+# Plate above the close: Breitner's Lunchtime, baked light like the hero so both read as one site.
 a02 = Image.open(SRC + "a02-breitner-lunchtime-building-site-1897.jpg")
-tone(a02, 0.06, 0.9, 0.96).save(OUT + "a02-breitner-lunchtime.jpg", quality=82, optimize=True, progressive=True)
+plate = tone(a02, 0.27, 0.62, 0.86, 1.16)
+plate.save(OUT + "a02-breitner-day.jpg", quality=82, optimize=True, progressive=True)
+print("plate blur:", blur_uri(plate))
 print("baked")

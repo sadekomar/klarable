@@ -39,7 +39,7 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/b-full-${tag}.png`, fullPage: true });
-    for (const [id, name] of [["#daily-site-report", "try"], ["#how-it-works", "day"], ["#record", "record"], ["#book", "close"]]) {
+    for (const [id, name] of [["#who-its-for", "who"], ["#daily-site-report", "try"], ["#how-it-works", "day"], ["#record", "record"], ["#pricing", "pricing"], ["#your-data", "data"], ["#questions", "questions"], ["#book", "close"]]) {
       await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "start" }), id);
       await page.waitForTimeout(700);
       await page.screenshot({ path: `${OUT}/b-${name}-${tag}.png` });
@@ -50,20 +50,44 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
     await page.click('.step button[aria-label="More: Masons"]');
     await page.waitForTimeout(250);
     await page.screenshot({ path: `${OUT}/b-try-edit-${tag}.png` });
+    if (tag === "390") {
+      await page.evaluate(() => document.querySelector(".lb-try-mini").scrollIntoView({ block: "end" }));
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: `${OUT}/b-try-mini-${tag}.png` });
+    }
     await page.click(".ph-tabs button:nth-of-type(3)");
     await page.click('.step button[aria-label="More: Delay ends"]');
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/b-try-delay-${tag}.png` });
+    await page.click(".ph-tabs button:nth-of-type(4)");
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/b-try-photos-${tag}.png` });
     await page.click("text=Add to report");
+    await page.waitForTimeout(1100);
+    await page.screenshot({ path: `${OUT}/b-try-added-${tag}.png` });
     await page.click("text=Send as Eng. Hany");
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/b-try-sent-${tag}.png` });
-    // Drag the day: jump to 13:30, then 17:42
-    await page.evaluate(() => document.querySelector(".lb-day-grid").scrollIntoView({ block: "center" }));
+    if (tag === "390") {
+      await page.evaluate(() => document.querySelector(".lb-try-mini").scrollIntoView({ block: "end" }));
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: `${OUT}/b-try-sent-mini-${tag}.png` });
+    }
+    // Drag the day: keyboard leaves a detent, then jump to 13:30, then 17:42
+    await page.evaluate((b) => document.querySelector(".lb-day-grid").scrollIntoView({ block: b }), tag === "390" ? "start" : "center");
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/b-day-0710-${tag}.png` });
+    await page.focus(".lb-day-grid input[type=range]");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    report.push({ tag, keyboardFrom0710: await page.$eval(".lb-day-grid input[type=range]", (el) => el.getAttribute("aria-valuetext")) });
+    await page.screenshot({ path: `${OUT}/b-day-focus-${tag}.png` });
     await page.click(".lb-steps li:nth-child(4) button");
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/b-day-1330-${tag}.png` });
     await page.click(".lb-steps li:nth-child(5) button");
+    await page.waitForTimeout(tag === "390" ? 700 : 260);
+    await page.screenshot({ path: `${OUT}/b-day-shrink-${tag}.png` });
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/b-day-sent-${tag}.png` });
     report.push({ tag, errorsAfter: errors.slice() });

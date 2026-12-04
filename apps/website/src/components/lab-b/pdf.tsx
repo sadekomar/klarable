@@ -21,15 +21,35 @@ export type RowKey = "Weather" | "Manpower" | "Equipment" | "Work done" | "Delay
 
 export const total = (s: ReportState) => s.trades.reduce((a, b) => a + b, 0);
 
-function Row({ k, lift, wet, children }: { k: RowKey; lift?: RowKey | null; wet?: Partial<Record<RowKey, number>>; children: ReactNode }) {
-  const rev = wet?.[k] ?? 0;
+function Row({ k, lift, wet, children }: { k: RowKey; lift?: RowKey | null; wet?: RowKey[]; children: ReactNode }) {
   return (
-    <div className="pr" data-k={k} data-lift={lift === k}>
+    <div className="pr" data-k={k} data-lift={lift === k} data-wet={wet?.includes(k) ?? false}>
       <dt>{k}</dt>
-      <dd key={rev} className={rev ? "wet" : undefined}>
-        {children}
-      </dd>
+      <dd>{children}</dd>
     </div>
+  );
+}
+
+/** The seal: ink circle, "Sent" over the send time. Sits in the clear space right of the sender line. */
+export function Seal({ press }: { press: "load" | "press" | "static" }) {
+  return (
+    <span className="seal" data-press={press} aria-hidden="true">
+      <span>Sent</span>
+      <b>{SAMPLE.sent}</b>
+    </span>
+  );
+}
+
+/** The sender line. Before Send it says so; at Send the name and time are written in. */
+export function SenderLine({ sent }: { sent: boolean }) {
+  return sent ? (
+    <span className="psent" data-sent="true">
+      Sent by {SAMPLE.engineer}, {SAMPLE.sent}
+    </span>
+  ) : (
+    <span className="psent" data-sent="false">
+      Not sent yet
+    </span>
   );
 }
 
@@ -41,6 +61,7 @@ export function Pdf({
   state = INITIAL,
   lift = null,
   wet,
+  sent = true,
   seal = null,
   className = "",
 }: {
@@ -49,8 +70,9 @@ export function Pdf({
   label: string;
   state?: ReportState;
   lift?: RowKey | null;
-  wet?: Partial<Record<RowKey, number>>;
-  seal?: null | "static" | "press";
+  wet?: RowKey[];
+  sent?: boolean;
+  seal?: null | "load" | "static" | "press";
   className?: string;
 }) {
   const n = total(state);
@@ -68,9 +90,8 @@ export function Pdf({
       <div className="psite">
         <b>{SAMPLE.site}</b>
         <span>{dateLong}</span>
-        <span className="psent">
-          Sent by {SAMPLE.engineer}, {SAMPLE.sent}
-        </span>
+        <SenderLine sent={sent} />
+        {seal ? <Seal press={seal} /> : null}
       </div>
       <dl className="prows">
         <Row k="Weather" lift={lift} wet={wet}>
@@ -104,17 +125,9 @@ export function Pdf({
         </Row>
       </dl>
       <div className="pfoot">
-        <span>
-          Sent by {SAMPLE.engineer}, {SAMPLE.sent}
-        </span>
-        <span>Page 1 of 3</span>
+        <span>{SAMPLE.company}, daily site report</span>
+        {sent ? null : <span>Draft</span>}
       </div>
-      {seal ? (
-        <div className="seal" data-press={seal === "press"} aria-hidden="true">
-          <span>Sent</span>
-          <b>{SAMPLE.sent}</b>
-        </div>
-      ) : null}
     </figure>
   );
 }
