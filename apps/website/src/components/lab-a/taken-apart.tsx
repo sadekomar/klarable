@@ -286,7 +286,7 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
                 {PARTS.map((x, k) => <i key={x.key} className="la-sc-u" style={{ ["--k" as string]: k }} />)}
                 <i className="la-sc-sky" />
                 <AwakeBlock width={84} className="la-sc-awake" look={-1} />
-                {t5 === "large" && <i className="la-burst">{Array.from({ length: 6 }, (_, k) => <b key={k} style={{ ["--a" as string]: `${k * 60 - 90}deg` }} />)}</i>}
+                {t5 === "large" && <i className="la-burst">{Array.from({ length: 5 }, (_, k) => <b key={k} style={{ ["--a" as string]: `${-160 + k * 35}deg` }} />)}</i>}
               </div>
               <p className="la-sent-t">Report sent. {SENT}</p>
               <p className="la-sent-s">Tonight, this PDF reaches you. One per site.</p>

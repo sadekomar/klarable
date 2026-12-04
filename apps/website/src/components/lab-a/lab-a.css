@@ -298,10 +298,16 @@ body:has([data-lab="a"]) > footer { display: none; }
 @keyframes la-sc-set { from { opacity: 0; transform: translateY(-18px); } }
 .la-sc-awake { position: absolute; left: 88px; bottom: 0; width: 84px; height: 44px; }
 .la-ta[data-t5="middle"] .la-sc-awake, .la-ta[data-t5="large"] .la-sc-awake { animation: la-hop 520ms var(--ease-lay) 640ms both; }
-@keyframes la-hop { 0% { transform: none; } 30% { transform: translateY(1px) scaleY(0.92); } 55% { transform: translateY(-10px); } 100% { transform: none; } }
-.la-burst { position: absolute; left: 42px; bottom: 22px; width: 0; height: 0; pointer-events: none; }
-.la-burst b { position: absolute; left: 0; top: 0; width: 14px; border-top: 1.5px solid var(--ink); transform-origin: 0 50%; transform: rotate(var(--a)) translateX(30px) scaleX(0); opacity: 0; animation: la-burst 520ms var(--ease-lay) 600ms; }
-@keyframes la-burst { 0% { transform: rotate(var(--a)) translateX(26px) scaleX(0); opacity: 1; } 60% { transform: rotate(var(--a)) translateX(34px) scaleX(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateX(42px) scaleX(0.2); opacity: 0; } }
+@keyframes la-hop { 0% { transform: none; } 30% { transform: translateY(1px) scaleY(0.92); } 55% { transform: translateY(-16px); } 100% { transform: none; } }
+.la-burst { position: absolute; left: 42px; bottom: 50px; width: 0; height: 0; pointer-events: none; }
+.la-burst b { position: absolute; left: 0; top: 0; width: 12px; border-top: 1.5px solid var(--ink); transform-origin: 0 50%; transform: rotate(var(--a)) translateX(14px) scaleX(0); opacity: 0; animation: la-burst 560ms var(--ease-lay) 640ms; }
+@keyframes la-burst { 0% { transform: rotate(var(--a)) translateX(8px) scaleX(0); opacity: 1; } 55% { transform: rotate(var(--a)) translateX(14px) scaleX(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateX(24px) scaleX(0.2); opacity: 0; } }
+
+/* T5, how big the Sent moment is. small: the block is lowered and the seal pressed, said in one quiet line.
+   middle: the open block gives one pleased hop. large: the hop, short ink strokes off today's block, a bigger line. */
+.la-ta[data-t5="small"] .la-sentnote.is-sent .la-sent-t { font-size: 22px; }
+.la-ta[data-t5="large"] .la-sentnote.is-sent .la-sent-t { font-size: 38px; letter-spacing: -0.024em; }
+.la-ta[data-t5="large"] .la-sc { margin-top: 26px; }
 
 /* Foot: seven slots and today's light blue block, outlined from the start as the target. */
 .la-ta-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 28px; padding-left: 16px; }
@@ -787,3 +793,64 @@ svg.la-ph { stroke-width: 0.8; }
   .la-price .la-price-in { margin-top: 20px; }
   .la-price .la-cta-row .la-btn { width: 100%; }
 }
+
+/* ---------- Taste calls (STRATEGY 13.1), switched by query flags ---------- */
+
+/* T1 b: the block leads, big and alive beside the product. It is lowered once, looks over to the PDF, blinks twice,
+   and is still by 5 s. The wall's own awake block steps aside, so there is still one awake block in view. */
+.la-hero-ground, .la-hero-crop { position: relative; }
+.la-char { position: absolute; z-index: 2; animation: la-char-in 520ms var(--ease-lay) 200ms backwards; }
+.la-char-d { right: 28px; bottom: 44px; }
+.la-char-m { display: none; }
+@keyframes la-char-in { from { transform: translateY(-24px); opacity: 0; } }
+.la-char .la-pupils { animation: la-look 3600ms var(--ease-move) 700ms 1 both; }
+@keyframes la-look {
+  0% { transform: translate(0, 0); }
+  18%, 40% { transform: translate(-0.07px, 0.02px); }
+  55%, 70% { transform: translate(0.05px, -0.03px); }
+  100% { transform: translate(-0.06px, 0.01px); }
+}
+.la-char .la-lids rect { animation: la-blink 300ms 1300ms 1 both, la-blink 300ms 3900ms 1 both; }
+@media (max-width: 760px) {
+  .la-char-m { display: block; right: 0; bottom: 16px; }
+  .la[data-t1="b"] .la-hero-crop .la-pdf { width: calc(100% - 132px); }
+}
+
+/* T7: headline type. b: Plex Serif on every headline. c: a slab display cut, H1 and the close only. */
+.la[data-t7="b"] :is(.la-h1, .la-h2, .la-h3) { font-family: var(--la-serif), Georgia, serif; letter-spacing: -0.018em; }
+.la[data-t7="c"] :is(.la-h1, .la-close .la-h2) { font-family: var(--la-slab), Georgia, serif; letter-spacing: -0.012em; }
+.la[data-t7="c"] .la-h1 { font-size: 58px; line-height: 1; }
+@media (max-width: 760px) {
+  .la[data-t7="b"] .la-h1 { font-size: 30px; line-height: 1.14; max-width: none; }
+  .la[data-t7="c"] .la-h1 { font-size: 37px; line-height: 1.02; }
+  .la[data-t7="c"] .la-close .la-h2 { font-size: 32px; }
+}
+
+/* T8 a: the founders' hand. The wall line in pencil, the close signed. */
+.la-pencil { margin: 6px 0 0 18px; font: 400 34px/1 var(--la-pencil), cursive; color: var(--ink); transform: rotate(-2deg); transform-origin: 0 50%; }
+.la-sign-hand { grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 16px; }
+.la-sign-hand p { display: grid; gap: 4px; align-content: end; }
+.la-sig { font-style: normal; color: var(--ink); white-space: nowrap; }
+.la-sig-a { font: 400 19px/1.9 var(--la-sign-a), cursive; transform: rotate(-3deg); transform-origin: 0 100%; }
+.la-sig-b { font: 400 30px/1.3 var(--la-sign-b), cursive; transform: rotate(-2deg); transform-origin: 0 100%; }
+.la-sign-hand span { font-size: 14px; color: var(--ink6); border-top: 1px solid var(--line); padding-top: 8px; }
+@media (max-width: 760px) {
+  .la-sign-hand { grid-template-columns: 1fr; gap: 18px; }
+  .la-pencil { font-size: 30px; margin-left: 8px; }
+}
+
+/* T8 b: trade line studies, in the brand pen (1.0 outline, 0.7 detail), ink only. */
+.la-trade-art { display: block; width: 80px; height: 60px; margin: -4px 0 10px -4px; fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.la-trade-art .o { stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.la-trade-art .d { stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
+.la-trade-art .pipe-o { stroke-width: 6; }
+.la-trade-art .pipe-i { stroke-width: 4.6; stroke: #fff; }
+.la-trades-not .la-trade-art .pipe-i { stroke: var(--tile); }
+@media (max-width: 760px) {
+  .la[data-t8="b"] .la-trades li:not(.la-trades-not), .la[data-t8="c"] .la-trades li:not(.la-trades-not) { grid-template-columns: minmax(0, 1fr) 72px; column-gap: 16px; }
+  .la-trades li .la-trade-art { grid-column: 2; grid-row: 1 / span 2; width: 72px; height: 54px; margin: 0; align-self: center; }
+}
+
+/* ?plate=off: no archival plates; the reports section closes up to one column. */
+.la[data-plates="off"] .la-data-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "c"; }
+.la[data-plates="off"] .la-data-c { margin-top: 48px; max-width: 46rem; }
