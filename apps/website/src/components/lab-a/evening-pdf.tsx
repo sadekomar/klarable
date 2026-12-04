@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SKETCH_NAMES, Sketch } from "./parts";
 import { COMPANY, DELAY, ENGINEER, EQUIPMENT, ON_SITE, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WORK, hhmm, type SampleDate } from "./sample-day";
 
 // The evening PDF, all three pages, as a small stack of paper. Pick a page from the register and it comes to the
@@ -23,6 +24,13 @@ function Page({ n, date, children }: { n: number; date: SampleDate; children: Re
 
 export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode }) {
   const [cur, setCur] = useState(0);
+  const pager = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const ol = pager.current;
+    if (!ol || ol.scrollWidth <= ol.clientWidth) return;
+    const b = ol.querySelectorAll("button")[cur] as HTMLElement | undefined;
+    if (b) ol.scrollTo({ left: Math.max(0, b.offsetLeft - ol.offsetLeft - 12), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [cur]);
   const a = 7 * 60, b = 18 * 60, pct = (m: number) => ((m - a) / (b - a)) * 100;
 
   const pages = [
@@ -52,7 +60,7 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
     </Page>,
     <Page key="3" n={3} date={date}>
       <p className="la-eh">Photos, {PHOTOS}</p>
-      <div className="la-ephotos">{Array.from({ length: PHOTOS }, (_, i) => <i key={i}><span>{i + 1}</span></i>)}</div>
+      <div className="la-ephotos">{Array.from({ length: PHOTOS }, (_, i) => <i key={i} title={SKETCH_NAMES[i % SKETCH_NAMES.length]}><Sketch n={i} /><span>{i + 1}</span></i>)}</div>
       <p className="la-eh">Tomorrow</p>
       <p className="la-ep">{TOMORROW.what}, {hhmm(TOMORROW.at)}. {TOMORROW.pump}</p>
       <div className="la-esign">
@@ -75,7 +83,7 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
           );
         })}
       </div>
-      <ol className="la-epager" aria-label="Pages of the sample PDF">
+      <ol className="la-epager" ref={pager} aria-label="Pages of the sample PDF">
         {PAGES.map((name, i) => (
           <li key={name}>
             <button type="button" aria-current={i === cur ? "page" : undefined} onClick={() => setCur(i)}>

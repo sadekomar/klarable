@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Logo";
 import { DayStage } from "@/components/lab-a/day";
+import { DemoDialog } from "@/components/lab-a/demo-dialog";
 import { EveningPdf } from "@/components/lab-a/evening-pdf";
 import { FitWall } from "@/components/lab-a/fit-wall";
 import { HeroStage } from "@/components/lab-a/hero-stage";
@@ -74,7 +75,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             <a href="#questions">Questions</a>
             <Link href="/about">About</Link>
           </nav>
-          <a className="la-btn la-btn-sm" href={DEMO}><span className="la-dk">Book a 30-minute demo</span><span className="la-mb">Book a demo</span></a>
+          <a className="la-btn la-btn-sm" href={DEMO} data-demo=""><span className="la-dk">Book a 30-minute demo</span><span className="la-mb">Book a demo</span></a>
         </div>
       </header>
 
@@ -86,15 +87,15 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               <h1 className="la-h1">Your site engineers send the daily report. You read it by evening.</h1>
               <p className="la-sub">Klarable Field is a daily site report app for construction and contracting companies. Your site engineers fill it in on their phones: manpower, equipment, work done, delays and photos. You get one PDF per site, with the engineer&apos;s name and send time on it.</p>
               <div className="la-actions">
-                <a className="la-btn" href={DEMO}>Book a 30-minute demo</a>
+                <a className="la-btn" href={DEMO} data-demo="">Book a 30-minute demo</a>
               </div>
-              <p className="la-links2"><a className="la-tl" href="#daily-site-report">See a sample daily report</a></p>
+              <p className="la-links2"><a className="la-tl" href="#sample-report">See a sample daily report</a></p>
               <p className="la-status">Free sample report, no email needed</p>
             </div>
             <div className="la-hero-art">
               <Sheet sheet="K-01" drawing="Daily site report" date={date} className="la-dk-sheet">
                 <HeroStage>
-                  <PdfPage1 date={date} />
+                  <PdfPage1 date={date} seal sealClass="la-seal-late" />
                 </HeroStage>
                 <div className="la-hero-ground">
                   <FitWall h={20} rows={2} topUnits={8} block="awake" fallback={540} tune={tune} className="la-hero-wall" />
@@ -129,15 +130,19 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         {/* 5. Showpiece 1: the report, taken apart */}
         <section className="la-sec" id="daily-site-report">
           <div className="la-wrap">
-            <h2 className="la-h2">What goes into a daily site report.</h2>
-            <p className="la-lead">A daily site report records one site&apos;s day: the weather, who worked, with what, what got done, any delays, and tomorrow&apos;s plan.</p>
-            <p className="la-lead la-lead-2">Some teams call it a daily progress report (DPR), a site diary or a daily construction report. Klarable Field is daily site report software: your engineers fill the report in on site, and you get one PDF per site every evening.</p>
+            <div className="la-intro">
+              <h2 className="la-h2">What goes into a daily site report.</h2>
+              <div>
+                <p className="la-lead">A daily site report records one site&apos;s day: the weather, who worked, with what, what got done, any delays, and tomorrow&apos;s plan.</p>
+                <p className="la-lead la-lead-2">Some teams call it a daily progress report (DPR), a site diary or a daily construction report. Klarable Field is daily site report software: your engineers fill the report in on site, and you get one PDF per site every evening.</p>
+              </div>
+            </div>
             <p className="la-instr">Try it: change this sample report, then press Send.</p>
             <Sheet sheet="K-02" drawing="Taken apart" date={date} className="la-sp1" id="try">
               <TakenApart date={date} t5={t5} />
             </Sheet>
             <div className="la-cta-row">
-              <a className="la-btn" href={DEMO}>Book a 30-minute demo</a>
+              <a className="la-btn" href={DEMO} data-demo="">Book a 30-minute demo</a>
               <p className="la-cta-note">We will show you this with one of your own sites.</p>
             </div>
           </div>
@@ -146,26 +151,27 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         {/* 6. How it works */}
         <section className="la-sec" id="how-it-works">
           <div className="la-wrap">
-            <div className="la-how-head">
+            {/* B6.3: the Breitner plate runs full width before the H2. */}
+            <figure className="la-plate la-plate-wide">
+              <div className="la-plate-frame">
+                <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 1140px" quality={75} />
+              </div>
+              <figcaption>
+                <StampPlate>George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</StampPlate>
+              </figcaption>
+            </figure>
+            <div className="la-intro la-how-head">
+              <h2 className="la-h2">How a day on site becomes one report by evening.</h2>
               <div>
-                <h2 className="la-h2">How a day on site becomes one report by evening.</h2>
                 <p className="la-lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
                 <p className="la-founders">We built it around the site engineer&apos;s day, so your office gets a report it can use as it is.</p>
               </div>
-              <figure className="la-plate">
-                <div className="la-plate-frame">
-                  <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 480px" quality={75} />
-                </div>
-                <figcaption>
-                  <StampPlate>George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</StampPlate>
-                </figcaption>
-              </figure>
             </div>
             <Sheet sheet="K-03" drawing="North elevation" date={date} className="la-k03">
               <DayStage steps={STEPS} dateShort={date.short} sun={sun} />
             </Sheet>
 
-            <Sheet sheet="K-05" drawing="Issued for information" date={date} className="la-k05">
+            <Sheet sheet="K-05" drawing="Issued for information" date={date} className="la-k05" id="sample-report">
               <div className="la-evening-wrap">
                 <div className="la-evening-text">
                   <p className="la-ev-t">{STEP_6}</p>
@@ -186,19 +192,30 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               </div>
             </Sheet>
 
-            <div className="la-owner-wrap">
-              <p className="la-owner-lead">Klarable Field shows every site&apos;s daily report on one screen, and which sites have not sent yet.</p>
-              <OwnerPanel date={date} remind={remind} />
+          </div>
+        </section>
+
+        {/* 7. Which sites have sent: the owner's evening. */}
+        <section className="la-sec la-sec-owner" id="owner">
+          <div className="la-wrap">
+            <div className="la-intro">
+              <h2 className="la-h2">See which sites have sent today&apos;s report. Before anyone asks.</h2>
+              <p className="la-lead">Klarable Field shows every site&apos;s daily report on one screen, and which sites have not sent yet.</p>
             </div>
+            <OwnerPanel date={date} remind={remind} />
           </div>
         </section>
 
         {/* 8. The record: the wall of days */}
         <section className="la-sec" id="record">
           <div className="la-wrap">
-            <h2 className="la-h2">Every daily site report, kept by site and date.</h2>
-            <p className="la-lead">When the consultant asks what happened on site on a day in March, you open that day&apos;s report: who was there, what ran, what stopped, and the photos, as written that evening.</p>
-            <p className="la-body">Each report keeps the time it was sent.</p>
+            <div className="la-intro">
+              <h2 className="la-h2">Every daily site report, kept by site and date.</h2>
+              <div>
+                <p className="la-lead">When the consultant asks what happened on site on a day in March, you open that day&apos;s report: who was there, what ran, what stopped, and the photos, as written that evening.</p>
+                <p className="la-body">Each report keeps the time it was sent.</p>
+              </div>
+            </div>
             <Sheet sheet="K-04" drawing="Wall of days" date={date} className="la-k04">
               <RecordWall date={date} />
             </Sheet>
@@ -209,17 +226,18 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         <section className="la-price" id="pricing">
           <div className="la-wrap">
             <h2 className="la-h2">What it costs, and how it starts.</h2>
-            <p className="la-lead">Klarable Field costs EGP [x] per site per month. Everyone on that site is included.</p>
+            {/* The price is not set (B3). Until it is, the figure is a drawn blank, not a bracket. */}
+            <p className="la-lead">Klarable Field costs one price per site per month. Everyone on that site is included.</p>
             <div className="la-price-grid">
               <div className="la-price-fig">
-                <p className="la-fig">EGP [x]</p>
-                <p className="la-fig-u">per site, per month</p>
+                <p className="la-fig"><span>EGP</span><i className="la-fig-slot" aria-label="Price not set yet" role="img" /></p>
+                <p className="la-fig-u">per site, per month. The price is set before launch.</p>
               </div>
               <SitesStepper />
             </div>
             <p className="la-price-f">We price by site, the way contractors run their work. Bring the whole site team.</p>
             <div className="la-cta-row">
-              <a className="la-btn la-btn-inv" href={DEMO}>Book a 30-minute demo</a>
+              <a className="la-btn la-btn-inv" href={DEMO} data-demo="">Book a 30-minute demo</a>
             </div>
           </div>
         </section>
@@ -262,7 +280,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
           </div>
         </section>
 
-        {/* 12. Close: the signed note, one centred button, then the complete wall standing on the footer. */}
+        {/* 12. Close: the signed note on a flat hairline card, then the button. The one wall here is the footer's course. */}
         <section className="la-close" id="book">
           <div className="la-wrap la-close-in">
             <h2 className="la-h2">See it on your own sites.</h2>
@@ -270,11 +288,10 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               <p className="la-note">We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits.</p>
               <p className="la-sign"><span>Omar Sadek, product and engineering</span><span>Mohammed Shoukry, customers</span></p>
             </div>
-            <a className="la-btn" href={DEMO}>Book a 30-minute demo</a>
-            <p className="la-links2"><a className="la-tl" href="#daily-site-report">See a sample daily report</a></p>
-          </div>
-          <div className="la-wrap">
-            <FitWall h={18} rows={4} block="none" fallback={1136} className="la-close-wall" />
+            <div className="la-close-act">
+              <a className="la-btn" href={DEMO} data-demo="">Book a 30-minute demo</a>
+              <a className="la-tl" href="#sample-report">See a sample daily report</a>
+            </div>
           </div>
         </section>
       </div>
@@ -285,7 +302,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             <p className="la-foot-co">Klarable makes operations software for construction, contracting and trading companies. Klarable Field, for daily site reports, is the first.</p>
             <ul>
               <li><a href="#how-it-works">How it works</a></li>
-              <li><a href="#daily-site-report">Sample daily report</a></li>
+              <li><a href="#sample-report">Sample daily report</a></li>
               <li><a href="#questions">Questions</a></li>
             </ul>
             <ul>
@@ -304,6 +321,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
           <p className="la-foot-line">Built one day at a time.</p>
         </div>
       </footer>
+      <DemoDialog />
     </div>
   );
 }

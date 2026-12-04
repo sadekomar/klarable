@@ -39,7 +39,7 @@ function KeyPlan({ hot, setHot, state }: { hot: Key | null; setHot: (k: Key | nu
         return (
           <g key={s.key} className="la-kp-site" data-hot={hot === s.key ? "" : undefined} onMouseEnter={() => setHot(s.key)} onMouseLeave={() => setHot(null)}>
             <text className="la-kp-t" x={p.lx} y={p.ly} textAnchor={p.anchor ?? "start"}>{p.label}</text>
-            <rect className={`la-kp-b ${isSky ? "is-sky" : ""}`} x={p.x - 11} y={p.y} width="22" height="11.6" rx="2" fill={isSky ? "#7AB3E0" : sentNow ? "#CDC2B3" : "#fff"} stroke="#1D2B45" strokeWidth={sentNow ? 0 : 1} strokeDasharray={sentNow ? undefined : "2.5 2"} />
+            <rect className={`la-kp-b ${isSky ? "is-sky" : ""}`} x={p.x - 11} y={p.y} width="22" height="11.6" rx="2" fill={isSky ? "#7AB3E0" : sentNow ? "#CDC2B3" : "#fff"} stroke="#E6775A" strokeWidth={sentNow ? 0 : 1.4} strokeDasharray={sentNow ? undefined : "3 2"} />
             <rect className="la-kp-ring" x={p.x - 15} y={p.y - 4} width="30" height="19.6" rx="4" fill="none" stroke="#1D2B45" strokeWidth="1.2" />
           </g>
         );

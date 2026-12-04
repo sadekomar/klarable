@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-// Pricing's one control: a sites stepper in the DialKit style (B3). The price is not set yet, so the figure stays
-// the placeholder from COPY 9, "EGP [x]", and the worked example multiplies the placeholder, never a number.
+// Pricing's one control: a sites stepper in the DialKit style (B3). The price is not set yet, so the stepper drives
+// the site count only and the worked example says "times the site price", never a made-up number or a bracket.
 export function SitesStepper() {
   const [n, setN] = useState(5);
   return (
@@ -16,7 +16,7 @@ export function SitesStepper() {
         <input id="la-sites" type="range" min={1} max={20} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} aria-valuetext={`${n} ${n === 1 ? "site" : "sites"}`} />
         <div className="la-sites-ticks" aria-hidden="true">{Array.from({ length: 20 }, (_, i) => <i key={i} data-on={i < n ? "" : undefined} />)}</div>
       </div>
-      <p className="la-sites-ex">For {n} {n === 1 ? "site" : "sites"}: EGP [{n === 1 ? "" : n}x] a month, before VAT.</p>
+      <p className="la-sites-ex">For {n} {n === 1 ? "site" : "sites"}: {n === 1 ? "the site price" : `${n} times the site price`} a month, before VAT.</p>
     </div>
   );
 }

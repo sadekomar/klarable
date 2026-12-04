@@ -89,7 +89,7 @@ const ROW_KEYS = ["weather", "manpower", "equipment", "work", "delay", "photos",
 
 /** The evening PDF, page 1. Rows carry data-row so the hero can draw leaders to them. `lines` lets the
  *  taken-apart sheet assemble the same page from the reader's edits. */
-export function PdfPage1({ date, seal = false, crop = false, className = "", lines = DEFAULT_LINES, label }: { date: SampleDate; seal?: boolean; crop?: boolean; className?: string; lines?: Line[]; label?: string }) {
+export function PdfPage1({ date, seal = false, crop = false, className = "", lines = DEFAULT_LINES, label, sealClass = "" }: { date: SampleDate; seal?: boolean; crop?: boolean; className?: string; lines?: Line[]; label?: string; sealClass?: string }) {
   const shown = crop ? [1, 4] : [0, 1, 2, 3, 4, 5, 6];
   return (
     <div className={`la-pdf ${crop ? "is-crop" : ""} ${className}`} role="img" aria-label={label ?? pdfLabel(date)} data-nosnippet="">
@@ -99,9 +99,9 @@ export function PdfPage1({ date, seal = false, crop = false, className = "", lin
           <span className="la-pmeta">{date.short}</span>
         </div>
       )}
-      <div className="la-psite" data-row="sender">
+      <div className="la-psite">
         {crop ? <div className="la-cr1"><b>{SITE}</b><span>{date.short}</span></div> : <><b>{SITE}</b><span>{date.long}</span></>}
-        <span className="la-psent">Sent by {ENGINEER}, {SENT}</span>
+        <span className="la-psent" data-row="sender">Sent by {ENGINEER}, {SENT}</span>
       </div>
       <dl className="la-prows">
         {shown.map((i) => {
@@ -110,7 +110,7 @@ export function PdfPage1({ date, seal = false, crop = false, className = "", lin
             <div className="la-pr" data-row={ROW_KEYS[i]} key={i}>
               <dt>{ROW_NAMES[i]}</dt>
               {i === 5 ? (
-                <dd>{Array.from({ length: Math.min(4, Number(l.main)) }, (_, k) => <i className="la-ph" key={k} />)}<em>{l.main}</em></dd>
+                <dd className="la-pphotos">{Array.from({ length: Math.min(4, Number(l.main)) }, (_, k) => <Sketch n={k} className="la-ph" key={k} />)}<em>{l.main}</em></dd>
               ) : (
                 <dd>{l.main}{l.sub && <span>{l.sub}</span>}</dd>
               )}
@@ -119,7 +119,7 @@ export function PdfPage1({ date, seal = false, crop = false, className = "", lin
         })}
       </dl>
       {!crop && <div className="la-pfoot"><span>Sent by {ENGINEER}, {SENT}</span><span>Page 1 of 3</span></div>}
-      {seal && <Seal />}
+      {seal && <Seal className={sealClass} />}
     </div>
   );
 }
@@ -172,6 +172,32 @@ export function WallSvg({ width, h, rows = 2, topUnits, block = "awake", lay = t
         <AwakeBlock width={b.uw} closed={block === "drowsy"} className={block === "awake" ? "la-awake-blink" : "la-drowsy"} style={{ position: "absolute", left: next, top: topRow.y }} />
       )}
     </div>
+  );
+}
+
+/** Site photos in the sample are drawn, not shot: small line drawings in the sheet's pen, one per subject the
+ *  sample day names (blockwork, rebar, the riser test, formwork, the crane, the pump). Never an empty slot. */
+const SKETCHES = [
+  // Blockwork, level 7
+  "M5 25H35M6 9H34V25H6ZM6 13H34M6 17H34M6 21H34M13 9V13M23 9V13M18 13V17M28 13V17M11 17V21M21 17V21M31 17V21M16 21V25M26 21V25",
+  // Rebar mesh on the level 8 deck
+  "M3 24H37M6 7L4 23M13 7L12 23M20 7V23M27 7L28 23M34 7L36 23M5 10H35M4.6 14H35.4M4.3 18H35.7M4 22H36",
+  // Level 3 riser and the pressure gauge
+  "M12 3V27M16 3V27M10 8H18M10 22H18M16 13H22M26 13m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M26 13L28.2 10.6M24 24H32",
+  // Slab formwork and props, level 8
+  "M3 26H37M4 7H36M4 9.5H36M8 9.5V26M16 9.5V26M24 9.5V26M32 9.5V26M8 17L16 12M16 17L24 12M24 17L32 12",
+  // Tower crane
+  "M13 27V7M17 27V7M13 11L17 15M17 15L13 19M13 19L17 23M5 7H37M15 2L5 7M15 2L37 7M31 7V17M29.5 17H32.5M9 27H21",
+  // Concrete pump, booked for the pour
+  "M3 26H37M4 19H18V24H4ZM18 21H22V24H18M7 26a1.6 1.6 0 1 0 0.1 0M15 26a1.6 1.6 0 1 0 0.1 0M12 19L22 7L33 10V18M33 18L35 21",
+] as const;
+export const SKETCH_NAMES = ["Blockwork, level 7", "Rebar, level 8", "Riser test, level 3", "Formwork, level 8", "Tower crane", "Concrete pump"];
+
+export function Sketch({ n, className = "" }: { n: number; className?: string }) {
+  return (
+    <svg className={`la-sk ${className}`} viewBox="0 0 40 30" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <path d={SKETCHES[n % SKETCHES.length]} />
+    </svg>
   );
 }
 

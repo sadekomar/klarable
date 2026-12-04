@@ -1,6 +1,6 @@
 // Sheet K-04, the record: the wall of days. One course per month of Tower B from June, one unit per working day
-// (Saturday to Thursday), the last unit Sky. Full months are squared to the same length in running bond: odd
-// courses start and end with a half-bat closer, and units stretch a few percent so every month ends plumb. The
+// (Saturday to Thursday), the last unit Sky. Each course is as long as its month
+// has working days (running bond, odd courses open with a half-bat closer), so the wall's right edge is ragged. The
 // month in progress is the top course; the mason's line runs from today's unit to the pin at the far corner.
 // The wall itself is static HTML; only the line draws, once, on a scroll timeline where motion is welcome.
 import { joint, unitD } from "./parts";
@@ -13,7 +13,7 @@ export function RecordWall({ date }: { date: SampleDate }) {
   const j = joint(H), step0 = 1.9 * H + j;
   const full = courses.slice(0, -1);
   const maxDays = Math.max(...full.map((c) => c.days.length), 1);
-  const L = maxDays * step0 - j;
+  const L = maxDays * step0 + (1.9 * H - j) / 2;
   const PIN = 44;
   const W = Math.ceil(L + PIN);
   const n = courses.length;
@@ -26,20 +26,18 @@ export function RecordWall({ date }: { date: SampleDate }) {
     const odd = i % 2 === 1;
     const isTop = i === n - 1;
     const k = c.days.length;
-    let pieces: { x: number; w: number }[] = [];
+    const pieces: { x: number; w: number }[] = [];
     if (isTop) {
       const hb = (1.9 * H - j) / 2;
       const x0 = odd ? hb + j : 0;
       if (odd) pieces.push({ x: 0, w: hb });
       for (let d = 0; d < k; d++) pieces.push({ x: x0 + d * step0, w: 1.9 * H });
-    } else if (!odd) {
-      const uw = (L + j) / k - j;
-      pieces = Array.from({ length: k }, (_, d) => ({ x: d * (uw + j), w: uw }));
     } else {
-      const uw = (L - k * j) / (k + 1), hb = (uw - j) / 2;
-      pieces.push({ x: 0, w: hb });
-      for (let d = 0; d < k; d++) pieces.push({ x: hb + j + d * (uw + j), w: uw });
-      pieces.push({ x: L - hb, w: hb });
+      // One unit per working day at true length, so a short month is a short course. Odd courses open with a
+      // half-bat closer for the bond; the far end stays where the month ended.
+      const hb = (1.9 * H - j) / 2, x0 = odd ? hb + j : 0;
+      if (odd) pieces.push({ x: 0, w: hb });
+      for (let d = 0; d < k; d++) pieces.push({ x: x0 + d * step0, w: 1.9 * H });
     }
     return { ...c, y, odd, isTop, pieces };
   });
@@ -50,7 +48,7 @@ export function RecordWall({ date }: { date: SampleDate }) {
   const pinX = L + 14;
 
   return (
-    <figure className="la-record" aria-label="Drawing of a wall for Tower B, a sample project: one block for each working day, one row for each month. The newest block, the latest report, is light blue. Built one day at a time.">
+    <figure className="la-record" aria-label="Drawing of a wall for Tower B, a sample project: one block for each working day, one row for each month. The newest block, the latest report, is light blue.">
       <div className="la-record-in" style={{ ["--wr" as string]: HH / W }}>
         <ol className="la-rod" aria-hidden="true">
           {rows.map((r) => (
@@ -78,7 +76,6 @@ export function RecordWall({ date }: { date: SampleDate }) {
           <p className="la-skytag" style={{ left: `${((sky.x + sky.w / 2) / W) * 100}%`, top: `${(top.y / HH) * 100}%` }}>
             <span>Latest report, {date.short}, sent {SENT}</span>
           </p>
-          <p className="la-hand" aria-hidden="true" style={{ right: `${((W - pinX + 10) / W) * 100}%`, top: `${((top.y - 4) / HH) * 100}%` }}>Built one day at a time.</p>
         </div></div>
       </div>
       <figcaption>Tower B, sample project. One block per working day, one row per month.</figcaption>

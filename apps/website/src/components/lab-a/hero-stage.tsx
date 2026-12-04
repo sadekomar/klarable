@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 // Sheet K-01: the PDF with three leaders that name a field. End points come from the PDF rows' rects,
 // measured after fonts load and on resize, so a leader always lands on its row.
@@ -14,6 +14,15 @@ const LEADERS = [
 export function HeroStage({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ y: number; x: number }[] | null>(null);
+  const [hot, setHot] = useState<string | null>(null);
+
+  // A leader in use tints the row it names, so the three fields read in a glance.
+  useEffect(() => {
+    if (!hot) return;
+    const el = stage.current?.querySelector(`[data-row="${hot}"]`);
+    el?.setAttribute("data-hot", "");
+    return () => el?.removeAttribute("data-hot");
+  }, [hot]);
 
   useLayoutEffect(() => {
     const el = stage.current;
@@ -25,8 +34,10 @@ export function HeroStage({ children }: { children: ReactNode }) {
       setPos(
         LEADERS.map(({ row }) => {
           const r = el.querySelector(`[data-row="${row}"]`)?.getBoundingClientRect();
-          // Land on the row's first text line (its baseline area), not the middle of a two-line row.
-          return { y: r ? r.top - s.top + 13 : 0, x: pdf.right - s.left };
+          // Land on the row's first text line (its baseline area), not the middle of a two-line row. The sender
+          // line is a single line of its own, so the leader meets its middle.
+          const y = !r ? 0 : row === "sender" ? r.top - s.top + r.height / 2 : r.top - s.top + 13;
+          return { y, x: pdf.right - s.left };
         }),
       );
     };
@@ -42,7 +53,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
       {children}
       <ol className="la-leaders" aria-label="Parts of the sample report" data-ready={pos ? "" : undefined}>
         {LEADERS.map((l, i) => (
-          <li key={l.row} style={pos ? { top: pos[i]!.y, left: pos[i]!.x } : undefined}>
+          <li key={l.row} style={pos ? { top: pos[i]!.y, left: pos[i]!.x } : undefined} onMouseEnter={() => setHot(l.row)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(l.row)} onBlur={() => setHot(null)}>
             <i className="la-leader-line" aria-hidden="true" />
             <a href={l.href}>
               <b aria-hidden="true">{i + 1}</b>

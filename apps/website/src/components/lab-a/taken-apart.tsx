@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AwakeBlock, PdfPage1, type Line } from "./parts";
+import { AwakeBlock, PdfPage1, SKETCH_NAMES, Sketch, type Line } from "./parts";
 import { DELAY, ENGINEER, EQUIPMENT, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WORK, hhmm, type SampleDate } from "./sample-day";
 
 // Sheet K-02, "The report, taken apart." The PDF drawn exploded as seven slabs, an index, one callout pinned
@@ -111,6 +111,17 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
   const [live, setLive] = useState("");
   const wetTimer = useRef<number | undefined>(undefined);
   const root = useRef<HTMLDivElement>(null);
+  const index = useRef<HTMLOListElement>(null);
+
+  // On phones the index is a row of chips: keep the current one in view, sideways only.
+  useEffect(() => {
+    const ol = index.current;
+    if (!ol || ol.scrollWidth <= ol.clientWidth) return;
+    const b = ol.querySelectorAll("button")[step] as HTMLElement | undefined;
+    if (!b) return;
+    const left = b.offsetLeft - ol.offsetLeft - 12;
+    ol.scrollTo({ left: Math.max(0, left), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [step]);
 
   const go = useCallback((i: number) => {
     setStep(i);
@@ -150,6 +161,11 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
     setSeen(7);
     setLive(`Report sent at ${SENT}. The PDF beside it is what you get tonight.`);
     history.replaceState(null, "", "#try-send");
+    // On a phone the button sits under the page: bring the pressed seal into view.
+    if (matchMedia("(max-width: 760px)").matches) {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => root.current?.querySelector(".la-ta-pdf")?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" }));
+    }
   };
 
   const reset = () => {
@@ -160,7 +176,6 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
   const L = lines(r);
   const total = r.trades.reduce((a, b) => a + b, 0);
   const p = PARTS[step]!;
-  const allSeen = seen >= 7;
   const together = mode === "together";
   const slabText = (i: number) => (i === 5 ? `${L[5]!.main} ${L[5]!.main === "1" ? "photo" : "photos"}, taken on site` : L[i]!.main);
 
@@ -208,7 +223,7 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
         ) : (
           <div className="la-ctl">
             <p className="la-ctl-note">No wind today, so the crane did not stop. The failed test stays.</p>
-            <button type="button" className="la-tl" onClick={() => edit({ wind: true })}>Put the wind back</button>
+            <button type="button" className="la-btn la-btn-sm la-btn-quiet la-btn-start" onClick={() => edit({ wind: true })}>Put the wind back</button>
           </div>
         );
       case "photos":
@@ -216,7 +231,8 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
           <div className="la-ctl">
             <div className="la-thumbs">
               {r.photos.map((on, i) => (
-                <button key={i} type="button" aria-pressed={on} aria-label={`Photo ${i + 1}`} onClick={() => edit({ photos: r.photos.map((c, k) => (k === i ? !c : c)) })}>
+                <button key={i} type="button" aria-pressed={on} aria-label={`Photo ${i + 1}, ${SKETCH_NAMES[i % SKETCH_NAMES.length]}`} title={SKETCH_NAMES[i % SKETCH_NAMES.length]} onClick={() => edit({ photos: r.photos.map((c, k) => (k === i ? !c : c)) })}>
+                  <Sketch n={i} />
                   <span>{i + 1}</span>
                 </button>
               ))}
@@ -257,7 +273,7 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
   return (
     <div className="la-ta" ref={root} data-mode={mode} data-sent={sent ? "" : undefined} data-t5={t5} style={{ ["--i" as string]: step }}>
       <div className="la-ta-grid">
-        <ol className="la-ta-index" aria-label="Parts of a daily site report">
+        <ol className="la-ta-index" ref={index} aria-label="Parts of a daily site report">
           {PARTS.map((x, i) => (
             <li key={x.key}>
               <button type="button" aria-current={i === step && !sent && !together ? "step" : undefined} data-done={i < seen || sent ? "" : undefined} onClick={() => go(i)}>
@@ -306,7 +322,7 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
               <div className="la-sentnote">
                 <p className="la-sent-t">Report sent. {SENT}</p>
                 <p className="la-sent-s">Tonight, this PDF reaches you. One per site.</p>
-                <button type="button" className="la-tl" onClick={reset}>Start again</button>
+                <button type="button" className="la-btn la-btn-sm la-btn-quiet" onClick={reset}>Start again</button>
               </div>
             )}
           </div>
@@ -314,6 +330,7 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
       </div>
 
       <div className="la-ta-foot">
+        <div className="la-ta-footrow">
         <div className="la-ta-course" aria-hidden="true">
           <i className="la-cu is-old" />
           <i className="la-cu is-old" />
@@ -323,17 +340,18 @@ export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "sm
             ))}
             <i className="la-cu is-sky" />
             {t5 === "large" && <i className="la-burst">{Array.from({ length: 6 }, (_, k) => <b key={k} style={{ ["--a" as string]: `${k * 60 - 90}deg` }} />)}</i>}
-            <AwakeBlock width={40} className="la-ta-awake" look={sent ? -1 : 0.6} style={{ ["--slot" as string]: sent ? 1 : together ? 7 : step }} />
+            {/* Sent: nothing is open any more, so the open block shuts its eyes beside today's unit. */}
+            <AwakeBlock width={40} className="la-ta-awake" closed={sent} look={sent ? -1 : 0.6} style={{ ["--slot" as string]: sent ? 1 : together ? 7 : step }} />
           </div>
         </div>
         <div className="la-ta-actions">
           {!sent && (
-            <button type="button" className="la-tl" onClick={() => setMode((m) => (m === "apart" ? "together" : "apart"))}>
+            <button type="button" className="la-btn la-btn-sm la-btn-quiet" onClick={() => setMode((m) => (m === "apart" ? "together" : "apart"))}>
               {together ? "Take it apart" : "Put it back"}
             </button>
           )}
-          {allSeen && !sent && !together && <button type="button" className="la-btn la-btn-sm" onClick={send}>Send as {ENGINEER}</button>}
           <p className="la-ta-sample">Sample only. Nothing leaves this page.</p>
+        </div>
         </div>
       </div>
       <p className="sr-only" aria-live="polite">{live}</p>

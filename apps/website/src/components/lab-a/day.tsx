@@ -43,14 +43,15 @@ function Elevation({ t, sun }: { t: number; sun: SunDay }) {
   return (
     <svg className="la-elev" viewBox="0 -64 760 426" role="img" aria-label={`Tower B in elevation at ${hhmm(t)}: ${up ? "sun up" : "after sunset"}${stopped ? ", tower crane stopped by wind" : ""}${failed ? ", level 3 riser test failed at 13:30" : ""}.`}>
       <defs>
-        <pattern id="la-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#1D2B45" strokeWidth="1.1" /></pattern>
+        <pattern id="la-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#1D2B45" strokeWidth="0.8" /></pattern>
+        <linearGradient id="la-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4C46A" stopOpacity="0.55" /><stop offset="1" stopColor="#F4C46A" stopOpacity="0" /></linearGradient>
         <pattern id="la-block" width="14" height="6.5" patternUnits="userSpaceOnUse"><path d="M0 6.5H14M7 0V3.25M0 3.25H14M14 3.25V6.5" stroke="#1D2B45" strokeOpacity="0.22" strokeWidth="0.8" fill="none" /></pattern>
         <clipPath id="la-sky"><rect x="0" y="-64" width="760" height={GY + 64} /></clipPath>
         <clipPath id="la-band"><rect x="0" y={GY} width="760" height="44" /></clipPath>
       </defs>
 
-      {/* Sky after sunset: ink hatch. */}
-      <rect className="la-el-dusk" data-on={dark ? "" : undefined} x="0" y="-64" width="760" height={GY + 64} fill="url(#la-hatch)" opacity="0.5" />
+      {/* Sky after sunset: a light ink hatch over the sky only, never the ground. */}
+      <rect className="la-el-dusk" data-on={dark ? "" : undefined} x="10" y="-64" width="740" height={GY + 64 - 1} fill="url(#la-hatch)" />
 
       {/* Sun path and sun */}
       <g clipPath="url(#la-sky)">
@@ -95,12 +96,12 @@ function Elevation({ t, sun }: { t: number; sun: SunDay }) {
         <path d={`M122 ${GY - 2}L151 ${GY - 26}M151 ${GY - 2}L180 ${GY - 26}`} strokeWidth="0.6" />
       </g>
 
-      {/* Site lights: on after sunset */}
+      {/* Site lights: after sunset the lamp heads warm up and throw a soft cone onto the ground. */}
       {[40, 668].map((x) => (
         <g key={x} className="la-el-light" data-on={dark ? "" : undefined}>
+          <path className="la-el-glow" d={`M${x - 12} ${GY - 51}L${x - 34} ${GY}H${x + 16}L${x - 6} ${GY - 51}Z`} fill="url(#la-warm)" />
           <path d={`M${x} ${GY}V${GY - 54}M${x} ${GY - 54}h-7`} stroke="#1D2B45" strokeWidth="1.2" />
-          <circle className="la-el-glow" cx={x - 9} cy={GY - 51} r="16" fill="#fff" />
-          <rect x={x - 13} y={GY - 56} width="8" height="5" rx="1" fill="#1D2B45" />
+          <rect className="la-el-lamp" x={x - 13} y={GY - 56} width="8" height="5" rx="1" />
         </g>
       ))}
 
@@ -140,6 +141,15 @@ export function DayStage({ steps, dateShort, sun }: { steps: string[]; dateShort
   const p = sun.points.reduce((a, b) => (Math.abs(b.at - t) < Math.abs(a.at - t) ? b : a));
   const stopped = t >= DELAY.from && t < DELAY.to;
   const failed = t >= TEST_FAIL.at;
+  // The newest line on the engineer's phone, and how many of the report's seven parts hold something.
+  const latest = sent ? { key: "sent", label: "Tomorrow", text: `${TOMORROW.what}, ${hhmm(TOMORROW.at)}` }
+    : t >= DELAY.to ? { key: "eased", label: "Delays", text: `Tower crane stopped by wind, ${hhmm(DELAY.from)} to ${hhmm(DELAY.to)}` }
+    : failed ? { key: "test", label: "Delays", text: `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}` }
+    : t >= DELAY.from ? { key: "wind", label: "Delays", text: `Tower crane stopped by wind, from ${hhmm(DELAY.from)}` }
+    : t >= STEP_AT[1]! ? { key: "people", label: "Manpower", text: `${ON_SITE} on site, tower crane and pump` }
+    : t >= STEP_AT[0]! ? { key: "open", label: "Weather", text: "Clear." }
+    : { key: "none", label: "Not open yet", text: "Opens at 07:10" };
+  const filled = sent ? 7 : (t >= STEP_AT[0]! ? 1 : 0) + (t >= STEP_AT[1]! ? 2 : 0) + (t >= DELAY.from ? 2 : 0);
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "PageUp" || e.key === "PageDown") {
@@ -158,9 +168,9 @@ export function DayStage({ steps, dateShort, sun }: { steps: string[]; dateShort
             <div><dt>Time</dt><dd>{hhmm(t)}</dd></div>
             <div>
               <dt>Weather</dt>
-              <dd>{t >= DELAY.from ? <>Strong wind<svg className="la-wind" data-on={stopped ? "" : undefined} viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5L21.5 6 16 10.5M3 6l-2-3M7 6l-2-3" /></svg></> : "Clear"}</dd>
+              <dd>{stopped ? <>Strong wind<svg className="la-wind" data-on="" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5L21.5 6 16 10.5M3 6l-2-3M7 6l-2-3" /></svg></> : t >= DELAY.to ? `Wind eased ${hhmm(DELAY.to)}` : "Clear"}</dd>
             </div>
-            <div><dt>Sun</dt><dd>{p.el > 0 ? `${Math.round(p.el)}° up` : "Set"}</dd></div>
+            <div><dt>Sun</dt><dd>{t < sun.rise ? `Rises ${hhmm(sun.rise)}` : t >= sun.set ? "Below horizon" : `${Math.max(1, Math.round(p.el))}° up`}</dd></div>
             <div><dt>Sunset</dt><dd>{hhmm(sun.set)}</dd></div>
           </dl>
         </div>
@@ -183,6 +193,14 @@ export function DayStage({ steps, dateShort, sun }: { steps: string[]; dateShort
             {TICKS.map((d) => <span key={d} style={{ left: `${pct(d)}%` }} data-end={d === MAX ? "" : undefined}>{hhmm(d)}</span>)}
           </div>
         </div>
+
+        {/* Phones: the report sits below the fold, so the line just written is pinned under the slider. */}
+        <div className="la-day-strip" aria-hidden="true" data-sent={sent ? "" : undefined}>
+          <span className="la-ds-time">{hhmm(t)}</span>
+          <p key={latest.key}><b>{latest.label}</b>{latest.text}</p>
+          <span className="la-ds-state">{sent ? `Sent ${SENT}` : `${filled} of 7 filled in`}</span>
+        </div>
+        <p className="la-el-src">Sun for New Cairo (30.03 N, 31.47 E) on {dateShort}, from NOAA&apos;s solar position equations: up {hhmm(sun.rise)}, down {hhmm(sun.set)}.</p>
       </div>
 
       <div className="la-phone" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${valueText(t)}.`} data-nosnippet="">
