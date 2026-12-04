@@ -146,17 +146,21 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         {/* 6. How it works */}
         <section className="la-sec" id="how-it-works">
           <div className="la-wrap">
-            <figure className="la-plate">
-              <div className="la-plate-frame">
-                <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 640px" quality={75} />
+            <div className="la-how-head">
+              <div>
+                <h2 className="la-h2">How a day on site becomes one report by evening.</h2>
+                <p className="la-lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
+                <p className="la-founders">We built it around the site engineer&apos;s day, so your office gets a report it can use as it is.</p>
               </div>
-              <figcaption>
-                <StampPlate>George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</StampPlate>
-              </figcaption>
-            </figure>
-            <h2 className="la-h2">How a day on site becomes one report by evening.</h2>
-            <p className="la-lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
-            <p className="la-founders">We built it around the site engineer&apos;s day, so your office gets a report it can use as it is.</p>
+              <figure className="la-plate">
+                <div className="la-plate-frame">
+                  <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 480px" quality={75} />
+                </div>
+                <figcaption>
+                  <StampPlate>George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</StampPlate>
+                </figcaption>
+              </figure>
+            </div>
             <Sheet sheet="K-03" drawing="North elevation" date={date} className="la-k03">
               <DayStage steps={STEPS} dateShort={date.short} sun={sun} />
             </Sheet>
