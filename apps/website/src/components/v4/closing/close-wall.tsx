@@ -50,10 +50,16 @@ export function CloseWall() {
     if (!rowEl) return;
     let raf = 0;
     const place = () => {
-      const slot = wall.slotRect("close");
-      if (!slot || !slot.width) return;
+      // Today's unit's face (the slot also holds its bed, one joint wider), in the scale on screen.
+      const face = Array.from(ref.current?.querySelectorAll("[data-slot] path") ?? [])
+        .map((e) => e.getBoundingClientRect())
+        .find((r) => r.width > 0);
+      const slot = face ?? wall.slotRect("close");
+      const closer = rowEl.querySelector("[data-kind='closer']")?.getBoundingClientRect();
+      if (!slot || !slot.width || !closer) return;
       const left = rowEl.getBoundingClientRect().left;
       rowEl.style.setProperty("--closer-c", `${(slot.left + slot.width / 2 - left).toFixed(1)}px`);
+      rowEl.style.setProperty("--closer-half", `${(closer.width / 2).toFixed(1)}px`);
     };
     const later = () => {
       cancelAnimationFrame(raf);

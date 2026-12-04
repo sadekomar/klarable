@@ -113,9 +113,9 @@
   /* the Closer's centre, px from the viewport's left edge; refined after mount */
   --closer-c: calc(50vw + var(--slot-d));
 }
-/* The box ends at the Closer's right edge (its body is 2.14 H wide, centred on its foot). */
+/* The box ends at the Closer's right edge (its drawing is about 1.9 H wide, centred on its foot). */
 .crewBox {
-  width: calc(var(--closer-c) + 56px * 1.07);
+  width: calc(var(--closer-c) + var(--closer-half, 56px * 0.955));
   max-width: 100%;
 }
 
@@ -160,7 +160,7 @@
     --closer-c: calc(50vw + var(--slot-p));
   }
   .crewBox {
-    width: calc(var(--closer-c) + 40px * 1.07);
+    width: calc(var(--closer-c) + var(--closer-half, 40px * 0.955));
   }
   /* Four at 40 px are wider than a 390 px phone at the crew's usual spacing; on the close they stand shoulder to
      shoulder (their bodies keep 0.12 H of air each side). */

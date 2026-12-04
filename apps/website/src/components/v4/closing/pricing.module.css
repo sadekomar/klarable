@@ -5,6 +5,7 @@
   --on-ink-3: color-mix(in srgb, #fff 52%, var(--color-ink-900));
   --ink-line: color-mix(in srgb, #fff 16%, var(--color-ink-900));
   --ink-700: color-mix(in srgb, #fff 22%, var(--color-ink-900));
+  --ink-500: color-mix(in srgb, #fff 46%, var(--color-ink-900));
   --ink-600: color-mix(in srgb, #fff 34%, var(--color-ink-900));
 }
 .grid {
@@ -86,19 +87,18 @@
 .wall svg {
   display: block;
   width: 100%;
-  max-width: 300px;
+  max-width: 360px;
   height: auto;
 }
 .unit {
-  fill: var(--ink-700);
+  fill: var(--ink-500);
 }
 .today {
   fill: var(--color-brand);
 }
 .empty {
   fill: none;
-  stroke: var(--ink-600);
-  stroke-dasharray: 3 3;
+  stroke: var(--ink-700);
 }
 .wall figcaption {
   display: grid;

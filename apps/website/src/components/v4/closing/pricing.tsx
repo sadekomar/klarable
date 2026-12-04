@@ -87,30 +87,26 @@ export function Pricing() {
   );
 }
 
-/** A short wall for one sample site: this month's reports as units, today's last (COPY.md 9 drawing labels). */
+/** A short wall for one sample site: one slot per working day this month (two courses), the reports sent so far
+ *  laid in it with today's last, the days still to come left as outlines. Villa 4, paused, has only outlines. */
 function SiteWall({ site, tags, line, laid }: { site: string; tags: string; line: string; laid: boolean }) {
   const date = sampleDate();
-  const month = months(date.t).at(-1);
-  const sent = month ? month.days.length : 0;
+  const sent = months(date.t).at(-1)?.days.length ?? 0;
   const g = wallGeometry.GEOMETRY.phone;
-  const perCourse = 9;
-  const slots = laid ? sent : perCourse;
-  const rows = Math.max(1, Math.ceil(slots / perCourse));
-  const W = perCourse * g.step + g.step / 2;
-  const H = rows * g.course;
-  const units: { x: number; y: number; today: boolean }[] = [];
-  for (let i = 0; i < slots; i++) {
-    const row = Math.floor(i / perCourse);
+  const slots = workingDaysIn(date.year, date.month);
+  const perCourse = Math.ceil(slots / 2);
+  const W = perCourse * g.step + g.step / 2 - g.j;
+  const H = 2 * g.course - g.j;
+  const units = Array.from({ length: slots }, (_, i) => {
+    const row = Math.floor(i / perCourse); // bottom course first
     const col = i % perCourse;
-    const x = (row % 2 ? g.step / 2 : 0) + col * g.step;
-    const y = H - (row + 1) * g.course + g.j;
-    units.push({ x, y, today: laid && i === slots - 1 });
-  }
+    return { x: (row % 2 ? g.step / 2 : 0) + col * g.step, y: H - g.h - row * g.course, done: laid && i < sent, today: laid && i === sent - 1 };
+  });
   return (
     <figure className={styles.wall}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" focusable="false">
         {units.map((u, i) =>
-          laid ? (
+          u.done ? (
             <path key={i} d={wallGeometry.unitD(u.x, u.y, g.uw, g)} className={u.today ? styles.today : styles.unit} />
           ) : (
             <rect key={i} x={u.x + 0.5} y={u.y + 0.5} width={g.uw - 1} height={g.h - 1} rx={3} className={styles.empty} />
@@ -125,4 +121,14 @@ function SiteWall({ site, tags, line, laid }: { site: string; tags: string; line
       </figcaption>
     </figure>
   );
+}
+
+/** Saturday to Thursday, the sample company's working week (sample-day.ts). */
+function workingDaysIn(year: number, month: number) {
+  let n = 0;
+  for (let d = 1; ; d++) {
+    const t = Date.UTC(year, month, d);
+    if (new Date(t).getUTCMonth() !== month) return n;
+    if (new Date(t).getUTCDay() !== 5) n++;
+  }
 }
