@@ -41,42 +41,55 @@ export const laidOf = (r: Report): Record<PartKey, boolean> => ({
   photos: r.parts.photos.added,
 });
 
-/** Where each member stands (INTERACTIVE.md 4.1). "band": on the wall; a part: on top of that laid unit. */
-export type Spot = { on: "band" | PartKey; at: "home" | PartKey | "right" };
+/** The members in Try it. The Planner (light blue) is left out here: Sky means today's unit, and this is the one
+ *  section where today's unit is made in front of the visitor (taste.md 0.3). */
+export type Member = "closer" | "counter" | "chaser";
+export const MEMBERS: readonly Member[] = ["closer", "counter", "chaser"];
 
-export type CrewSpots = Record<"closer" | "counter" | "chaser" | "planner" | "closerStacked", Spot>;
+/** Where a member stands. `at` names an x on the stage (try-it.module.css --cx-<at>): a unit's centre, the right
+ *  end of a unit ("equipmentR": on Equipment, at its edge, looking into the next slot), "home" (the band between
+ *  the phone and the course), "right" (the band past the course) or "slot" (over today's unit in the band).
+ *  `on`: "band", "unit" (on a laid unit or the light blue block) or "stack" (on the Counter's back). */
+export type Spot = { on: "band" | "unit" | "stack"; at: "home" | "right" | "slot" | PartKey | "equipmentR" | "delaysR" };
 
-export function crewSpots(laid: Record<PartKey, boolean>, phase: Phase): CrewSpots {
-  // From the set on, only the light blue block stands at the course's left end (where Manpower was); then nothing.
-  const course =
-    phase === "done"
-      ? { manpower: false, equipment: false, delays: false, photos: false }
-      : phase === "set"
-        ? { manpower: true, equipment: false, delays: false, photos: false }
-        : laid;
-  const onOrLeft = (own: PartKey, fallback: PartKey[]): Spot => {
-    if (course[own]) return { on: own, at: own };
-    for (const p of fallback) if (course[p]) return { on: p, at: p };
-    return { on: "band", at: own };
-  };
+/** Who owns which part (CREW-LIFE.md 3): the one member shown by the course below 1024. */
+export const OWNER: Record<PartKey, Member> = { manpower: "counter", equipment: "counter", delays: "chaser", photos: "closer" };
+
+/** Stand on your own unit when it is laid; otherwise at the right end of the nearest laid unit left of your slot,
+ *  looking into the slot you are waiting for; otherwise on the band at home. Never inside an empty slot. */
+function waitBy(own: PartKey, laid: Record<PartKey, boolean>): Spot {
+  if (laid[own]) return { on: "unit", at: own };
+  const left = PART_ORDER.slice(0, PART_ORDER.indexOf(own)).reverse();
+  const by = left.find((p) => laid[p]);
+  if (by === "equipment") return { on: "unit", at: "equipmentR" };
+  if (by === "delays") return { on: "unit", at: "delaysR" };
+  if (by) return { on: "unit", at: by };
+  return { on: "band", at: "home" };
+}
+
+export type CrewSpots = Record<Member, Spot> & { phone: Spot };
+
+/** Where each member stands (INTERACTIVE.md 4.1), and where the one member shown below 1024 stands. Filling in: the
+ *  Counter on Manpower, the Chaser by the Delays slot (then on Delays), the Closer on the band beside today's slot
+ *  (then on Photos). From Send on, the Counter and the Chaser wait on the band past the course's right end (the
+ *  Chaser on the Counter's back, the only room there is). */
+export function crewSpots(laid: Record<PartKey, boolean>, phase: Phase, tab: PartKey): CrewSpots {
+  const offCourse = { counter: { on: "band", at: "right" }, chaser: { on: "stack", at: "right" } } as const;
+  // Send: everyone steps off the course so the four can set; nobody is left standing on a unit that moves.
+  if (phase === "sending") return { ...offCourse, closer: { on: "band", at: "home" }, phone: { on: "band", at: "slot" } };
+  // The set: the Closer gets on the light blue block it is about to ride into the wall.
+  if (phase === "set") return { ...offCourse, closer: { on: "unit", at: "manpower" }, phone: { on: "unit", at: "manpower" } };
+  // Done: the Closer back on the band beside today's unit; nobody stands in tomorrow's empty slots.
+  if (phase === "done") return { ...offCourse, closer: { on: "band", at: "home" }, phone: { on: "band", at: "slot" } };
   return {
-    // Counter: on Manpower once it is laid, and stays there.
-    counter: onOrLeft("manpower", []),
-    // Chaser: beside the Delays slot (on Equipment) until Delays is laid, then on Delays.
-    chaser: onOrLeft("delays", ["equipment"]),
-    // Closer: waits on the band beside today's slot; on Photos once laid; back down at Send to lay today's unit.
-    closer: phase === "idle" && course.photos ? { on: "photos", at: "photos" } : { on: "band", at: "home" },
-    // Planner: the course's far right end, farthest from today's slot (CREW-LIFE.md 1.4).
-    planner: { on: "band", at: "right" },
-    // Below 1024 the Closer has no room on the band beside the course: it stands on the nearest laid unit, on the
-    // light blue block at the set, and over today's slot once the course is empty again.
-    closerStacked: phase === "idle" ? onOrLeft("photos", ["delays", "equipment", "manpower"]) : phase === "done" ? { on: "band", at: "manpower" } : { on: "manpower", at: "manpower" },
+    counter: waitBy("manpower", laid),
+    chaser: waitBy("delays", laid),
+    closer: laid.photos ? { on: "unit", at: "photos" } : { on: "band", at: "home" },
+    // Below 1024 there is no band beside the course: the owner of the open tab waits on a laid unit.
+    phone: waitBy(tab, laid),
   };
 }
 
-/** Slots a member stands in front of: their part names are hidden behind the body (the eye holes are see-through). */
-export function coveredSlots(spots: CrewSpots): Set<PartKey> {
-  const out = new Set<PartKey>();
-  for (const s of [spots.closer, spots.counter, spots.chaser, spots.planner]) if (s.on === "band" && s.at !== "home" && s.at !== "right") out.add(s.at);
-  return out;
-}
+/** The member shown by the course below 1024: the owner of the open tab, the Closer from Send on. */
+export const phoneMember = (tab: PartKey, phase: Phase): Member | "none" =>
+  phase === "idle" ? OWNER[tab] : phase === "sending" ? "none" : "closer";

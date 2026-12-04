@@ -15,11 +15,9 @@ export type DayCourseProps = {
   unitRef?: (part: PartKey) => Ref<HTMLButtonElement>;
   setRef?: Ref<HTMLSpanElement>;
   courseRef?: Ref<HTMLDivElement>;
-  /** slots a crew member stands in front of */
-  covered?: ReadonlySet<PartKey>;
 };
 
-export function DayCourse({ view, sentAt, onUnit, unitRef, setRef, courseRef, covered }: DayCourseProps) {
+export function DayCourse({ view, sentAt, onUnit, unitRef, setRef, courseRef }: DayCourseProps) {
   return (
     <div className={styles.course} ref={courseRef} aria-hidden="true" data-set={view.set || undefined}>
       {view.units.map((u, i) => (
@@ -32,7 +30,6 @@ export function DayCourse({ view, sentAt, onUnit, unitRef, setRef, courseRef, co
           data-part={u.part}
           data-laid={u.laid || undefined}
           data-delay={(u.laid && u.delayEdge) || undefined}
-          data-covered={covered?.has(u.part) || undefined}
           style={{ "--i": i } as CSSProperties}
           onClick={() => onUnit?.(u.part)}
         >
@@ -43,7 +40,9 @@ export function DayCourse({ view, sentAt, onUnit, unitRef, setRef, courseRef, co
         </button>
       ))}
       <span className={styles.set} ref={setRef}>
-        <span className={styles.face}>{sentAt}</span>
+        <span className={styles.face}>
+          <span data-time="">{sentAt}</span>
+        </span>
       </span>
     </div>
   );

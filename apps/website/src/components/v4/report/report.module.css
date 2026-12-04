@@ -15,7 +15,7 @@
   color: var(--color-text-2);
 }
 .instruction {
-  margin: 80px 0 0;
+  margin: 64px 0 0;
   font-size: var(--type-h3-size);
   line-height: var(--type-h3-line);
   font-weight: 600;
@@ -90,7 +90,7 @@
 
 @media (max-width: 767.98px) {
   .intro {
-    gap: 10px;
+    gap: 8px;
   }
   .intro h2 {
     margin-bottom: 2px;
@@ -100,11 +100,11 @@
     font-size: 15px;
   }
   .instruction {
-    margin-top: 28px;
+    margin-top: 24px;
   }
   .cta {
-    gap: 4px;
-    margin-top: 24px;
+    gap: 0;
+    margin-top: 16px;
   }
   .cta > :first-child {
     align-self: stretch;

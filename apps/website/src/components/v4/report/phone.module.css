@@ -7,7 +7,6 @@
   padding: 9px;
   border-radius: 46px;
   background: var(--color-text);
-  box-shadow: 0 30px 60px -30px rgba(29, 43, 69, 0.45);
   touch-action: pan-y;
 }
 .screen {
@@ -15,7 +14,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 37px;
   background: var(--color-ground);
   color: var(--color-text);
@@ -79,8 +78,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 46px;
+  height: 40px;
   padding: 0;
   border: 0;
   background: none;
@@ -93,22 +91,6 @@
 }
 .tab[aria-selected="true"] {
   color: var(--color-text);
-}
-/* A tiny unit per tab: dashed while the part is waiting, solid once it is laid in the course. */
-.tab i {
-  display: block;
-  width: 15px;
-  height: 8px;
-  border-radius: 2px 2px 1px 1px;
-  box-sizing: border-box;
-  border: 1px dashed var(--color-text-3);
-  transition:
-    background-color var(--dur-ui) var(--ease-set),
-    border-color var(--dur-ui) var(--ease-set);
-}
-.tab[data-laid] i {
-  border: 0;
-  background: var(--color-wall-bed);
 }
 .indicator {
   position: absolute;
@@ -215,6 +197,7 @@
   gap: 2px;
 }
 .stepper button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36px;
@@ -228,6 +211,16 @@
   transition:
     transform 90ms var(--ease-set),
     background-color var(--dur-ui) var(--ease-set);
+}
+/* The hit area is 44 px at any zoom; the drawn button stays as it is. */
+.stepper button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 46px;
+  translate: -50% -50%;
 }
 .stepper button:last-child {
   border-color: var(--color-action);
@@ -480,7 +473,11 @@ li:last-child > .switchRow {
   height: 52px;
   --seal: 52px;
 }
+.sent > * {
+  flex-shrink: 0;
+}
 .sentRows {
+  flex-shrink: 1 !important;
   margin: 0;
   flex: 1;
   min-height: 0;

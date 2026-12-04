@@ -105,14 +105,9 @@
 .stage {
   display: grid;
   place-items: center;
-  height: 176px;
-  margin-bottom: 12px;
-}
-.bento [data-field="tomorrow"] .stage,
-.bento [data-field="sent"] .stage {
-  height: auto;
   flex: 1;
-  min-height: 150px;
+  min-height: 176px;
+  margin-bottom: 12px;
 }
 .card dt {
   flex: 1;
@@ -220,9 +215,10 @@
 
 /* Photos: drawn, never shot. */
 .thumbs {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
+  margin-top: 10px;
 }
 .thumb {
   flex: 1;
@@ -235,15 +231,32 @@
 .thumbOff {
   opacity: 0.3;
 }
-.thumbs em {
-  flex: none;
-  min-width: 18px;
-  font-family: var(--font-data);
-  font-style: normal;
-  font-size: 12px;
-  color: var(--color-text-2);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.bento [data-field="photos"] .fragment {
+  padding-bottom: 10px;
+}
+.bento [data-field="photos"] .fragSub {
+  margin-top: 6px;
+}
+
+/* Tomorrow's plan: written on a ledger page (pick 7, the Lachaise account book): ruled lines, one coral margin rule,
+   the plan on the rules. */
+.ledger {
+  position: relative;
+  padding: 0 18px 0 34px;
+  background:
+    linear-gradient(to right, transparent 23px, color-mix(in srgb, var(--color-accent-2) 55%, transparent) 23px, color-mix(in srgb, var(--color-accent-2) 55%, transparent) 24px, transparent 24px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--color-line) 27px, var(--color-line) 28px),
+    var(--color-ground);
+  background-position: 0 0, 0 9px, 0 0;
+  height: 132px;
+}
+.ledgerLine {
+  margin: 0;
+  padding-top: 15px;
+  font-size: 16px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--color-text);
 }
 
 .sentFrag {
@@ -256,9 +269,12 @@
 .seal {
   position: relative;
   flex: none;
-  width: 52px;
-  height: 52px;
-  --seal: 52px;
+  width: 72px;
+  height: 72px;
+  --seal: 72px;
+}
+.sentFrag {
+  min-height: 112px;
 }
 
 /* Phones: <details> rows, two columns. */
@@ -317,6 +333,11 @@
   }
   .row {
     border-bottom: 1px solid var(--color-line);
+  }
+  /* "Site, date and weather" needs the whole width; "Sent by" closes the list on its own row. */
+  .row:first-child,
+  .row:last-child {
+    grid-column: 1 / -1;
   }
   .row summary {
     display: flex;

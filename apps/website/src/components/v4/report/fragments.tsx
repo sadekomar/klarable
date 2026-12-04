@@ -61,11 +61,13 @@ export function PhotosFragment() {
   const n = photoCountOf(r);
   return (
     <div className={styles.fragment} aria-hidden="true">
+      <p className={styles.fragLine}>
+        {n} {n === 1 ? "photo" : "photos"}
+      </p>
       <div className={styles.thumbs}>
         {[0, 1, 3].map((k, i) => (
           <Sketch key={k} n={k} className={`${styles.thumb} ${i < n ? "" : styles.thumbOff}`} />
         ))}
-        <em>{n}</em>
       </div>
       <p className={styles.fragSub}>{sampleDay.site}</p>
     </div>
@@ -74,8 +76,8 @@ export function PhotosFragment() {
 
 export function TomorrowFragment() {
   return (
-    <div className={styles.fragment} aria-hidden="true">
-      <p className={styles.fragLine}>{tomorrowLine()}</p>
+    <div className={`${styles.fragment} ${styles.ledger}`} aria-hidden="true">
+      <p className={styles.ledgerLine}>{tomorrowLine()}</p>
     </div>
   );
 }

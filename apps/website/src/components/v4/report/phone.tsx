@@ -89,7 +89,6 @@ function Filling(p: PhoneProps & { allAdded: boolean }) {
             aria-controls={`${base}-panel`}
             tabIndex={tab === k ? 0 : -1}
             className={styles.tab}
-            data-laid={p.laid[k] || undefined}
             onClick={() => p.onTab(k)}
             onKeyDown={(e) => {
               const i = PART_ORDER.indexOf(k);
@@ -101,7 +100,6 @@ function Filling(p: PhoneProps & { allAdded: boolean }) {
               document.getElementById(`${base}-${to}`)?.focus();
             }}
           >
-            <i aria-hidden="true" />
             {PART_NAME[k]}
           </button>
         ))}
@@ -238,7 +236,7 @@ function Photos({ report, picked, onPick, drying }: PhoneProps) {
   return (
     <>
       <Line part="photos" drying={drying}>
-        {photoCountOf(report)}
+        {photoCountOf(report)} {photoCountOf(report) === 1 ? "photo" : "photos"}
       </Line>
       <ul className={styles.grid}>
         {Array.from({ length: PHOTO_SLOTS }, (_, i) => (

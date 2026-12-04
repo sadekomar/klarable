@@ -25,7 +25,7 @@ async function open(page: Page) {
 }
 
 const section = (page: Page) => page.locator("#daily-site-report");
-const stage = (page: Page) => section(page).locator("[data-phase]");
+const stage = (page: Page) => section(page).locator("[data-phase] > [data-phase]");
 const unit = (page: Page, part: string) => section(page).locator(`button[data-part="${part}"]`);
 const clock = (page: Page) => section(page).getByRole("group", { name: /^Sample day at Tower B/ });
 
@@ -91,6 +91,38 @@ test.describe("desktop 1440 x 900", () => {
     await expect(add).toHaveAttribute("aria-disabled", "false");
   });
 
+  test("the crew answer a pet within a frame, and their eyes follow the pointer", async ({ page }) => {
+    await open(page);
+    await stage(page).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const m = section(page).locator('[data-crew-stage] > [data-kind="closer"]');
+    const bx = (await m.boundingBox())!;
+    await page.mouse.move(bx.x - 300, bx.y - 300);
+    await page.waitForTimeout(100);
+    const eyesA = await m.locator("circle").first().evaluate((c) => (c as SVGElement).style.transform);
+    await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2);
+    await page.waitForTimeout(100);
+    const eyesB = await m.locator("circle").first().evaluate((c) => (c as SVGElement).style.transform);
+    expect(eyesA).not.toBe(eyesB);
+    await page.mouse.down();
+    const squash = await m.evaluate((e) => e.getAnimations().some((a) => JSON.stringify((a.effect as KeyframeEffect).getKeyframes()).includes("scale(1.12, 0.84)")));
+    expect(squash).toBe(true);
+    await page.mouse.up();
+  });
+
+  test("after Send nobody stands in an empty slot, and Sent it. shows", async ({ page }) => {
+    await open(page);
+    await section(page).getByRole("button", { name: "Send as Eng. Hany" }).click();
+    await expect(section(page).getByText("Sent it.", { exact: true })).toBeVisible({ timeout: 6000 });
+    await expect(stage(page)).toHaveAttribute("data-phase", "done");
+    const overlaps = await section(page).evaluate((s) => {
+      const slots = [...s.querySelectorAll("button[data-part]")].map((e) => e.getBoundingClientRect());
+      const crew = [...s.querySelectorAll("[data-crew-stage] > [data-kind]")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+      return crew.filter((c) => slots.some((u) => c.left < u.right - 4 && c.right > u.left + 4 && c.top < u.bottom - 4 && c.bottom > u.top + 4)).length;
+    });
+    expect(overlaps).toBe(0);
+  });
+
   test("tapping a slot opens its tab", async ({ page }) => {
     await open(page);
     await unit(page, "photos").click({ force: true });
@@ -137,7 +169,7 @@ test.describe("phone budget 375 x 667", () => {
   test(`What goes into a daily site report is at most ${BUDGET} px`, async ({ page }) => {
     await open(page);
     const box = await section(page).boundingBox();
-    // Measured 4 Dec 2026 at about 1,450 px; the budget is the plan's target, so this reports rather than fails
+    // Measured 4 Dec 2026 at about 1,470 px (round 1); the budget is the plan's target, so this reports rather than fails
     // until the cuts in the package summary are agreed with Omar.
     test.info().annotations.push({ type: "height", description: String(box!.height) });
     expect.soft(box!.height).toBeLessThanOrEqual(BUDGET);

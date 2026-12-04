@@ -22,6 +22,8 @@ export const COPY = {
     /** PAGE.md 9, cut 6: the second sentence is gone because no PDF stands beside the phone. */
     live: "Report sent at 17:42.",
     reset: "Start again",
+    /** the Closer's bubble at Send (COPY.md 5) */
+    sentIt: "Sent it.",
   },
   cta: {
     button: "Book a 30-minute demo",
