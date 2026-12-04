@@ -176,6 +176,12 @@ export const QUESTIONS_COPY = {
   notYetH3: "What Klarable Field does not do yet.",
   /** ships either way (COPY.md 11) */
   notYetAlways: "Connecting to other software: no. Reports download as PDF, and you don’t need anything else.",
+  /** The same line as a question, used while it is the only "not yet" line (a one-line list read as a stub). */
+  notYetAlone: {
+    id: "q-connect",
+    q: "Does it connect to other software?",
+    a: "No. Klarable Field reports download as PDF, and you don’t need anything else.",
+  },
   rather: { before: "Rather write first? Email", after: "." },
 };
 
@@ -270,8 +276,8 @@ export const CLOSE = {
     ? "We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits."
     : "We will walk you through one sample day, look at how your sites report today.",
   signers: [
-    { key: "omar", name: "Omar Sadek", role: "product and engineering" },
-    { key: "mohammed", name: "Mohammed Shoukry", role: "customers" },
+    { key: "omar", name: "Omar Sadek" },
+    { key: "mohammed", name: "Mohammed Shoukry" },
   ],
   links: {
     sample: { label: "See a sample daily report", href: "#how-it-works" },

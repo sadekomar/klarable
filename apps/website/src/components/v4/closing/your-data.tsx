@@ -2,7 +2,7 @@
 // the lead, the ledger as ruled rows, then who makes Klarable and the two founder cards, so the left column ends
 // level with the Lachaise account book on the right (a ledger of hours kept by hand in 1846, beside the ledger of
 // what happens to your reports). Phones: H2, lead, the ledger open (three one-sentence promises are the section's
-// argument, so they are never folded), Lachaise as a 3:1 band cropped to its top, then the founders as one row of
+// argument, so they are never folded), Lachaise as a 2.2:1 band on its first entry (No 1, the ornament, 45 hours), then the founders as one row of
 // two compact cards. Founder cards are type only until real photos exist: the name in one colour and the role,
 // never a drawing or the crew. No crew, no wall.
 import Image from "next/image";
@@ -43,7 +43,7 @@ export function YourData() {
           height={big.height}
           sizes="(max-width: 767px) calc(100vw - 32px), 440px"
           ratio={3 / 4}
-          phoneRatio={3}
+          phoneRatio={2.2}
           focus="50% 0%"
           frame="hairline"
           credit={art.credit}

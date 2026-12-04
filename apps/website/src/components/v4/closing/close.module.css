@@ -21,8 +21,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 40px;
-  margin: 22px 0 0;
+  gap: 6px 28px;
+  margin: 18px 0 0;
 }
 .signer {
   display: grid;
@@ -34,11 +34,6 @@
   line-height: 1.35;
   font-weight: 600;
   color: var(--color-text);
-}
-.signerRole {
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--color-text-2);
 }
 .sig {
   display: block;
@@ -52,8 +47,8 @@
 .links {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  margin: 24px 0 0;
+  gap: 0;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
   font-size: 16px;
@@ -65,6 +60,12 @@
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   cursor: pointer;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
 }
 .share:hover {
   color: var(--color-link-hover);
@@ -102,11 +103,11 @@
 /* The finished wall. The crew row is full bleed like the band, so both measure from the viewport's left edge. */
 .wallWrap {
   position: relative;
-  margin-top: 88px;
+  margin-top: 40px;
 }
 .crewRow {
   position: relative;
-  z-index: 1; /* in front of tomorrow's pin, under the Closer's foot */
+  z-index: 1; /* in front of the wall */
   pointer-events: none; /* only the members take the pointer */
   width: 100vw;
   margin-left: calc(50% - 50vw);
@@ -120,7 +121,7 @@
 }
 
 /* Tomorrow's marks over the finished wall (close-wall.tsx); the band's own full-width line is hidden. */
-.wallWrap [data-band="close"] svg > path[stroke] {
+.wallWrap > [data-band="close"] svg > path[stroke] {
   display: none;
 }
 .tomorrow {
@@ -131,26 +132,51 @@
   overflow: visible;
   pointer-events: none;
 }
-.line {
-  transform-box: fill-box;
-  transform-origin: 0 50%;
+/* The finished wall: the month's top course a shade darker than the old courses, which fade as they go down, so
+   the wall reads as built from days rather than as wallpaper. */
+.wallWrap > [data-band="close"] svg {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 30%, rgb(0 0 0 / 0.35) 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 30%, rgb(0 0 0 / 0.35) 100%);
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-string="wait"] .line {
-    transform: scaleX(0);
+.wallWrap > [data-band="close"] svg > g g:not([data-slot]) path {
+  fill: #d9e0ea;
+}
+/* Today's unit: held back for the Closer's stomp, dropped in with a flash; the goodnight pat flashes it too. */
+.wallWrap[data-unit="wait"] [data-slot] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wallWrap[data-unit="drop"] [data-slot] {
+    animation: unit-drop 360ms var(--ease-lay) both;
   }
-  [data-string="draw"] .line {
-    animation: string-draw 700ms var(--ease-set) 250ms both;
+  .wallWrap[data-unit="drop"] [data-slot] path,
+  .wallWrap[data-unit="pat"] [data-slot] path {
+    animation: unit-flash 420ms ease-out;
   }
 }
-@keyframes string-draw {
+@keyframes unit-drop {
   from {
-    transform: scaleX(0);
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--lay-drop)));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes unit-flash {
+  0%,
+  100% {
+    fill: var(--color-brand);
+  }
+  25%,
+  55% {
+    fill: #b9daf3;
   }
 }
 .tomorrowHit {
   position: absolute;
   z-index: 2;
+  cursor: pointer;
 }
 
 @media (max-width: 767.98px) {
@@ -165,9 +191,6 @@
   .signerName {
     font-size: 15px;
   }
-  .signerRole {
-    font-size: 14px;
-  }
   .actions {
     width: 100%;
     margin-top: 20px;
@@ -176,18 +199,17 @@
     width: 100%;
   }
   .links {
-    gap: 6px;
-    margin-top: 16px;
+    margin-top: 8px;
     font-size: 15px;
   }
   .wallWrap {
-    margin-top: 16px;
+    margin-top: 12px;
   }
   .crewRow {
     --closer-c: calc(50vw + var(--slot-p));
   }
   .crewBox {
-    width: calc(var(--closer-c) + var(--closer-half, 38px * 1.07));
+    width: calc(var(--closer-c) + var(--closer-half, 42px * 1.07));
   }
 }
 

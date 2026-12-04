@@ -69,11 +69,14 @@ test.describe("desktop 1440 x 900", () => {
     await expect(page.locator('#your-data a[href^="/about#"]')).toHaveCount(2);
   });
 
-  test("close: four asleep on the finished wall, the Closer over today's unit, the string line drawn", async ({ page }) => {
+  test("close: the Closer stomps today's unit in, then four asleep with the Closer over it", async ({ page }) => {
     await open(page);
+    const wall = page.locator("#book [data-close-wall]");
+    await expect(wall).toHaveAttribute("data-unit", "wait");
     await page.locator("#book").scrollIntoViewIfNeeded();
     await page.locator("#book [data-band='close'][data-lay]").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(900);
+    await expect(wall).toHaveAttribute("data-unit", "drop", { timeout: 2000 });
+    await page.waitForTimeout(2200);
     const stage = page.locator('#book [data-crew-stage="close"]');
     await expect(stage).toHaveAttribute("data-start", "asleep");
     await expect(stage).toHaveAttribute("aria-hidden", "true");
@@ -90,7 +93,9 @@ test.describe("desktop 1440 x 900", () => {
     expect(closer && slot).toBeTruthy();
     const dx = Math.abs(closer!.x + closer!.width / 2 - (slot!.left + slot!.width / 2));
     expect(dx, "the Closer stands over today's unit").toBeLessThan(4);
-    expect(await page.locator("#book [data-string]").getAttribute("data-string")).not.toBe("wait");
+    for (const p of await stage.locator(":scope > span[data-kind]").evaluateAll((m) => m.map((n) => n.getAttribute("data-pose")))) {
+      expect(p).toBe("asleep");
+    }
   });
 
   test("close: a pointer coming near wakes them; rubbing one pets it", async ({ page }) => {
@@ -109,6 +114,24 @@ test.describe("desktop 1440 x 900", () => {
     await expect(counter).toHaveAttribute("data-pose", "petted");
     await page.mouse.move(b.x + b.width / 2, b.y - 60);
     await expect(counter).toHaveAttribute("data-pose", "awake");
+  });
+
+  test("close: pet the Closer and let go, and it pats today's unit and goes back to sleep", async ({ page }) => {
+    await open(page);
+    await page.locator("#book [data-band='close'][data-lay]").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2200);
+    const closer = page.locator('#book [data-crew-stage="close"] > span[data-kind="closer"]');
+    const b = (await closer.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y - 40, { steps: 4 });
+    await expect(closer).toHaveAttribute("data-pose", "awake");
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.move(b.x + b.width - 16, b.y + b.height / 2, { steps: 4 });
+      await page.mouse.move(b.x + 16, b.y + b.height / 2, { steps: 4 });
+    }
+    await expect(closer).toHaveAttribute("data-pose", "petted");
+    await page.mouse.move(b.x + b.width / 2, b.y - 30);
+    await expect(page.locator("#book [data-close-wall]")).toHaveAttribute("data-unit", "pat", { timeout: 2000 });
+    await expect(closer).toHaveAttribute("data-pose", "asleep", { timeout: 3000 });
   });
 
   test("close: the share link copies the page's address and says so", async ({ page, context }) => {
@@ -166,8 +189,8 @@ test.describe("phone 375 x 667", () => {
 test.describe("reduced motion", () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 
-  test("tomorrow's string line is simply there", async ({ page }) => {
+  test("today's unit is simply there", async ({ page }) => {
     await open(page);
-    expect(await page.locator("#book [data-string]").count()).toBe(0);
+    expect(await page.locator("#book [data-close-wall]").getAttribute("data-unit")).toBeNull();
   });
 });

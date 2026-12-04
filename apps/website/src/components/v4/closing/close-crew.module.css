@@ -11,26 +11,34 @@
   -webkit-tap-highlight-color: transparent;
 }
 .member {
-  --lidL: 0.88;
-  --lidR: 0.88;
-  --cheek: 0;
+  --lidL: 1;
+  --lidR: 1;
+  --happy: 0;
   --sy: 0.97;
   --roll: 0;
+  --lean: 0;
   --gx: 0;
   --gy: 0.03;
+  position: relative;
   display: block;
   line-height: 0;
   touch-action: pan-y;
   pointer-events: auto;
-  cursor: default;
+  cursor: grab;
+}
+.member:active {
+  cursor: grabbing;
 }
 /* The body box: slump and lean (state), then one-off moves (data-move) and breathing on the inner layers. */
 .body {
   position: relative;
   display: block;
   transform-origin: 50% 100%;
-  transform: rotate(calc(var(--roll) * 1deg)) scale(1, var(--sy));
+  transform: translateX(calc(var(--lean) * 1px)) rotate(calc(var(--roll) * 1deg)) scale(1, var(--sy));
   transition: transform 600ms var(--ease-set);
+}
+.member[data-pose="petted"] .body {
+  transition-duration: 180ms;
 }
 .body > svg:first-child {
   display: block;
@@ -47,9 +55,13 @@
   pointer-events: none;
 }
 .lid,
-.cheek {
+.happy,
+.lash {
   transform-box: view-box;
-  transition: transform 180ms var(--ease-set);
+}
+/* Lids and the happy arches run on one easing and duration, so a happy face never passes through a blank one. */
+.lid {
+  transition: transform 140ms var(--ease-set);
 }
 .lid[data-eye="l"] {
   transform: translateY(calc(var(--lidL) * 0.54px));
@@ -57,8 +69,16 @@
 .lid[data-eye="r"] {
   transform: translateY(calc(var(--lidR) * 0.54px));
 }
-.cheek {
-  transform: translateY(calc(var(--cheek) * -0.54px));
+.lash {
+  opacity: calc(1 - var(--happy));
+  transition: opacity 140ms var(--ease-set);
+}
+.happy {
+  opacity: var(--happy);
+  transform: translateY(calc((1 - var(--happy)) * 0.06px));
+  transition:
+    opacity 140ms var(--ease-set),
+    transform 140ms var(--ease-set);
 }
 /* A blink: close 95, open 132 (the hold is the timer's). */
 .member[data-blink] .lid {
@@ -67,12 +87,76 @@
 }
 .member .body circle {
   transform: translate(calc(var(--gx) * 1px), calc(var(--gy) * 1px));
+  transform-box: view-box;
   transition:
     transform 160ms var(--ease-set),
     opacity 120ms linear;
 }
-.member:is([data-pose="asleep"], [data-pose="petted"]):not([data-peek]) .body circle {
+.member:is([data-pose="asleep"], [data-pose="petted"]):not([data-peek], [data-crack]) .body circle {
   opacity: 0;
+}
+
+/* Effects above a member: the z off the sleeping Closer, hearts while petted. */
+.fx {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.zz {
+  position: absolute;
+  left: calc(var(--crew-h) * 0.42);
+  bottom: calc(var(--crew-h) * -0.2);
+  display: block;
+  font-family: var(--font-text);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-2);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-set);
+}
+.zz i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-style: normal;
+  font-size: calc(var(--crew-h) * 0.34);
+}
+.zz i + i {
+  left: calc(var(--crew-h) * 0.26);
+  bottom: calc(var(--crew-h) * 0.3);
+  font-size: calc(var(--crew-h) * 0.26);
+}
+.member[data-pose="asleep"] .zz {
+  opacity: 1;
+  transition-delay: 600ms;
+}
+.heart {
+  position: absolute;
+  left: calc(var(--hx, 0px) - 6px);
+  bottom: 2px;
+  width: 12px;
+  height: 11px;
+  background: var(--crew-chaser);
+  /* a heart: two round lobes over a point */
+  clip-path: path("M6 11 L1.1 6.1 A3 3 0 0 1 6 1.9 A3 3 0 0 1 10.9 6.1 Z");
+  animation: heart 900ms var(--ease-set) forwards;
+}
+@keyframes heart {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.9);
+  }
 }
 
 /* Breathing: asleep, slow and deep enough to see (about 4 s, staggered); awake, quicker and smaller. Only while in
@@ -84,6 +168,13 @@
   }
   .stage[data-run] .member[data-pose="asleep"] .body {
     animation: breathe-sleep 4.2s ease-in-out calc(var(--i) * -1.3s) infinite;
+  }
+  /* The z drifts up off the sleeping Closer and fades, one after the other. */
+  .stage[data-run] .member[data-pose="asleep"] .zz i {
+    animation: zz 3.2s ease-out infinite;
+  }
+  .stage[data-run] .member[data-pose="asleep"] .zz i + i {
+    animation-delay: 1.6s;
   }
   .stage[data-run] .member:is([data-pose="awake"], [data-pose="drowsy"]) .body {
     animation: breathe-awake 3.2s ease-in-out calc(var(--i) * -0.8s) infinite;
@@ -101,7 +192,7 @@
     animation: squash 260ms var(--ease-set);
   }
   .member[data-move="pat"] {
-    animation: pat 300ms var(--ease-set);
+    animation: pat 420ms var(--ease-set);
   }
   .member[data-move="stir"] {
     animation: stir 700ms var(--ease-set);
@@ -115,8 +206,22 @@
   100% {
     transform: rotate(calc(var(--roll) * 1deg)) scale(1, var(--sy));
   }
+  /* breathing in: about 2 px taller at 1440, and the head nods a little */
   50% {
-    transform: rotate(calc(var(--roll) * 1deg)) scale(0.995, calc(var(--sy) * 1.02));
+    transform: rotate(calc((var(--roll) + 1.2) * 1deg)) scale(0.99, calc(var(--sy) * 1.04));
+  }
+}
+@keyframes zz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -14px);
   }
 }
 @keyframes breathe-awake {
@@ -130,10 +235,10 @@
 }
 @keyframes purr {
   from {
-    transform: rotate(calc(var(--roll) * 1deg)) scale(1, var(--sy));
+    transform: translateX(calc(var(--lean) * 1px)) rotate(calc(var(--roll) * 1deg)) scale(1, var(--sy));
   }
   to {
-    transform: rotate(calc(var(--roll) * 1deg)) scale(1.006, calc(var(--sy) * 0.992));
+    transform: translateX(calc(var(--lean) * 1px)) rotate(calc(var(--roll) * 1deg)) scale(1.01, calc(var(--sy) * 0.985));
   }
 }
 /* A tap on a sleeper: a 0.2 H jump. */
@@ -173,14 +278,17 @@
     transform: none;
   }
 }
-/* The goodnight pat on today's unit: down 1 px and settle. */
+/* The goodnight pat: a bow onto today's unit and settle. */
 @keyframes pat {
   0%,
   100% {
     transform: none;
   }
   40% {
-    transform: translateY(1px) scale(1.02, 0.97);
+    transform: translateY(2px) scale(1.06, 0.88);
+  }
+  70% {
+    transform: scale(0.99, 1.02);
   }
 }
 @keyframes stir {
@@ -192,25 +300,36 @@
     transform: scale(0.99, 1.03);
   }
   60% {
-    transform: rotate(-1.5deg);
+    transform: rotate(-3deg);
   }
 }
 
 @media (max-width: 767.98px) {
   .stage {
-    gap: clamp(4px, calc((100vw - 340px) / 5), 10px);
+    /* the drawings' side padding overlaps a little, so four fit beside today's unit */
+    gap: calc(var(--crew-h-phone) * -0.06);
     height: calc(var(--crew-h-phone) * 1.12);
   }
   .body > svg:first-child {
     height: calc(var(--crew-h-phone) * 1.12);
+  }
+  .zz {
+    --crew-h: var(--crew-h-phone);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .body,
   .lid,
-  .cheek,
+  .lash,
+  .happy,
+  .zz,
   .member .body circle {
     transition: none;
   }
+}
+
+/* The Closer's blue is dark: its lash lines and happy arches use a deeper ink so they still read. */
+.member[data-kind="closer"] {
+  --crew-ink: #0b1424;
 }

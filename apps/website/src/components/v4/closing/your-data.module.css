@@ -167,8 +167,19 @@
     font-size: 15px;
     line-height: 1.45;
   }
+  /* Full width at the gutter, cropped to a legible piece: the "No 1" row, its ornament and the 45 hours. */
   .book {
-    margin-top: 20px;
+    margin: 20px 0 0;
+    gap: 8px;
+  }
+  .book > div {
+    --plate-focus: 50% 9%;
+  }
+  /* the credit on one or two short lines, lighter than the art */
+  .book figcaption p {
+    padding: 8px 11px 9px;
+    font-size: 11px;
+    line-height: 1.35;
   }
   .founders {
     padding-top: 24px;

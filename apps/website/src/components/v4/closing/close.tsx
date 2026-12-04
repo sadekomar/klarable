@@ -1,7 +1,9 @@
 // Close (PAGE.md 5.10, COPY.md 12). Centred H2, the founders' note as a plain centred paragraph with their names
-// under it (a signed card only once both scanned signatures exist), the button, then three quiet text links. Under it the finished wall (7 courses, full bleed) with tomorrow's string line,
-// and the four crew asleep on top of it: Planner, Counter, Chaser, Closer, with today's unit under the Closer. No
-// copy beside them. They wake when a pointer comes near or on a tap, and can be petted (close-crew.tsx).
+// under it (no roles: the founder cards in "Your data" already say what each does; a signed card only once both
+// scanned signatures exist), the button, then three quiet text links. Under it the finished wall (7 courses, full
+// bleed) with tomorrow's empty slot, and the four crew asleep on top of it: Planner, Counter, Chaser, Closer, with
+// today's unit under the Closer. No copy beside them. They wake when a pointer comes near or on a tap, look at the
+// button, and can be petted (close-crew.tsx).
 import Image from "next/image";
 import { ContactButton } from "@/components/site/contact-button";
 import { EMAIL, Section, text } from "../foundation";
@@ -27,13 +29,12 @@ export function Close() {
               <span key={s.key} className={styles.signer}>
                 {sig && <Image className={styles.sig} src={sig} alt="" width={240} height={80} />}
                 <span className={styles.signerName}>{s.name}</span>
-                <span className={styles.signerRole}>{s.role}</span>
               </span>
             );
           })}
         </p>
 
-        <div className={styles.actions}>
+        <div className={styles.actions} data-close-actions="">
           <ContactButton topic="Klarable Field" />
         </div>
         <ul className={styles.links}>

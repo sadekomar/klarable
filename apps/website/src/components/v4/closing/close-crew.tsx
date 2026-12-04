@@ -4,20 +4,28 @@
 // A small engine of its own until the crew package's engine merges into the page: then this becomes one line,
 // <CrewStage id="close" ... start="asleep" />, with the same box, the same data attributes and the same members.
 //
-// Each member is the real static body (CrewBody, rest stance) with a lid layer on top: lids come down from the top
-// of each eye hole, cheeks come up from the bottom (the happy arches), both in the member's own colour and clipped
-// to the hole, so the page still shows through. Everything else is a transform on the member's box about its foot.
-// No rAF loop: pointer events set CSS variables and CSS transitions do the motion; sleep breathing is a CSS
-// animation, paused while the stage is out of view. Reduced motion: no breathing, no hops; faces still change.
+// Each member is the real static body (CrewBody, rest stance) with a face layer on top: lids come down from the top
+// of each eye hole in the member's own colour, clipped to the hole, each with a dark lash line on its edge, so a shut
+// eye is always a line and never a blank block. A happy face is both lids shut with an ink arch over each (^ ^).
+// Everything else is a transform on the member's box about its foot. No rAF loop: pointer events set CSS variables
+// and CSS transitions do the motion; sleep breathing is a CSS animation, paused while the stage is out of view.
+// Reduced motion: no breathing, hops, hearts or drifting z; faces still change.
 //
-//   asleep: lids 0.88, slumped (sy 0.97), rolled 2 deg toward the nearest neighbour, breathing about every 4 s
+//   asleep: each in its own pose (the Planner leaning toward tomorrow, the Counter with one eye cracked, the Chaser
+//     rolled against the Closer, the Closer slumped on today's unit), breathing and nodding about every 4 s, a z
+//     drifting off the Closer
+//   arrival: the first time the close comes into view, the Closer, half awake, hops and stomps today's unit into its
+//     slot (the unit drops in and flashes), then nods off again. The wall is finished in front of you.
 //   wake (pointer within 160 px, or a tap): the eye nearer the pointer opens first, the other 220 ms later, a
 //     stretch at 300 ms, a double blink at 600 ms; a tap wakes with a small jump instead
 //   awake: eyes follow the pointer, blinks every 2.8 to 6 s; a tap is a squash; rub it (or drag a finger over it)
-//     and it is petted: happy arches, leaning into your hand
+//     and it is petted: happy eyes (^ ^), leaning 2 px into your hand, a small heart
+//   all four petted: they hop once in a row, left to right, and settle back to sleep
 //   idle: 12 s drowsy (lids 0.58), 30 s asleep again, Planner, Closer, Chaser, Counter, 400 ms apart
-//   goodnight: pet the Closer and let go: it looks down at today's unit, pats it once and goes back to sleep, and
-//     its neighbour stirs
+//   goodnight: pet the Closer and let go: it looks down, bows onto today's unit (the unit flashes) and goes back to
+//     sleep, and its neighbour stirs
+//   the button: pointing at or focusing "Book a 30-minute demo", the sleepers open one eye and look at it
+//   tomorrow's slot: pointing at it, the Planner opens one eye on it; tapping it wakes the Planner, who looks in
 import { useEffect, useRef, type CSSProperties } from "react";
 import { CrewBody, type CrewKind } from "../crew";
 import styles from "./close-crew.module.css";
@@ -26,7 +34,7 @@ const MEMBERS: CrewKind[] = ["planner", "counter", "chaser", "closer"];
 /** CREW-LIFE.md 3: the order they fall asleep in. */
 const SLEEP_ORDER: CrewKind[] = ["planner", "closer", "chaser", "counter"];
 
-/** The rest stances' body transform (crew/body.tsx), so the lid layer sits exactly on the eye holes. */
+/** The rest stances' body transform (crew/body.tsx), so the face layer sits exactly on the eye holes. */
 const STANCE: Record<CrewKind, { sy: number; roll: number }> = {
   closer: { sy: 1, roll: 0 },
   counter: { sy: 1.035, roll: 0 },
@@ -39,19 +47,25 @@ const PAD = 0.12;
 const HOLE = { w: 0.38, h: 0.54, y: -0.72 };
 const HOLES = [-1, 1].map((k) => k * (0.1 / 2 + 0.19) - HOLE.w / 2);
 
-const ASLEEP_ROLL: Record<CrewKind, number> = { planner: -1, counter: -2, chaser: 2, closer: 2 };
+type Face = { lidL: number; lidR: number; happy: number };
+const FACE: Record<"drowsy" | "open" | "happy" | "shut", Face> = {
+  drowsy: { lidL: 0.58, lidR: 0.58, happy: 0 },
+  open: { lidL: 0, lidR: 0, happy: 0 },
+  happy: { lidL: 1, lidR: 1, happy: 1 },
+  shut: { lidL: 1, lidR: 1, happy: 0 },
+};
+/** Each one asleep in a pose that fits its job. `crack`: one eye open a slit, its pupil showing. */
+const ASLEEP: Record<CrewKind, Face & { sy: number; roll: number; crack?: boolean }> = {
+  planner: { lidL: 1, lidR: 1, happy: 0, sy: 0.95, roll: 2.5 },
+  counter: { lidL: 1, lidR: 0.74, happy: 0, sy: 0.97, roll: -1, crack: true },
+  chaser: { lidL: 1, lidR: 1, happy: 0, sy: 0.96, roll: 4.5 },
+  closer: { lidL: 1, lidR: 1, happy: 0, sy: 0.92, roll: 0 },
+};
+
 const WAKE_PX = 160;
-const T = { drowsy: 12_000, asleep: 30_000, still: 5_000 };
+const T = { drowsy: 12_000, asleep: 30_000 };
 
 type Pose = "asleep" | "waking" | "awake" | "petted" | "drowsy";
-type Face = { lidL: number; lidR: number; cheek: number };
-const FACE: Record<"asleep" | "drowsy" | "open" | "happy" | "shut", Face> = {
-  asleep: { lidL: 0.88, lidR: 0.88, cheek: 0 },
-  drowsy: { lidL: 0.58, lidR: 0.58, cheek: 0 },
-  open: { lidL: 0, lidR: 0, cheek: 0 },
-  happy: { lidL: 0.3, lidR: 0.3, cheek: 0.64 },
-  shut: { lidL: 1, lidR: 1, cheek: 0 },
-};
 
 const f = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -64,6 +78,7 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const els = new Map<CrewKind, HTMLElement>();
     root.querySelectorAll<HTMLElement>(":scope > [data-kind]").forEach((el) => els.set(el.dataset.kind as CrewKind, el));
+    const wallEl = root.closest<HTMLElement>("[data-close-wall]");
 
     type M = {
       kind: CrewKind;
@@ -73,7 +88,8 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       blink: number;
       /** after a goodnight, the pointer must leave before proximity wakes it again */
       resting: boolean;
-      pet: { dist: number; last: number; release: number };
+      petted: boolean;
+      pet: { dist: number; last: number; release: number; heart: number };
     };
     const ms: M[] = MEMBERS.map((kind) => ({
       kind,
@@ -82,7 +98,8 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       timers: [],
       blink: 0,
       resting: false,
-      pet: { dist: 0, last: 0, release: 0 },
+      petted: false,
+      pet: { dist: 0, last: 0, release: 0, heart: 0 },
     }));
     const byKind = (k: CrewKind) => ms.find((m) => m.kind === k)!;
     const at = (m: M, ms_: number, fn: () => void) => m.timers.push(window.setTimeout(fn, reduced ? 0 : ms_));
@@ -93,10 +110,11 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
     const set = (m: M, vars: Record<string, number | string>) => {
       for (const [k, v] of Object.entries(vars)) m.el.style.setProperty(`--${k}`, String(v));
     };
-    const face = (m: M, fc: Face) => set(m, { lidL: fc.lidL, lidR: fc.lidR, cheek: fc.cheek });
+    const face = (m: M, fc: Face) => set(m, { lidL: fc.lidL, lidR: fc.lidR, happy: fc.happy });
     const pose = (m: M, p: Pose) => {
       m.pose = p;
       m.el.dataset.pose = p;
+      if (p !== "asleep") delete m.el.dataset.crack;
     };
     /** A one-off body move (squash, stretch, hop): data-move names a CSS animation, cleared when it ends. */
     const move = (m: M, name: string) => {
@@ -104,6 +122,31 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       m.el.dataset.move = "";
       void m.el.offsetWidth; // restart the animation
       m.el.dataset.move = name;
+    };
+    const blinkOnce = (m: M, then?: () => void) => {
+      m.el.dataset.blink = "";
+      window.setTimeout(() => {
+        delete m.el.dataset.blink;
+        then?.();
+      }, 128);
+    };
+    /** A small heart off the top of a member, gone in 900 ms. */
+    const heart = (m: M) => {
+      if (reduced) return;
+      const fx = m.el.querySelector<HTMLElement>(`.${styles.fx}`);
+      if (!fx) return;
+      const h = document.createElement("i");
+      h.className = styles.heart!;
+      h.style.setProperty("--hx", `${f((Math.random() - 0.5) * 16)}px`);
+      fx.appendChild(h);
+      window.setTimeout(() => h.remove(), 950);
+    };
+    /** Today's unit flashes once (the goodnight pat and the arrival stomp). */
+    const flashUnit = (name: "pat" | "drop") => {
+      if (!wallEl || reduced) return;
+      wallEl.dataset.unit = "";
+      void wallEl.offsetWidth;
+      wallEl.dataset.unit = name;
     };
     const neighbour = (m: M) => {
       const i = MEMBERS.indexOf(m.kind);
@@ -117,14 +160,7 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       m.blink = window.setTimeout(
         () => {
           if (m.pose !== "awake") return;
-          const once = (then?: () => void) => {
-            m.el.dataset.blink = "";
-            window.setTimeout(() => {
-              delete m.el.dataset.blink;
-              then?.();
-            }, 128);
-          };
-          once(Math.random() < 0.33 ? () => window.setTimeout(() => once(), 220) : undefined);
+          blinkOnce(m, Math.random() < 0.33 ? () => window.setTimeout(() => blinkOnce(m), 220) : undefined);
           scheduleBlink(m);
         },
         2800 + Math.random() * 3200,
@@ -145,6 +181,7 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
     const wake = (m: M, how: "near" | "tap") => {
       if (m.pose !== "asleep" && m.pose !== "drowsy") return;
       clear(m);
+      delete m.el.dataset.peek;
       pose(m, "waking");
       set(m, { sy: 1, roll: 0 });
       const r = m.el.getBoundingClientRect();
@@ -164,20 +201,13 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
         face(m, FACE.open);
         gaze(m);
       });
-      at(m, 600, () => {
-        m.el.dataset.blink = "";
-        window.setTimeout(() => delete m.el.dataset.blink, 128);
-        window.setTimeout(() => {
-          m.el.dataset.blink = "";
-          window.setTimeout(() => delete m.el.dataset.blink, 128);
-        }, 220);
-      });
+      at(m, 600, () => blinkOnce(m, () => window.setTimeout(() => blinkOnce(m), 90)));
       at(m, 700, () => awake(m));
     };
     const awake = (m: M) => {
       pose(m, "awake");
       face(m, FACE.open);
-      set(m, { sy: 1, roll: 0 });
+      set(m, { sy: 1, roll: 0, lean: 0 });
       gaze(m);
       scheduleBlink(m);
     };
@@ -186,9 +216,10 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       clear(m);
       window.clearTimeout(m.blink);
       pose(m, "asleep");
-      face(m, FACE.asleep);
-      // Slumped and rolled as in the asleep sketch (crew/body.tsx).
-      set(m, { sy: m.kind === "planner" ? 0.95 : 0.97, roll: ASLEEP_ROLL[m.kind], gx: 0, gy: 0.03 });
+      const a = ASLEEP[m.kind];
+      face(m, a);
+      if (a.crack) m.el.dataset.crack = "";
+      set(m, { sy: a.sy, roll: a.roll, lean: 0, gx: 0, gy: a.crack ? 0.13 : 0.03 });
     };
     const drowsy = (m: M) => {
       if (m.pose !== "awake") return;
@@ -198,6 +229,29 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       set(m, { gy: 0.04 });
     };
 
+    // All four petted in one visit: they hop once in a row, left to right, then settle back to sleep.
+    let partyDone = false;
+    const party = () => {
+      partyDone = true;
+      ms.forEach((m, i) =>
+        at(m, 500 + i * 130, () => {
+          clear(m);
+          pose(m, "awake");
+          face(m, FACE.happy);
+          set(m, { sy: 1, roll: 0, lean: 0 });
+          move(m, "jump");
+          heart(m);
+          at(m, 1400 + (3 - i) * 130, () => {
+            face(m, FACE.drowsy);
+            at(m, 600, () => {
+              m.resting = true;
+              sleep(m);
+            });
+          });
+        }),
+      );
+    };
+
     // Petting: a hand moving over a member (mouse rubbing, or a finger dragged over it).
     const pet = (m: M, dx: number, now: number) => {
       if (m.pose === "asleep" || m.pose === "drowsy") wake(m, "near");
@@ -205,39 +259,65 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       const p = m.pet;
       p.dist = now - p.last > 500 ? Math.abs(dx) : p.dist + Math.abs(dx);
       p.last = now;
-      if (m.pose !== "petted" && p.dist > 70) {
+      if (m.pose !== "petted" && p.dist > 60) {
         clear(m);
         window.clearTimeout(m.blink);
         pose(m, "petted");
         face(m, FACE.happy);
         set(m, { sy: 1.02 });
+        heart(m);
+        p.heart = now;
+        m.petted = true;
       }
       if (m.pose === "petted") {
-        // Lean into the hand.
+        // Lean 2 px into the hand, and tilt with it.
         const r = m.el.getBoundingClientRect();
-        set(m, { roll: f(Math.max(-4, Math.min(4, ((px - (r.left + r.width / 2)) / r.width) * 8))) });
+        const side = Math.max(-1, Math.min(1, (px - (r.left + r.width / 2)) / (r.width / 2)));
+        set(m, { lean: f(side * 2), roll: f(side * 4) });
+        if (now - p.heart > 700) {
+          heart(m);
+          p.heart = now;
+        }
         window.clearTimeout(p.release);
         p.release = window.setTimeout(() => release(m), 450);
       }
     };
     const release = (m: M) => {
       if (m.pose !== "petted") return;
+      if (!partyDone && ms.every((o) => o.petted)) {
+        awake(m);
+        party();
+        return;
+      }
       if (m.kind !== "closer") {
         awake(m);
         return;
       }
-      // Goodnight: the Closer looks down at today's unit, pats it once, and goes back to sleep. Its neighbour stirs.
+      // Goodnight: the Closer looks down at today's unit, bows onto it (the unit flashes), and goes back to sleep.
+      // Its neighbour stirs and opens one eye.
       pose(m, "awake");
       face(m, FACE.open);
-      set(m, { sy: 1, roll: 0, gx: 0, gy: 0.1 });
-      at(m, 380, () => move(m, "pat"));
+      set(m, { sy: 1, roll: 0, lean: 0, gx: 0, gy: 0.1 });
+      at(m, 320, () => {
+        move(m, "pat");
+        at(m, 120, () => flashUnit("pat"));
+      });
       at(m, 900, () => face(m, FACE.drowsy));
-      at(m, 1500, () => {
+      at(m, 1400, () => {
         m.resting = true;
         sleep(m);
         const n = neighbour(m);
-        if (n.pose === "asleep") move(n, "stir");
-        else gaze(n, m.el.getBoundingClientRect().left + 20, m.el.getBoundingClientRect().top + 10);
+        if (n.pose === "asleep") {
+          move(n, "stir");
+          set(n, { lidR: 0.45 });
+          n.el.dataset.peek = "";
+          set(n, { gx: 0.07, gy: 0.02 });
+          window.setTimeout(() => {
+            if (n.pose !== "asleep") return;
+            delete n.el.dataset.peek;
+            face(n, ASLEEP[n.kind]);
+          }, reduced ? 0 : 900);
+        } else gaze(n, m.el.getBoundingClientRect().left + 20, m.el.getBoundingClientRect().top + 10);
       });
     };
 
@@ -252,12 +332,37 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       ];
     };
 
+    // Arrival: the first time the close is in view, the Closer lays today's unit with one stomp, then nods off.
+    let arrived = false;
+    const arrive = () => {
+      arrived = true;
+      if (wallEl?.dataset.unit !== "wait") return;
+      const c = byKind("closer");
+      if (reduced) {
+        delete wallEl.dataset.unit;
+        return;
+      }
+      at(c, 150, () => set(c, { lidL: 0.35, lidR: 0.35 }));
+      at(c, 420, () => {
+        set(c, { sy: 1 });
+        move(c, "jump");
+      });
+      at(c, 560, () => flashUnit("drop"));
+      at(c, 1300, () => set(c, { lidL: 0.6, lidR: 0.6 }));
+      at(c, 1900, () => face(c, ASLEEP.closer));
+      at(c, 1900, () => set(c, { sy: ASLEEP.closer.sy }));
+    };
+
     let inView = false;
-    const io = new IntersectionObserver(([e]) => {
-      inView = !!e?.isIntersecting;
-      root.dataset.run = inView ? "" : undefined!;
-      if (!inView) delete root.dataset.run;
-    });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = !!e?.isIntersecting;
+        if (inView) root.dataset.run = "";
+        else delete root.dataset.run;
+        if (inView && !arrived) arrive();
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
     io.observe(root);
 
     const distTo = (r: DOMRect, x: number, y: number) =>
@@ -300,8 +405,7 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       if (m.pose === "asleep" || m.pose === "drowsy") wake(m, "tap");
       else if (m.pose === "awake") {
         move(m, "squash");
-        m.el.dataset.blink = "";
-        window.setTimeout(() => delete m.el.dataset.blink, 128);
+        blinkOnce(m);
       }
       // A tap wakes the others in turn, the nearest first.
       const i = MEMBERS.indexOf(m.kind);
@@ -312,29 +416,61 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
     };
     const onOther = () => inView && onInput();
 
-    // Pointing at tomorrow's empty slot: the Planner, who thinks about tomorrow, opens one eye and looks at it.
-    const onTomorrow = (e: Event) => {
-      const m = byKind("planner");
-      const r = (e.target as Element).getBoundingClientRect();
-      if (m.pose === "asleep") {
-        set(m, { lidR: 0.25 });
-        set(m, { gx: 0.075, gy: 0.02 });
-        m.el.dataset.peek = "";
-        window.setTimeout(() => {
-          if (m.pose === "asleep") {
-            delete m.el.dataset.peek;
-            face(m, FACE.asleep);
-          }
-        }, 1600);
-      } else gaze(m, r.left + r.width / 2, r.top + r.height / 2);
+    /** A sleeper opens one eye on a point, and closes it again on `end`. */
+    const peek = (m: M, x: number, y: number) => {
+      if (m.pose !== "asleep") return gaze(m, x, y);
+      set(m, { lidR: 0.4, lidL: 1 });
+      m.el.dataset.peek = "";
+      gaze(m, x, y);
     };
-    const tomorrow = root.closest("[data-close-wall]")?.querySelector("[data-tomorrow]");
+    const unpeek = (m: M) => {
+      if (m.pose !== "asleep" || m.el.dataset.peek === undefined) return;
+      delete m.el.dataset.peek;
+      face(m, ASLEEP[m.kind]);
+      set(m, { gx: 0, gy: ASLEEP[m.kind].crack ? 0.13 : 0.03 });
+    };
+
+    // Tomorrow's empty slot: the Planner, who thinks about tomorrow, opens one eye on it; a tap wakes it to look in.
+    const tomorrow = wallEl?.querySelector<HTMLElement>("[data-tomorrow]");
+    const centre = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2] as const;
+    };
+    const onTomorrowEnter = () => tomorrow && peek(byKind("planner"), ...centre(tomorrow));
+    const onTomorrowLeave = () => unpeek(byKind("planner"));
+    const onTomorrowDown = () => {
+      if (!tomorrow) return;
+      const m = byKind("planner");
+      const [x, y] = centre(tomorrow);
+      px = x;
+      py = y;
+      m.resting = false;
+      delete m.el.dataset.peek;
+      wake(m, "tap");
+      at(m, 440, () => gaze(m, x, y));
+      onInput();
+    };
+
+    // The button: the sleepers open one eye and look at it.
+    const button = root.closest("section")?.querySelector<HTMLElement>("[data-close-actions] button, [data-close-actions] a");
+    const onButtonIn = () => {
+      if (!button) return;
+      const [x, y] = centre(button);
+      ms.forEach((m, i) => window.setTimeout(() => peek(m, x, y), reduced ? 0 : i * 70));
+    };
+    const onButtonOut = () => ms.forEach(unpeek);
 
     window.addEventListener("pointermove", onMove, { passive: true });
     root.addEventListener("pointerdown", onDown);
     window.addEventListener("scroll", onOther, { passive: true });
     window.addEventListener("keydown", onOther);
-    tomorrow?.addEventListener("pointerenter", onTomorrow);
+    tomorrow?.addEventListener("pointerenter", onTomorrowEnter);
+    tomorrow?.addEventListener("pointerleave", onTomorrowLeave);
+    tomorrow?.addEventListener("pointerdown", onTomorrowDown);
+    button?.addEventListener("pointerenter", onButtonIn);
+    button?.addEventListener("pointerleave", onButtonOut);
+    button?.addEventListener("focus", onButtonIn);
+    button?.addEventListener("blur", onButtonOut);
     ms.forEach(sleep);
     return () => {
       io.disconnect();
@@ -349,63 +485,91 @@ export function CloseCrew({ height, phoneHeight }: { height: number; phoneHeight
       root.removeEventListener("pointerdown", onDown);
       window.removeEventListener("scroll", onOther);
       window.removeEventListener("keydown", onOther);
-      tomorrow?.removeEventListener("pointerenter", onTomorrow);
+      tomorrow?.removeEventListener("pointerenter", onTomorrowEnter);
+      tomorrow?.removeEventListener("pointerleave", onTomorrowLeave);
+      tomorrow?.removeEventListener("pointerdown", onTomorrowDown);
+      button?.removeEventListener("pointerenter", onButtonIn);
+      button?.removeEventListener("pointerleave", onButtonOut);
+      button?.removeEventListener("focus", onButtonIn);
+      button?.removeEventListener("blur", onButtonOut);
     };
   }, []);
 
   const style = { "--crew-h": `${height}px`, "--crew-h-phone": `${phoneHeight}px` } as CSSProperties;
   return (
     <div ref={ref} className={styles.stage} data-crew-stage="close" data-band="close" data-start="asleep" aria-hidden="true" style={style}>
-      {MEMBERS.map((kind, i) => (
-        <span
-          key={kind}
-          className={styles.member}
-          data-kind={kind}
-          data-pose="asleep"
-          style={{ "--i": i, "--crew-fill": `var(--crew-${kind})` } as CSSProperties}
-        >
-          <span className={styles.body}>
-            <CrewBody kind={kind} height={height} />
-            <Lids kind={kind} />
+      {MEMBERS.map((kind, i) => {
+        const a = ASLEEP[kind];
+        const vars = {
+          "--i": i,
+          "--crew-fill": `var(--crew-${kind})`,
+          "--lidL": a.lidL,
+          "--lidR": a.lidR,
+          "--sy": a.sy,
+          "--roll": a.roll,
+          "--gy": a.crack ? 0.13 : 0.03,
+        } as CSSProperties;
+        return (
+          <span key={kind} className={styles.member} data-kind={kind} data-pose="asleep" data-crack={a.crack ? "" : undefined} style={vars}>
+            <span className={styles.body}>
+              <CrewBody kind={kind} height={height} />
+              <Face kind={kind} />
+            </span>
+            <span className={styles.fx}>
+              {kind === "closer" && (
+                <span className={styles.zz}>
+                  <i>z</i>
+                  <i>z</i>
+                </span>
+              )}
+            </span>
           </span>
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-/** The lid layer: same viewBox and stance as the body, lids and cheeks clipped to each eye hole. */
-function Lids({ kind }: { kind: CrewKind }) {
+/** The face layer: same viewBox and stance as the body. Lids (with their lash line) clipped to each eye hole, and
+ *  the happy arches over them. */
+function Face({ kind }: { kind: CrewKind }) {
   const { sy, roll } = STANCE[kind];
   const x0 = -W / 2;
   const vb = `${f(x0 - PAD)} ${f(-1 - PAD)} ${f(W + 2 * PAD)} ${f(1 + PAD)}`;
   const id = `close-lid-${kind}`;
+  const y = HOLE.y;
   return (
     <svg className={styles.lids} viewBox={vb} aria-hidden="true" focusable="false">
       <g transform={`rotate(${roll}) scale(${f(Math.pow(sy, -0.6))} ${sy})`}>
         {HOLES.map((x, i) => (
-          <g key={i} clipPath={`url(#${id}-${i})`}>
-            <clipPath id={`${id}-${i}`}>
-              {/* a little larger than the hole, so no antialiased seam shows round a shut eye */}
-              <rect x={x - 0.025} y={HOLE.y - 0.025} width={HOLE.w + 0.05} height={HOLE.h + 0.05} rx={0.05} />
-            </clipPath>
-            <rect
-              className={styles.lid}
-              data-eye={i ? "r" : "l"}
-              x={x - 0.03}
-              y={HOLE.y - HOLE.h}
-              width={HOLE.w + 0.06}
-              height={HOLE.h}
-              fill="var(--crew-fill)"
-            />
-            <rect
-              className={styles.cheek}
-              x={x - 0.03}
-              y={HOLE.y + HOLE.h}
-              width={HOLE.w + 0.06}
-              height={HOLE.h + 0.2}
-              rx={(HOLE.w + 0.06) / 2}
-              fill="var(--crew-fill)"
+          <g key={i}>
+            <g clipPath={`url(#${id}-${i})`}>
+              <clipPath id={`${id}-${i}`}>
+                {/* a little larger than the hole, so no antialiased seam shows round a shut eye */}
+                <rect x={x - 0.025} y={y - 0.025} width={HOLE.w + 0.05} height={HOLE.h + 0.05} rx={0.05} />
+              </clipPath>
+              <g className={styles.lid} data-eye={i ? "r" : "l"}>
+                {/* reaches 0.06 above the hole, so a shut lid leaves no seam along the hole's top edge */}
+                <rect x={x - 0.03} y={y - HOLE.h - 0.06} width={HOLE.w + 0.06} height={HOLE.h + 0.06} fill="var(--crew-fill)" />
+                {/* the lash line on the lid's edge: above the clip while the eye is open, a dark line once it shuts */}
+                <path
+                  className={styles.lash}
+                  d={`M${f(x + 0.05)} ${f(y - 0.085)}Q${f(x + HOLE.w / 2)} ${f(y - 0.02)} ${f(x + HOLE.w - 0.05)} ${f(y - 0.085)}`}
+                  fill="none"
+                  stroke="var(--crew-ink, var(--color-text))"
+                  strokeWidth={0.05}
+                  strokeLinecap="round"
+                />
+              </g>
+            </g>
+            {/* happy: ^ ^ */}
+            <path
+              className={styles.happy}
+              d={`M${f(x + 0.05)} ${f(y + 0.4)}Q${f(x + HOLE.w / 2)} ${f(y + 0.02)} ${f(x + HOLE.w - 0.05)} ${f(y + 0.4)}`}
+              fill="none"
+              stroke="var(--crew-ink, var(--color-text))"
+              strokeWidth={0.065}
+              strokeLinecap="round"
             />
           </g>
         ))}
