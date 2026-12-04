@@ -91,15 +91,16 @@
   white-space: nowrap;
 }
 
-/* The pencil note beside step 5: graphite, a little tilted, in the gutter right of the text. */
+/* The pencil note beside step 5: graphite, a little tilted, written after the short second line of the step
+   ("time are on it."), its arrow pointing back at it. The text column is a fixed 372 px here, so the wrap is fixed. */
 .note {
   position: absolute;
-  top: -6px;
-  left: 494px;
+  top: 31px;
+  left: 252px;
   width: 124px;
   height: auto;
   overflow: visible;
-  transform: rotate(-5deg);
+  transform: rotate(-2deg);
   transform-origin: 0 50%;
   pointer-events: none;
 }
