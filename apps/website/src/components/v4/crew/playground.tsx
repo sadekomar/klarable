@@ -102,7 +102,7 @@ export function CrewPlayground() {
           id="play"
           members={["planner", "counter", "chaser", "closer"]}
           height={64}
-          phoneHeight={44}
+          phoneHeight={40}
           band="report"
           anchor="left"
           lookAt={work}

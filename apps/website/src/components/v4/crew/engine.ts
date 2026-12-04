@@ -118,6 +118,7 @@ function frame(now: number) {
   steps = Math.min(steps, 14);
   world.frames++;
   let busy = false;
+  for (const s of world.stages) if (s.visible) s.read(now);
   for (const s of world.stages) if (s.visible) busy = s.frame(now, steps) || busy;
   if (busy && !document.hidden) world.raf = requestAnimationFrame(frame);
 }
@@ -309,7 +310,7 @@ class Member {
   dizzyUntil = 0;
   startled = false;
   sigh = 0;
-  writes = { body: "", eyes: ["", "", "", "", "", "", "", ""] };
+  writes = { mode: "", n: new Float64Array(16).fill(NaN) };
 
   constructor(stage: Stage, el: HTMLElement, kind: CrewKind) {
     this.stage = stage;
@@ -1138,26 +1139,46 @@ class Member {
 
   render(blink: number) {
     const H = this.H;
-    if (this.el.dataset.mode !== this.mode) this.el.dataset.mode = this.mode;
-    const t = bodyTransform((this.bx + this.x.x) * H, this.y * H, this.roll.x, this.sy.x);
-    if (t !== this.writes.body) {
-      this.writes.body = t;
-      this.el.style.transform = t;
+    if (this.writes.mode !== this.mode) this.el.dataset.mode = this.writes.mode = this.mode;
+    // values are rounded and compared as numbers; strings are built only for what changed
+    const n = this.writes.n;
+    const bx = Math.round((this.bx + this.x.x) * H * 100);
+    const by = Math.round(this.y * H * 100);
+    const br = Math.round(this.roll.x * 100);
+    const bs = Math.round(this.sy.x * 1000);
+    if (bx !== n[0] || by !== n[1] || br !== n[2] || bs !== n[3]) {
+      n[0] = bx;
+      n[1] = by;
+      n[2] = br;
+      n[3] = bs;
+      this.el.style.transform = bodyTransform(bx / 100, by / 100, br / 100, bs / 1000);
     }
-    const lids = [this.lidL.x, this.lidR.x];
-    EYES.forEach((e, i) => {
+    const q = (v: number) => Math.round(v * 1000);
+    const cheek = q(this.cheek.x);
+    const scale = q(this.scale.x);
+    const px = q(this.px.x);
+    const py = q(this.py.x);
+    const pk = q(clamp(this.pk.x, 0, 1.1));
+    for (let i = 0; i < 2; i++) {
       const eye = this.eyes[i];
-      if (!eye) return;
-      const l0 = lids[i] ?? 0;
-      const lid = blink >= 0.999 ? 1.06 : l0 + (1 - l0) * blink;
-      const tr = eyeTransforms(e, lid, this.cheek.x, this.scale.x, this.px.x, this.py.x, clamp(this.pk.x, 0, 1.1));
-      const w = this.writes.eyes;
-      const k = i * 4;
-      if (tr.pupil !== w[k]) eye.p?.setAttribute("transform", (w[k] = tr.pupil));
-      if (tr.scale !== w[k + 1]) eye.s?.setAttribute("transform", (w[k + 1] = tr.scale));
-      if (tr.lid !== w[k + 2]) eye.l?.setAttribute("transform", (w[k + 2] = tr.lid));
-      if (tr.cheek !== w[k + 3]) eye.c?.setAttribute("transform", (w[k + 3] = tr.cheek));
-    });
+      const e = EYES[i];
+      if (!eye || !e) continue;
+      const l0 = i === 0 ? this.lidL.x : this.lidR.x;
+      const lid = q(blink >= 0.999 ? 1.06 : l0 + (1 - l0) * blink);
+      const k = 4 + i * 6;
+      if (lid === n[k] && cheek === n[k + 1] && scale === n[k + 2] && px === n[k + 3] && py === n[k + 4] && pk === n[k + 5]) continue;
+      const tr = eyeTransforms(e, lid / 1000, cheek / 1000, scale / 1000, px / 1000, py / 1000, pk / 1000);
+      if (px !== n[k + 3] || py !== n[k + 4] || pk !== n[k + 5]) eye.p?.setAttribute("transform", tr.pupil);
+      if (scale !== n[k + 2]) eye.s?.setAttribute("transform", tr.scale);
+      if (lid !== n[k]) eye.l?.setAttribute("transform", tr.lid);
+      if (cheek !== n[k + 1]) eye.c?.setAttribute("transform", tr.cheek);
+      n[k] = lid;
+      n[k + 1] = cheek;
+      n[k + 2] = scale;
+      n[k + 3] = px;
+      n[k + 4] = py;
+      n[k + 5] = pk;
+    }
   }
 }
 
@@ -1179,6 +1200,7 @@ class Stage {
   readonly members: Member[];
   readonly marks: HTMLElement;
   rect = new DOMRect();
+  width = 0;
   dirty = true;
   dirtyMotion = false;
   visible = false;
@@ -1188,7 +1210,8 @@ class Stage {
   forgive = 0;
   presses = new Map<number, Press>();
   hovers = new Map<Member, Stroke>();
-  lookCache = new WeakMap<Element, { x: number; y: number; at: number }>();
+  lookPos: { el: Element; x: number; y: number } | null = null;
+  readAt = -1e9;
   io: IntersectionObserver;
   cleanup: (() => void)[] = [];
   seenOnce = false;
@@ -1227,24 +1250,22 @@ class Stage {
 
   measure() {
     for (const m of this.members) m.measure();
+    this.width = this.el.clientWidth;
     this.rect = this.el.getBoundingClientRect();
     this.dirty = false;
     for (const m of this.members) m.render(0);
   }
 
+  /** Where the stage's lookAt is: cached by read(); any other element is measured now (events, not frames). */
   lookRect(el: Element) {
-    const now = performance.now();
-    const c = this.lookCache.get(el);
-    if (c && now - c.at < 250 && !this.dirty) return c;
+    if (this.lookPos?.el === el) return this.lookPos;
     const r = el.getBoundingClientRect();
-    const v = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: now };
-    this.lookCache.set(el, v);
-    return v;
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
   bounds(m: Member): [number, number] {
     const half = (BODY_W / 2) * m.H;
-    const w = this.el.clientWidth;
+    const w = this.width;
     return [(half - m.homeX) / m.H, (w - half - m.homeX) / m.H];
   }
 
@@ -1275,11 +1296,21 @@ class Stage {
     return this.members.find((m) => m.kind === k && !m.hidden) ?? null;
   }
 
+  /** Reads first, for every stage, before any stage writes: no layout is ever forced inside the loop. */
+  read(now: number) {
+    if (!this.dirty && now - this.readAt < 1000) return;
+    this.readAt = now;
+    this.rect = this.el.getBoundingClientRect();
+    this.width = this.el.clientWidth;
+    const el = this.opts.lookAt();
+    if (el) {
+      const r = el.getBoundingClientRect();
+      this.lookPos = { el, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    } else this.lookPos = null;
+    this.dirty = false;
+  }
+
   frame(now: number, steps: number) {
-    if (this.dirty) {
-      this.rect = this.el.getBoundingClientRect();
-      this.dirty = false;
-    }
     this.evalIdle(now);
     let busy = false;
     for (const m of this.members) {
@@ -1518,8 +1549,7 @@ class Stage {
       if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       let s = this.hovers.get(m);
       if (!s) this.hovers.set(m, (s = newStroke()));
-      const r = el.getBoundingClientRect();
-      const top = e.clientY - r.top < r.height * 0.6;
+      const top = e.clientY < this.rect.top + m.footY - (m.y + TOTAL_H * 0.4) * m.H;
       const rev = track(s, e.clientX, now);
       if (!rev || !top) return;
       if (this.opts.play === "full" && s.revs >= 3 && s.speed > TUNE.tickleSpeed) m.tickleOn(now);

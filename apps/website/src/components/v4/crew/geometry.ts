@@ -106,7 +106,17 @@ export const STANCE: Record<CrewKind, Stance> = {
   planner: { sy: 0.96, roll: 0, px: 0, py: 0.04, lid: 0.32 },
 };
 
+const FACES = new Map<string, Face>();
+
+/** A member's face for an expression (memoised; callers may change the copy they get). */
 export function faceOf(kind: CrewKind, e: Expression): Face {
+  const key = kind + e;
+  let f = FACES.get(key);
+  if (!f) FACES.set(key, (f = buildFace(kind, e)));
+  return { ...f };
+}
+
+function buildFace(kind: CrewKind, e: Expression): Face {
   const st = STANCE[kind];
   const x = EXPRESSIONS[e];
   const rest = e === "neutral";
