@@ -9,7 +9,7 @@ import { FACE, SKY } from "./wall";
 // Showpiece 4, the record (DIRECTIONS B6 C5): the wall of days, laid bottom up once at 40% in view. One unit per
 // Saturday to Thursday working day of Tower B since June, one course per month, the last unit Sky. Every finished
 // month fills the wall's width exactly (units stretch a few percent, as a mason's perpends do); only the current
-// month runs short. Above it, three dated progress photographs, then today's PDF as the latest dated record.
+// month runs short. Above it, three dated photographs (the last one Cairo), then today's PDF as the latest dated record.
 
 type Month = { label: string; days: WallDay[] };
 type Unit = { x: number; w: number; day?: WallDay; key: string };
@@ -19,7 +19,7 @@ type Label = { label: string; y: number; h: number };
 const PLATES = [
   { src: "/lab/c/talbot-1844", w: 1280, h: 1066, when: "April 1844", pos: "50% 50%", alt: "Nelson's Column in Trafalgar Square under construction, with timber scaffolding around the base.", credit: "William Henry Fox Talbot, Nelson's Column under construction, 1844. The Met." },
   { src: "/lab/c/woolworth-1912", w: 1280, h: 1840, when: "4 April 1912", pos: "50% 40%", alt: "The Woolworth Building's steel frame rising above lower Manhattan.", credit: "Unknown photographer, Woolworth bldg. ironwork, 1912. Library of Congress." },
-  { src: "/lab/c/rizzuto-1959", w: 1280, h: 1760, when: "1959", pos: "40% 22%", alt: "Two construction cranes beside a church spire, seen from the street.", credit: "Angelo Rizzuto, Cranes next to a tall building, 1959. Library of Congress." },
+  { src: "/lab/c/heliopolis-1934", w: 1280, h: 804, when: "1934", pos: "50% 50%", alt: "Sharia Masr in Heliopolis, Cairo, in the 1930s: a wide new avenue lined with arcaded buildings.", credit: "American Colony Photo Dept., Heliopolis, Sharia Masr, 1934. Library of Congress." },
 ] as const;
 
 /** Lays the months bottom up. `split` courses per month; finished months fill width W. */
@@ -142,7 +142,7 @@ export function Record({ date, months }: { date: SampleDate; months: Month[] }) 
           io.disconnect();
         }
       },
-      { threshold: 0.4 },
+      { threshold: 0.15 },
     );
     io.observe(el);
     return () => io.disconnect();

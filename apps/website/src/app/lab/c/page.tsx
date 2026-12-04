@@ -28,6 +28,7 @@ const FIELDS = [
   ["Sent by", "The site engineer's name and the time they sent it."],
 ] as const;
 
+// Lines that hold a founder fact still in brackets show only with ?confirm, so the review build reads clean.
 const LEDGER = [
   ["Not on anyone's phone", "Every report is saved to your company's account. A lost phone or a new engineer loses nothing."],
   ["Only your people", "Each company's reports are kept apart. Only people you add can open them. We never sell them."],
@@ -54,14 +55,18 @@ const QUESTIONS = [
   },
 ];
 
-export default function LabC() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function LabC({ searchParams }: Props) {
+  const confirm = (await searchParams).confirm !== undefined;
+  const ledger = confirm ? LEDGER : LEDGER.filter(([, d]) => !d.includes("["));
   const date = sampleDate();
   const months = wallMonths(date);
   return (
     <div data-lab="c" className="lc-root">
       <LabHeader />
 
-      <Hero date={date} />
+      <Hero date={date} confirm={confirm} />
 
       <Who />
 
@@ -88,12 +93,9 @@ export default function LabC() {
               </div>
             ))}
           </dl>
-          <div className="lc-cta">
-            <a href="#book" className="lc-btn lc-press">
-              Book a 30-minute demo
-            </a>
-            <p>We will show you this with one of your own sites.</p>
-          </div>
+          <p className="lc-quiet">
+            <a href="#book">Book a 30-minute demo</a>. We will show you this with one of your own sites.
+          </p>
         </div>
       </section>
 
@@ -127,8 +129,6 @@ export default function LabC() {
               <p className="lc-body">Each report keeps the time it was sent.</p>
             </div>
           </div>
-        </div>
-        <div className="lc-container">
           <Record date={date} months={months} />
         </div>
       </section>
@@ -140,10 +140,10 @@ export default function LabC() {
               What it costs, and how it starts.
             </h2>
             <div className="lc-intro-body">
-              <p className="lc-lead">Klarable Field costs EGP [x] per site per month. Everyone on that site is included.</p>
+              <p className="lc-lead">{confirm ? "Klarable Field costs EGP [x] per site per month." : "Klarable Field is priced per site, per month."} Everyone on that site is included.</p>
             </div>
           </div>
-          <Pricing />
+          <Pricing confirm={confirm} months={months} />
           <div className="lc-starts">
             <h3 className="lc-h3">How it starts.</h3>
             <ol className="lc-starts-list">
@@ -160,7 +160,7 @@ export default function LabC() {
                 <p>You use it for 30 days, then decide.</p>
               </li>
             </ol>
-            <p className="lc-body lc-starts-after">Something not working? Message a founder on WhatsApp. We answer within [hours] on [days].</p>
+            {confirm && <p className="lc-body lc-starts-after">Something not working? Message a founder on WhatsApp. We answer within [hours] on [days].</p>}
           </div>
           <div className="lc-cta">
             <a href="#book" className="lc-btn lc-press">
@@ -171,7 +171,7 @@ export default function LabC() {
               <span aria-hidden="true"> · </span>
               <a href="mailto:contact@klarable.com?subject=One%20old%20report">Not ready for a call? Send us one old report with names removed.</a>
             </p>
-            <p>We send it back in Klarable Field&apos;s format within [3] working days, so you see your own report in it.</p>
+            {confirm && <p>We send it back in Klarable Field&apos;s format within [3] working days, so you see your own report in it.</p>}
           </div>
         </div>
       </section>
@@ -187,7 +187,7 @@ export default function LabC() {
             </div>
           </div>
           <dl className="lc-ledger">
-            {LEDGER.map(([t, d]) => (
+            {ledger.map(([t, d]) => (
               <div key={t}>
                 <dt>{t}</dt>
                 <dd>{d}</dd>
@@ -195,12 +195,9 @@ export default function LabC() {
             ))}
           </dl>
           <div className="lc-makers">
-            <div className="lc-makers-text">
-              <h3 className="lc-h3">Who makes Klarable.</h3>
-              <p className="lc-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
-              <p className="lc-makers-line">Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
-              <p className="lc-mono lc-makers-check">[Legal name] · Registered in Egypt · Commercial registration [number] · [Street], Cairo</p>
-            </div>
+            <h3 className="lc-h3">Who makes Klarable.</h3>
+            <p className="lc-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
+            <p className="lc-makers-line">Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
             <ul className="lc-founders">
               <li>
                 <b>Omar Sadek</b>
@@ -211,17 +208,18 @@ export default function LabC() {
                 <span>Sets up your sites with you.</span>
               </li>
             </ul>
+            {confirm && <p className="lc-mono lc-makers-check">[Legal name] · Registered in Egypt · Commercial registration [number] · [Street], Cairo</p>}
           </div>
         </div>
       </section>
 
       <section className="lc-section" id="questions" aria-labelledby="lc-q">
         <div className="lc-container lc-q-grid">
-          <div>
+          <div className="lc-intro">
             <h2 id="lc-q" className="lc-h2">
               Questions.
             </h2>
-            <p className="lc-lead">What contractors ask us about daily site reports before a demo, answered plainly.</p>
+            <p className="lc-lead lc-intro-body">What contractors ask us about daily site reports before a demo, answered plainly.</p>
           </div>
           <div className="lc-qs">
             {QUESTIONS.map((q) => (
@@ -251,12 +249,13 @@ export default function LabC() {
                 <a href="mailto:contact@klarable.com?subject=Klarable%20Field%20demo" className="lc-btn lc-press">
                   Book a 30-minute demo
                 </a>
-                <a href="#book" className="lc-btn lc-btn-ghost lc-press">
-                  {CALL}
-                </a>
+                {confirm && (
+                  <a href="#book" className="lc-btn lc-btn-ghost lc-press">
+                    {CALL}
+                  </a>
+                )}
               </div>
             </div>
-            <div className="lc-close-under" aria-hidden="true" />
           </div>
           <p className="lc-close-links">
             <a href="#try-it">See a sample daily report</a>
@@ -271,7 +270,7 @@ export default function LabC() {
         </div>
       </section>
 
-      <LabFooter />
+      <LabFooter confirm={confirm} />
     </div>
   );
 }

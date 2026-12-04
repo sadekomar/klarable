@@ -7,8 +7,10 @@ import { ENGINEER, EQUIPMENT, SENT, SITE, TRADES, fmt, toMin, type SampleDate } 
 
 // Showpiece 1, the report course (DIRECTIONS B6 C2). Phone left, PDF right, the PDF standing on a short wall
 // whose top course holds the four parts. Each part is its own step on the phone. The part being filled is awake
-// in its slot and looks at the phone; "Add to report" lowers it, the lids close, it becomes a plain unit. Send
-// sets the four into one Sky unit laid into the wall, then the seal is pressed.
+// in its slot and looks at the phone; "Add to report" lowers it, the lids close, it is laid (a darker, set
+// face). Send closes the four into one Sky unit the width of the course, then the seal is pressed by the
+// sender line. That is the page's one celebration. On phones the PDF strip and the course sit above the phone,
+// so every Add shows its effect in the same view.
 
 const PARTS: { id: PartId; label: string; clock: string; title: string }[] = [
   { id: "manpower", label: "Manpower", clock: "10:20", title: "Who was on site, by trade" },
@@ -18,8 +20,8 @@ const PARTS: { id: PartId; label: string; clock: string; title: string }[] = [
 ];
 
 const EMPTY: Record<PartId, PartState> = { manpower: "empty", equipment: "empty", delays: "empty", photos: "empty" };
-// The sample starts with the crane delay not yet added and three of the day's photos still to attach.
-const START: ReportValues = { ...DEFAULT_VALUES, delay: false, photos: DEFAULT_VALUES.photos - 3 };
+// The sample starts as the hero's PDF: change nothing, press Add four times and Send, and you get that report.
+const START: ReportValues = DEFAULT_VALUES;
 type Phase = "filling" | "review" | "sent";
 
 export function TryIt({ date }: { date: SampleDate }) {
@@ -31,6 +33,7 @@ export function TryIt({ date }: { date: SampleDate }) {
   const [announce, setAnnounce] = useState("");
   const [taps, setTaps] = useState(0);
   const paper = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   const open = (id: PartId) => {
     if (phase === "sent") return;
@@ -81,16 +84,24 @@ export function TryIt({ date }: { date: SampleDate }) {
     setAnnounce("");
   };
 
-  // On phones the live strip sits under the phone. After Add or Send, bring it into view if it is below the fold.
+  // On phones the strip and the course sit above the phone. After Add or Send, keep the whole stage in view if
+  // it fits, otherwise the strip and the course.
   useEffect(() => {
     if (!taps) return;
     const el = paper.current;
-    if (!el || !window.matchMedia("(max-width: 960px)").matches) return;
+    const st = stage.current;
+    if (!el || !st || !window.matchMedia("(max-width: 960px)").matches) return;
+    const head = 64;
+    const room = window.innerHeight - head;
+    const s = st.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    const want = Math.min(r.height, 300);
-    if (r.top + want > window.innerHeight) {
+    let dy = 0;
+    if (s.height <= room) {
+      if (s.top < head || s.bottom > window.innerHeight) dy = s.top - head;
+    } else if (r.top < head) dy = r.top - head - 8;
+    if (Math.abs(dy) > 4) {
       const smooth = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-      window.scrollBy({ top: r.top + want - window.innerHeight + 16, behavior: smooth ? "smooth" : "auto" });
+      window.scrollBy({ top: dy, behavior: smooth ? "smooth" : "auto" });
     }
   }, [taps]);
 
@@ -100,9 +111,9 @@ export function TryIt({ date }: { date: SampleDate }) {
   const clock = sent ? SENT : active ? PARTS[idx]!.clock : "17:41";
 
   return (
-    <div className={`lc-stage ${sent ? "is-sent" : ""}`} data-phase={phase}>
+    <div ref={stage} className={`lc-stage ${sent ? "is-sent" : ""}`} data-phase={phase}>
       <div className="lc-stage-phone">
-        <p className="lc-caption">Filled in during the day. Change anything.</p>
+        <p className="lc-caption lc-hide-sm">Filled in during the day. Change anything.</p>
         <div className="lc-phone lc-phone-try">
           <div className="lc-phone-bar">
             <span className="lc-mono">
@@ -144,7 +155,7 @@ export function TryIt({ date }: { date: SampleDate }) {
           </div>
           <div className="lc-phone-body" id="lc-try-panel" role="tabpanel" aria-live="off">
             {sent ? (
-              <SentScreen onReset={reset} />
+              <SentScreen values={values} onReset={reset} />
             ) : phase === "review" || !active ? (
               <ReviewScreen values={values} onOpen={open} />
             ) : (
@@ -176,9 +187,9 @@ export function TryIt({ date }: { date: SampleDate }) {
       </div>
 
       <div className="lc-stage-paper" ref={paper}>
-        <ReportSheet date={date} values={values} parts={parts} ink={ink} active={active} sent={sent} seal={sent} sealSlot senderWet={sent} className="lc-sheet-try lc-hide-md" />
+        <ReportSheet date={date} values={values} parts={parts} ink={ink} active={active} sent={sent} seal={sent} senderWet={sent} className="lc-sheet-try lc-hide-md" />
         <ReportSheet date={date} values={values} parts={parts} ink={ink} active={active} sent={sent} seal={sent} senderWet={sent} crop strip className="lc-sheet-strip lc-show-md" />
-        <ReportCourse parts={parts} active={active} sent={sent} onOpen={open} />
+        <ReportCourse date={date} parts={parts} active={active} sent={sent} onOpen={open} />
       </div>
 
       <p className="lc-after" aria-hidden={!sent}>
@@ -192,15 +203,14 @@ export function TryIt({ date }: { date: SampleDate }) {
 }
 
 /**
- * The wall the PDF stands on. Top course: yesterday's unit, then the four slots. Two full courses under it in
- * running bond. After Send the four laid units give way to one Sky unit in the first slot; the top course stops
- * there and the awake block stands in the next slot, as in the hero wall.
+ * The wall the PDF stands on. Top course: the four parts, one slot each. One course under it in running bond.
+ * A laid part has a darker, set face, so the course shows progress. After Send the joints close and the four
+ * become one Sky unit the width of the course, dated: today's report.
  */
-function ReportCourse({ parts, active, sent, onOpen }: { parts: Record<PartId, PartState>; active: PartId | null; sent: boolean; onOpen: (id: PartId) => void }) {
+function ReportCourse({ date, parts, active, sent, onOpen }: { date: SampleDate; parts: Record<PartId, PartState>; active: PartId | null; sent: boolean; onOpen: (id: PartId) => void }) {
   return (
     <div className="lc-course" role="group" aria-label="The report course">
       <div className="lc-course-row lc-course-top">
-        <span className="lc-cu" aria-hidden="true" />
         {PARTS.map((p, i) => {
           const st = parts[p.id];
           const state = active === p.id ? "awake" : st === "dry" ? "laid" : "empty";
@@ -218,36 +228,26 @@ function ReportCourse({ parts, active, sent, onOpen }: { parts: Record<PartId, P
               <span className="lc-slot-unit" aria-hidden="true">
                 <span className="lc-slot-plain" />
                 <span className="lc-slot-face">
-                  <AwakeBlock width={72} look={-1} />
+                  <AwakeBlock width={92} look={-1} />
                 </span>
               </span>
-              {i === 0 && <span className="lc-slot-sky" aria-hidden="true" />}
-              {i === 1 && (
-                <span className="lc-slot-after" aria-hidden="true">
-                  {sent && <AwakeBlock width={72} look={-1} className="lc-blink-once" />}
-                </span>
-              )}
             </button>
           );
         })}
+        <span className="lc-course-sky" aria-hidden="true">
+          <span className="lc-mono">
+            {date.short}, sent {SENT}
+          </span>
+        </span>
       </div>
       <div className="lc-course-row lc-course-off" aria-hidden="true">
         <span className="lc-cu lc-cu-half" />
         <span className="lc-cu" />
         <span className="lc-cu" />
         <span className="lc-cu" />
-        <span className="lc-cu" />
         <span className="lc-cu lc-cu-half" />
       </div>
-      <div className="lc-course-row" aria-hidden="true">
-        <span className="lc-cu" />
-        <span className="lc-cu" />
-        <span className="lc-cu" />
-        <span className="lc-cu" />
-        <span className="lc-cu" />
-      </div>
       <div className="lc-course-labels lc-mono" aria-hidden="true">
-        <span />
         {PARTS.map((p) => (
           <span key={p.id} className={active === p.id ? "is-on" : parts[p.id] === "dry" ? "is-done" : ""}>
             {p.label}
@@ -335,7 +335,7 @@ function Delays({ values, onChange }: { values: ReportValues; onChange: (v: Repo
             <small>Add the delay, from when to when</small>
           </span>
         </button>
-        <p className="lc-hint">The crane stood still for part of the day.</p>
+        <p className="lc-hint">The failed pressure test at 13:30 stays in the report.</p>
       </>
     );
   return (
@@ -359,6 +359,7 @@ function Delays({ values, onChange }: { values: ReportValues; onChange: (v: Repo
         </span>
         <span className="lc-mono">18:00</span>
       </div>
+      <p className="lc-hint">Also in the report: 13:30, MEP pressure test failed.</p>
     </div>
   );
 }
@@ -384,7 +385,7 @@ function Photos({ values, onChange }: { values: ReportValues; onChange: (v: Repo
           );
         })}
       </div>
-      <p className="lc-hint">Tap + to attach the afternoon&apos;s photos.</p>
+      <p className="lc-hint">Tap a photo to take it out, or + to add one.</p>
     </>
   );
 }
@@ -407,7 +408,7 @@ function ReviewScreen({ values, onOpen }: { values: ReportValues; onOpen: (id: P
   const line: Record<PartId, string> = {
     manpower: `${total(values)} on site`,
     equipment: machines === 1 ? "1 machine" : `${machines} machines`,
-    delays: values.delay ? `${values.delayFrom} to ${values.delayTo}` : "None",
+    delays: values.delay ? "2" : "1",
     photos: String(values.photos),
   };
   return (
@@ -434,15 +435,27 @@ function ReviewScreen({ values, onOpen }: { values: ReportValues; onOpen: (id: P
   );
 }
 
-function SentScreen({ onReset }: { onReset: () => void }) {
+function SentScreen({ values, onReset }: { values: ReportValues; onReset: () => void }) {
+  const machines = EQUIPMENT.filter((e) => values.equipment[e.id]).length;
+  const rows: [string, string][] = [
+    ["Manpower", `${total(values)} on site`],
+    ["Equipment", machines === 1 ? "1 machine" : `${machines} machines`],
+    ["Delays", values.delay ? "2" : "1"],
+    ["Photos", String(values.photos)],
+  ];
   return (
     <div className="lc-screen lc-sent">
-      <span className="lc-sent-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-      </span>
-      <p className="lc-sent-title">Report sent. {SENT}</p>
+      <p className="lc-sent-title">
+        Sent by {ENGINEER}, {SENT}.
+      </p>
+      <dl className="lc-sent-rows">
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd className="lc-mono">{v}</dd>
+          </div>
+        ))}
+      </dl>
       <button type="button" className="lc-btn lc-btn-ghost lc-btn-block lc-press" onClick={onReset}>
         Start again
       </button>

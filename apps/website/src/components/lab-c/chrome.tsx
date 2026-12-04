@@ -24,7 +24,7 @@ export function LabHeader() {
   );
 }
 
-export function LabFooter() {
+export function LabFooter({ confirm }: { confirm: boolean }) {
   return (
     <footer className="lc-footer">
       <div className="lc-container lc-footer-in">
@@ -43,14 +43,14 @@ export function LabFooter() {
           <div>
             <h3>Talk to us</h3>
             <a href="mailto:contact@klarable.com">contact@klarable.com</a>
-            <span className="lc-placeholder">+20 [number]</span>
+            {confirm && <span className="lc-placeholder">+20 [number]</span>}
           </div>
         </div>
       </div>
       <div className="lc-container lc-footer-base">
         <p data-nosnippet="">Mock-ups on this page use a sample company and invented data.</p>
         <p>
-          Art: William Henry Fox Talbot, 1844, The Met. Unknown photographer, 1912, Library of Congress. Angelo Rizzuto, 1959, Library of Congress. American Colony Photo Dept., 1934, Library of Congress.
+          Art: William Henry Fox Talbot, 1844, The Met. Unknown photographer, 1912, Library of Congress. American Colony Photo Dept., 1934, Library of Congress.
         </p>
       </div>
     </footer>

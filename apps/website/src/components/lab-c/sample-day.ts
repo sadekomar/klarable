@@ -101,3 +101,5 @@ export function wallMonths(last: SampleDate) {
   }
   return months;
 }
+
+export const monthName = (m: number) => MONTHS[m]!;
