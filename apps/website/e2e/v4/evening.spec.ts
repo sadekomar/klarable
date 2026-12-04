@@ -42,6 +42,18 @@ test.describe("how it works", () => {
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   });
 
+  test("desktop: pointing at a step turns the stack to what it produced and marks it", async ({ page }: { page: Untyped }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(URL);
+    const sec = page.locator("#how-it-works");
+    await sec.locator("li[data-page] p", { hasText: "11:00" }).hover();
+    await expect(sec.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(sec.locator('[role="tabpanel"]')).toHaveAttribute("data-mark", "timeline");
+    await sec.locator("li[data-page] p", { hasText: "17:42" }).hover();
+    await expect(sec.getByRole("tab").nth(0)).toHaveAttribute("aria-selected", "true");
+    await expect(sec.locator('[role="tabpanel"]')).toHaveAttribute("data-mark", "seal foot");
+  });
+
   test("phone: steps are rows, no sideways scroll, height reported against the budget", async ({ page }: { page: Untyped }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(URL);
@@ -66,7 +78,7 @@ test.describe("how it works", () => {
 
   test("no console errors", async ({ page }: { page: Untyped }) => {
     const errors: string[] = [];
-    page.on("console", (m: { type: () => string; text: () => string }) => m.type() === "error" && errors.push(m.text()));
+    page.on("console", (m: { type: () => string; text: () => string }) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
     page.on("pageerror", (e: Error) => errors.push(e.message));
     await page.goto(URL);
     await page.locator("#how-it-works").scrollIntoViewIfNeeded();

@@ -45,12 +45,16 @@ export type Step = {
   text: string;
   /** The handwritten "sent from site" sits beside this step. */
   note?: true;
+  /** The stack page (0 to 2) that holds what this step produced, and the PdfPage data-row names to mark there. */
+  page: 0 | 1 | 2;
+  mark: string;
 };
 
 export const STEPS: readonly Step[] = [
   {
     time: at("Report opened"),
     tick: "Report opened",
+    page: 0, mark: "site",
     text:
       `${engineer} opens today's report for ${siteShort} on his own phone.` +
       add(FACTS.browserLink, "From a link, nothing to install.") +
@@ -59,27 +63,32 @@ export const STEPS: readonly Step[] = [
   {
     time: at("People and equipment"),
     tick: "People and equipment",
+    page: 0, mark: "manpower equipment",
     text: `People and equipment go in: ${onSite} on site, by trade, and the tower crane.`,
   },
   {
     time: at("Crane stopped"),
     tick: "Crane stopped",
+    page: 1, mark: "timeline",
     text: `Wind stops the crane. He adds it with a photo, then or later in the day. At ${at("Crane working")} the crane is working again.`,
   },
   {
     time: at("Test failed"),
     tick: "Test failed",
+    page: 0, mark: "delays",
     text: "The MEP subcontractor's pressure test on the level 3 riser fails. He notes it with a photo.",
   },
   {
     time: sentAt,
     tick: "Sent",
+    page: 0, mark: "seal foot",
     text: "He sends it from site." + add(FACTS.sendAfterLeaving, "Or later, from home.") + " His name and the send time are on it.",
     note: true,
   },
   {
     time: "Evening",
     tick: "Read by you",
+    page: 0, mark: "head",
     text:
       `By evening, you have one PDF per site. You choose who else gets it, by email${FACTS.whatsapp ? " or WhatsApp" : ""}.` +
       add(FACTS.pmReview, "Your PM can check it first."),
@@ -87,6 +96,7 @@ export const STEPS: readonly Step[] = [
   {
     time: "Month end",
     tick: "Used by the office",
+    page: 2, mark: "sign",
     text: FACTS.findAnyDay
       ? "At month end, your technical office pulls any day for the monthly report."
       : "Every report is kept by site and date.",
@@ -101,7 +111,7 @@ export const ENGINEER_LINE =
 
 /** The three doubt lines, each only when true; the first falls back to its first sentence. */
 export const DOUBTS: readonly string[] = [
-  "Klarable Field records who sent the report, when, and the photos." +
+  "Klarable Field records who sent each report, the time it was sent, and its photos." +
     add(FACTS.noLocation, "It does not follow anyone's location."),
   "Keep WhatsApp for talking. Every report is saved to your company's account, not left on one phone." +
     add(FACTS.whatsappGroup, "Each evening, the site's PDF can also go to its WhatsApp group."),

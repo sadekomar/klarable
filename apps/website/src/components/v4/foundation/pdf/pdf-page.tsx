@@ -53,7 +53,7 @@ export function PdfPage({ page, report = SAMPLE_REPORT, crop, cropHeight, width,
       {page === 1 && <Page1 report={report} date={date} seal={showSeal} />}
       {page === 2 && <Page2 report={report} />}
       {page === 3 && <Page3 report={report} date={date} />}
-      <div className={styles.foot}>
+      <div className={styles.foot} data-row="foot">
         <span>
           Sent by {engineer}, {sentAt}
         </span>
@@ -65,7 +65,7 @@ export function PdfPage({ page, report = SAMPLE_REPORT, crop, cropHeight, width,
 
 function Head({ date }: { date: SampleDate }) {
   return (
-    <div className={styles.head}>
+    <div className={styles.head} data-row="head">
       <div>
         <span className={styles.co}>{company}</span>
         <b className={styles.title}>Daily site report</b>
@@ -89,14 +89,14 @@ function Page1({ report, date, seal }: { report: Report; date: SampleDate; seal:
   const ls = lines(report);
   return (
     <>
-      <div className={styles.site}>
+      <div className={styles.site} data-row="site">
         <b>{site}</b>
         <span>{date.long}</span>
         <span className={styles.sent}>
           Sent by {engineer}, {sentAt}
         </span>
         {seal && (
-          <i className={styles.sealbox}>
+          <i className={styles.sealbox} data-row="seal">
             <Seal />
           </i>
         )}
@@ -158,7 +158,7 @@ function Page2({ report }: { report: Report }) {
         ))}
       </ul>
       <p className={styles.h}>Delays</p>
-      <div className={styles.ruler}>
+      <div className={styles.ruler} data-row="timeline">
         {d.wind && <i style={{ left: `${pct(d.from)}%`, width: `${pct(d.to) - pct(d.from)}%` }} />}
         <b style={{ left: `${pct(delays.test.at)}%` }} />
       </div>
@@ -189,7 +189,7 @@ function Page3({ report, date }: { report: Report; date: SampleDate }) {
       </div>
       <p className={styles.h}>Tomorrow</p>
       <p className={styles.p}>{tomorrowLine()}</p>
-      <div className={styles.sign}>
+      <div className={styles.sign} data-row="sign">
         <span>Sent by</span>
         <b>{engineer}</b>
         <span>

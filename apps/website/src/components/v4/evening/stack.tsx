@@ -7,9 +7,15 @@
 // top of them. The pages are drawn from the shared report, so what the visitor changed in Try it is what they read
 // here, with each changed row marked in the light blue of today.
 //
+// The steps beside the stack drive it too: pointing at a step (or focusing it, or opening it on a phone) turns the
+// stack to the page that step produced and marks its rows (copy.ts STEPS page and mark).
+//
+// The first time the stack comes into view, the Sent seal stamps down once and the front page lifts its corner, to
+// say the paper can be turned. Under reduced motion neither plays; the still is the same.
+//
 // Layout is reserved in server HTML (PAGE.md 5.4: 420 x 594 desktop, 280 x 396 phone, plus the fan and the tabs),
 // so a page change never moves anything. Reduced motion: pages swap in place and nothing travels.
-import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { PdfPage, SAMPLE_REPORT, useReport, type Report, type SampleDate } from "../foundation";
 import { PAGES } from "./copy";
 import styles from "./evening.module.css";
@@ -52,6 +58,10 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("
 
 const EASE_MOVE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const EASE_SET = "cubic-bezier(0.22, 1, 0.36, 1)";
+const PHONE = "(max-width: 767.98px)";
+const isPhone = () => window.matchMedia(PHONE).matches;
+/** Hover intent before a step turns the stack, so a pointer crossing the list does not flip pages. */
+const STEP_INTENT_MS = 140;
 
 type Tuck = { page: number; dir: -1 | 1; from?: string };
 
@@ -59,6 +69,7 @@ export function Stack({ date }: { date: SampleDate }) {
   const report = useReport();
   const changed = changedRows(report);
   const [cur, setCur] = useState(0);
+  const [mark, setMark] = useState<string | null>(null);
   const tuck = useRef<Tuck | null>(null);
   const leaves = useRef<(HTMLDivElement | null)[]>([]);
   const stackRef = useRef<HTMLDivElement>(null);
@@ -69,7 +80,7 @@ export function Stack({ date }: { date: SampleDate }) {
 
   /** Bring page `next` to the front; the current front page is pulled out toward `dir` and tucked in at the back. */
   const go = useCallback(
-    (next: number, dir: -1 | 1 = -1, from?: string) => {
+    (next: number, dir: -1 | 1 = 1, from?: string) => {
       if (next === cur) return;
       tuck.current = { page: cur, dir, from };
       setCur(next);
@@ -77,7 +88,8 @@ export function Stack({ date }: { date: SampleDate }) {
     [cur],
   );
 
-  // The tuck: the page leaving the front swings out past the stack's edge and slides in under the others. CSS
+  // The tuck: the page leaving the front swings out past the stack's edge and slides in under the others. On desktop
+  // it leaves to the right, away from the steps, and only half its width, so it never covers the words beside it. CSS
   // transitions move the rest; this one page runs a keyframe path, with its transition off (data-tucking) so the
   // transition cannot win the cascade over the animation.
   useLayoutEffect(() => {
@@ -93,7 +105,8 @@ export function Stack({ date }: { date: SampleDate }) {
       return;
     }
     const g = readGeometry(stack);
-    const out = `translate(${t.dir * g.width * 0.66}px, ${-g.width * 0.03}px) rotate(${t.dir * 4}deg)`;
+    const reach = isPhone() ? 0.66 : 0.5;
+    const out = `translate(${t.dir * g.width * reach}px, ${-g.width * 0.03}px) rotate(${t.dir * 4}deg)`;
     const anim = el.animate(
       [
         { transform: t.from ?? fan(g, 0), easing: EASE_MOVE },
@@ -140,7 +153,9 @@ export function Stack({ date }: { date: SampleDate }) {
     d.dx = dx;
     d.t = e.timeStamp;
     const el = leaves.current[page];
-    if (el) el.style.transform = `translate(${dx}px, ${Math.abs(dx) * -0.04}px) rotate(${dx * 0.025}deg)`;
+    // On desktop the steps sit to the left: a pull that way meets resistance, so the paper stays off the words.
+    const x = dx < 0 && !isPhone() ? dx * 0.3 : dx;
+    if (el) el.style.transform = `translate(${x}px, ${Math.abs(x) * -0.04}px) rotate(${x * 0.025}deg)`;
   };
 
   const endDrag = (e: PointerEvent<HTMLDivElement>, page: number) => {
@@ -155,7 +170,8 @@ export function Stack({ date }: { date: SampleDate }) {
     const from = el.style.transform;
     if (Math.abs(d.dx) > g.width * 0.22 || Math.abs(d.vx) > 0.45) {
       el.setAttribute("data-tucking", "");
-      go((cur + 1) % N, d.dx < 0 ? -1 : 1, from);
+      setMark(null);
+      go((cur + 1) % N, d.dx < 0 && isPhone() ? -1 : 1, from);
       return;
     }
     // Not far enough: the page settles back onto the stack.
@@ -171,12 +187,14 @@ export function Stack({ date }: { date: SampleDate }) {
     const rank = rankOf(page, cur);
     // The page in front turns to the next one; a page behind comes to the front.
     const next = rank === 0 ? (cur + 1) % N : page;
+    setMark(null);
     leaves.current[cur]?.setAttribute("data-tucking", "");
     go(next);
   };
 
   // ---- Tabs ----
   const pick = (i: number) => {
+    setMark(null);
     if (i === cur) return;
     leaves.current[cur]?.setAttribute("data-tucking", "");
     go(i);
@@ -194,6 +212,104 @@ export function Stack({ date }: { date: SampleDate }) {
     tabs.current[i]?.focus();
   };
 
+  // ---- The steps turn the stack ----
+  const show = useRef<(page: number, mark: string) => void>(() => {});
+  useEffect(() => {
+    show.current = (page, m) => {
+      setMark(m);
+      if (page === cur) return;
+      leaves.current[cur]?.setAttribute("data-tucking", "");
+      go(page);
+    };
+  });
+  useEffect(() => {
+    const ol = stackRef.current?.closest("section")?.querySelector<HTMLElement>("ol:has(> li[data-page])");
+    if (!ol) return;
+    let timer = 0;
+    const stepOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("li[data-page]") : null);
+    const fire = (li: HTMLElement | null) => li && show.current(Number(li.dataset.page), li.dataset.mark ?? "");
+    const over = (e: globalThis.PointerEvent) => {
+      if (e.pointerType !== "mouse" || isPhone()) return;
+      const li = stepOf(e.target);
+      window.clearTimeout(timer);
+      if (li) timer = window.setTimeout(() => fire(li), STEP_INTENT_MS);
+    };
+    const leave = () => {
+      window.clearTimeout(timer);
+      if (!isPhone()) setMark(null);
+    };
+    const focus = (e: FocusEvent) => {
+      if (!isPhone()) fire(stepOf(e.target));
+    };
+    // <details> toggle does not bubble; it is caught on the way down.
+    const toggle = (e: Event) => {
+      const d = e.target;
+      if (!(d instanceof HTMLDetailsElement) || !isPhone()) return;
+      if (d.open) fire(stepOf(d));
+      else if (!ol.querySelector("details[open]")) setMark(null);
+    };
+    ol.addEventListener("pointerover", over);
+    ol.addEventListener("pointerleave", leave);
+    ol.addEventListener("focusin", focus);
+    ol.addEventListener("toggle", toggle, true);
+    return () => {
+      window.clearTimeout(timer);
+      ol.removeEventListener("pointerover", over);
+      ol.removeEventListener("pointerleave", leave);
+      ol.removeEventListener("focusin", focus);
+      ol.removeEventListener("toggle", toggle, true);
+    };
+  }, []);
+
+  // ---- First view: the seal stamps, then the corner lifts. Once, and only if the stack starts below the fold. ----
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack || typeof IntersectionObserver === "undefined" || reducedMotion()) return;
+    if (stack.getBoundingClientRect().top < window.innerHeight * 0.7) return;
+    const anims: Animation[] = [];
+    const timers: number[] = [];
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const front = stack.querySelector<HTMLElement>('[data-rank="0"]');
+        const seal = front?.querySelector<HTMLElement>('[data-row="seal"]');
+        if (seal) {
+          anims.push(
+            seal.animate(
+              [
+                { transform: "scale(1.18)", opacity: 0, filter: "blur(1.2px)" },
+                { transform: "scale(0.97)", opacity: 1, filter: "blur(0.3px)", offset: 0.7 },
+                { transform: "scale(1)", opacity: 1, filter: "blur(0)" },
+              ],
+              { duration: 200, delay: 260, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" },
+            ),
+          );
+        }
+        timers.push(
+          window.setTimeout(() => {
+            const f = stack.querySelector<HTMLElement>('[data-rank="0"]');
+            if (!f || f.hasAttribute("data-dragging") || f.style.transform) return;
+            const lift = isPhone() ? "translate(-8px, -5px) rotate(-1.2deg)" : "translate(10px, -6px) rotate(1deg)";
+            anims.push(
+              f.animate([{ transform: "none" }, { transform: lift, offset: 0.4 }, { transform: "none" }], {
+                duration: 720,
+                easing: EASE_MOVE,
+              }),
+            );
+          }, 900),
+        );
+      },
+      { rootMargin: "0px 0px -22% 0px" },
+    );
+    io.observe(stack);
+    return () => {
+      io.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      anims.forEach((a) => a.cancel());
+    };
+  }, []);
+
   return (
     <div className={styles.stackWrap}>
       <div
@@ -203,6 +319,7 @@ export function Stack({ date }: { date: SampleDate }) {
         role="tabpanel"
         aria-labelledby={tabId(cur)}
         data-changed={changed || undefined}
+        data-mark={mark || undefined}
       >
         {PAGES.map((p, i) => {
           const rank = rankOf(i, cur);
@@ -253,6 +370,14 @@ export function Stack({ date }: { date: SampleDate }) {
           </button>
         ))}
       </div>
+      <p className={styles.hint} aria-hidden="true">
+        <span>
+          Page {cur + 1} of {N}
+        </span>
+        <span className={styles.hintFine}>Click the page to turn it.</span>
+        <span className={styles.hintTouch}>Tap or flick the page.</span>
+        {changed && <span className={styles.hintChanged}>Your changes from Try it are marked.</span>}
+      </p>
     </div>
   );
 }
