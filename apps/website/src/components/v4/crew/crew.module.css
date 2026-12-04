@@ -105,6 +105,7 @@
 }
 .bubble {
   position: absolute;
+  z-index: 20; /* over the members; the burst stays behind them */
   left: 0;
   top: 0;
   padding: 6px 12px 7px;
