@@ -30,7 +30,7 @@ Code: `apps/website/src/app/lab/b/page.tsx` (noindex) and `apps/website/src/comp
 
 ## Taste calls, as phone mocks
 
-Every mock is the real page at 390 x 844, switched by a query param, so you can open the same link on your phone. Params combine: `/lab/b?t1=b&t5=large&t7=c&t8=both&t10=off&art=photo`. The build default is listed first.
+Every mock is the real page at 390 x 844, switched by a query param, so you can open the same link on your phone. Or use the Tune pill at the bottom left (`.` toggles it): it lists every call below, switches it live and keeps the URL in step, so Copy link shares the current mix. Params combine: `/lab/b?t1=b&t5=large&t7=c&t8=both&t10=off&art=photo`. The build default is listed first.
 
 ### T1. Hero: does the product lead, or the character?
 
