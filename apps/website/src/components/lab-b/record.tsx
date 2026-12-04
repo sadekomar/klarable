@@ -21,7 +21,7 @@ function dayFacts(i: number, k: number) {
 
 /**
  * Showpiece 4, the wall of days. One course per month of Tower B (bottom course June), one unit per working day.
- * Round 2: the wall sits inside the content width (scrolling sideways on phones), every sent day is one stone,
+ * Round 2: the wall sits inside the content width (on phones it scrolls sideways, starting at today), every sent day is one stone,
  * today is Sky, and there is no mason's line. Hover or tap a block to open that day's report card.
  */
 export function RecordWall({ courses, latest, dateShort }: { courses: MonthCourse[]; latest: string; dateShort: string }) {
@@ -53,7 +53,6 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
   const crewX = sky.x + STEP;
 
   const box = useRef<HTMLDivElement>(null);
-  const run = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState(false);
   const [laid, setLaid] = useState(false);
   const [mine, setMine] = useState(false);
@@ -77,12 +76,6 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
-
-  // Phones: the wall scrolls sideways inside itself; start at today's end.
-  useEffect(() => {
-    const el = run.current;
-    if (el) el.scrollLeft = el.scrollWidth;
   }, []);
 
   // If the reader sent the sample in Try it, today's Sky unit is theirs.
@@ -120,7 +113,7 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
           );
         })}
       </div>
-      <div className="lb-wall-run" ref={run}>
+      <div className="lb-wall-run">
         <div className="lb-wall-box" style={{ "--ww": W, "--wh": VH } as React.CSSProperties}>
           <svg
             className="lb-wall-svg"

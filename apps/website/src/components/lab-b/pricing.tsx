@@ -17,7 +17,7 @@ export function SitesSlider() {
     <div className="lb-sites">
       <p className="lb-sites-out" aria-hidden="true">
         <span className="k">
-          For <b>{String(n).padStart(2, " ")}</b> {n === 1 ? "site" : "sites"}
+          For <b>{n}</b> {n === 1 ? "site" : "sites"}
         </span>
         <span className="v">
           EGP <span className="slotv">{n === 1 ? "x" : `${n} × x`}</span> a month, before VAT

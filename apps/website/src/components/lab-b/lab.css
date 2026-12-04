@@ -1282,7 +1282,7 @@ body:has([data-lab="b"]) > footer {
   width: 300px;
 }
 .lb-day-stage .ph-scr {
-  height: 476px;
+  height: 490px;
 }
 .lb-day-stage .lb-day-lines > div {
   grid-template-columns: 66px 1fr;
@@ -1831,13 +1831,12 @@ body:has([data-lab="b"]) > footer {
   display: block;
   aspect-ratio: 1.9;
   border-radius: 3px 3px 1.5px 1.5px;
-  background: var(--face1);
-  opacity: 0.35;
-  transition: opacity 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 .lb-sites-row i[data-on="true"] {
-  opacity: 1;
-  background: var(--face2);
+  background: var(--mortar);
+  box-shadow: none;
 }
 .lb-sites .slider {
   margin-top: 4px;
