@@ -1,0 +1,122 @@
+/* "What goes into a daily site report." Paragraphs sit under the heading, one left edge, the 680 px measure. */
+.intro {
+  display: grid;
+  gap: 16px;
+  max-width: var(--measure);
+}
+.intro h2 {
+  margin-bottom: 8px;
+}
+.quiet {
+  color: var(--color-text-2);
+}
+.format {
+  margin-top: 24px;
+  color: var(--color-text-2);
+}
+.instruction {
+  margin: 96px 0 0;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+  font-weight: 600;
+}
+
+/* The CTA row: the button alone, centred, then its line and the text link. */
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 56px;
+  text-align: center;
+}
+.ctaUnder {
+  margin: 0;
+  font-size: var(--type-body-size);
+  color: var(--color-text-2);
+}
+.shareWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.textLink {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--color-link);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-set),
+    transform 90ms var(--ease-set);
+}
+.textLink:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .textLink:hover {
+    background: var(--color-ground-2);
+    color: var(--color-link-hover);
+  }
+}
+.toast {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  margin-left: 8px;
+  translate: 0 -50%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ease-set),
+    translate 200ms var(--ease-set);
+}
+.toast[data-on] {
+  opacity: 1;
+}
+.toast:empty {
+  padding: 0;
+}
+
+@media (max-width: 767.98px) {
+  .intro {
+    gap: 12px;
+  }
+  .intro h2 {
+    margin-bottom: 4px;
+  }
+  .format {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .instruction {
+    margin-top: 40px;
+  }
+  .cta {
+    gap: 8px;
+    margin-top: 32px;
+  }
+  .cta > :first-child {
+    align-self: stretch;
+  }
+  .ctaUnder {
+    font-size: 15px;
+  }
+  .toast {
+    left: 50%;
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 4px;
+    translate: -50% 0;
+  }
+}

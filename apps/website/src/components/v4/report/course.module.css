@@ -1,0 +1,116 @@
+/* The day's course. Desktop: four units of 136 x 72 (1.9 : 1), 6 px joints. Phones: 80 x 42, 4 px joints. The
+   brand unit: soft top corners, tighter foot, a bed of 0.1 h along the foot. No eyes: only the crew have eyes. */
+.course {
+  /* --uw, --uh and --uj come from the stage (try-it.module.css), so the crew can be placed on the same numbers. */
+  position: relative;
+  display: flex;
+  gap: var(--uj);
+  width: calc(4 * var(--uw) + 3 * var(--uj));
+  height: var(--uh);
+}
+
+.unit,
+.set {
+  position: relative;
+  flex: none;
+  width: var(--uw);
+  height: var(--uh);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-text);
+  transform-origin: 0 100%;
+}
+.unit {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.face,
+.slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 4px 4px 2px 2px;
+  font-family: var(--font-data);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* The empty slot is always there under its unit: a dashed outline, its part name inside. */
+.slot {
+  border: 1.5px dashed color-mix(in srgb, var(--color-text-3) 50%, transparent);
+  color: var(--color-text-3);
+  transition:
+    border-color var(--dur-ui) var(--ease-set),
+    background-color var(--dur-ui) var(--ease-set);
+}
+
+/* A member stands in front of this empty slot: its name would show through the eye holes. */
+@media (min-width: 1024px) {
+  .unit[data-covered] .slot {
+    color: transparent;
+  }
+}
+
+/* A laid unit: wall face over its bed. Hidden until its part is added. */
+.unit .face {
+  padding-bottom: calc(var(--uh) * 0.1);
+  background: var(--color-wall);
+  color: var(--color-text);
+  box-shadow: inset 0 calc(var(--uh) * -0.1) 0 var(--color-wall-bed);
+  opacity: 0;
+  transition: background-color var(--dur-ui) var(--ease-set);
+}
+.unit[data-laid] .face {
+  opacity: 1;
+}
+/* Delays, while its field holds a delay: a coral edge. */
+.unit[data-delay] .face {
+  box-shadow:
+    inset 0 calc(var(--uh) * -0.1) 0 var(--color-wall-bed),
+    inset 0 0 0 1.5px var(--color-accent-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .unit:not([data-laid]):hover .slot {
+    border-color: var(--color-text-3);
+    background: var(--color-ground-2);
+  }
+  .unit[data-laid]:hover .face {
+    background: #dbe2eb;
+  }
+}
+
+/* The four set into one: today's report, light blue, the send time on its face. */
+.set {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.set .face {
+  padding-bottom: calc(var(--uh) * 0.1);
+  background: var(--color-brand);
+  box-shadow: inset 0 calc(var(--uh) * -0.1) 0 var(--color-brand-bed);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.course[data-set] .set {
+  opacity: 1;
+}
+.course[data-set] .unit {
+  opacity: 0;
+}
+
+@media (max-width: 767.98px) {
+  .face,
+  .slot {
+    font-size: 11px;
+  }
+}

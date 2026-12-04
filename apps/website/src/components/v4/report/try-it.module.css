@@ -1,0 +1,179 @@
+/* The Try it stage (INTERACTIVE.md 4.1). One box, sized in server HTML, that never changes between states.
+   1024 and up: the phone at the left, the caption and the day's course at the right, both standing on band 3.
+   Below 1024: the caption, the phone, then the course under it in one row, then band 3.
+   The course's numbers (--uw, --uh, --uj) live here so the crew stand on the same ones. */
+.wrap {
+  margin-top: 40px;
+}
+
+.stage {
+  container-type: inline-size;
+  position: relative;
+  height: 640px;
+  touch-action: pan-y;
+  contain: layout paint;
+
+  --uw: min(136px, calc((100cqw - 596px) / 4));
+  --uj: 6px;
+  --uh: calc(var(--uw) / 1.9);
+  --course-w: calc(4 * var(--uw) + 3 * var(--uj));
+  --course-left: calc(100cqw - var(--course-w) - 128px);
+  /* Where members stand: x of their foot centre. */
+  --cx-home: calc(var(--course-left) - 72px);
+  --cx-manpower: calc(var(--course-left) + var(--uw) * 0.5);
+  --cx-equipment: calc(var(--course-left) + var(--uw) * 1.5 + var(--uj));
+  --cx-delays: calc(var(--course-left) + var(--uw) * 2.5 + var(--uj) * 2);
+  --cx-photos: calc(var(--course-left) + var(--uw) * 3.5 + var(--uj) * 3);
+  --cx-right: calc(var(--course-left) + var(--course-w) + 64px);
+}
+
+.phone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.caption {
+  position: absolute;
+  top: 40px;
+  left: var(--course-left);
+  right: 0;
+}
+.captionText {
+  margin: 0;
+  max-width: 22ch;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 400;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.live {
+  margin: 8px 0 0;
+  min-height: 1.55em;
+  font-size: var(--type-body-size);
+  color: var(--color-text-2);
+}
+
+.course {
+  position: absolute;
+  left: var(--course-left);
+  bottom: 0;
+}
+
+/* The crew layer covers the stage; only the bodies take pointer events (CREW-LIFE.md 10.1). Each member stands at
+   its spot: x from --<kind>-x, raised by --<kind>-y when it is on a laid unit. `translate` is ours; the engine owns
+   `transform`. */
+.crew {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.crew [data-crew-stage] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: auto;
+  pointer-events: none;
+}
+.crew [data-crew-stage] > [data-kind] {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  pointer-events: auto;
+}
+.crew [data-crew-stage] > [data-kind="closer"] {
+  translate: calc(var(--closer-x) - 50%) calc(-1 * var(--closer-y));
+}
+.crew [data-crew-stage] > [data-kind="counter"] {
+  translate: calc(var(--counter-x) - 50%) calc(-1 * var(--counter-y));
+}
+.crew [data-crew-stage] > [data-kind="chaser"] {
+  translate: calc(var(--chaser-x) - 50%) calc(-1 * var(--chaser-y));
+}
+.crew [data-crew-stage] > [data-kind="planner"] {
+  translate: calc(var(--planner-x) - 50%) calc(-1 * var(--planner-y));
+}
+
+/* Below 1024: stacked. Only the member who owns the open tab stands by the course (the Closer from Send on). */
+@media (max-width: 1023.98px) {
+  .wrap {
+    margin-top: 24px;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    --uw: 136px;
+    --uj: 6px;
+    --course-left: calc((100cqw - var(--course-w)) / 2);
+    --cx-home: var(--cx-manpower);
+  }
+  .caption,
+  .phone,
+  .course {
+    position: relative;
+    inset: auto;
+  }
+  .caption {
+    align-self: stretch;
+    display: grid;
+    margin-bottom: 16px;
+  }
+  .captionText,
+  .live {
+    grid-area: 1 / 1;
+    margin: 0;
+    max-width: none;
+    text-align: center;
+  }
+  .captionText {
+    font-size: 19px;
+    line-height: 26px;
+    transition: opacity var(--dur-ui) var(--ease-set);
+  }
+  .stage[data-sent] .captionText {
+    opacity: 0;
+  }
+  .live {
+    align-self: center;
+    color: var(--color-text);
+  }
+  .course {
+    align-self: flex-start;
+    margin-left: var(--course-left);
+    margin-top: 80px;
+  }
+  .crew [data-crew-stage] > [data-kind] {
+    display: none;
+  }
+  .crew [data-crew-stage] > [data-kind="closer"] {
+    translate: calc(var(--closerStacked-x) - 50%) calc(-1 * var(--closerStacked-y));
+  }
+  .crew[data-phone-member="closer"] [data-crew-stage] > [data-kind="closer"],
+  .crew[data-phone-member="counter"] [data-crew-stage] > [data-kind="counter"],
+  .crew[data-phone-member="chaser"] [data-crew-stage] > [data-kind="chaser"] {
+    display: block;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .stage {
+    --uw: 80px;
+    --uj: 4px;
+  }
+  .caption {
+    margin-bottom: 12px;
+  }
+  .captionText {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .live {
+    font-size: 17px;
+  }
+  .course {
+    margin-top: 56px;
+  }
+}

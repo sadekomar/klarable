@@ -1,0 +1,548 @@
+/* The phone in Try it. Desktop: the live PhoneFrame's 300 x 600. Phones: the same mock drawn 300 x 480 and zoomed
+   to 0.8 (240 x 384), so it reads as the same object at a smaller size. */
+.frame {
+  box-sizing: border-box;
+  width: 300px;
+  height: 600px;
+  padding: 9px;
+  border-radius: 46px;
+  background: var(--color-text);
+  box-shadow: 0 30px 60px -30px rgba(29, 43, 69, 0.45);
+  touch-action: pan-y;
+}
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 37px;
+  background: var(--color-ground);
+  color: var(--color-text);
+}
+
+.status {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 40px;
+  padding: 2px 24px 0;
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.island {
+  width: 78px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-text);
+}
+.sample {
+  justify-self: end;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+
+.appbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 18px 10px;
+  flex-shrink: 0;
+}
+.appbar b {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.appbar span {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+
+/* Tabs: one track, a sliding ink line under the open tab. */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1.2fr 0.95fr 0.95fr;
+  margin: 0 10px;
+  border-bottom: 1px solid var(--color-line);
+  flex-shrink: 0;
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-2);
+  cursor: pointer;
+  transition: color var(--dur-ui) var(--ease-set);
+}
+.tab[aria-selected="true"] {
+  color: var(--color-text);
+}
+/* A tiny unit per tab: dashed while the part is waiting, solid once it is laid in the course. */
+.tab i {
+  display: block;
+  width: 15px;
+  height: 8px;
+  border-radius: 2px 2px 1px 1px;
+  box-sizing: border-box;
+  border: 1px dashed var(--color-text-3);
+  transition:
+    background-color var(--dur-ui) var(--ease-set),
+    border-color var(--dur-ui) var(--ease-set);
+}
+.tab[data-laid] i {
+  border: 0;
+  background: var(--color-wall-bed);
+}
+.indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  width: calc(100% * 1.15 / 4.25);
+  background: var(--color-text);
+  border-radius: 2px;
+}
+/* Positions of the four columns (1.15, 1.2, 0.95, 0.95 of 4.25). */
+.tabs[data-tab="manpower"] .indicator {
+  left: 0;
+  width: calc(100% * 1.15 / 4.25);
+}
+.tabs[data-tab="equipment"] .indicator {
+  left: calc(100% * 1.15 / 4.25);
+  width: calc(100% * 1.2 / 4.25);
+}
+.tabs[data-tab="delays"] .indicator {
+  left: calc(100% * 2.35 / 4.25);
+  width: calc(100% * 0.95 / 4.25);
+}
+.tabs[data-tab="photos"] .indicator {
+  left: calc(100% * 3.3 / 4.25);
+  width: calc(100% * 0.95 / 4.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .indicator {
+    transition:
+      left 240ms var(--ease-move),
+      width 240ms var(--ease-move);
+  }
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px 18px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: panel 200ms var(--ease-set);
+  }
+}
+@keyframes panel {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The part's line, as the report prints it. */
+.line {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.line[data-drying] {
+  animation: dry 900ms ease-out;
+}
+@keyframes dry {
+  from {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line[data-drying] {
+    animation: none;
+  }
+}
+.sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--color-text-2);
+}
+
+.rows {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 14px;
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #d8dde5;
+  background: var(--color-ground);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    transform 90ms var(--ease-set),
+    background-color var(--dur-ui) var(--ease-set);
+}
+.stepper button:last-child {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.stepper button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.stepper svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+}
+.stepper output {
+  width: 28px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.switchRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+li:last-child > .switchRow {
+  border-bottom: 0;
+}
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d8dde5;
+  transition: background-color var(--dur-ui) var(--ease-set);
+}
+.switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-ground);
+  box-shadow: 0 1px 2px rgba(29, 43, 69, 0.25);
+  transition: transform var(--dur-ui) var(--ease-set);
+}
+.switchRow[aria-checked="true"] .switch {
+  background: var(--color-action);
+}
+.switchRow[aria-checked="true"] .switch i {
+  transform: translateX(16px);
+}
+
+/* Lab A's ruler: 07:00 to 18:00, the wind stop in coral, the failed test as a tick. */
+.ruler {
+  margin-top: 14px;
+}
+.track {
+  position: relative;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--color-accent-2);
+}
+.track b {
+  position: absolute;
+  top: -3px;
+  width: 1.5px;
+  height: 14px;
+  background: var(--color-text);
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--color-text-3);
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.grid button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-ground-2);
+  color: var(--color-text);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
+  transition:
+    box-shadow var(--dur-ui) var(--ease-set),
+    opacity var(--dur-ui) var(--ease-set),
+    transform 90ms var(--ease-set);
+}
+.grid button[aria-pressed="false"] {
+  opacity: 0.4;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.grid button:active {
+  transform: scale(0.96);
+}
+.sketch {
+  width: 100%;
+  height: 100%;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 18px 18px;
+  flex-shrink: 0;
+}
+.add,
+.send,
+.reset {
+  height: 44px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 90ms var(--ease-set),
+    background-color var(--dur-ui) var(--ease-set),
+    color var(--dur-ui) var(--ease-set),
+    box-shadow var(--dur-ui) var(--ease-set);
+}
+.add:active:not([aria-disabled="true"]),
+.send:active,
+.reset:active {
+  transform: scale(0.97);
+}
+.add {
+  border: 0;
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.add[aria-disabled="true"] {
+  background: var(--color-ground-2);
+  color: var(--color-text-3);
+  cursor: default;
+}
+.send {
+  border: 0;
+  background: var(--color-ground);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
+}
+/* Every part is in: Send is the thing to press. */
+.send[data-ready] {
+  background: var(--color-link);
+  color: var(--color-on-action);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .add:not([aria-disabled="true"]):hover {
+    background: var(--color-action-hover);
+  }
+  .send:not([data-ready]):hover {
+    background: var(--color-ground-2);
+  }
+  .send[data-ready]:hover {
+    background: var(--color-link-hover);
+  }
+  .reset:hover {
+    background: var(--color-ground-2);
+  }
+}
+.under {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--color-text-3);
+}
+
+/* After Send. */
+.sent {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 6px 18px 18px;
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sent {
+    animation: panel 240ms var(--ease-set);
+  }
+}
+.sentHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+.sentHead p {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.seal {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  --seal: 52px;
+}
+.sentRows {
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.sentRows div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.sentRows dt {
+  color: var(--color-text-2);
+}
+.sentRows dd {
+  margin: 0;
+  font-weight: 500;
+}
+.reset {
+  margin-top: 12px;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--color-ground);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
+}
+
+@media (max-width: 767.98px) {
+  .frame {
+    height: 480px;
+    zoom: 0.8;
+  }
+  .panel {
+    padding-top: 10px;
+  }
+  .rows {
+    margin-top: 6px;
+  }
+  .row {
+    min-height: 38px;
+  }
+  .stepper button {
+    width: 34px;
+    height: 34px;
+  }
+  .switchRow {
+    min-height: 42px;
+  }
+  .ruler {
+    margin-top: 10px;
+  }
+  .foot {
+    gap: 6px;
+    padding: 8px 18px 14px;
+  }
+  .sentRows div {
+    padding: 4px 0;
+  }
+  .sentRows div:nth-child(n + 6) {
+    display: none;
+  }
+}

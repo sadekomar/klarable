@@ -1,0 +1,361 @@
+/* The field bento: pick 10's card (24 px radius, light panel, a white fragment on it, the term and its line under). */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  row-gap: 0;
+  margin: 48px 0 0;
+}
+.card,
+.plain {
+  margin: 0;
+  background: var(--color-ground-2);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-panel);
+  padding: 12px 12px 24px;
+}
+.card dt {
+  display: flex;
+  flex-direction: column;
+}
+.term {
+  display: block;
+  padding: 0 12px;
+}
+.desc {
+  margin: 6px 0 0;
+  padding: 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text-2);
+  text-wrap: pretty;
+}
+
+/* Grid places (DOM order stays COPY.md's). Row 1: Manpower, Delays, Photos. Rows 2 to 4: Tomorrow's plan, Sent by,
+   and the three plain fields as one card. */
+.bento [data-field="manpower"] {
+  grid-column: 1 / 5;
+  grid-row: 1;
+}
+.bento [data-field="delays"] {
+  grid-column: 5 / 10;
+  grid-row: 1;
+}
+.bento [data-field="photos"] {
+  grid-column: 10 / 13;
+  grid-row: 1;
+}
+.bento [data-field="manpower"],
+.bento [data-field="delays"],
+.bento [data-field="photos"] {
+  margin-bottom: var(--column-gap);
+}
+.bento [data-field="tomorrow"] {
+  grid-column: 1 / 5;
+  grid-row: 2 / 5;
+}
+.bento [data-field="sent"] {
+  grid-column: 5 / 8;
+  grid-row: 2 / 5;
+}
+.bento [data-field="site"] {
+  grid-column: 8 / 13;
+  grid-row: 2;
+}
+.bento [data-field="equipment"] {
+  grid-column: 8 / 13;
+  grid-row: 3;
+}
+.bento [data-field="work"] {
+  grid-column: 8 / 13;
+  grid-row: 4;
+}
+
+/* The plain card: three fields in one panel, hairlines between. */
+.plain {
+  position: relative;
+  padding: 20px 24px;
+}
+.plain .term,
+.plain .desc {
+  padding: 0;
+}
+.bento [data-field="equipment"]::before,
+.bento [data-field="work"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  border-top: 1px solid var(--color-line);
+}
+.bento [data-field="site"] {
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  padding-top: 28px;
+}
+.bento [data-field="work"] {
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  padding-bottom: 28px;
+}
+
+/* Where the fragment stands: a fixed stage, so the cards in a row line up. */
+.stage {
+  display: grid;
+  place-items: center;
+  height: 176px;
+  margin-bottom: 12px;
+}
+.bento [data-field="tomorrow"] .stage,
+.bento [data-field="sent"] .stage {
+  height: auto;
+  flex: 1;
+  min-height: 150px;
+}
+.card dt {
+  flex: 1;
+}
+
+.fragment {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--color-ground);
+  box-shadow: 0 18px 40px -26px rgba(29, 43, 69, 0.5);
+  color: var(--color-text);
+}
+.fragLine {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fragSub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-2);
+}
+
+/* Manpower: each person a small unit, by trade. */
+.trades {
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.trades li {
+  display: grid;
+  grid-template-columns: 86px 1fr 18px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+.trades b {
+  font-family: var(--font-data);
+  font-weight: 400;
+  font-size: 12px;
+  text-align: right;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.pips i {
+  display: block;
+  width: 9px;
+  height: 6px;
+  border-radius: 1.5px 1.5px 1px 1px;
+  background: var(--color-wall-bed);
+}
+
+/* Delays: lab A's ruler, 07:00 to 18:00, the stop in coral, the failed test as a tick. */
+.ruler {
+  margin-top: 12px;
+}
+.track {
+  position: relative;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  border-radius: 2px;
+  background: var(--color-accent-2);
+  opacity: 0;
+}
+.track[data-wind] i {
+  opacity: 1;
+}
+.track b {
+  position: absolute;
+  top: -3px;
+  width: 1.5px;
+  height: 14px;
+  background: var(--color-text);
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--color-text-3);
+}
+
+/* Photos: drawn, never shot. */
+.thumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.thumb {
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: var(--color-ground-2);
+  color: var(--color-text);
+}
+.thumbOff {
+  opacity: 0.3;
+}
+.thumbs em {
+  flex: none;
+  min-width: 18px;
+  font-family: var(--font-data);
+  font-style: normal;
+  font-size: 12px;
+  color: var(--color-text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sentFrag {
+  padding-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.seal {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  --seal: 52px;
+}
+
+/* Phones: <details> rows, two columns. */
+.rows {
+  display: none;
+}
+
+@media (max-width: 1023.98px) and (min-width: 768px) {
+  .bento [data-field="manpower"] {
+    grid-column: 1 / 7;
+  }
+  .bento [data-field="delays"] {
+    grid-column: 7 / 13;
+  }
+  .bento [data-field="photos"] {
+    grid-column: 1 / 7;
+    grid-row: 2;
+  }
+  .bento [data-field="tomorrow"] {
+    grid-column: 7 / 13;
+    grid-row: 2;
+    margin-bottom: var(--column-gap);
+  }
+  .bento [data-field="sent"] {
+    grid-column: 1 / 7;
+    grid-row: 3 / 6;
+  }
+  .bento [data-field="site"] {
+    grid-column: 7 / 13;
+    grid-row: 3;
+  }
+  .bento [data-field="equipment"] {
+    grid-column: 7 / 13;
+    grid-row: 4;
+  }
+  .bento [data-field="work"] {
+    grid-column: 7 / 13;
+    grid-row: 5;
+  }
+  .bento [data-field="photos"] {
+    margin-bottom: var(--column-gap);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .bento {
+    display: none;
+  }
+  .rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+    align-items: start;
+    margin-top: 20px;
+    border-top: 1px solid var(--color-line);
+  }
+  .row {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .row summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .row summary::-webkit-details-marker {
+    display: none;
+  }
+  .row summary svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    stroke: var(--color-text-3);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--dur-ui) var(--ease-set);
+  }
+  .row[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .row p {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-text-2);
+  }
+}
+
+.sentFrag .fragLine {
+  font-size: 14px;
+}
