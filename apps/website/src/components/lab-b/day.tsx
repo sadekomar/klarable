@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SAMPLE, hhmm } from "./sample-day";
 import { Strip } from "./strip";
 
@@ -29,6 +29,16 @@ function valueText(t: number) {
 
 export function DragTheDay({ dateShort }: { dateShort: string }) {
   const [t, setT] = useState(7 * 60 + 10);
+  const stage = useRef<HTMLDivElement>(null);
+
+  // On phones the phone sits above the list: bring it back into view when a step is chosen.
+  const pick = (v: number) => {
+    setT(v);
+    if (window.matchMedia("(max-width: 1000px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      stage.current?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    }
+  };
   const sent = t >= SENT;
   const activeIdx = STEPS.reduce((acc, s, i) => (s.t !== null && t >= s.t ? i : acc), 0);
 
@@ -53,7 +63,7 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
         {STEPS.map((s, i) => (
           <li key={s.time} data-on={i === activeIdx && s.t !== null} data-past={s.t !== null && t >= s.t}>
             {s.t !== null ? (
-              <button type="button" className="press" onClick={() => setT(s.t!)} aria-label={`${s.time}. ${s.text} Show on the phone.`}>
+              <button type="button" className="press" onClick={() => pick(s.t!)} aria-label={`${s.time}. ${s.text} Show on the phone.`}>
                 <span className="t">{s.time}</span>
                 <span>{s.text}</span>
               </button>
@@ -67,7 +77,7 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
         ))}
       </ol>
 
-      <div className="lb-day-stage">
+      <div className="lb-day-stage" ref={stage}>
         <div className="ph" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${hhmm(Math.min(t, SENT))}.`}>
           <div className="ph-scr">
             <div className="ph-bar">

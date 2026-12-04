@@ -4,10 +4,12 @@ import { Plate } from "./chrome";
 
 export function PlateBand() {
   return (
-    <div className="lb-plate-band wrap">
+    <div className="lb-plate-band">
+      <div className="wrap">
       <div className="frame">
         <Image src="/lab/b/a02-breitner-lunchtime.jpg" alt="" fill sizes="(max-width: 1200px) 100vw, 1136px" />
         <Plate>George Hendrik Breitner, Lunchtime at the Building Site on the Van Diemenstraat, 1897. Rijksmuseum.</Plate>
+      </div>
       </div>
     </div>
   );
