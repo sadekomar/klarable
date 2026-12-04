@@ -236,8 +236,11 @@
 }
 .grid i span {
   position: absolute;
-  right: calc(3 * var(--u));
-  bottom: calc(2 * var(--u));
+  right: 0;
+  bottom: 0;
+  padding: calc(2 * var(--u)) calc(3 * var(--u)) calc(1.5 * var(--u)) calc(3.5 * var(--u));
+  border-top-left-radius: calc(2 * var(--u));
+  background: #fff;
   font: 400 calc(9 * var(--u)) / 1 var(--font-data);
   color: var(--color-text-2);
 }

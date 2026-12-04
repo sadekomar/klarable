@@ -45,9 +45,13 @@ export type Step = {
   text: string;
   /** The handwritten "sent from site" sits beside this step. */
   note?: true;
+  /** The ruler's label on phones, when the time is too long for a tick (one baseline for all seven). */
+  short?: string;
   /** The stack page (0 to 2) that holds what this step produced, and the PdfPage data-row names to mark there. */
   page: 0 | 1 | 2;
   mark: string;
+  /** Rows on another page this step also wrote: pointing at them lights the step too ("0:delays"). */
+  also?: string;
 };
 
 export const STEPS: readonly Step[] = [
@@ -69,7 +73,7 @@ export const STEPS: readonly Step[] = [
   {
     time: at("Crane stopped"),
     tick: "Crane stopped",
-    page: 1, mark: "timeline",
+    page: 1, mark: "timeline", also: "0:delays",
     text: `Wind stops the crane. He adds it with a photo, then or later in the day. At ${at("Crane working")} the crane is working again.`,
   },
   {
@@ -95,6 +99,7 @@ export const STEPS: readonly Step[] = [
   },
   {
     time: "Month end",
+    short: "Month",
     tick: "Used by the office",
     page: 2, mark: "sign",
     text: FACTS.findAnyDay
@@ -111,7 +116,7 @@ export const ENGINEER_LINE =
 
 /** The three doubt lines, each only when true; the first falls back to its first sentence. */
 export const DOUBTS: readonly string[] = [
-  "Klarable Field records who sent each report, the time it was sent, and its photos." +
+  "Klarable Field records who sent the report, when, and the photos." +
     add(FACTS.noLocation, "It does not follow anyone's location."),
   "Keep WhatsApp for talking. Every report is saved to your company's account, not left on one phone." +
     add(FACTS.whatsappGroup, "Each evening, the site's PDF can also go to its WhatsApp group."),
@@ -121,19 +126,24 @@ export const DOUBTS: readonly string[] = [
 ];
 
 /** The readers diagram, drawn as pick 5's transmittal slip (PAGE.md 9.5), with COPY.md's labels. */
-export const READERS: readonly { who: string; what: string; gate?: true; later?: true }[] = [
-  { who: "Site engineer", what: "sends it" },
-  ...(FACTS.pmReview ? [{ who: "PM", what: "checks it first, and the PDF says who checked", gate: true as const }] : []),
+export const READERS: readonly { who: string; what: string; tick: Step["tick"]; gate?: true; later?: true }[] = [
+  { who: "Site engineer", what: "sends it", tick: "Sent" },
+  ...(FACTS.pmReview ? [{ who: "PM", what: "checks it first, and the PDF says who checked", tick: "Read by you", gate: true as const }] : []),
   {
     who: "You",
     what: FACTS.sharing
       ? "read it by evening, and so do the consultant and main contractor if you share the site"
       : "read it by evening",
+    tick: "Read by you",
   },
-  { who: "Technical office", what: "at month end", later: true },
+  { who: "Technical office", what: "at month end", tick: "Used by the office", later: true },
 ];
 
+/** On phones, beside the ruler, until the visitor taps a tick (COPY.md 6). */
+export const RULER_HINT = "Tap a time.";
+
 /** The stack's three pages, as the tabs name them (pick 5); the short names are for phones. */
+
 export const PAGES = [
   { name: "Summary", short: "Summary" },
   { name: "Work and delays", short: "Work" },

@@ -42,10 +42,12 @@ test.describe("how it works", () => {
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   });
 
-  test("desktop: pointing at a step turns the stack and marks it; leaving hands the stack back", async ({ page }: { page: Untyped }) => {
+  test("desktop: a step is always shown; pointing at one turns the stack, and rows point back", async ({ page }: { page: Untyped }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(URL);
     const sec = page.locator("#how-it-works");
+    await expect(sec.locator("li[data-page][data-active]")).toHaveCount(1);
+    await expect(sec.locator('[role="tabpanel"]')).toHaveAttribute("data-mark", "site");
     await sec.locator("li[data-page] p", { hasText: "11:00" }).hover();
     await expect(sec.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
     await expect(sec.locator('[role="tabpanel"]')).toHaveAttribute("data-mark", "timeline");
@@ -54,11 +56,15 @@ test.describe("how it works", () => {
     await expect(sec.locator('[role="tabpanel"]')).toHaveAttribute("data-mark", "seal foot");
     await sec.locator("li[data-page] p", { hasText: "Month end" }).hover();
     await expect(sec.getByRole("tab").nth(2)).toHaveAttribute("aria-selected", "true");
+    // the shown step stays when the pointer leaves
     await page.mouse.move(1400, 40);
-    await expect(sec.getByRole("tab").nth(0)).toHaveAttribute("aria-selected", "true");
-    // and back: a PDF row lights the steps that wrote it
+    await expect(sec.getByRole("tab").nth(2)).toHaveAttribute("aria-selected", "true");
+    // a tab shows the first step on its page
+    await sec.getByRole("tab").nth(0).click();
+    await expect(sec.locator("li[data-page][data-active]")).toContainText("07:10");
+    // and back: the Delays row lights both steps that wrote it
     await sec.locator('[data-rank="0"] [data-row="delays"]').hover();
-    await expect(sec.locator("li[data-lit]")).toHaveCount(1);
+    await expect(sec.locator("li[data-lit]")).toHaveCount(2);
   });
 
   test("phone: the day ruler shows one step and turns the stack under it", async ({ page }: { page: Untyped }) => {
@@ -70,6 +76,9 @@ test.describe("how it works", () => {
     await sec.getByRole("radio", { name: "11:00, Crane stopped" }).check({ force: true });
     await expect(sec.getByText("Wind stops the crane.", { exact: false })).toBeVisible();
     await expect(sec.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
+    // turning the stack moves the ruler with it
+    await sec.getByRole("tab").nth(2).click();
+    await expect(sec.getByRole("radio", { name: "Month end, Used by the office" })).toBeChecked();
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(sw).toBeLessThanOrEqual(375);
     const h = await sec.evaluate((s: Element) => s.getBoundingClientRect().height);

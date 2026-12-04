@@ -92,7 +92,19 @@ export const dayRuler = { from: 7 * 60, to: 18 * 60 } as const;
 export const photos = {
   count: 11,
   /** What each drawn photo shows, in order (photos are line drawings, never shot). */
-  names: ["Blockwork, level 7", "Rebar, level 8", "Riser test, level 3", "Formwork, level 8", "Tower crane", "Concrete pump"],
+  names: [
+    "Blockwork, level 7",
+    "Rebar, level 8",
+    "Riser test, level 3",
+    "Formwork, level 8",
+    "Tower crane",
+    "Concrete pump",
+    "Tower crane stopped by wind",
+    "Riser gauge, level 3",
+    "Rebar bundles, level 8",
+    "Props, level 8",
+    "Door opening, level 7",
+  ],
 } as const;
 
 export const tomorrow = { what: "Pour slab, level 8", at: 7 * 60, pump: "Pump booked." } as const;

@@ -344,6 +344,8 @@ The sample day (`lib/sample-day.ts`) gets the 13:30 event too, so the PDF, ruler
 
 **Ruler tick names:** 07:10 Report opened · 10:20 People and equipment · 11:00 Crane stopped · 13:30 Test failed · 17:42 Sent · Evening: read by you · Month end: used by the office
 
+**Ruler hint** (phones, beside the ruler, until a tick is tapped): Tap a time.
+
 **Stage aria-label:** Sample day at Tower B: the site engineer's phone at [step time], [step name].
 
 If Remind is not real at launch (C9), the panel from section 7 becomes the last still here, and section 7 is cut.

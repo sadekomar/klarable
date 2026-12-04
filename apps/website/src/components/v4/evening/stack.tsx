@@ -7,20 +7,22 @@
 // top of them. The pages are drawn from the shared report, so what the visitor changed in Try it is what they read
 // here, with each changed row marked in the light blue of today.
 //
-// The steps beside the stack drive it too, both ways. Pointing at a step turns the stack to the page
-// that step produced and marks its rows; when the pointer leaves the steps, the stack goes back to the page the
-// visitor last picked. Pointing at a row of the front page lights the steps that wrote it. On phones the day ruler's
-// tick turns the stack for good (it is the visitor's pick), and the stack sits right under it.
+// The steps beside the stack drive it too, both ways. One step is always shown: the stack is on its page, its rows
+// are marked in a neutral ink wash, and on desktop a leader, like a callout on a drawing, runs from the step to the
+// row it wrote. Pointing at or tapping a step (or a transmittal line, or a ruler tick on phones) shows it; turning
+// the stack (tab, click or flick) shows the first step on the new page, so the steps, the ruler and the paper never
+// disagree. Pointing at a row of the front page lights the steps that wrote it. Light blue is kept for what the
+// visitor changed in Try it, the one "today" here.
 //
-// The seal stamps when its step happens: on desktop the first time the 17:42 step comes into view, on phones each
-// time the 17:42 tick is chosen. The first time the stack comes into view the front page lifts its corner, to say
-// the paper can be turned. Under reduced motion neither plays; the still is the same.
+// The seal stamps when its step happens: on desktop the first time the 17:42 step comes into view, and each time
+// the 17:42 step is shown. The first time the stack comes into view the front page lifts its corner, to say the
+// paper can be turned. Under reduced motion neither plays; the still is the same.
 //
-// Layout is reserved in server HTML (PAGE.md 5.4: 420 x 594 desktop, 280 x 396 phone, plus the fan and the tabs),
+// Layout is reserved in server HTML (PAGE.md 5.4: 420 x 594 desktop, 324 x 458 phone at 390, plus the fan and the tabs),
 // so a page change never moves anything. Reduced motion: pages swap in place and nothing travels.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { PdfPage, SAMPLE_REPORT, useReport, type Report, type SampleDate } from "../foundation";
-import { PAGES } from "./copy";
+import { PAGES, STEPS } from "./copy";
 import styles from "./evening.module.css";
 
 const N = PAGES.length;
@@ -63,6 +65,12 @@ const EASE_MOVE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const EASE_SET = "cubic-bezier(0.22, 1, 0.36, 1)";
 const PHONE = "(max-width: 767.98px)";
 const isPhone = () => window.matchMedia(PHONE).matches;
+/** The leader is drawn only where the stack stands beside the steps. */
+const SIDE_BY_SIDE = "(min-width: 1024px)";
+/** The first step whose work is on `page`: what turning the stack to that page shows. */
+const firstOn = (page: number) => Math.max(0, STEPS.findIndex((st) => st.page === page));
+/** How long a page change takes to settle (the tuck), before the leader can find its row. */
+const SETTLE_MS = 580;
 /** Hover intent before a step turns the stack, so a pointer crossing the list does not flip pages. */
 const STEP_INTENT_MS = 140;
 /** How far the front page follows a mouse drag before it resists, as a share of its width (it stays on the sheet). */
@@ -89,14 +97,57 @@ function stamp(root: HTMLElement | null, delay = 0): Animation | null {
 
 type Tuck = { page: number; dir: -1 | 1; from?: string };
 
+/** Draw the leader from the shown step to the first row it marked on the front page. */
+function placeLeader(svg: SVGSVGElement, stack: HTMLElement, li: HTMLElement | undefined, animate: boolean) {
+  const grid = svg.parentElement?.parentElement;
+  const path = svg.querySelector("path");
+  const dot = svg.querySelector("circle");
+  const mark = (li?.dataset.mark ?? "").split(" ").find((m) => m && m !== "seal");
+  const row = mark ? stack.querySelector<HTMLElement>(`[data-rank="0"] [data-row="${mark}"]`) : null;
+  const text = li?.querySelector<HTMLElement>("p > span:last-child");
+  const time = li?.querySelector<HTMLElement>("p > span:first-child");
+  if (!grid || !path || !dot || !row || !text || !time || !window.matchMedia(SIDE_BY_SIDE).matches) {
+    svg.removeAttribute("data-show");
+    return;
+  }
+  const g = grid.getBoundingClientRect();
+  const note = li?.querySelector<SVGSVGElement>("svg[data-phase]");
+  const t = time.getBoundingClientRect();
+  const r = row.getBoundingClientRect();
+  let x1 = text.getBoundingClientRect().right - g.left + 14;
+  let y1 = t.top + t.height / 2 - g.top;
+  if (note) {
+    // The 17:42 step: the pencil note's own line carries on to the paper.
+    const n = note.getBoundingClientRect();
+    x1 = n.right - g.left + 8;
+    y1 = n.top + n.height * 0.55 - g.top;
+  }
+  const xm = stack.getBoundingClientRect().left - g.left - 18;
+  const x2 = r.left - g.left - 7;
+  const y2 = r.top - g.top + Math.min(r.height / 2, 11);
+  const d = Math.abs(y1 - y2) < 1 ? `M${x1} ${y2} H${x2}` : `M${x1} ${y1} H${xm} V${y2} H${x2}`;
+  path.setAttribute("d", d);
+  dot.setAttribute("cx", String(x2));
+  dot.setAttribute("cy", String(y2));
+  svg.toggleAttribute("data-pencil", Boolean(note));
+  svg.setAttribute("data-show", "");
+  if (animate && !reducedMotion()) {
+    path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 380, easing: EASE_SET, fill: "backwards" });
+    dot.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: 160, delay: 300, easing: EASE_SET, fill: "backwards" });
+  }
+}
+
 export function Stack({ date }: { date: SampleDate }) {
   const report = useReport();
   const changed = changedRows(report);
-  const [cur, setCur] = useState(0);
-  const [mark, setMark] = useState<string | null>(null);
-  /** The page the visitor last chose (tab, click, flick or a ruler tick); a hovered step only borrows the stack. */
-  const picked = useRef(0);
+  /** The shown step. The stack's front page and its marked rows follow from it. */
+  const [active, setActive] = useState(0);
+  const cur = STEPS[active]!.page;
+  const mark = STEPS[active]!.mark;
   const tuck = useRef<Tuck | null>(null);
+  const leader = useRef<SVGSVGElement>(null);
+  /** The leader waits for the stack's first view, then stays. */
+  const leaderOn = useRef(false);
   const leaves = useRef<(HTMLDivElement | null)[]>([]);
   const stackRef = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -104,15 +155,22 @@ export function Stack({ date }: { date: SampleDate }) {
   const panelId = `${uid}-panel`;
   const tabId = (i: number) => `${uid}-tab-${i}`;
 
-  /** Bring page `next` to the front; the current front page is pulled out toward `dir` and tucked in at the back. */
-  const go = useCallback(
-    (next: number, dir: -1 | 1 = 1, from?: string) => {
-      if (next === cur) return;
-      tuck.current = { page: cur, dir, from };
-      setCur(next);
+  /** Show step `i`. If its page is not in front, the front page is pulled out toward `dir` and tucked in at the back. */
+  const choose = useCallback(
+    (i: number, dir: -1 | 1 = 1, from?: string) => {
+      const next = STEPS[i]!.page;
+      if (next !== cur) {
+        tuck.current = { page: cur, dir, from };
+        leaves.current[cur]?.setAttribute("data-tucking", "");
+      }
+      setActive(i);
     },
     [cur],
   );
+  /** Bring page `next` to the front (tab, click, flick): its first step becomes the shown one. */
+  const go = (next: number, dir: -1 | 1 = 1, from?: string) => {
+    if (next !== cur) choose(firstOn(next), dir, from);
+  };
 
   // The tuck: the page leaving the front swings out past the stack's edge and slides in under the others. On desktop
   // it leaves to the right, away from the steps, and only half its width, so it never covers the words beside it. CSS
@@ -131,7 +189,8 @@ export function Stack({ date }: { date: SampleDate }) {
       return;
     }
     const g = readGeometry(stack);
-    const reach = isPhone() ? 0.66 : 0.5;
+    // The sheet clips at its inner border, so the page goes under the frame, never past it.
+    const reach = isPhone() ? 0.66 : 0.42;
     const out = `translate(${t.dir * g.width * reach}px, ${-g.width * 0.03}px) rotate(${t.dir * 4}deg)`;
     const anim = el.animate(
       [
@@ -178,6 +237,7 @@ export function Stack({ date }: { date: SampleDate }) {
       }
       d.live = true;
       moved.current = true;
+      leader.current?.removeAttribute("data-show");
       e.currentTarget.setPointerCapture(e.pointerId);
       e.currentTarget.setAttribute("data-dragging", "");
     }
@@ -205,14 +265,15 @@ export function Stack({ date }: { date: SampleDate }) {
     const from = el.style.transform;
     if (Math.abs(d.dx) > g.width * 0.22 || Math.abs(d.vx) > 0.45) {
       el.setAttribute("data-tucking", "");
-      setMark(null);
-      picked.current = (cur + 1) % N;
       go((cur + 1) % N, d.dx < 0 && isPhone() ? -1 : 1, from);
       return;
     }
-    // Not far enough: the page settles back onto the stack.
+    // Not far enough: the page settles back onto the stack, and the leader comes back to it.
     el.style.transform = "";
     if (!reducedMotion()) el.animate([{ transform: from }, { transform: fan(g, 0) }], { duration: 240, easing: EASE_SET });
+    const svg = leader.current;
+    const li = stack.closest("section")?.querySelector<HTMLElement>("ol > li[data-active]") ?? undefined;
+    if (svg && leaderOn.current) window.setTimeout(() => placeLeader(svg, stack, li, false), 260);
   };
 
   const onClick = (page: number) => {
@@ -222,21 +283,11 @@ export function Stack({ date }: { date: SampleDate }) {
     }
     const rank = rankOf(page, cur);
     // The page in front turns to the next one; a page behind comes to the front.
-    const next = rank === 0 ? (cur + 1) % N : page;
-    setMark(null);
-    picked.current = next;
-    leaves.current[cur]?.setAttribute("data-tucking", "");
-    go(next);
+    go(rank === 0 ? (cur + 1) % N : page);
   };
 
   // ---- Tabs ----
-  const pick = (i: number) => {
-    setMark(null);
-    picked.current = i;
-    if (i === cur) return;
-    leaves.current[cur]?.setAttribute("data-tucking", "");
-    go(i);
-  };
+  const pick = (i: number) => go(i);
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     const k = e.key;
     let i: number | null = null;
@@ -251,14 +302,10 @@ export function Stack({ date }: { date: SampleDate }) {
   };
 
   // ---- The steps turn the stack, and the stack points back at the steps ----
-  const show = useRef<(page: number, mark: string | null, keep?: boolean) => void>(() => {});
+  const show = useRef<(i: number) => void>(() => {});
   useEffect(() => {
-    show.current = (page, m, keep) => {
-      setMark(m);
-      if (keep) picked.current = page;
-      if (page === cur) return;
-      leaves.current[cur]?.setAttribute("data-tucking", "");
-      go(page);
+    show.current = (i) => {
+      if (i !== active) choose(i);
     };
   });
   useEffect(() => {
@@ -267,30 +314,37 @@ export function Stack({ date }: { date: SampleDate }) {
     const ol = section?.querySelector<HTMLElement>("ol:has(> li[data-page])");
     if (!stack || !section || !ol) return;
     const steps = [...ol.querySelectorAll<HTMLElement>(":scope > li[data-page]")];
+    const slip = section.querySelector<HTMLElement>("ol:has(> li[data-step])");
     let timer = 0;
-    const stepOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("li[data-page]") : null);
-    const fire = (li: HTMLElement | null) => li && show.current(Number(li.dataset.page), li.dataset.mark ?? "");
+    const indexOf = (t: EventTarget | null) => {
+      const li = t instanceof Element ? t.closest<HTMLElement>("li[data-page], li[data-step]") : null;
+      if (!li) return -1;
+      return li.dataset.step !== undefined ? Number(li.dataset.step) : steps.indexOf(li);
+    };
+    // A mouse resting on a step (or a transmittal line) shows it, after a short intent, and it stays shown.
     const over = (e: globalThis.PointerEvent) => {
       if (e.pointerType !== "mouse" || isPhone()) return;
-      const li = stepOf(e.target);
+      const i = indexOf(e.target);
       window.clearTimeout(timer);
-      if (li) timer = window.setTimeout(() => fire(li), STEP_INTENT_MS);
+      if (i >= 0) timer = window.setTimeout(() => show.current(i), STEP_INTENT_MS);
     };
-    // Leaving the steps hands the stack back: the page the visitor last picked, unmarked.
-    const leave = () => {
-      window.clearTimeout(timer);
-      if (!isPhone()) show.current(picked.current, null);
+    const out = () => window.clearTimeout(timer);
+    // A tap or click shows it at once (touch laptops have no hover).
+    const tap = (e: MouseEvent) => {
+      if (isPhone()) return;
+      const i = indexOf(e.target);
+      if (i >= 0) {
+        window.clearTimeout(timer);
+        show.current(i);
+      }
     };
-    // Phones: a tick on the day ruler is a pick. The 17:42 tick presses the seal.
+    // Phones: a tick on the day ruler shows its step.
     const tick = (e: Event) => {
       const input = e.target;
       if (!(input instanceof HTMLInputElement) || input.name !== "how-day") return;
-      const li = steps[Number(input.value)];
-      if (!li) return;
-      show.current(Number(li.dataset.page), li.dataset.mark ?? "", true);
-      if (li.dataset.note !== undefined) requestAnimationFrame(() => requestAnimationFrame(() => stamp(stack, 80)));
+      show.current(Number(input.value));
     };
-    // Pointing at a row of the front page lights the steps that wrote it.
+    // Pointing at a row of the front page lights the steps that wrote it, on this page or as another page's rows.
     let lit: HTMLElement[] = [];
     const unlight = () => {
       lit.forEach((li) => li.removeAttribute("data-lit"));
@@ -304,22 +358,101 @@ export function Stack({ date }: { date: SampleDate }) {
       unlight();
       if (!front || !row || front.hasAttribute("data-dragging")) return;
       const page = leaves.current.indexOf(front as HTMLDivElement);
-      lit = steps.filter((li) => Number(li.dataset.page) === page && (li.dataset.mark ?? "").split(" ").includes(row));
+      lit = steps.filter(
+        (li) =>
+          (Number(li.dataset.page) === page && (li.dataset.mark ?? "").split(" ").includes(row)) ||
+          (li.dataset.also ?? "").split(" ").includes(`${page}:${row}`),
+      );
       lit.forEach((li) => li.setAttribute("data-lit", ""));
     };
-    ol.addEventListener("pointerover", over);
-    ol.addEventListener("pointerleave", leave);
+    const targets = [ol, slip].filter((x): x is HTMLElement => Boolean(x));
+    targets.forEach((x) => {
+      x.addEventListener("pointerover", over);
+      x.addEventListener("pointerleave", out);
+      x.addEventListener("click", tap);
+    });
     section.addEventListener("change", tick);
     stack.addEventListener("pointerover", rowOver);
     stack.addEventListener("pointerleave", unlight);
     return () => {
       window.clearTimeout(timer);
       unlight();
-      ol.removeEventListener("pointerover", over);
-      ol.removeEventListener("pointerleave", leave);
+      targets.forEach((x) => {
+        x.removeEventListener("pointerover", over);
+        x.removeEventListener("pointerleave", out);
+        x.removeEventListener("click", tap);
+      });
       section.removeEventListener("change", tick);
       stack.removeEventListener("pointerover", rowOver);
       stack.removeEventListener("pointerleave", unlight);
+    };
+  }, []);
+
+  // ---- The shown step: its attributes on the steps, the ruler and the slip; the leader; the seal at 17:42 ----
+  const first = useRef(true);
+  const lastPage = useRef(cur);
+  useEffect(() => {
+    const stack = stackRef.current;
+    const section = stack?.closest("section");
+    if (!stack || !section) return;
+    const steps = [...section.querySelectorAll<HTMLElement>("ol > li[data-page]")];
+    steps.forEach((li, i) => li.toggleAttribute("data-active", i === active));
+    section.querySelectorAll<HTMLElement>("li[data-step]").forEach((li) => li.toggleAttribute("data-on", Number(li.dataset.step) === active));
+    const radio = section.querySelector<HTMLInputElement>(`input[name="how-day"][value="${active}"]`);
+    if (radio && !radio.checked) radio.checked = true; // no change event: this is the stack telling the ruler
+    const moved = lastPage.current !== cur;
+    lastPage.current = cur;
+    const wasFirst = first.current;
+    first.current = false;
+    const settle = moved && !reducedMotion() ? SETTLE_MS : 0;
+    const svg = leader.current;
+    if (svg && leaderOn.current) {
+      if (settle) svg.removeAttribute("data-show");
+      const t = window.setTimeout(() => placeLeader(svg, stack, steps[active], true), settle);
+      const stampAnim = { a: null as Animation | null };
+      if (!wasFirst && STEPS[active]!.note) stampAnim.a = stamp(stack, settle + 60);
+      return () => {
+        window.clearTimeout(t);
+        stampAnim.a?.cancel();
+      };
+    }
+    if (!wasFirst && STEPS[active]!.note) {
+      const a = stamp(stack, settle + 60);
+      return () => a?.cancel();
+    }
+  }, [active, cur]);
+
+  // The leader: drawn the first time the stack is in view, then kept in place as the layout changes.
+  useEffect(() => {
+    const stack = stackRef.current;
+    const svg = leader.current;
+    const grid = stack?.parentElement?.parentElement;
+    const section = stack?.closest("section");
+    if (!stack || !svg || !grid || !section) return;
+    const li = () => section.querySelector<HTMLElement>("ol > li[data-active]") ?? undefined;
+    const place = (animate: boolean) => placeLeader(svg, stack, li(), animate);
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver === "undefined" || reducedMotion()) {
+      leaderOn.current = true;
+      place(false);
+    } else {
+      io = new IntersectionObserver(
+        ([e]) => {
+          if (!e?.isIntersecting) return;
+          io?.disconnect();
+          leaderOn.current = true;
+          window.setTimeout(() => place(true), 700);
+        },
+        { rootMargin: "0px 0px -35% 0px" },
+      );
+      io.observe(stack);
+    }
+    const ro = new ResizeObserver(() => leaderOn.current && !stack.querySelector("[data-tucking]") && place(false));
+    ro.observe(grid);
+    void document.fonts?.ready.then(() => leaderOn.current && place(false));
+    return () => {
+      io?.disconnect();
+      ro.disconnect();
     };
   }, []);
 
@@ -413,6 +546,10 @@ export function Stack({ date }: { date: SampleDate }) {
           );
         })}
       </div>
+      <svg ref={leader} className={styles.leader} aria-hidden="true" focusable="false">
+        <path pathLength={1} />
+        <circle r="2.5" />
+      </svg>
       <div className={styles.tabs} role="tablist" aria-label="Pages of the sample PDF">
         {PAGES.map((p, i) => (
           <button

@@ -278,18 +278,18 @@ The crane's replacement lives here: the day is built once, in Try it. Spec: `INT
 - **Words:** `COPY.md` 6: H2, lead, founders' line, the seven steps (`<ol>`), the engineer line (only when both
   confirms are true), the doubt lines (each only when true), the readers diagram drawn as lab A's transmittal slip
   with `COPY.md`'s labels, the handwritten "sent from site" beside step 5.
-- **Visual:** the Breitner band first, full container width, 4:1 (1200 x 300), stamp plate. H2, lead, founders' line.
+- **Visual:** the Breitner band first, full container width, 3:1 as pick 3 frames it (1176 x 392), stamp plate. H2, lead, founders' line.
   Then sheet K-01 in pick 5's composition: left, the seven steps as a plain list in Mono times and Sans text, then
   the transmittal slip; right, the PDF as a stack of three pages with the page tabs under it (Summary · Work and
   delays · Photos and tomorrow). Tap a page or a tab and that page comes to the front. The stack shows the shared
   report, so what the visitor changed in Try it is what they read here. The doubt lines under the sheet. Band 4.
 - **Stack sizing:** the sheet reserves its height before hydration (desktop: the stack at 420 px wide, 594 + 44 px
-  tabs; phone: 280 x 396 + 44), so a page change never moves the layout.
+  tabs; phone: 324 x 458 at 390 px, 296 to 324 by width, inside the reduced K-01 frame, + 44), so a page change never moves the layout.
 - **Art:** "George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum."
   Two people doing the day's work that the section turns into a report.
 - **Crew:** none. **CTA:** none. **Interactive:** only the stack; the day itself was built in Try it.
-- **Phone:** Breitner as a 4:1 band (about 90 px), stamp plate; H2, lead, founders' line; the steps as `<details>`
-  with the ruler tick names as summaries; the stack at 280 px with the tabs as three buttons in one row (Summary,
+- **Phone:** Breitner as a 3:1 band (about 115 px, closed in on the workers), stamp plate; H2, lead, founders' line; the steps as `<details>`
+  with the ruler tick names as summaries; the stack at 296 to 324 px with the tabs as three buttons in one row (Summary,
   Work, Photos); no transmittal slip (steps 6 and 7 say who reads it); the doubt lines; band 4.
 - **Port:** lab A `evening-pdf.tsx` and page lines 187 to 205; lab A page lines 168 to 175 for the plate.
 
@@ -401,7 +401,7 @@ screen. Not copied: lab B's paintings, the labs' stone crew SVGs, app screenshot
 was about 18. These cuts are made, not asked. None removes a line of `COPY.md` from the HTML.
 
 1. One PDF moment as a toy, and no day stage: no PDF beside the Try it phone; the day is built once, in Try it.
-2. Breitner as a 4:1 band (about 90 px) and Lachaise as a 3:1 band (about 119 px) on phones.
+2. Breitner as a 3:1 band (about 115 px) and Lachaise as a 3:1 band (about 119 px) on phones.
 3. The Heliopolis photo at 2.4:1 on phones (about 149 px).
 4. On phones, long lists become `<details>`, each with an existing term as its summary and the text inside, so
    crawlers and AI still read every word: the field list (term), the five trades (trade name), the seven steps (the
