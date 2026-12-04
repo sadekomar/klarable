@@ -5,9 +5,10 @@ import { ReportSheet } from "./report-sheet";
 import { DAY_TIMES, DELAYS, ENGINEER, SENT, SITE, WEATHER, fmt, toMin, type SampleDate } from "./sample-day";
 
 // Drag the day (DIRECTIONS B6 C3): one 2 px line down the steps' gutter, coral from 11:00 to 14:00, with a small
-// Sky block riding its tip. On desktop the line is the control: drag the block, or tap a step time (the times
-// are the detents). On phones a slider card above the phone carries the current step, so the link stays in view.
-// At 17:42 the phone ends on the PDF.
+// Sky block riding its tip. The line runs on through the two evening steps, which ink in once the report is sent.
+// On desktop the line is the control (one slider: the rider); drag the block, or tap a step time. On phones a
+// native range slider is the one control, and it sticks with a compact phone above the steps, so every tap shows
+// its effect. At 17:42 the PDF replaces the phone, at full height.
 
 const STEPS: { t?: string; text: string }[] = [
   { t: "07:10", text: `${ENGINEER} opens today's report for Tower B on his own phone.` },
@@ -29,7 +30,21 @@ const snap = (v: number) => {
   return d ?? v;
 };
 
+/** True under the phone breakpoint, where the range input is the control and the rider is only a picture. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 960px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
 export function Day({ date }: { date: SampleDate }) {
+  const narrow = useNarrow();
   const [t, setT] = useState(START);
   const [ys, setYs] = useState<number[] | null>(null);
   const [drag, setDrag] = useState(false);
@@ -74,6 +89,8 @@ export function Day({ date }: { date: SampleDate }) {
   };
   const top = ys ? ys[0]! : 0;
   const end = ys ? ys[4]! : 0;
+  const last = ys ? ys[ys.length - 1]! : 0;
+  const sent = t >= MAX;
   const tip = yAt(t);
   const c0 = yAt(toMin("11:00"));
   const c1 = yAt(toMin("14:00"));
@@ -113,7 +130,8 @@ export function Day({ date }: { date: SampleDate }) {
   return (
     <div className="lc-day">
       <div className="lc-day-side">
-        <div className="lc-slider lc-show-md">
+        {narrow && (
+        <div className="lc-slider">
           <label htmlFor="lc-time" className="lc-slider-label">
             <span>Time on site</span>
             <output className="lc-mono" htmlFor="lc-time">
@@ -130,6 +148,7 @@ export function Day({ date }: { date: SampleDate }) {
             </div>
             <input
               id="lc-time"
+              aria-label="Time on site"
               type="range"
               min={MIN}
               max={MAX}
@@ -140,13 +159,15 @@ export function Day({ date }: { date: SampleDate }) {
               onKeyDown={onRangeKey}
             />
           </div>
-          <p className="lc-slider-step" aria-hidden="true">
-            <span key={stepNow.t} className="lc-num">
-              <b className="lc-mono">{stepNow.t}</b> {stepNow.text}
-            </span>
-          </p>
         </div>
-        <DayPhone t={t} date={date} />
+        )}
+        <div className={`lc-dayside ${sent ? "is-sent" : ""}`}>
+          <DayPhone t={t} date={date} />
+          <div className="lc-daypdf" aria-hidden={!sent}>
+            <ReportSheet date={date} seal={sent} className="lc-sheet-day lc-hide-md" />
+            <ReportSheet date={date} seal={sent} crop className="lc-sheet-day lc-show-md" />
+          </div>
+        </div>
       </div>
 
       <div className="lc-line-wrap">
@@ -164,25 +185,30 @@ export function Day({ date }: { date: SampleDate }) {
             onPointerUp={() => setDrag(false)}
             onPointerCancel={() => setDrag(false)}
           >
-            <span className="lc-line-base" style={{ top, height: Math.max(0, end - top) }} />
+            <span className="lc-line-base" style={{ top, height: Math.max(0, last - top) }} />
             <span className="lc-line-ink" style={{ top, height: Math.max(0, end - top), transform: `scaleY(${end > top ? (tip - top) / (end - top) : 0})` }} />
+            <span className={`lc-line-ink lc-line-eve ${sent ? "is-on" : ""}`} style={{ top: end, height: Math.max(0, last - end) }} />
             {t > toMin("11:00") && <span className="lc-line-coral" style={{ top: c0, height: Math.max(0, Math.min(tip, c1) - c0) }} />}
-            {ys?.slice(0, 5).map((y, i) => (
-              <i key={i} className={`lc-line-tick ${anchors[i]! <= t ? "on" : ""}`} style={{ top: y }} aria-hidden="true" />
+            {ys?.map((y, i) => (
+              <i key={i} className={`lc-line-tick ${i > 4 ? "is-eve" : ""} ${(i > 4 ? sent : anchors[i]! <= t) ? "on" : ""}`} style={{ top: y }} aria-hidden="true" />
             ))}
-            <span
-              className={`lc-rider ${t >= MAX ? "is-home" : ""}`}
-              style={{ transform: `translateY(${tip}px)` }}
-              role="slider"
-              tabIndex={0}
-              aria-label="Time on site"
-              aria-orientation="vertical"
-              aria-valuemin={MIN}
-              aria-valuemax={MAX}
-              aria-valuenow={t}
-              aria-valuetext={valueText}
-              onKeyDown={onKey}
-            />
+            {narrow ? (
+              <span className={`lc-rider ${sent ? "is-home" : ""}`} style={{ transform: `translateY(${tip}px)` }} aria-hidden="true" />
+            ) : (
+              <span
+                className={`lc-rider ${sent ? "is-home" : ""}`}
+                style={{ transform: `translateY(${tip}px)` }}
+                role="slider"
+                tabIndex={0}
+                aria-label="Time on site"
+                aria-orientation="vertical"
+                aria-valuemin={MIN}
+                aria-valuemax={MAX}
+                aria-valuenow={t}
+                aria-valuetext={valueText}
+                onKeyDown={onKey}
+              />
+            )}
           </div>
           <ol className="lc-steps" ref={list}>
             {STEPS.map((s, i) => {
@@ -217,7 +243,7 @@ function DayPhone({ t, date }: { t: number; date: SampleDate }) {
   const crane = t >= toMin("14:00");
   const test = t >= toMin("13:30");
   return (
-    <div className="lc-phone lc-phone-day" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${fmt(t)}${sent ? ", sent; the evening PDF" : ""}.`}>
+    <div className="lc-phone lc-phone-day" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${fmt(t)}${sent ? ", sent" : ""}.`}>
       <div className="lc-phone-bar">
         <span className="lc-mono">{fmt(t)}</span>
         <span className="lc-mono lc-phone-sample">Sample</span>
@@ -259,9 +285,6 @@ function DayPhone({ t, date }: { t: number; date: SampleDate }) {
             </dd>
           </div>
         </dl>
-        <div className={`lc-dayphone-pdf ${sent ? "is-in" : ""}`} aria-hidden="true">
-          <ReportSheet date={date} crop strip className="lc-sheet-inphone" />
-        </div>
       </div>
     </div>
   );

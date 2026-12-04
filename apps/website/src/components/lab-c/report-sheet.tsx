@@ -38,12 +38,13 @@ export function Seal({ pressed = true }: { pressed?: boolean }) {
   );
 }
 
-function Value({ state, ink, children }: { state: PartState; ink?: number; children: React.ReactNode }) {
+function Value({ state, ink, lines = 2, children }: { state: PartState; ink?: number; lines?: 1 | 2; children: React.ReactNode }) {
+  // A blank takes the same height as the filled row, so filling the report never moves the sheet.
   if (state === "empty")
     return (
-      <span className="lc-blank" aria-label="Not filled in yet">
+      <span className={`lc-blank lc-blank-${lines}`} aria-label="Not filled in yet">
         <i />
-        <i />
+        {lines === 2 && <i />}
       </span>
     );
   return (
@@ -106,7 +107,7 @@ export function ReportSheet({
       )}
       {!crop && <div className="lc-sheet-title">Daily site report</div>}
       <div className="lc-sheet-site">
-        {seal && crop && <Seal pressed={sealPressed} />}
+        {seal && <Seal pressed={sealPressed} />}
         <div className="lc-sheet-siterow">
           <b>{SITE}</b>
           {crop && !strip && <span className="lc-mono">{date.short}</span>}
@@ -130,16 +131,16 @@ export function ReportSheet({
         {row(
           "manpower",
           "Manpower",
-          <Value state={parts.manpower} ink={ink.manpower}>
+          <Value state={parts.manpower} ink={ink.manpower} lines={crop ? 1 : 2}>
             <b>{people} on site</b>
-            {!crop && <small>{TRADES.map((t) => `${t.label} ${values.trades[t.id]}`).join(" · ")}</small>}
+            {!crop && <small>{TRADES.map((t) => `${t.label}\u00a0${values.trades[t.id]}`).join(" · ")}</small>}
           </Value>,
         )}
         {(!crop || strip) &&
           row(
             "equipment",
             "Equipment",
-            <Value state={parts.equipment} ink={ink.equipment}>
+            <Value state={parts.equipment} ink={ink.equipment} lines={1}>
               {machines.length ? machines.join(" · ") : "None on site"}
             </Value>,
           )}
@@ -163,7 +164,7 @@ export function ReportSheet({
           row(
             "photos",
             "Photos",
-            <Value state={parts.photos} ink={ink.photos}>
+            <Value state={parts.photos} ink={ink.photos} lines={1}>
               <span className="lc-thumbs">
                 {Array.from({ length: Math.min(4, values.photos) }, (_, i) => (
                   <i key={i} />
@@ -175,12 +176,9 @@ export function ReportSheet({
         {!crop && row(null, "Tomorrow", TOMORROW)}
       </dl>
       {!crop && (
-        <div className={`lc-sheet-foot lc-mono ${seal ? "has-seal" : ""}`}>
-          <span className="lc-sheet-foot-l">
-            <span>{sent ? `Sent by ${ENGINEER}, ${SENT}` : ""}</span>
-            <span>Page 1 of 3</span>
-          </span>
-          {seal && <Seal pressed={sealPressed} />}
+        <div className="lc-sheet-foot lc-mono">
+          <span>Klarable Field</span>
+          <span>Page 1 of 3</span>
         </div>
       )}
     </figure>

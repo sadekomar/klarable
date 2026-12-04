@@ -8,9 +8,10 @@ type Rect = { x: number; y: number; w: number; key: string };
 
 /**
  * A wall of three courses that runs past both edges, built around one anchor: the Sky unit's centre sits at
- * x = half. The top course stops at the Sky unit; the awake block stands in the next slot.
+ * x = half. The top course stops at the Sky unit; the awake block stands in the next slot. `asleep` is the close:
+ * the same block closes its eyes as the end of the page scrolls in (?t10).
  */
-export function HeroWall({ half = 1600, unit = 42, className = "", full = false }: { half?: number; unit?: number; className?: string; full?: boolean }) {
+export function HeroWall({ half = 1600, unit = 42, className = "", asleep = false }: { half?: number; unit?: number; className?: string; asleep?: boolean }) {
   const h = unit / 1.9;
   const j = Math.max(2, h * 0.1);
   const p = unit + j;
@@ -18,7 +19,6 @@ export function HeroWall({ half = 1600, unit = 42, className = "", full = false 
   const skyX = half - unit / 2;
   const rows: Rect[][] = [[], [], []];
   for (let k = 1; skyX - k * p > -unit; k++) rows[0]!.push({ x: skyX - k * p, y: 0, w: unit, key: `t${k}` });
-  if (full) for (let k = 1; skyX + k * p < W; k++) rows[0]!.push({ x: skyX + k * p, y: 0, w: unit, key: `r${k}` });
   const start = (off: number) => skyX + off - Math.ceil((skyX + off + unit) / p) * p;
   for (let x = start(-p / 2), k = 0; x < W; x += p, k++) rows[1]!.push({ x, y: h + j, w: unit, key: `m${k}` });
   for (let x = start(0), k = 0; x < W; x += p, k++) rows[2]!.push({ x, y: 2 * (h + j), w: unit, key: `b${k}` });
@@ -33,11 +33,9 @@ export function HeroWall({ half = 1600, unit = 42, className = "", full = false 
         </g>
         <rect className="lc-sky-lay" x={skyX} y={0} width={unit} height={h} rx={1.5} fill={SKY} />
       </svg>
-      {!full && (
-        <div className="lc-herowall-awake" style={{ left: skyX + p, top: 0 }}>
-          <AwakeBlock width={unit} look={-1} className="lc-blink-once" />
-        </div>
-      )}
+      <div className="lc-herowall-awake" style={{ left: skyX + p, top: 0 }}>
+        <AwakeBlock width={unit} look={asleep ? 0 : -1} className={asleep ? "lc-drowsy" : "lc-blink-once"} />
+      </div>
     </div>
   );
 }

@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { monthName, type WallDay } from "./sample-day";
-import { FACE } from "./wall";
 
 // Pricing (COPY 9). The price is not set yet: with ?confirm the bracketed figure, the sites slider and the worked
-// example show; without it the card says "Price on request" and the one billing rule is the toy instead. Two
-// sample sites over the last full month on the record wall, one unit per working day (the same count as that
-// month's course on the wall). Tap Villa 4 to resume or pause it, and its course fills or empties.
+// example show; without it the card says "Price on request" at body size and the billing rule leads, as a small
+// sample invoice for the last full month on the record wall. Resume Villa 4 and its line and the total recount.
 
 const FACTS = [
   ["What a site is", "One project location, like one building or one compound. Tell us how you split your work, and we will price it before the demo."],
@@ -33,68 +31,7 @@ export function Pricing({ confirm, months }: { confirm: boolean; months: Month[]
   const n = full.days.length;
   const billed = villa ? 2 : 1;
   return (
-    <>
-      <div className={`lc-price ${confirm ? "" : "is-tbd"}`}>
-        <div className="lc-price-figure">
-          {confirm ? (
-            <>
-              <p className="lc-price-num">EGP [x]</p>
-              <p className="lc-price-per">per site, per month</p>
-              <div className="lc-slider lc-slider-sites">
-                <label htmlFor="lc-sites" className="lc-slider-label">
-                  <span>Sites</span>
-                  <output className="lc-mono" htmlFor="lc-sites">
-                    <span key={sites} className="lc-num">
-                      {sites}
-                    </span>
-                  </output>
-                </label>
-                <div className="lc-slider-wrap">
-                  <div className="lc-slider-track" aria-hidden="true">
-                    <span className="lc-slider-fill" style={{ transform: `scaleX(${pct / 100})` }} />
-                  </div>
-                  <input
-                    id="lc-sites"
-                    type="range"
-                    min={MIN}
-                    max={MAX}
-                    step={1}
-                    value={sites}
-                    aria-valuetext={`${sites} ${sites === 1 ? "site" : "sites"}`}
-                    onChange={(e) => setSites(Number(e.target.value))}
-                  />
-                </div>
-              </div>
-              <p className="lc-price-example" aria-live="polite">
-                For {sites} {sites === 1 ? "site" : "sites"}: EGP [{sites === 1 ? "" : sites}x] a month, before VAT.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="lc-price-num lc-price-tbd">Price on request</p>
-              <p className="lc-price-per">per site, per month</p>
-            </>
-          )}
-          <p className="lc-price-founders">We price by site, the way contractors run their work. Bring the whole site team.</p>
-        </div>
-        <figure className="lc-price-drawing">
-          <SiteCourse name="Tower B" n={n} on line={`Reports sent in ${name}. Billed.`} />
-          <SiteCourse
-            name="Villa 4"
-            n={n}
-            on={villa}
-            line={villa ? `Reports sent in ${name}. Billed.` : `Paused. No reports in ${name}. Free.`}
-            action={
-              <button type="button" className="lc-btn lc-btn-ghost lc-btn-xs lc-press" aria-pressed={villa} onClick={() => setVilla((v) => !v)}>
-                {villa ? "Pause Villa 4" : "Resume Villa 4"}
-              </button>
-            }
-          />
-          <figcaption className="lc-mono" aria-live="polite">
-            Sample sites. Billed for {name}: {billed} of 2.
-          </figcaption>
-        </figure>
-      </div>
+    <div className="lc-split lc-price">
       <dl className="lc-facts">
         {FACTS.map(([t, d]) => (
           <div key={t}>
@@ -103,36 +40,85 @@ export function Pricing({ confirm, months }: { confirm: boolean; months: Month[]
           </div>
         ))}
       </dl>
-    </>
-  );
-}
-
-/** One site's month as a short wall: one unit per working day, two courses in running bond. */
-function SiteCourse({ name, n, on, line, action }: { name: string; n: number; on: boolean; line: string; action?: React.ReactNode }) {
-  const per = Math.ceil(n / 2);
-  const u = 30;
-  const h = u / 1.9;
-  const j = 3;
-  const w = per * u + (per - 1) * j + (u + j) / 2;
-  const units = Array.from({ length: n }, (_, k) => {
-    const r = k < per ? 1 : 0;
-    const i = r === 1 ? k : k - per;
-    return { x: i * (u + j) + (r === 1 ? (u + j) / 2 : 0), y: r * (h + j), k };
-  });
-  return (
-    <div className={`lc-sitecourse ${on ? "is-on" : ""}`}>
-      <div className="lc-sitecourse-head">
-        <p>
-          <b>{name}</b> <span className="lc-mono">sample</span>
-        </p>
-        {action}
+      <div className="lc-card lc-price-card">
+        {confirm ? (
+          <>
+            <p className="lc-price-num">EGP [x]</p>
+            <p className="lc-price-per">per site, per month</p>
+            <div className="lc-slider lc-slider-sites">
+              <label htmlFor="lc-sites" className="lc-slider-label">
+                <span>Sites</span>
+                <output className="lc-mono" htmlFor="lc-sites">
+                  <span key={sites} className="lc-num">
+                    {sites}
+                  </span>
+                </output>
+              </label>
+              <div className="lc-slider-wrap">
+                <div className="lc-slider-track" aria-hidden="true">
+                  <span className="lc-slider-fill" style={{ transform: `scaleX(${pct / 100})` }} />
+                </div>
+                <input
+                  id="lc-sites"
+                  type="range"
+                  min={MIN}
+                  max={MAX}
+                  step={1}
+                  value={sites}
+                  aria-valuetext={`${sites} ${sites === 1 ? "site" : "sites"}`}
+                  onChange={(e) => setSites(Number(e.target.value))}
+                />
+              </div>
+            </div>
+            <p className="lc-price-example" aria-live="polite">
+              For {sites} {sites === 1 ? "site" : "sites"}: EGP [{sites === 1 ? "" : sites}x] a month, before VAT.
+            </p>
+          </>
+        ) : (
+          <p className="lc-price-line">
+            <b>Price on request</b>, per site, per month.
+          </p>
+        )}
+        <figure className="lc-invoice">
+          <div className="lc-invoice-head">
+            <b>{name} bill</b>
+            <span className="lc-mono">Sample sites</span>
+          </div>
+          <table>
+            <tbody>
+              <tr>
+                <th scope="row">Tower B</th>
+                <td>{n} reports sent</td>
+                <td className="lc-mono">1 site</td>
+              </tr>
+              <tr className={villa ? "" : "is-off"}>
+                <th scope="row">Villa 4</th>
+                <td>{villa ? `${n} reports sent` : "Paused, no reports"}</td>
+                <td className="lc-mono">
+                  <span key={String(villa)} className="lc-num">
+                    {villa ? "1 site" : "0"}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Billed</th>
+                <td />
+                <td className="lc-mono" aria-live="polite">
+                  <span key={billed} className="lc-num">
+                    {billed} {billed === 1 ? "site" : "sites"}
+                  </span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+          <button type="button" className="lc-btn lc-btn-ghost lc-btn-xs lc-press" aria-pressed={villa} onClick={() => setVilla((v) => !v)}>
+            {villa ? "Pause Villa 4" : "Resume Villa 4"}
+          </button>
+        </figure>
+        <p className="lc-price-founders">We price by site, the way contractors run their work. Bring the whole site team.</p>
       </div>
-      <svg width="100%" viewBox={`-1 -1 ${w + 2} ${2 * h + j + 2}`} preserveAspectRatio="xMinYMid meet" aria-hidden="true">
-        {units.map((p) => (
-          <rect key={p.k} className="lc-su" x={p.x} y={p.y} width={u} height={h} rx={1.5} style={{ ["--k" as string]: p.k, ["--face" as string]: FACE }} />
-        ))}
-      </svg>
-      <p className="lc-sitecourse-line">{line}</p>
     </div>
   );
 }

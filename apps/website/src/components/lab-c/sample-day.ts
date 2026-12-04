@@ -103,3 +103,6 @@ export function wallMonths(last: SampleDate) {
 }
 
 export const monthName = (m: number) => MONTHS[m]!;
+
+/** The one invented missed day on the sample record: no report was sent from Tower B on Thursday 15 October. */
+export const isMissed = (d: WallDay) => d.y === 2026 && d.m === 9 && d.d === 15;

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { BOOK_HREF, BookDialog, EMAIL } from "@/components/lab-c/book";
 import { CALL, LabFooter, LabHeader } from "@/components/lab-c/chrome";
 import { Day } from "@/components/lab-c/day";
 import { Hero, Who } from "@/components/lab-c/hero";
 import { Record } from "@/components/lab-c/record";
+import { Export } from "@/components/lab-c/export";
 import { sampleDate, wallMonths } from "@/components/lab-c/sample-day";
 import { Pricing } from "@/components/lab-c/pricing";
 import { TryIt } from "@/components/lab-c/try-it";
@@ -94,7 +96,10 @@ export default async function LabC({ searchParams }: Props) {
             ))}
           </dl>
           <p className="lc-quiet">
-            <a href="#book">Book a 30-minute demo</a>. We will show you this with one of your own sites.
+            <a href={BOOK_HREF} data-book="">
+              Book a 30-minute demo
+            </a>
+            . We will show you this with one of your own sites.
           </p>
         </div>
       </section>
@@ -111,7 +116,7 @@ export default async function LabC({ searchParams }: Props) {
             </div>
           </div>
           <Day date={date} />
-          <ul className="lc-doubts">
+          <ul className="lc-doubts lc-measure">
             <li>Klarable Field records who sent the report, when, and the photos. It does not follow anyone&apos;s location.</li>
             <li>Keep WhatsApp for talking. Every report is saved to your company&apos;s account, not left on one phone.</li>
           </ul>
@@ -144,34 +149,34 @@ export default async function LabC({ searchParams }: Props) {
             </div>
           </div>
           <Pricing confirm={confirm} months={months} />
-          <div className="lc-starts">
-            <h3 className="lc-h3">How it starts.</h3>
-            <ol className="lc-starts-list">
-              <li>
-                <span className="lc-mono">1</span>
-                <p>We talk for 30 minutes, on a call or on WhatsApp. A founder replies the same working day.</p>
-              </li>
-              <li>
-                <span className="lc-mono">2</span>
-                <p>A founder sets up your first site with your engineers, on their own phones.</p>
-              </li>
-              <li>
-                <span className="lc-mono">3</span>
-                <p>You use it for 30 days, then decide.</p>
-              </li>
-            </ol>
-            {confirm && <p className="lc-body lc-starts-after">Something not working? Message a founder on WhatsApp. We answer within [hours] on [days].</p>}
-          </div>
-          <div className="lc-cta">
-            <a href="#book" className="lc-btn lc-press">
-              Book a 30-minute demo
-            </a>
-            <p className="lc-doors">
-              <a href="#book">WhatsApp a founder</a>
-              <span aria-hidden="true"> · </span>
-              <a href="mailto:contact@klarable.com?subject=One%20old%20report">Not ready for a call? Send us one old report with names removed.</a>
-            </p>
-            {confirm && <p>We send it back in Klarable Field&apos;s format within [3] working days, so you see your own report in it.</p>}
+          <div className="lc-split lc-starts">
+            <div>
+              <h3 className="lc-h3">How it starts.</h3>
+              <ol className="lc-starts-list">
+                <li>
+                  <span className="lc-mono">1</span>
+                  <p>We talk for 30 minutes, on a call or on WhatsApp. A founder replies the same working day.</p>
+                </li>
+                <li>
+                  <span className="lc-mono">2</span>
+                  <p>A founder sets up your first site with your engineers, on their own phones.</p>
+                </li>
+                <li>
+                  <span className="lc-mono">3</span>
+                  <p>You use it for 30 days, then decide.</p>
+                </li>
+              </ol>
+              {confirm && <p className="lc-body lc-starts-after">Something not working? Message a founder on WhatsApp. We answer within [hours] on [days].</p>}
+            </div>
+            <div className="lc-card lc-cta">
+              <a href={BOOK_HREF} data-book="" className="lc-btn lc-press">
+                Book a 30-minute demo
+              </a>
+              <p>
+                <a href={`mailto:${EMAIL}?subject=One%20old%20report`}>Not ready for a call? Send us one old report with names removed.</a>
+              </p>
+              {confirm && <p>We send it back in Klarable Field&apos;s format within [3] working days, so you see your own report in it.</p>}
+            </div>
           </div>
         </div>
       </section>
@@ -186,76 +191,74 @@ export default async function LabC({ searchParams }: Props) {
               <p className="lc-lead">Your reports belong to your company. Only your people see them, and you can take them all.</p>
             </div>
           </div>
-          <dl className="lc-ledger">
-            {ledger.map(([t, d]) => (
-              <div key={t}>
-                <dt>{t}</dt>
-                <dd>{d}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="lc-makers">
-            <h3 className="lc-h3">Who makes Klarable.</h3>
-            <p className="lc-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
-            <p className="lc-makers-line">Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
-            <ul className="lc-founders">
-              <li>
-                <b>Omar Sadek</b>
-                <span>Builds Klarable Field.</span>
-              </li>
-              <li>
-                <b>Mohammed Shoukry</b>
-                <span>Sets up your sites with you.</span>
-              </li>
-            </ul>
-            {confirm && <p className="lc-mono lc-makers-check">[Legal name] · Registered in Egypt · Commercial registration [number] · [Street], Cairo</p>}
+          <div className="lc-split">
+            <dl className="lc-ledger">
+              {ledger.map(([t, d]) => (
+                <div key={t}>
+                  <dt>{t}</dt>
+                  <dd>{d}</dd>
+                </div>
+              ))}
+            </dl>
+            <Export months={months} />
           </div>
         </div>
       </section>
 
       <section className="lc-section" id="questions" aria-labelledby="lc-q">
-        <div className="lc-container lc-q-grid">
+        <div className="lc-container">
           <div className="lc-intro">
             <h2 id="lc-q" className="lc-h2">
               Questions.
             </h2>
             <p className="lc-lead lc-intro-body">What contractors ask us about daily site reports before a demo, answered plainly.</p>
           </div>
-          <div className="lc-qs">
-            {QUESTIONS.map((q) => (
-              <div key={q.id} className="lc-qa" id={q.id}>
-                <h3>{q.q}</h3>
-                <p>{q.a}</p>
-              </div>
-            ))}
+          <div className="lc-split">
+            <div className="lc-qs">
+              {QUESTIONS.map((q) => (
+                <div key={q.id} className="lc-qa" id={q.id}>
+                  <h3>{q.q}</h3>
+                  <p>{q.a}</p>
+                </div>
+              ))}
+            </div>
+            <aside className="lc-card lc-makers" id="about" aria-labelledby="lc-makers">
+              <h3 id="lc-makers" className="lc-h3">
+                Who makes Klarable.
+              </h3>
+              <p className="lc-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
+              <p className="lc-makers-line">Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
+              <ul className="lc-founders">
+                <li>
+                  <b>Omar Sadek</b>
+                  <span>Builds Klarable Field.</span>
+                </li>
+                <li>
+                  <b>Mohammed Shoukry</b>
+                  <span>Sets up your sites with you.</span>
+                </li>
+              </ul>
+              {confirm && <p className="lc-mono lc-makers-check">[Legal name] · Registered in Egypt · Commercial registration [number] · [Street], Cairo</p>}
+              <a href={BOOK_HREF} data-book="" className="lc-btn lc-btn-ghost lc-press">
+                Book a 30-minute demo
+              </a>
+            </aside>
           </div>
         </div>
       </section>
 
       <section className="lc-close" id="book" aria-labelledby="lc-close">
         <div className="lc-container lc-close-in">
-          <div className="lc-close-paper">
-            <div className="lc-close-sheet">
-              <div className="lc-sheet-head">
-                <span className="lc-mono">Klarable</span>
-                <span className="lc-mono">{date.short}</span>
-              </div>
-              <h2 id="lc-close" className="lc-h2">
-                See it on your own sites.
-              </h2>
-              <p className="lc-close-note">We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits.</p>
-              <p className="lc-close-names">Omar Sadek, product and engineering · Mohammed Shoukry, customers</p>
-              <div className="lc-close-actions">
-                <a href="mailto:contact@klarable.com?subject=Klarable%20Field%20demo" className="lc-btn lc-press">
-                  Book a 30-minute demo
-                </a>
-                {confirm && (
-                  <a href="#book" className="lc-btn lc-btn-ghost lc-press">
-                    {CALL}
-                  </a>
-                )}
-              </div>
-            </div>
+          <h2 id="lc-close" className="lc-h2">
+            See it on your own sites.
+          </h2>
+          <p className="lc-close-note">We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits.</p>
+          <p className="lc-close-names">Omar Sadek, product and engineering · Mohammed Shoukry, customers</p>
+          <div className="lc-close-actions">
+            <a href={BOOK_HREF} data-book="" className="lc-btn lc-press">
+              Book a 30-minute demo
+            </a>
+            {confirm && <p className="lc-close-call">{CALL}</p>}
           </div>
           <p className="lc-close-links">
             <a href="#try-it">See a sample daily report</a>
@@ -263,14 +266,14 @@ export default async function LabC({ searchParams }: Props) {
             <a href="mailto:?subject=Klarable%20Field">Send this page to your PM or your business partner</a>
           </p>
         </div>
-        <div className="lc-container lc-hero-wallrow lc-close-wall">
-          <div className="lc-wall-anchor lc-wall-anchor-center">
-            <HeroWall half={1700} unit={56} full />
-          </div>
+        <div className="lc-close-wall">
+          <HeroWall half={1700} unit={56} asleep className="lc-hide-sm" />
+          <HeroWall half={700} unit={46} asleep className="lc-show-sm" />
         </div>
       </section>
 
       <LabFooter confirm={confirm} />
+      <BookDialog />
     </div>
   );
 }
