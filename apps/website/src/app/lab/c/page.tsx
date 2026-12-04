@@ -4,6 +4,7 @@ import { Day } from "@/components/lab-c/day";
 import { Hero, Who } from "@/components/lab-c/hero";
 import { Record } from "@/components/lab-c/record";
 import { sampleDate, wallMonths } from "@/components/lab-c/sample-day";
+import { Pricing } from "@/components/lab-c/pricing";
 import { TryIt } from "@/components/lab-c/try-it";
 import { HeroWall } from "@/components/lab-c/wall";
 import "@/components/lab-c/lab-c.css";
@@ -25,6 +26,14 @@ const FIELDS = [
   ["Photos", "Taken on site, inside the report."],
   ["Tomorrow's plan", "What the site does next."],
   ["Sent by", "The site engineer's name and the time they sent it."],
+] as const;
+
+const LEDGER = [
+  ["Not on anyone's phone", "Every report is saved to your company's account. A lost phone or a new engineer loses nothing."],
+  ["Only your people", "Each company's reports are kept apart. Only people you add can open them. We never sell them."],
+  ["Where they are kept", "On [provider] servers in [region]."],
+  ["Take them all, any time", "Download every report as a PDF, and the numbers as a spreadsheet. No fee, no request."],
+  ["If you leave, or we close", "Stop paying, and you can still read and download your reports for [period]. If Klarable closes, you get at least [90 days] to download everything, as PDFs and a spreadsheet."],
 ] as const;
 
 const QUESTIONS = [
@@ -119,8 +128,90 @@ export default function LabC() {
             </div>
           </div>
         </div>
-        <div className="lc-container lc-container-wide">
+        <div className="lc-container">
           <Record date={date} months={months} />
+        </div>
+      </section>
+
+      <section className="lc-section" id="pricing" aria-labelledby="lc-price">
+        <div className="lc-container">
+          <div className="lc-intro">
+            <h2 id="lc-price" className="lc-h2">
+              What it costs, and how it starts.
+            </h2>
+            <div className="lc-intro-body">
+              <p className="lc-lead">Klarable Field costs EGP [x] per site per month. Everyone on that site is included.</p>
+            </div>
+          </div>
+          <Pricing />
+          <div className="lc-starts">
+            <h3 className="lc-h3">How it starts.</h3>
+            <ol className="lc-starts-list">
+              <li>
+                <span className="lc-mono">1</span>
+                <p>We talk for 30 minutes, on a call or on WhatsApp. A founder replies the same working day.</p>
+              </li>
+              <li>
+                <span className="lc-mono">2</span>
+                <p>A founder sets up your first site with your engineers, on their own phones.</p>
+              </li>
+              <li>
+                <span className="lc-mono">3</span>
+                <p>You use it for 30 days, then decide.</p>
+              </li>
+            </ol>
+            <p className="lc-body lc-starts-after">Something not working? Message a founder on WhatsApp. We answer within [hours] on [days].</p>
+          </div>
+          <div className="lc-cta">
+            <a href="#book" className="lc-btn lc-press">
+              Book a 30-minute demo
+            </a>
+            <p className="lc-doors">
+              <a href="#book">WhatsApp a founder</a>
+              <span aria-hidden="true"> · </span>
+              <a href="mailto:contact@klarable.com?subject=One%20old%20report">Not ready for a call? Send us one old report with names removed.</a>
+            </p>
+            <p>We send it back in Klarable Field&apos;s format within [3] working days, so you see your own report in it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="lc-section" id="your-data" aria-labelledby="lc-data">
+        <div className="lc-container">
+          <div className="lc-intro">
+            <h2 id="lc-data" className="lc-h2">
+              Your daily site reports stay with your company.
+            </h2>
+            <div className="lc-intro-body">
+              <p className="lc-lead">Your reports belong to your company. Only your people see them, and you can take them all.</p>
+            </div>
+          </div>
+          <dl className="lc-ledger">
+            {LEDGER.map(([t, d]) => (
+              <div key={t}>
+                <dt>{t}</dt>
+                <dd>{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="lc-makers">
+            <div className="lc-makers-text">
+              <h3 className="lc-h3">Who makes Klarable.</h3>
+              <p className="lc-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry.</p>
+              <p className="lc-makers-line">Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
+              <p className="lc-mono lc-makers-check">[Legal name] · Registered in Egypt · Commercial registration [number] · [Street], Cairo</p>
+            </div>
+            <ul className="lc-founders">
+              <li>
+                <b>Omar Sadek</b>
+                <span>Builds Klarable Field.</span>
+              </li>
+              <li>
+                <b>Mohammed Shoukry</b>
+                <span>Sets up your sites with you.</span>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -175,7 +266,7 @@ export default function LabC() {
         </div>
         <div className="lc-container lc-hero-wallrow lc-close-wall">
           <div className="lc-wall-anchor lc-wall-anchor-center">
-            <HeroWall half={1700} unit={42} full />
+            <HeroWall half={1700} unit={56} full />
           </div>
         </div>
       </section>

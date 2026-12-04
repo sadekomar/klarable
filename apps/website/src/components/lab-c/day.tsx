@@ -82,11 +82,13 @@ export function Day({ date }: { date: SampleDate }) {
 
   return (
     <div className="lc-day">
-      <div className="lc-day-steps">
+      <div className="lc-day-side">
         <div className="lc-slider">
           <label htmlFor="lc-time" className="lc-slider-label">
             <span>Time on site</span>
-            <output className="lc-mono" htmlFor="lc-time">{fmt(t)}</output>
+            <output className="lc-mono" htmlFor="lc-time">
+              {fmt(t)}
+            </output>
           </label>
           <div className="lc-slider-wrap">
             <div className="lc-slider-track" aria-hidden="true">
@@ -113,39 +115,36 @@ export function Day({ date }: { date: SampleDate }) {
             <span>17:42</span>
           </div>
         </div>
-
-        <div className="lc-line-wrap">
-          <div className="lc-line" aria-hidden="true">
-            <span className="lc-line-base" style={{ top, height: Math.max(0, end - top) }} />
-            <span className="lc-line-ink" style={{ top, height: Math.max(0, end - top), transform: `scaleY(${end > top ? (tip - top) / (end - top) : 0})` }} />
-            {t > toMin("11:00") && <span className="lc-line-coral" style={{ top: c0, height: Math.max(0, Math.min(tip, c1) - c0) }} />}
-            <span className={`lc-rider ${t >= MAX ? "is-home" : ""}`} style={{ transform: `translateY(${tip}px)` }} />
-          </div>
-          <ol className="lc-steps" ref={list}>
-            {STEPS.map((s, i) => {
-              const m = s.t ? toMin(s.t) : MAX + 1;
-              const done = s.t ? t >= m : t >= MAX;
-              return (
-                <li key={i} className={done ? "is-done" : ""}>
-                  <span data-mark className="lc-step-mark" aria-hidden="true" />
-                  {s.t && (
-                    <button type="button" className="lc-mono lc-step-time" onClick={() => setT(m)} aria-label={`Go to ${s.t}`}>
-                      {s.t}
-                    </button>
-                  )}
-                  <p>
-                    {s.t && <span className="sr-only">{s.t}. </span>}
-                    {s.text}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <DayPhone t={t} date={date} />
       </div>
 
-      <div className="lc-day-phone">
-        <DayPhone t={t} date={date} />
+      <div className="lc-line-wrap">
+        <div className="lc-line" aria-hidden="true">
+          <span className="lc-line-base" style={{ top, height: Math.max(0, end - top) }} />
+          <span className="lc-line-ink" style={{ top, height: Math.max(0, end - top), transform: `scaleY(${end > top ? (tip - top) / (end - top) : 0})` }} />
+          {t > toMin("11:00") && <span className="lc-line-coral" style={{ top: c0, height: Math.max(0, Math.min(tip, c1) - c0) }} />}
+          <span className={`lc-rider ${t >= MAX ? "is-home" : ""}`} style={{ transform: `translateY(${tip}px)` }} />
+        </div>
+        <ol className="lc-steps" ref={list}>
+          {STEPS.map((s, i) => {
+            const m = s.t ? toMin(s.t) : MAX + 1;
+            const done = s.t ? t >= m : t >= MAX;
+            return (
+              <li key={i} className={done ? "is-done" : ""}>
+                <span data-mark className="lc-step-mark" aria-hidden="true" />
+                {s.t && (
+                  <button type="button" className="lc-mono lc-step-time" onClick={() => setT(m)} aria-label={`Go to ${s.t}`}>
+                    {s.t}
+                  </button>
+                )}
+                <p>
+                  {s.t && <span className="sr-only">{s.t}. </span>}
+                  {s.text}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );
@@ -167,6 +166,7 @@ function DayPhone({ t, date }: { t: number; date: SampleDate }) {
         <b>{SITE}</b>
         <span className="lc-mono">{date.short}</span>
       </div>
+      <div className="lc-dayphone-body">
       <dl className="lc-dayrows">
         <div className="is-in">
           <dt>Weather</dt>
@@ -178,7 +178,13 @@ function DayPhone({ t, date }: { t: number; date: SampleDate }) {
         </div>
         <div className={people ? "is-in" : ""}>
           <dt>Equipment</dt>
-          <dd>{people ? "Tower crane · Concrete pump" : ""}</dd>
+          <dd>
+            {people && (
+              <span>
+                <span className={wind && !crane ? "lc-coral-text" : ""}>{wind && !crane ? "Tower crane, stopped" : "Tower crane"}</span> · Concrete pump
+              </span>
+            )}
+          </dd>
         </div>
         <div className={wind ? "is-in" : ""}>
           <dt>Delays</dt>
@@ -198,6 +204,7 @@ function DayPhone({ t, date }: { t: number; date: SampleDate }) {
           <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </span>
         <p className="lc-sent-title">Report sent. {SENT}</p>
+      </div>
       </div>
     </div>
   );

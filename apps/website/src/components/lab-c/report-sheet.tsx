@@ -11,6 +11,8 @@ export type ReportValues = {
   equipment: Record<string, boolean>;
   delayFrom: string;
   delayTo: string;
+  /** False until the engineer adds the crane delay (try-it only). */
+  delay: boolean;
   photos: number;
 };
 
@@ -19,6 +21,7 @@ export const DEFAULT_VALUES: ReportValues = {
   equipment: Object.fromEntries(EQUIPMENT.map((e) => [e.id, true])),
   delayFrom: DELAYS.crane.from,
   delayTo: DELAYS.crane.to,
+  delay: true,
   photos: PHOTOS,
 };
 
@@ -57,10 +60,12 @@ export function ReportSheet({
   sent = true,
   seal = false,
   sealPressed = true,
+  sealSlot = false,
   senderWet = false,
   ink = {},
   active,
   crop = false,
+  strip = false,
   className = "",
   label,
 }: {
@@ -70,11 +75,15 @@ export function ReportSheet({
   sent?: boolean;
   seal?: boolean;
   sealPressed?: boolean;
+  /** Keeps room top right for the seal, so it never sits on a rule. */
+  sealSlot?: boolean;
   senderWet?: boolean;
   /** Bumps per part so a changed value shows in wet ink again. */
   ink?: Partial<Record<PartId, number>>;
   active?: PartId | null;
   crop?: boolean;
+  /** A crop that also keeps the equipment and photos rows: the live strip under the phone. */
+  strip?: boolean;
   className?: string;
   label?: string;
 }) {
@@ -91,8 +100,7 @@ export function ReportSheet({
     `Sample daily report for ${SITE}, ${date.long}: ${people} people on site, tower crane stopped by wind from ${values.delayFrom} to ${values.delayTo}${sent ? `, sent by ${ENGINEER} at ${SENT}` : ""}.`;
 
   return (
-    <figure className={`lc-sheet ${crop ? "is-crop" : ""} ${className}`} role="img" aria-label={name} data-nosnippet="">
-      {seal && <Seal pressed={sealPressed} />}
+    <figure className={`lc-sheet ${crop ? "is-crop" : ""} ${strip ? "is-strip" : ""} ${sealSlot ? "has-seal" : ""} ${className}`} role="img" aria-label={name} data-nosnippet="">
       {!crop && (
         <div className="lc-sheet-head">
           <span className="lc-mono">{COMPANY}</span>
@@ -101,10 +109,12 @@ export function ReportSheet({
       )}
       {!crop && <div className="lc-sheet-title">Daily site report</div>}
       <div className="lc-sheet-site">
+        {seal && <Seal pressed={sealPressed} />}
         <div className="lc-sheet-siterow">
           <b>{SITE}</b>
-          {crop && <span className="lc-mono">{date.short}</span>}
+          {crop && !strip && <span className="lc-mono">{date.short}</span>}
         </div>
+        {strip && <span className="lc-sheet-date lc-mono">{date.short}</span>}
         {!crop && <span className="lc-sheet-date">{date.long}</span>}
         <span className={`lc-sheet-sender ${sent ? "" : "is-pending"}`}>
           {sent ? (
@@ -128,7 +138,7 @@ export function ReportSheet({
             {!crop && <small>{TRADES.map((t) => `${t.label} ${values.trades[t.id]}`).join(" · ")}</small>}
           </Value>,
         )}
-        {!crop &&
+        {(!crop || strip) &&
           row(
             "equipment",
             "Equipment",
@@ -144,13 +154,17 @@ export function ReportSheet({
           "delays",
           "Delays",
           <Value state={parts.delays} ink={ink.delays}>
-            <span>
-              {DELAYS.crane.what}, {values.delayFrom} to {values.delayTo}
-            </span>
+            {values.delay ? (
+              <span>
+                {DELAYS.crane.what}, {values.delayFrom} to {values.delayTo}
+              </span>
+            ) : (
+              <span>No delays</span>
+            )}
             {!crop && <small>{DELAYS.test}</small>}
           </Value>,
         )}
-        {!crop &&
+        {(!crop || strip) &&
           row(
             "photos",
             "Photos",

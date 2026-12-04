@@ -11,8 +11,9 @@ export function LabHeader() {
         </a>
         <nav aria-label="Main" className="lc-nav">
           <a href="#how-it-works">How it works</a>
+          <a href="#pricing">Pricing</a>
           <a href="#questions">Questions</a>
-          <a href="#who-its-for">About</a>
+          <a href="#your-data">About</a>
         </nav>
         <a href="#book" className="lc-btn lc-btn-sm">
           <span className="lc-hide-sm">Book a 30-minute demo</span>
@@ -21,10 +22,6 @@ export function LabHeader() {
       </div>
     </header>
   );
-}
-
-export function Stamp({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <p className={`lc-stamp ${className}`}>{children}</p>;
 }
 
 export function LabFooter() {

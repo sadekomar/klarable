@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CALL, Stamp } from "./chrome";
+import { CALL } from "./chrome";
 import { ReportSheet } from "./report-sheet";
 import type { SampleDate } from "./sample-day";
 import { HeroWall } from "./wall";
@@ -39,8 +39,8 @@ export function Hero({ date }: { date: SampleDate }) {
       </div>
       <div className="lc-container lc-hero-wallrow">
         <div className="lc-wall-anchor">
-          <HeroWall half={1700} unit={42} className="lc-hide-sm" />
-          <HeroWall half={700} unit={34} className="lc-show-sm" />
+          <HeroWall half={1700} unit={56} className="lc-hide-sm" />
+          <HeroWall half={700} unit={46} className="lc-show-sm" />
         </div>
       </div>
       <div className="lc-container lc-hero-under">
@@ -74,11 +74,10 @@ export function Who() {
               alt="Sharia Masr in Heliopolis, Cairo, in the 1930s: a wide new avenue lined with arcaded buildings."
               width={1280}
               height={804}
-              sizes="(max-width: 760px) 100vw, 640px"
+              sizes="(max-width: 760px) 100vw, 700px"
+              loading="eager"
             />
-            <figcaption>
-              <Stamp>American Colony Photo Dept., Heliopolis, Sharia Masr, 1934. Library of Congress.</Stamp>
-            </figcaption>
+            <figcaption className="lc-credit">American Colony Photo Dept., Heliopolis, Sharia Masr, 1934. Library of Congress.</figcaption>
           </figure>
           <ul className="lc-tile lc-trades" aria-label="Trades">
             {TRADES.map(([name, line]) => (
