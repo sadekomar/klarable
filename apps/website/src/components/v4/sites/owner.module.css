@@ -262,6 +262,7 @@
   }
 }
 .reset {
+  grid-area: action;
   min-height: 44px;
   padding: 0 4px;
   border: 0;
@@ -363,10 +364,14 @@
   fill: var(--color-text-3);
   opacity: 0.55;
 }
-.place[data-today] .blockFace {
+.blockFace,
+.blockBed {
+  transition: fill 360ms var(--ease-set), opacity 360ms var(--ease-set);
+}
+.place[data-today]:not([data-cured]) .blockFace {
   fill: var(--color-brand);
 }
-.place[data-today] .blockBed {
+.place[data-today]:not([data-cured]) .blockBed {
   fill: var(--color-brand-bed);
   opacity: 1;
 }
@@ -408,15 +413,17 @@
     padding: 16px 8px 8px;
     border-radius: 18px;
   }
+  /* The count first, then the clock; two lines always, so the clock's jump never moves the rows. */
   .head {
-    grid-template-columns: auto auto;
-    justify-content: space-between;
-    align-items: baseline;
+    row-gap: 2px;
     padding: 0 8px 10px;
   }
   .count {
     grid-row: 1;
     font-size: 18px;
+  }
+  .jump {
+    padding: 0 7px;
   }
   .rows {
     gap: 2px;
@@ -433,11 +440,20 @@
   .line {
     font-size: 12px;
   }
-  .after {
-    min-height: 0;
+  /* Reserved, so the report landing never moves the plan below it. */
+  .over {
+    align-items: flex-start;
   }
-  .after[data-show] {
-    min-height: 44px;
+  .status {
+    min-height: 3em;
+  }
+  .after {
+    min-height: 46px;
+    align-items: flex-start;
+  }
+  .cta {
+    font-size: 15px;
+    line-height: 1.5;
   }
   .sheet {
     margin-top: 6px;

@@ -129,7 +129,12 @@ function WallDrawing({ built, scale, leader }: { built: Built; scale: "desktop" 
             viewBox={`0 0 ${W.toFixed(2)} ${H.toFixed(2)}`}
             role="img"
             aria-label={RECORD.wallAria}
-            onPointerMove={(e) => e.pointerType === "mouse" && setTip(at(e))}
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              const next = at(e);
+              // Only a change of block re-renders the drawing.
+              setTip((cur) => (cur?.key === next?.key ? cur : next));
+            }}
             onPointerLeave={(e) => e.pointerType === "mouse" && setTip(null)}
           >
             {courses.map((c, r) => (

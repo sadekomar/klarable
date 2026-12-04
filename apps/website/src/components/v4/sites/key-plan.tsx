@@ -33,11 +33,13 @@ export type KeyPlanProps = {
   hot: OwnerSiteKey | null;
   onHot: (k: OwnerSiteKey | null) => void;
   state: EveningState;
+  /** today's unit has been laid in the band, so Maadi's unit cures to stone */
+  cured?: boolean;
   /** Maadi's slot, for the Chaser's eyes */
   lateRef?: Ref<SVGGElement>;
 };
 
-export function KeyPlan({ hot, onHot, state, lateRef }: KeyPlanProps) {
+export function KeyPlan({ hot, onHot, state, cured = false, lateRef }: KeyPlanProps) {
   return (
     <svg
       className={styles.plan}
@@ -88,9 +90,11 @@ export function KeyPlan({ hot, onHot, state, lateRef }: KeyPlanProps) {
             key={s.key}
             ref={late ? lateRef : undefined}
             className={styles.place}
+            data-site={s.key}
             data-hot={hot === s.key || undefined}
             data-late={(late && !sentNow) || undefined}
             data-today={today || undefined}
+            data-cured={(today && cured) || undefined}
             onPointerEnter={(e) => e.pointerType === "mouse" && onHot(s.key)}
             onPointerLeave={(e) => e.pointerType === "mouse" && onHot(null)}
             onClick={() => onHot(hot === s.key ? null : s.key)}

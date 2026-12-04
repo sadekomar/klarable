@@ -348,6 +348,7 @@
   }
   .leader span {
     max-width: 236px;
+    text-wrap: balance;
     font-size: 11px;
   }
   .hand {

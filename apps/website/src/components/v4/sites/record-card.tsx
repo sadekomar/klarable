@@ -10,7 +10,8 @@ export function RecordCard({ date }: { date: SampleDate }) {
   const eq = equipmentOn(r);
   const rows = [
     { term: "Manpower", value: `${onSiteOf(r)} on site` },
-    { term: "Equipment", value: eq.length ? eq.join(" · ") : "No machines on site" },
+    // Each machine on one line: no break inside "Concrete pump".
+    { term: "Equipment", value: eq.length ? eq.map((m) => m.replaceAll(" ", "\u00a0")).join(" · ") : "No machines on site" },
     { term: "Delays", value: r.parts.delays.value.wind ? windLine(r) : testLine() },
   ];
   return (

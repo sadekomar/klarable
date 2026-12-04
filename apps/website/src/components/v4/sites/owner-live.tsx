@@ -23,7 +23,14 @@ export function OwnerLive({ date }: { date: SampleDate }) {
   const report = useReport();
   const wall = useWall();
   const [state, setState] = useState<EveningState>("waiting");
-  const [hot, setHot] = useState<OwnerSiteKey | null>(null);
+  const [hot, setHotState] = useState<OwnerSiteKey | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // Lighting a site also turns the Chaser's eyes to it on the plan for a moment (a look event, CREW-LIFE.md 8.1).
+  const setHot = useCallback((k: OwnerSiteKey | null) => {
+    setHotState(k);
+    const at = k ? gridRef.current?.querySelector(`[data-site="${k}"]`) : null;
+    if (at) crewBus.emit({ type: "look", at });
+  }, []);
   const timers = useRef<number[]>([]);
   const lateRef = useRef<SVGGElement>(null);
   const remindRef = useRef<HTMLButtonElement>(null);
@@ -36,6 +43,11 @@ export function OwnerLive({ date }: { date: SampleDate }) {
     refocus.current = null;
     to?.focus({ preventScroll: true });
   }, [state]);
+
+  // When today's unit touches the band, the light blue unit on the plan cures to stone, so one light blue unit
+  // stays in view (CREW-LIFE.md 8.11).
+  const [cured, setCured] = useState(false);
+  useEffect(() => wall.onLaid("owner", (what) => what === "today" && setCured(true)), [wall]);
 
   const clear = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -60,6 +72,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
   const reset = useCallback(() => {
     clear();
     refocus.current = "remind";
+    setCured(false);
     setState("waiting");
     wall.empty("owner");
   }, [wall]);
@@ -74,7 +87,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
   const status = state === "waiting" ? OWNER.hint : state === "reminded" ? OWNER.status1 : OWNER.status2;
 
   return (
-    <div className={styles.grid} data-state={state}>
+    <div ref={gridRef} className={styles.grid} data-state={state}>
       <div className={styles.left}>
         <div className={styles.over}>
           <p className={styles.status} aria-live="polite" data-step={state}>
@@ -85,7 +98,9 @@ export function OwnerLive({ date }: { date: SampleDate }) {
         <div ref={panelRef} className={styles.panel} data-nosnippet="" tabIndex={-1}>
           <div className={styles.head}>
             <p className={styles.when}>
-              {date.short} · <span key={clock} className={styles.swap}>{hhmm(clock)}</span>
+              <span>
+                {date.short} · <span key={clock} className={styles.swap}>{hhmm(clock)}</span>
+              </span>
               {state === "sent" && <span className={styles.jump}>{OWNER.timeJump}</span>}
             </p>
             <p className={styles.count}>
@@ -139,6 +154,11 @@ export function OwnerLive({ date }: { date: SampleDate }) {
                       {OWNER.remind}
                     </button>
                   )}
+                  {late && state === "sent" && (
+                    <button type="button" className={styles.reset} onClick={reset}>
+                      {OWNER.reset}
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -146,14 +166,9 @@ export function OwnerLive({ date }: { date: SampleDate }) {
         </div>
         <div className={styles.after} data-show={state === "sent" || undefined}>
           {state === "sent" && (
-            <>
-              <a className={styles.cta} href="#book">
-                {OWNER.cta}
-              </a>
-              <button type="button" className={styles.reset} onClick={reset}>
-                {OWNER.reset}
-              </button>
-            </>
+            <a className={styles.cta} href="#book">
+              {OWNER.cta}
+            </a>
           )}
         </div>
       </div>
@@ -161,7 +176,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
       <div className={styles.sheetCol}>
         <Sheet sheet="K-02" drawing="Key plan" date={date} zones={6} className={styles.sheet}>
           <figure className={styles.figure}>
-            <KeyPlan hot={hot} onHot={setHot} state={state} lateRef={lateRef} />
+            <KeyPlan hot={hot} onHot={setHot} state={state} cured={cured} lateRef={lateRef} />
             <figcaption className={styles.note}>{OWNER.planNote}</figcaption>
           </figure>
         </Sheet>
