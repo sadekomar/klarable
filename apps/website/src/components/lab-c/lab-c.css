@@ -781,26 +781,122 @@ body:has([data-lab="c"]) > a[href="#main"] {
 @media (max-width: 1100px) { [data-t7="slab"] .lc-h1 { font-size: 52px; } }
 @media (max-width: 760px) { [data-t7="slab"] .lc-h1 { font-size: 36px; line-height: 1.04; } [data-t7="slab"] #lc-close { font-size: 32px; } }
 
-/* T8 a: the founders' hand (a stand-in face until their real handwriting is scanned). */
-.lc-close-sign { display: flex; justify-content: center; gap: 48px; margin-top: 28px; font-family: var(--lc-hand), cursive; font-weight: 600; font-size: 34px; line-height: 1; color: var(--ink); }
+/* T8 a: the founders' hand (a stand-in face until their real handwriting is scanned). Both T8 layers are always in
+   the markup, so the tuning toolbar can switch them live; they show only with t8=a|b|c. */
+.lc-close-sign, .lc-close-line, .lc-trade-draw { display: none; }
+:is([data-t8="a"], [data-t8="c"]) .lc-close-sign { display: flex; justify-content: center; gap: 48px; margin-top: 28px; font-family: var(--lc-hand), cursive; font-weight: 600; font-size: 34px; line-height: 1; color: var(--ink); }
 .lc-close-sign span:first-child { transform: rotate(-3deg); }
 .lc-close-sign span:last-child { transform: rotate(-1.5deg) translateY(4px); }
-.lc-close-sign + .lc-close-names { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
-.lc-close-line { margin: 96px auto 0; width: max-content; font-family: var(--lc-hand), cursive; font-weight: 500; font-size: 28px; line-height: 1; color: var(--ink-2); transform: translateX(-64px) rotate(-2deg); }
-.lc-close-line + .lc-close-wall { margin-top: 14px; }
+:is([data-t8="a"], [data-t8="c"]) .lc-close-sign + .lc-close-names { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+:is([data-t8="a"], [data-t8="c"]) .lc-close-line { display: block; margin: 96px auto 0; width: max-content; font-family: var(--lc-hand), cursive; font-weight: 500; font-size: 28px; line-height: 1; color: var(--ink-2); transform: translateX(-64px) rotate(-2deg); }
+:is([data-t8="a"], [data-t8="c"]) .lc-close-line + .lc-close-wall { margin-top: 14px; }
 @media (max-width: 760px) {
-  .lc-close-sign { gap: 28px; font-size: 28px; margin-top: 22px; }
-  .lc-close-line { margin-top: 64px; font-size: 24px; transform: translateX(-44px) rotate(-2deg); }
+  :is([data-t8="a"], [data-t8="c"]) .lc-close-sign { gap: 28px; font-size: 28px; margin-top: 22px; }
+  :is([data-t8="a"], [data-t8="c"]) .lc-close-line { margin-top: 64px; font-size: 24px; transform: translateX(-44px) rotate(-2deg); }
 }
 
 /* T8 b: ink line studies of each trade (stand-ins for the commissioned drawings). */
-.lc-trade-draw { display: block; width: 64px; height: 50px; color: var(--ink); margin-bottom: 10px; }
+:is([data-t8="b"], [data-t8="c"]) .lc-trade-draw { display: block; width: 64px; height: 50px; color: var(--ink); margin-bottom: 10px; }
 @media (max-width: 760px) {
-  .lc-trades li.lc-trade-drawn { grid-template-columns: 56px 1fr; column-gap: 16px; align-items: center; }
-  .lc-trades li.lc-trade-drawn .lc-trade-draw { grid-row: span 2; width: 56px; height: 44px; margin: 0; }
-  .lc-trades li.lc-trade-drawn b, .lc-trades li.lc-trade-drawn span { grid-column: 2; }
+  :is([data-t8="b"], [data-t8="c"]) .lc-trades li.lc-trade-drawn { grid-template-columns: 56px 1fr; column-gap: 16px; align-items: center; }
+  :is([data-t8="b"], [data-t8="c"]) .lc-trades li.lc-trade-drawn .lc-trade-draw { grid-row: span 2; width: 56px; height: 44px; margin: 0; }
+  :is([data-t8="b"], [data-t8="c"]) .lc-trades li.lc-trade-drawn b, :is([data-t8="b"], [data-t8="c"]) .lc-trades li.lc-trade-drawn span { grid-column: 2; }
 }
 
 /* T10 off: no crew at the close; today's Sky unit is the last block on the wall. */
 [data-t10="off"] .lc-close-wall .lc-herowall-awake { display: none; }
 .lc-close-names span { white-space: nowrap; }
+
+/* ---------- tuning toolbar (tune-bar.tsx): every taste call, switched live; lab only ---------- */
+
+.lt {
+  --lt-x: max(16px, calc(env(safe-area-inset-left) + 12px));
+  --lt-y: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  --lt-shadow: 0 0 0 1px rgba(29, 43, 69, 0.09), 0 12px 32px -16px rgba(29, 43, 69, 0.32);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+/* next dev's own indicator sits at the bottom left; in dev the pill and card stand clear of it */
+.lt[data-dev] { --lt-x: max(68px, calc(env(safe-area-inset-left) + 64px)); }
+.lt :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.lt-pill {
+  position: fixed; left: var(--lt-x); bottom: var(--lt-y); z-index: 60;
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94); backdrop-filter: saturate(1.4) blur(10px); box-shadow: var(--lt-shadow);
+  font-size: 14px; font-weight: 500; line-height: 1; color: var(--ink);
+}
+.lc-root .lt-pill { color: var(--ink); }
+.lt-pill::before { content: ""; position: absolute; inset: -4px; border-radius: inherit; }
+.lt-pill[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.lc-root .lt-pill[aria-expanded="true"] { color: #fff; }
+.lt-pill[aria-expanded="true"] circle { fill: var(--ink); }
+.lt-count { display: inline-grid; place-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-right: -6px; border-radius: 9px; background: var(--sky); color: var(--ink); font-family: var(--font-mono), ui-monospace, monospace; font-size: 11px; font-weight: 500; }
+.lt kbd { display: inline-grid; place-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-2); font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; color: var(--ink-2); }
+
+.lt-panel {
+  position: fixed; left: var(--lt-x); bottom: calc(var(--lt-y) + 36px + 10px); z-index: 61;
+  display: flex; flex-direction: column; width: 320px; max-height: calc(100svh - var(--lt-y) - 36px - 10px - 72px);
+  background: #fff; border-radius: 16px; box-shadow: var(--lt-shadow);
+  transform-origin: bottom left; opacity: 0; visibility: hidden; transform: translateY(6px) scale(0.98);
+}
+.lt[data-open] .lt-panel { opacity: 1; visibility: visible; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lt-panel { transition: opacity 160ms var(--ease-set), transform 160ms var(--ease-set), visibility 0s linear 160ms; }
+  .lt[data-open] .lt-panel { transition: opacity 200ms var(--ease-set), transform 240ms var(--ease-set), visibility 0s; }
+  .lt-pill { transition: background-color 160ms, color 160ms, transform 120ms var(--ease-set); }
+  .lt-pill:active { transform: scale(0.97); }
+  .lt-seg span, .lt-btn, .lt-labs a { transition: background-color 160ms, color 160ms, box-shadow 160ms; }
+  .lt-swap { display: inline-block; animation: lc-swap 200ms var(--ease-set) both; }
+}
+
+.lt-head { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--line); }
+.lt-head h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+.lt-hint { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+.lt-x { display: grid; place-content: center; width: 44px; height: 44px; border-radius: 10px; color: var(--ink-2); }
+@media (hover: hover) { .lt-x:hover { color: var(--ink); background: var(--stone-bg); } }
+
+.lt-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 4px; }
+.lt-call { padding: 12px 0; }
+.lt-call + .lt-call { border-top: 1px solid var(--line); }
+.lt-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.lt-line { margin: 2px 0 8px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+
+.lt-seg { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; padding: 3px; border-radius: 10px; background: var(--stone-bg); }
+.lt-seg label { position: relative; display: block; cursor: pointer; }
+.lt-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.lt-seg span { display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 6px; border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 1.1; color: var(--ink-2); text-align: center; }
+@media (hover: hover) { .lt-seg input:not(:checked):hover + span { color: var(--ink); } }
+.lt-seg input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.08), 0 1px 2px rgba(29, 43, 69, 0.12); }
+.lt-seg input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 1px; }
+
+.lt-foot { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.lt-btn { height: 36px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.lt-btn:first-child { min-width: 84px; }
+.lt-btn:disabled { color: var(--ink-4); }
+@media (hover: hover) { .lt-btn:not(:disabled):hover { background: var(--stone-bg); } }
+.lt-labs { margin-left: auto; display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--stone-bg); }
+.lc-root .lt-labs a { display: grid; place-content: center; width: 32px; height: 32px; border-radius: 7px; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; color: var(--ink-2); text-decoration: none; }
+.lc-root .lt-labs a[aria-current="page"] { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.08), 0 1px 2px rgba(29, 43, 69, 0.12); }
+@media (hover: hover) { .lc-root .lt-labs a:not([aria-current]):hover { color: var(--ink); } }
+
+/* phones and touch: 44px targets; on phones the panel is a bottom sheet, the page still visible above it */
+@media (max-width: 760px), (pointer: coarse) {
+  .lt-seg span { min-height: 38px; }
+  .lt-seg input { inset: -3px -1px; }
+  .lt-btn { height: 44px; }
+  .lc-root .lt-labs a { width: 40px; height: 40px; }
+}
+@media (max-width: 760px) {
+  .lt-panel {
+    left: 0; right: 0; bottom: 0; width: auto; max-height: 70svh; border-radius: 16px 16px 0 0;
+    box-shadow: 0 0 0 1px rgba(29, 43, 69, 0.09), 0 -12px 40px -16px rgba(29, 43, 69, 0.35);
+    transform: translateY(24px); transform-origin: bottom center;
+  }
+  .lt-head { padding-left: max(16px, env(safe-area-inset-left)); }
+  .lt-list { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .lt-foot { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .lt[data-dev] .lt-foot { padding-left: 64px; }
+  .lt-pill { height: 40px; }
+}

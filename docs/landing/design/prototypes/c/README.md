@@ -15,6 +15,7 @@ NEXT_DIST_DIR=.next-c pnpm --filter website dev -- --port 3130
 
 - Screenshots of the whole page: `node docs/landing/design/prototypes/c/tools/shot.js` (writes `shots/`).
 - Taste-call mocks: `node docs/landing/design/prototypes/c/tools/mocks.js` (writes `mocks/`, prints scroll width and console errors per mock).
+- The **Tune** pill at the bottom left (or the `.` key) opens every taste call as a switch. Changes apply live and go into the URL, so Copy link shares exactly what you see. Reset clears them.
 - `?confirm` shows the lines that still hold a founder fact in brackets (price, call number, storage, legal name).
 - The route is `noindex, nofollow`. Code: `apps/website/src/app/lab/c/` and `apps/website/src/components/lab-c/`.
 

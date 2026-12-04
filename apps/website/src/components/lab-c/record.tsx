@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ReportSheet } from "./report-sheet";
 import { SENT, describe, isMissed, type SampleDate, type WallDay } from "./sample-day";
+import { useTune } from "./tune-root";
 import { FACE, SKY } from "./wall";
 
 // Showpiece 4, the record (DIRECTIONS B6 C5): the wall of days, laid bottom up once in view. One unit per Saturday
@@ -167,7 +168,8 @@ function Wall({ months, date, W, J, split, className }: { months: Month[]; date:
   );
 }
 
-export function Record({ date, months }: { date: SampleDate; months: Month[] }) {
+/** The wall, laid once as it scrolls in. Keyed on ?t6 by Record, so switching the call lays it again. */
+function LaidWall({ date, months }: { date: SampleDate; months: Month[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [laid, setLaid] = useState(false);
 
@@ -186,6 +188,17 @@ export function Record({ date, months }: { date: SampleDate; months: Month[] }) 
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  return (
+    <div ref={wrap} className={`lc-record-wall ${laid ? "is-laid" : ""}`}>
+      <Wall months={months} date={date} W={1200} J={4} split={2} className="lc-hide-sm" />
+      <Wall months={months.slice(-3)} date={date} W={600} J={5} split={4} className="lc-show-sm" />
+    </div>
+  );
+}
+
+export function Record({ date, months }: { date: SampleDate; months: Month[] }) {
+  const { t6 } = useTune();
 
   return (
     <>
@@ -214,10 +227,7 @@ export function Record({ date, months }: { date: SampleDate; months: Month[] }) 
           <span className="lc-stamp">Klarable Field, sample daily report for Tower B, {date.long}. Sample company.</span>
         </li>
       </ol>
-      <div ref={wrap} className={`lc-record-wall ${laid ? "is-laid" : ""}`}>
-        <Wall months={months} date={date} W={1200} J={4} split={2} className="lc-hide-sm" />
-        <Wall months={months.slice(-3)} date={date} W={600} J={5} split={4} className="lc-show-sm" />
-      </div>
+      <LaidWall key={t6} date={date} months={months} />
       <p className="lc-wall-label lc-hide-sm">Tower B, sample project and invented data. One block per working day, two rows per month. Hover a block to see that day.</p>
       <p className="lc-wall-label lc-show-sm">Tower B, sample project and invented data, the last three months. One block per working day. Tap a block to see that day.</p>
     </>

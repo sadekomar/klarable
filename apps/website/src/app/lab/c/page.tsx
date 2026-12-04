@@ -10,7 +10,8 @@ import { Pricing } from "@/components/lab-c/pricing";
 import { TryIt } from "@/components/lab-c/try-it";
 import { HeroWall } from "@/components/lab-c/wall";
 import { labFontVariables } from "@/components/lab-c/fonts";
-import { drawn, hand, readTune, tuneAttrs } from "@/components/lab-c/tune";
+import { TuneBar } from "@/components/lab-c/tune-bar";
+import { TuneRoot } from "@/components/lab-c/tune-root";
 import "@/components/lab-c/lab-c.css";
 
 export const metadata: Metadata = {
@@ -64,17 +65,16 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function LabC({ searchParams }: Props) {
   const params = await searchParams;
   const confirm = params.confirm !== undefined;
-  const tune = readTune(params);
   const ledger = confirm ? LEDGER : LEDGER.filter(([, d]) => !d.includes("["));
   const date = sampleDate();
   const months = wallMonths(date);
   return (
-    <div data-lab="c" className={`lc-root ${labFontVariables}`} {...tuneAttrs(tune)}>
+    <TuneRoot className={`lc-root ${labFontVariables}`}>
       <LabHeader />
 
-      <Hero date={date} confirm={confirm} character={tune.t1 === "b"} />
+      <Hero date={date} confirm={confirm} />
 
-      <Who drawn={drawn(tune)} />
+      <Who />
 
       <section className="lc-section lc-section-try" id="try-it" aria-labelledby="lc-try">
         <div className="lc-container">
@@ -257,12 +257,10 @@ export default async function LabC({ searchParams }: Props) {
             See it on your own sites.
           </h2>
           <p className="lc-close-note">We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits.</p>
-          {hand(tune) && (
-            <div className="lc-close-sign" aria-hidden="true">
-              <span>Omar Sadek</span>
-              <span>Mohammed Shoukry</span>
-            </div>
-          )}
+          <div className="lc-close-sign" aria-hidden="true">
+            <span>Omar Sadek</span>
+            <span>Mohammed Shoukry</span>
+          </div>
           <p className="lc-close-names">
             <span>Omar Sadek, product and engineering</span> · <span>Mohammed Shoukry, customers</span>
           </p>
@@ -278,11 +276,9 @@ export default async function LabC({ searchParams }: Props) {
             <a href="mailto:?subject=Klarable%20Field">Send this page to your PM or your business partner</a>
           </p>
         </div>
-        {hand(tune) && (
-          <p className="lc-close-line" aria-hidden="true">
-            Built one day at a time.
-          </p>
-        )}
+        <p className="lc-close-line" aria-hidden="true">
+          Built one day at a time.
+        </p>
         <div className="lc-close-wall">
           <HeroWall half={1700} unit={56} asleep className="lc-hide-sm" />
           <HeroWall half={700} unit={46} asleep className="lc-show-sm" />
@@ -291,6 +287,7 @@ export default async function LabC({ searchParams }: Props) {
 
       <LabFooter confirm={confirm} />
       <BookDialog />
-    </div>
+      <TuneBar />
+    </TuneRoot>
   );
 }
