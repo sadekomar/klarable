@@ -9,7 +9,7 @@ const PLATE_BLUR =
  * The close (round 3): Breitner's Lunchtime inside the content width, at most half a screen tall, with nothing on it;
  * its credit is one Mono caption under it. The founders' letter stands fully below the painting, dated and signed.
  */
-export function Close({ dateShort }: { dateShort: string }) {
+export function Close({ dateShort, hand = false }: { dateShort: string; hand?: boolean }) {
   return (
     <section className="lb-close" id="book" aria-labelledby="lb-close-h">
       <div className="wrap">
@@ -23,6 +23,13 @@ export function Close({ dateShort }: { dateShort: string }) {
           </h2>
           <p className="pmeta">Cairo, {dateShort}</p>
           <blockquote>We will walk you through one sample day and look at how your sites report today.</blockquote>
+          {hand ? (
+            // T8 option A: the founders sign by hand. A stand-in face until their own signatures are captured.
+            <p className="lb-sign" aria-hidden="true">
+              <span>Omar Sadek</span>
+              <span>Mohammed Shoukry</span>
+            </p>
+          ) : null}
           <p className="under">
             <b>Omar Sadek</b>, product and engineering · <b>Mohammed Shoukry</b>, customers
           </p>

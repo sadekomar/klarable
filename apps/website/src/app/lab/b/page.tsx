@@ -9,7 +9,10 @@ import { fmtLong, fmtShort, pdfLabel, sampleDate, wallCourses } from "@/componen
 import { Pricing, Questions, YourData } from "@/components/lab-b/plain";
 import { TryIt } from "@/components/lab-b/try-it";
 import { Who } from "@/components/lab-b/who";
+import { hasDrawn, hasHand, readTaste } from "@/components/lab-b/taste";
+import { caveat, plexSerif, zillaSlab } from "@/components/lab-b/taste-fonts";
 import "@/components/lab-b/lab.css";
+import "@/components/lab-b/taste.css";
 
 export const metadata: Metadata = {
   title: "Lab B, Sunlit site",
@@ -20,7 +23,12 @@ export const revalidate = 3600;
 
 export default async function LabB({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const art = sp.art === "none" ? "none" : "painting";
+  // Taste calls as query params (?t1=b&t5=large&t7=c&t8=both&t10=off&art=photo); see docs/landing/design/prototypes/b/README.md.
+  const taste = readTaste(sp);
+  const { art } = taste;
+  const fonts = [taste.t7 === "b" ? plexSerif.variable : "", taste.t7 === "c" ? zillaSlab.variable : "", hasHand(taste) ? caveat.variable : ""]
+    .filter(Boolean)
+    .join(" ");
   const day = sampleDate();
   const dateLong = fmtLong(day);
   const dateShort = fmtShort(day);
@@ -28,11 +36,11 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
   const courses = wallCourses(day).map((c) => ({ month: c.month, days: c.days.map((d) => fmtShort(d).split(" ").slice(0, 2).join(" ")) }));
 
   return (
-    <div className="lb" data-lab="b">
+    <div className={`lb ${fonts}`} data-lab="b" data-t7={taste.t7} data-t10={taste.t10}>
       <LabHeader />
-      <Hero dateLong={dateLong} dateShort={dateShort} label={label} art={art} />
+      <Hero dateLong={dateLong} dateShort={dateShort} label={label} art={art} t1={taste.t1} />
 
-      <Who />
+      <Who drawn={hasDrawn(taste)} />
 
       <section className="sec" id="daily-site-report" aria-labelledby="lb-try">
         <div className="wrap">
@@ -44,7 +52,7 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
             Some teams call it a daily progress report (DPR), a site diary or a daily construction report.
           </p>
           <p className="lb-instr">Try it: change this sample report, then press Send.</p>
-          <TryIt dateLong={dateLong} dateShort={dateShort} label={label} />
+          <TryIt dateLong={dateLong} dateShort={dateShort} label={label} moment={taste.t5} />
           <div className="lb-cta-row">
             <Contact topic="Klarable Field" />
             <p className="small">We will show you this with one of your own sites.</p>
@@ -58,7 +66,7 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
             How a day on site becomes one report by evening.
           </h2>
           <p className="lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
-          <DragTheDay dateShort={dateShort} />
+          <DragTheDay dateShort={dateShort} hand={hasHand(taste)} />
         </div>
       </section>
 
@@ -82,7 +90,7 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
       <YourData />
       <Questions />
 
-      <Close dateShort={dateShort} />
+      <Close dateShort={dateShort} hand={hasHand(taste)} />
       <LabFooter />
     </div>
   );

@@ -31,7 +31,19 @@ function Stepper({ value, min, max, onChange, label, format = String }: {
   );
 }
 
-export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateShort: string; label: string }) {
+export function TryIt({
+  dateLong,
+  dateShort,
+  label,
+  moment = "middle",
+}: {
+  dateLong: string;
+  dateShort: string;
+  label: string;
+  /** T5: how big the Sent moment is. small: the seal and the phone only, nothing moves the page. middle: the
+   * PDF is brought into view and the evening line shows. large: also a Sky ring on the PDF and a large line above it. */
+  moment?: "small" | "middle" | "large";
+}) {
   // `r` is the report the PDF shows. A change in an open part shows in wet ink until the part is closed.
   // Round 3: every way out of a part keeps the change (Add to report, another tab, Send); only Start again puts the
   // sample back. Nothing a visitor typed is ever dropped without a word.
@@ -106,6 +118,7 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
     setLive("Report sent at 17:42. The PDF beside it is what you get.");
     // The seal must land on screen. On phones the PDF sits under the phone: bring it up. On a desktop, if the
     // PDF's head has scrolled above the header, scroll gently until it shows.
+    if (moment === "small") return;
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = pdfRef.current;
     if (!el) return;
@@ -134,7 +147,7 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
 
   return (
     <>
-      <div className="lb-try-box" data-sent={sent}>
+      <div className="lb-try-box" data-sent={sent} data-t5={moment}>
         <div className="ph lb-try-ph">
           <div className="ph-scr">
             <div className="ph-bar">
@@ -368,6 +381,11 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
         ) : null}
 
         <div className="lb-try-right" ref={pdfRef}>
+          {moment === "large" ? (
+            <p className="lb-sent-big" data-on={sent} aria-hidden="true">
+              Report sent. <span className="mono">{SAMPLE.sent}</span>
+            </p>
+          ) : null}
           <Pdf dateLong={dateLong} dateShort={dateShort} label={label} state={r} lift={lifted} wet={wet} sent={sent} seal={sent ? "press" : null} />
           <div className="lb-try-wall" aria-hidden="true">
             <Strip W={380} h={16} rows={2} today={7} mode="slot" sent={sent} look={look} fluid />
@@ -375,7 +393,7 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
           </div>
         </div>
       </div>
-      <p className="lb-after" data-on={sent}>
+      <p className="lb-after" data-on={sent && moment !== "small"}>
         Tonight, this PDF reaches you. One per site.
       </p>
       <p className="sr" aria-live="polite">

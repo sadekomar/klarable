@@ -1,3 +1,5 @@
+import { TradeArt } from "./trade-art";
+
 const TRADES = [
   { name: "General contracting", line: "Blockwork, pours, cranes." },
   { name: "MEP", line: "Pipework and ductwork done, pressure tests." },
@@ -6,7 +8,7 @@ const TRADES = [
   { name: "Steel structures", line: "Erection, bolting." },
 ];
 
-export function Who() {
+export function Who({ drawn = false }: { drawn?: boolean }) {
   return (
     <section className="sec" id="who-its-for" aria-labelledby="lb-who">
       <div className="wrap">
@@ -18,9 +20,10 @@ export function Who() {
           records.
         </p>
         {/* Round 3: the bento, two wide tiles over three, in the rounded grey of the Try-it container. */}
-        <ul className="lb-who-grid" aria-label="Trades">
+        <ul className="lb-who-grid" aria-label="Trades" data-drawn={drawn}>
           {TRADES.map((t) => (
             <li key={t.name}>
+              {drawn ? <TradeArt name={t.name} /> : null}
               <b>{t.name}</b>
               <span>{t.line}</span>
             </li>

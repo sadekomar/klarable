@@ -119,7 +119,7 @@ function Inbox({ dateShort }: { dateShort: string }) {
   );
 }
 
-export function DragTheDay({ dateShort }: { dateShort: string }) {
+export function DragTheDay({ dateShort, hand = false }: { dateShort: string; hand?: boolean }) {
   const [t, setT] = useState(7 * 60 + 10);
   const stage = useRef<HTMLDivElement>(null);
   const pointer = useRef(false);
@@ -159,7 +159,15 @@ export function DragTheDay({ dateShort }: { dateShort: string }) {
             {s.t !== null ? (
               <button type="button" className="press" onClick={() => pick(s.t!)} aria-label={`${s.time}. ${s.text} Show on the phone.`}>
                 <span className="t">{s.time}</span>
-                <span>{s.text}</span>
+                <span>
+                  {s.text}
+                  {hand && s.t === SENT ? (
+                    // COPY.md 6: the one handwritten note, beside step 5 (T8).
+                    <span className="lb-hand-note" aria-hidden="true">
+                      sent from site
+                    </span>
+                  ) : null}
+                </span>
               </button>
             ) : (
               <a href="#record" className="press">

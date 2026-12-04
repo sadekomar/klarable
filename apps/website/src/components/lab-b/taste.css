@@ -1,0 +1,231 @@
+/* Lab B taste-call variants (STRATEGY.md 13.1). Every rule here is scoped to a query-param option; the default page is unchanged. */
+
+/* T1 option B: the block big and alive beside the product. */
+.lb-char-d {
+  position: absolute;
+  left: calc(6% + clamp(340px, 36%, 410px) + 40px);
+  bottom: calc(var(--wall-h) - 2px);
+  width: 190px;
+}
+.lb-char-m {
+  position: relative;
+  height: 220px;
+}
+.lb-char-m .lb-art-m {
+  position: absolute;
+  inset: 0 0 24px 0;
+  height: auto;
+  border-radius: 14px 14px 0 0;
+}
+.lb-char-wall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.lb-char-block {
+  position: absolute;
+  left: 28px;
+  bottom: 60px;
+  width: 140px;
+}
+.lb-hero-m[data-t1="b"] .pdf.crop {
+  margin: 16px 0 0;
+}
+/* Alive: one look round and a small settle after load, then still (idle stops inside 5 s). */
+.lb-char-live {
+  animation: lb-char-settle 520ms var(--ease-settle) 200ms both;
+}
+.lb-char-live .pupils {
+  animation: lb-char-look 3.4s var(--ease-out) 900ms 1 both;
+}
+@keyframes lb-char-settle {
+  0% {
+    translate: 0 -14px;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes lb-char-look {
+  0%,
+  18% {
+    translate: 0 0;
+  }
+  30%,
+  52% {
+    translate: -0.05px -0.02px;
+  }
+  64%,
+  100% {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-char-live,
+  .lb-char-live .pupils {
+    animation: none !important;
+  }
+}
+
+/* T5: the size of the Sent moment. Small: a smaller seal, no evening line, the page stays where it is. */
+.lb-try-box[data-t5="small"] .lb-try-right .seal {
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+}
+.lb .lb-try-box[data-t5="small"] .lb-try-right .pdf .psite .seal span {
+  font-size: 7.5px;
+}
+.lb .lb-try-box[data-t5="small"] .lb-try-right .pdf .psite .seal b {
+  font-size: 9.5px;
+}
+/* Large: a line above the PDF, a Sky ring round the latest report, a heavier press. All done inside a second. */
+.lb-sent-big {
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 18px;
+  min-height: 1.1em;
+  transition: opacity 240ms var(--ease-out) 380ms, translate 420ms var(--ease-lay) 380ms;
+}
+.lb .lb-sent-big .mono {
+  font-size: inherit;
+  color: var(--ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.lb-sent-big[data-on="false"] {
+  opacity: 0;
+  translate: 0 8px;
+  transition-duration: 120ms;
+  transition-delay: 0ms;
+}
+.lb-try-box[data-t5="large"] .lb-try-right .pdf {
+  transition: box-shadow 420ms var(--ease-out) 300ms;
+}
+.lb-try-box[data-t5="large"][data-sent="true"] .lb-try-right .pdf {
+  box-shadow: 0 0 0 1px #d9dde3, 0 0 0 5px var(--sky), 0 24px 48px -24px rgba(29, 43, 69, 0.35);
+}
+.lb-try-box[data-t5="large"] .lb-try-right .seal {
+  width: 76px;
+  height: 76px;
+  margin-top: -38px;
+}
+.lb .lb-try-box[data-t5="large"] .lb-try-right .pdf .psite .seal span {
+  font-size: 11px;
+}
+.lb .lb-try-box[data-t5="large"] .lb-try-right .pdf .psite .seal b {
+  font-size: 14.5px;
+}
+.lb-try-box[data-t5="large"] .seal[data-press="press"] {
+  animation: lb-seal-large 460ms var(--ease-lay) 360ms both;
+}
+@keyframes lb-seal-large {
+  0% {
+    opacity: 0;
+    transform: scale(1.4) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.96) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-5deg);
+  }
+}
+@media (max-width: 760px) {
+  .lb-sent-big {
+    font-size: 26px;
+    margin-bottom: 14px;
+  }
+}
+
+/* T7: the headline face, for the H1 and the close only. */
+.lb[data-t7="b"] .h1,
+.lb[data-t7="b"] .lb-letter .ptitle {
+  font-family: var(--lb-serif), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+.lb[data-t7="c"] .h1,
+.lb[data-t7="c"] .lb-letter .ptitle {
+  font-family: var(--lb-slab), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.02;
+}
+.lb[data-t7="b"] .h1 {
+  font-size: 52px;
+}
+.lb[data-t7="c"] .h1 {
+  font-size: 54px;
+}
+@media (max-width: 760px) {
+  .lb[data-t7="b"] .h1 {
+    font-size: 34px;
+  }
+  .lb[data-t7="c"] .h1 {
+    font-size: 36px;
+  }
+}
+
+/* T8 option A: the founders' handwriting (a stand-in face until it is captured). */
+.lb-sign {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  font-family: var(--lb-hand), cursive;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  rotate: -2deg;
+}
+.lb-sign + .under {
+  margin-top: 12px;
+}
+.lb-hand-note {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--lb-hand), cursive;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink);
+  rotate: -3deg;
+  transform-origin: 0 50%;
+}
+
+/* T8 option B: a line study in each bento tile. */
+.lb-trade-art {
+  display: block;
+  width: 120px;
+  height: 64px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.lb-who-grid[data-drawn="true"] li {
+  justify-content: flex-start;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .lb-trade-art {
+    width: 96px;
+    height: 52px;
+  }
+}
+
+/* T10 off: no crew at the close. */
+.lb[data-t10="off"] .lb-foot-block {
+  display: none;
+}
