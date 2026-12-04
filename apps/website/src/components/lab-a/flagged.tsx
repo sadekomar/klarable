@@ -1,22 +1,27 @@
 "use client";
 
 import { FitWall } from "./fit-wall";
-import { useFlag } from "./flags";
+import { useFlag, useKnob } from "./flags";
 import { OwnerPanel } from "./owner";
 import type { SampleDate } from "./sample-day";
 import { TakenApart } from "./taken-apart";
 
-// The parts of the page whose props follow a flag, so the toolbar can switch them live.
+// The parts of the page whose props follow a flag or a knob, so the Tune panel can switch them live.
 
 export function HeroWall() {
   const t1 = useFlag("t1");
-  const tune = useFlag("tune") === "on";
-  return <FitWall h={20} rows={2} topUnits={8} block={t1 === "b" ? "none" : "awake"} toothed fallback={520} tune={tune} className="la-hero-wall" />;
+  const course = useKnob("course");
+  // Keyed on the lay knobs, so changing the drop or the duration lays the top unit again to show it.
+  const replay = `${useKnob("drop")}-${useKnob("lay")}`;
+  return <FitWall key={replay} h={course} rows={2} topUnits={8} block={t1 === "b" ? "none" : "awake"} toothed fallback={520} className="la-hero-wall" />;
 }
 
 export function HeroWallPhone() {
   const t1 = useFlag("t1");
-  return <FitWall h={14} rows={1} topUnits={t1 === "b" ? -5 : -3} block={t1 === "b" ? "none" : "awake"} toothed fallback={390} />;
+  // The phone wall keeps its 14:20 ratio to the desktop course.
+  const h = Math.round((useKnob("course") * 14) / 20);
+  const replay = `${useKnob("drop")}-${useKnob("lay")}`;
+  return <FitWall key={replay} h={h} rows={1} topUnits={t1 === "b" ? -5 : -3} block={t1 === "b" ? "none" : "awake"} toothed fallback={390} />;
 }
 
 export function FootCourse() {

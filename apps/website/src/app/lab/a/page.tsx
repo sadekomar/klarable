@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/brand/Logo";
 import { DayStage } from "@/components/lab-a/day";
 import { DemoDialog } from "@/components/lab-a/demo-dialog";
 import { EveningPdf } from "@/components/lab-a/evening-pdf";
-import { parseFlags } from "@/components/lab-a/flag-defs";
+import { parseState } from "@/components/lab-a/flag-defs";
 import { FootCourse, HeroWall, HeroWallPhone, OwnerLive, TakenApartLive } from "@/components/lab-a/flagged";
 import { LabRoot, Only } from "@/components/lab-a/flags";
 import { labFontVars } from "@/components/lab-a/fonts";
@@ -56,23 +56,25 @@ const QUESTIONS = [
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-// Flags (DIRECTIONS B3, B6): ?tune shows the team's panel; ?t5=small|middle|large sets the Sent moment in K-02;
+// Flags (DIRECTIONS B3, B6): ?t5=small|middle|large sets the Sent moment in K-02;
 // ?t10=on|off the drowsy block at the footer; ?confirm=remind turns the owner's still into the Remind demo.
 // Taste calls for Omar (STRATEGY 13.1), each a variant of this same page:
 // ?t1=a|b    hero: the product leads (a) or the block leads, big and alive beside it (b).
 // ?t7=a|b|c  headline type: Plex Sans 600 (a), Plex Serif for every headline (b), a slab cut for the H1 and the close (c).
 // ?t8=none|a|b|c  human art layer: none (as built), founders' hand (a), trade line studies (b), both (c).
 // ?plate=off drops the two archival plates (Breitner, Lachaise), for the yes or no on archival art.
-// The server reads them for the first paint; the Tune toolbar (components/lab-a/toolbar.tsx) switches them live.
+// Design knobs (B6 item 1, folded into the Tune panel): ?course ?leader ?drop ?lay ?sent ?strip ?pull ?tilt.
+// The server reads them for the first paint; the Tune panel (components/lab-a/tune-panel.tsx, "." toggles it) switches
+// them live and keeps the URL in step, defaults left out.
 export default async function LabA({ searchParams }: { searchParams: Search }) {
   const q = await searchParams;
-  const flags = parseFlags((k) => q[k]);
+  const initial = parseState((k) => q[k]);
   const HAND = ["a", "c"];
   const DRAWN = ["b", "c"];
   const date = sampleDate();
   const sun = sunDay(date.t);
   return (
-    <LabRoot initial={flags} className={`la ${labFontVars}`}>
+    <LabRoot initial={initial} className={`la ${labFontVars}`}>
       <header className="la-nav">
         <div className="la-wrap la-nav-in">
           <a href="#top" aria-label="Klarable home" className="la-wm"><Wordmark ascender={20} /></a>
