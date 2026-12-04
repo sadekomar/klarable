@@ -1,7 +1,7 @@
-// Close (PAGE.md 5.10, COPY.md 12). Centred H2, the founders' signed note on a flat hairline card, the names line,
-// the button and three text links. Under it the finished wall (7 courses, full bleed) with tomorrow's string line,
+// Close (PAGE.md 5.10, COPY.md 12). Centred H2, the founders' note as a plain centred paragraph with their names
+// under it (a signed card only once both scanned signatures exist), the button, then three quiet text links. Under it the finished wall (7 courses, full bleed) with tomorrow's string line,
 // and the four crew asleep on top of it: Planner, Counter, Chaser, Closer, with today's unit under the Closer. No
-// copy beside them. They wake when a pointer comes near or on a tap (the crew engine, CREW-LIFE.md 8.6).
+// copy beside them. They wake when a pointer comes near or on a tap, and can be petted (close-crew.tsx).
 import Image from "next/image";
 import { ContactButton } from "@/components/site/contact-button";
 import { EMAIL, Section, text } from "../foundation";
@@ -18,28 +18,20 @@ export function Close() {
           {C.h2}
         </h2>
 
-        <figure className={styles.letter}>
-          <blockquote className={styles.note}>
-            <p>{C.note}</p>
-          </blockquote>
-          <figcaption className={styles.sign}>
-            {C.signers.map((s) => {
-              const sig = VALUES.signatures[s.key as keyof typeof VALUES.signatures];
-              return (
-                <span key={s.key} className={styles.signer}>
-                  {sig && (
-                    <span className={styles.sig}>
-                      <Image src={sig} alt="" width={240} height={80} />
-                    </span>
-                  )}
-                  <span>
-                    {s.name}, {s.role}
-                  </span>
-                </span>
-              );
-            })}
-          </figcaption>
-        </figure>
+        {/* The founders' note, plain: no card until both scanned signatures exist (VALUES.signatures). */}
+        <p className={styles.note}>{C.note}</p>
+        <p className={styles.names}>
+          {C.signers.map((s) => {
+            const sig = VALUES.signatures[s.key as keyof typeof VALUES.signatures];
+            return (
+              <span key={s.key} className={styles.signer}>
+                {sig && <Image className={styles.sig} src={sig} alt="" width={240} height={80} />}
+                <span className={styles.signerName}>{s.name}</span>
+                <span className={styles.signerRole}>{s.role}</span>
+              </span>
+            );
+          })}
+        </p>
 
         <div className={styles.actions}>
           <ContactButton topic="Klarable Field" />

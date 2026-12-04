@@ -1,36 +1,41 @@
-/* Your data: ledger and Lachaise (7 / 5), then the founders. */
+/* Your data: the words, the ledger and the founders on the left (7), the Lachaise account book on the right (5). */
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    "words words words words words words words book book book book book"
+    "founders founders founders founders founders founders founders book book book book book";
+  grid-template-rows: auto 1fr;
   column-gap: var(--column-gap);
   align-items: start;
 }
 .words {
-  grid-column: 1 / span 7;
+  grid-area: words;
 }
 .book {
-  grid-column: 9 / span 4;
+  grid-area: book;
   margin-top: 8px;
+  margin-left: calc(var(--column-gap) * 1.5);
+}
+.founders {
+  grid-area: founders;
+  align-self: end;
 }
 .lead {
   margin-top: 20px;
 }
 
+/* The ledger: ruled rows, the term in its own column, the sentence beside it. */
 .ledger {
-  margin-top: 40px;
+  margin: 36px 0 0;
   border-top: 1px solid var(--color-line);
 }
 .row {
-  display: block;
-}
-@media (min-width: 768px) {
-  /* A ruled ledger: the term in its own column, the sentence beside it. */
-  .row {
-    display: grid;
-    grid-template-columns: 208px minmax(0, 1fr);
-    column-gap: 24px;
-    padding-block: 18px 19px;
-  }
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  column-gap: 24px;
+  padding-block: 16px 17px;
+  border-bottom: 1px solid var(--color-line);
 }
 .term {
   font-size: var(--type-body-size);
@@ -57,55 +62,55 @@
 
 /* Who makes Klarable. */
 .founders {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--column-gap);
-  align-items: end;
-  margin-top: 72px;
-  padding-top: 40px;
-  border-top: 1px solid var(--color-line);
-}
-.foundersWords {
-  grid-column: 1 / span 5;
-  align-self: start;
+  padding-top: 48px;
 }
 .h3 {
   margin: 0;
-  font-size: 24px;
-  line-height: 1.25;
+  font-size: 22px;
+  line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-text);
 }
 .foundersLead {
-  margin-top: 12px;
+  margin-top: 8px;
   color: var(--color-text-2);
 }
 .cards {
-  grid-column: 7 / span 6;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--column-gap);
-  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 15rem));
+  gap: 12px;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
+.cards li {
+  display: grid;
+}
+/* A compact type card until a photo exists: the name in one colour, the role, nothing else. Both cards are the
+   same height (the grid row stretches them). */
 .card {
   display: grid;
-  gap: 12px;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 16px 15px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-paper);
   color: inherit;
   text-decoration: none;
-  border-radius: var(--radius-panel);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms var(--ease-set);
+  transition:
+    border-color var(--dur-ui) var(--ease-set),
+    transform 120ms var(--ease-set);
 }
 .card:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 .photo {
   display: block;
   aspect-ratio: 4 / 5;
-  border-radius: var(--radius-panel);
+  margin: -6px -8px 10px;
+  border-radius: calc(var(--radius-paper) - 2px);
   background: var(--color-ground-2);
   overflow: hidden;
 }
@@ -115,89 +120,58 @@
   height: 100%;
   object-fit: cover;
 }
-/* A name plate: the name set large, as the card's picture until a photo exists. */
-.plate {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 10px;
-  aspect-ratio: 3 / 2;
-  padding: 20px 22px 20px;
-  border-radius: var(--radius-panel);
-  background: var(--color-ground-2);
-  transition: background-color var(--dur-ui) var(--ease-set);
-}
-.plate[data-photo] {
-  aspect-ratio: auto;
-  padding: 0 4px;
-  background: none;
-}
-.name span {
-  display: block;
-  font-size: 34px;
-  line-height: 1.04;
+.name {
+  font-size: 17px;
+  line-height: 1.35;
   font-weight: 600;
-  letter-spacing: -0.02em;
   color: var(--color-text);
-}
-.name span + span {
-  color: var(--color-text-3);
-}
-.plate[data-photo] .name span {
-  display: inline;
-  font-size: var(--type-body-size);
-  letter-spacing: 0;
-  color: var(--color-text);
+  white-space: nowrap;
 }
 .role {
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--color-text-2);
 }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .plate:not([data-photo]) {
-    background: var(--color-wall);
+  .card:hover {
+    border-color: var(--color-text-3);
   }
 }
 
 @media (max-width: 1023.98px) and (min-width: 768px) {
-  .words {
-    grid-column: 1 / span 7;
-  }
   .book {
-    grid-column: 8 / span 5;
+    margin-left: 0;
   }
-  .foundersWords {
-    grid-column: 1 / span 12;
-  }
-  .cards {
-    grid-column: 1 / span 12;
-    margin-top: 28px;
+  .row {
+    grid-template-columns: 160px minmax(0, 1fr);
   }
 }
 
 @media (max-width: 767.98px) {
-  .grid,
-  .founders {
+  .grid {
     display: block;
   }
   .ledger {
-    margin-top: 20px;
+    margin-top: 18px;
+  }
+  .row {
+    display: block;
+    padding-block: 8px 9px;
   }
   .term {
     font-size: 16px;
+    line-height: 1.4;
   }
   .desc {
-    font-size: 16px;
-    line-height: 1.5;
+    margin-top: 1px;
+    font-size: 15px;
+    line-height: 1.45;
   }
   .book {
     margin-top: 20px;
   }
   .founders {
-    margin-top: 32px;
-    padding-top: 0;
-    border-top: 0;
+    padding-top: 24px;
   }
   .h3 {
     font-size: 18px;
@@ -207,25 +181,15 @@
     font-size: 15px;
   }
   .cards {
-    margin-top: 14px;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-  }
-  .plate {
-    aspect-ratio: auto;
-    gap: 4px;
-    padding: 12px 12px 11px;
-    border-radius: 16px;
-  }
-  .photo {
-    border-radius: 16px;
-  }
-  .name span {
-    display: inline;
-    font-size: 17px;
-    letter-spacing: -0.01em;
+    margin-top: 14px;
   }
   .card {
-    border-radius: 16px;
+    padding: 10px 12px 11px;
+  }
+  .name {
+    font-size: 15px;
   }
   .role {
     font-size: 14px;
@@ -234,8 +198,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .plate {
+  .card {
     transition: none;
   }
   .card:active {

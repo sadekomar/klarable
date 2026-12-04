@@ -87,20 +87,30 @@ export function Pricing() {
   );
 }
 
-/** A short wall for one sample site: one slot per working day this month (two courses), the reports sent so far
- *  laid in it with today's last, the days still to come left as outlines. Villa 4, paused, has only outlines. */
-function SiteWall({ site, tags, line, laid }: { site: string; tags: string; line: string; laid: boolean }) {
+/** A short wall for one sample site: one slot per working day of the month (two courses), the reports sent laid in
+ *  it, the days still to come left as outlines. This month, today's unit is light blue; early in a month (fewer than
+ *  10 working days so far) it shows last month, whole. Villa 4, paused, has only outlines. */
+function SiteWall({ site, line, lastMonth, laid }: (typeof C.walls)[number]) {
   const date = sampleDate();
-  const sent = months(date.t).at(-1)?.days.length ?? 0;
+  const ms = months(date.t);
+  const cur = ms.at(-1);
+  const useLast = (cur?.days.length ?? 0) < 10 && ms.length > 1;
+  const m = useLast ? ms.at(-2)! : cur!;
+  const sent = m.days.length;
   const g = wallGeometry.GEOMETRY.phone;
-  const slots = workingDaysIn(date.year, date.month);
+  const slots = workingDaysIn(m.year, m.month);
   const perCourse = Math.ceil(slots / 2);
   const W = perCourse * g.step + g.step / 2 - g.j;
   const H = 2 * g.course - g.j;
   const units = Array.from({ length: slots }, (_, i) => {
     const row = Math.floor(i / perCourse); // bottom course first
     const col = i % perCourse;
-    return { x: (row % 2 ? g.step / 2 : 0) + col * g.step, y: H - g.h - row * g.course, done: laid && i < sent, today: laid && i === sent - 1 };
+    return {
+      x: (row % 2 ? g.step / 2 : 0) + col * g.step,
+      y: H - g.h - row * g.course,
+      done: laid && i < sent,
+      today: laid && !useLast && i === sent - 1,
+    };
   });
   return (
     <figure className={styles.wall}>
@@ -114,14 +124,14 @@ function SiteWall({ site, tags, line, laid }: { site: string; tags: string; line
         )}
       </svg>
       <figcaption>
-        <span className={styles.site}>
-          {site} · {tags}
-        </span>
-        <span className={styles.wallLine}>{line}</span>
+        <span className={styles.site}>{site}</span>
+        <span className={styles.wallLine}>{useLast ? lastMonth.replace("{month}", FULL_MONTH[m.month]!) : line}</span>
       </figcaption>
     </figure>
   );
 }
+
+const FULL_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** Saturday to Thursday, the sample company's working week (sample-day.ts). */
 function workingDaysIn(year: number, month: number) {

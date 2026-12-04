@@ -1,18 +1,20 @@
-// Your daily site reports stay with your company (PAGE.md 5.8, COPY.md 10). Desktop: a 7 / 5 grid, the H2, lead
-// and the ledger as ruled rows on the left, the Lachaise account book at 3:4 on the right: a ledger of hours kept
-// by hand in 1846 beside the ledger of what happens to your reports. Below, who makes Klarable and the two founder
-// cards (real photos when they exist; until then a card made of type, never a drawing or the crew). Phones: the
-// ledger as <details> rows, Lachaise as a 3:1 band cropped to its top, the founders as one row of two compact
-// cards. No crew, no wall.
+// Your daily site reports stay with your company (PAGE.md 5.8, COPY.md 10). Desktop: a 7 / 5 grid. Left: the H2,
+// the lead, the ledger as ruled rows, then who makes Klarable and the two founder cards, so the left column ends
+// level with the Lachaise account book on the right (a ledger of hours kept by hand in 1846, beside the ledger of
+// what happens to your reports). Phones: H2, lead, the ledger open (three one-sentence promises are the section's
+// argument, so they are never folded), Lachaise as a 3:1 band cropped to its top, then the founders as one row of
+// two compact cards. Founder cards are type only until real photos exist: the name in one colour and the role,
+// never a drawing or the crew. No crew, no wall.
 import Image from "next/image";
 import Link from "next/link";
 import { ART, Plate, Section, text } from "../foundation";
 import { PREVIEW, VALUES, YOUR_DATA as C, ships } from "./facts";
-import { Fold, Folds } from "./fold";
 import styles from "./your-data.module.css";
 
 export function YourData() {
-  const ledger = C.ledger.filter((r) => ships(r.needs));
+  const ledger: { term: string; text: string | null }[] = C.ledger.filter((r) => ships(r.needs)).map((r) => ({ term: r.term, text: r.text }));
+  if (VALUES.storage || PREVIEW) ledger.push({ term: C.storageTerm, text: VALUES.storage });
+  if (VALUES.readAfterLeaving || PREVIEW) ledger.push({ term: C.leaveTerm, text: VALUES.readAfterLeaving });
   const art = ART.lachaise;
   const big = art.files[0];
 
@@ -24,23 +26,14 @@ export function YourData() {
             {C.h2}
           </h2>
           {ships(C.lead.needs) && <p className={`${text.lead} ${styles.lead}`}>{C.lead.text}</p>}
-          <Folds className={styles.ledger}>
+          <dl className={styles.ledger}>
             {ledger.map((r) => (
-              <Fold key={r.term} className={styles.row} summaryClassName={styles.term} summary={r.term}>
-                <p className={styles.desc}>{r.text}</p>
-              </Fold>
+              <div key={r.term} className={styles.row}>
+                <dt className={styles.term}>{r.term}</dt>
+                <dd className={styles.desc}>{r.text ?? <span className={styles.slot} />}</dd>
+              </div>
             ))}
-            {(VALUES.storage || PREVIEW) && (
-              <Fold className={styles.row} summaryClassName={styles.term} summary={C.storageTerm}>
-                <p className={styles.desc}>{VALUES.storage ?? <span className={styles.slot} />}</p>
-              </Fold>
-            )}
-            {(VALUES.readAfterLeaving || PREVIEW) && (
-              <Fold className={styles.row} summaryClassName={styles.term} summary={C.leaveTerm}>
-                <p className={styles.desc}>{VALUES.readAfterLeaving ?? <span className={styles.slot} />}</p>
-              </Fold>
-            )}
-          </Folds>
+          </dl>
         </div>
 
         <Plate
@@ -55,37 +48,33 @@ export function YourData() {
           frame="hairline"
           credit={art.credit}
         />
-      </div>
 
-      <div className={styles.founders}>
-        <div className={styles.foundersWords}>
+        <div className={styles.founders}>
           <h3 className={styles.h3}>{C.founders.h3}</h3>
           <p className={`${text.body} ${styles.foundersLead}`}>
             {C.founders.lead} {C.founders.line}
           </p>
-        </div>
-        <ul className={styles.cards}>
-          {C.founders.people.map((p) => {
-            const photo = VALUES.founderPhotos[p.key];
-            return (
-              <li key={p.key}>
-                <Link href={p.href} className={styles.card}>
-                  {photo ? (
-                    <span className={styles.photo}>
-                      <Image src={photo} alt="" width={480} height={600} sizes="(max-width: 767px) 45vw, 240px" />
-                    </span>
-                  ) : null}
-                  <span className={styles.plate} data-photo={photo ? "" : undefined}>
+          <ul className={styles.cards}>
+            {C.founders.people.map((p) => {
+              const photo = VALUES.founderPhotos[p.key];
+              return (
+                <li key={p.key}>
+                  <Link href={p.href} className={styles.card}>
+                    {photo ? (
+                      <span className={styles.photo}>
+                        <Image src={photo} alt="" width={480} height={600} sizes="(max-width: 767px) 45vw, 240px" />
+                      </span>
+                    ) : null}
                     <span className={styles.name}>
-                      <span>{p.first}</span> <span>{p.last}</span>
+                      {p.first} {p.last}
                     </span>
                     <span className={styles.role}>{p.role}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </Section>
   );

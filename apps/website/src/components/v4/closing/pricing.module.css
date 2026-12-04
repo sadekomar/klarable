@@ -103,11 +103,11 @@
 .wall figcaption {
   display: grid;
   gap: 2px;
-  font-family: var(--font-data);
-  font-size: var(--type-data-size);
-  line-height: var(--type-data-line);
+  font-size: 15px;
+  line-height: 1.45;
 }
 .site {
+  font-weight: 600;
   color: var(--on-ink);
 }
 .wallLine {
@@ -225,10 +225,14 @@
   .big {
     font-size: 52px;
   }
+  /* Stacked, full width, so a month's units stay legible (about 25 px each at 390). */
   .walls {
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: 1fr;
+    gap: 24px;
     margin-top: 32px;
+  }
+  .wall svg {
+    max-width: none;
   }
   .facts {
     margin-top: 32px;

@@ -32,11 +32,10 @@
   text-underline-offset: 4px;
 }
 
+/* The honest list: set like the answers (under the last hairline, no card), so a short list of answers does not sit next
+   to a heavier block. */
 .notYet {
-  margin-top: 40px;
-  padding: 24px 28px 26px;
-  border-radius: var(--radius-panel);
-  background: var(--color-ground-2);
+  margin-top: 32px;
 }
 .notYet ul {
   margin: 10px 0 0;
@@ -50,15 +49,11 @@
 }
 
 .cta {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  margin-top: 48px;
-  text-align: center;
+  margin-top: 32px;
 }
 .rather {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--color-text-2);
 }
@@ -78,13 +73,11 @@
   }
   .notYet {
     margin-top: 20px;
-    padding: 16px 16px 18px;
-    border-radius: 16px;
   }
   .cta {
-    margin-top: 24px;
+    margin-top: 20px;
   }
-  .cta > :first-child {
-    width: 100%;
+  .rather {
+    font-size: 15px;
   }
 }

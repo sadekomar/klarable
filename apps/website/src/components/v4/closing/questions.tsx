@@ -2,7 +2,6 @@
 // stands by ship (facts.ts): each an H3 with its id, all open on desktop; on phones each is a <details> with the
 // question as its summary, the first one open. The "not yet" lines sit together in one honest list at the end.
 // FAQPage data for machines and assistants carries exactly the answers on the page. No crew, wall or art.
-import { ContactButton } from "@/components/site/contact-button";
 import { EMAIL, Section, text } from "../foundation";
 import { PREVIEW, QUESTIONS, QUESTIONS_COPY as C } from "./facts";
 import { Fold, Folds } from "./fold";
@@ -60,8 +59,8 @@ export function Questions() {
           </ul>
         </div>
 
+        {/* The close, one screen on, carries the only button; here, just the door for people who would rather write. */}
         <div className={styles.cta}>
-          <ContactButton topic="Klarable Field" />
           <p className={styles.rather}>
             {C.rather.before}{" "}
             <a className={text.link} href={`mailto:${EMAIL}`}>

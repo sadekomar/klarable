@@ -74,9 +74,11 @@ export const PRICING = {
   under: "per site, per month",
   example: { before: "For 5 sites: EGP", after: "a month, before VAT." },
   founders: "We price by site, the way contractors run their work. Bring the whole site team.",
+  /** Two sample sites' months. Early in a month (under 10 working days so far) the walls show last month, whole,
+   *  so the billed wall reads as a month of reports, not three units; `{month}` is filled in by pricing.tsx. */
   walls: [
-    { site: "Tower B", tags: "sample", line: "Reports sent this month. Billed.", laid: true },
-    { site: "Villa 4", tags: "sample · paused", line: "No reports this month. Free.", laid: false },
+    { site: "Tower B, a sample site", line: "Reports sent this month. Billed.", lastMonth: "Reports sent in {month}. Billed.", laid: true },
+    { site: "Villa 4, a sample site, paused", line: "No reports this month. Free.", lastMonth: "No reports in {month}. Free.", laid: false },
   ],
   facts: [
     {
