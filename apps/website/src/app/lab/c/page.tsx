@@ -1,0 +1,186 @@
+import type { Metadata } from "next";
+import { CALL, LabFooter, LabHeader } from "@/components/lab-c/chrome";
+import { Day } from "@/components/lab-c/day";
+import { Hero, Who } from "@/components/lab-c/hero";
+import { Record } from "@/components/lab-c/record";
+import { sampleDate, wallMonths } from "@/components/lab-c/sample-day";
+import { TryIt } from "@/components/lab-c/try-it";
+import { HeroWall } from "@/components/lab-c/wall";
+import "@/components/lab-c/lab-c.css";
+
+export const metadata: Metadata = {
+  title: "Lab C, course by course",
+  robots: { index: false, follow: false },
+};
+
+// The sample date is the last finished working day in Cairo, so the page is rebuilt every hour.
+export const revalidate = 3600;
+
+const FIELDS = [
+  ["Site, date and weather", "Recorded by the engineer: the weather, and any wind, rain or heat that stopped work, from when to when."],
+  ["Manpower", "Who was on site, by trade."],
+  ["Equipment", "Each machine on site and its hours."],
+  ["Work done", "Progress on each item, like 120 m² of blockwork on level 7."],
+  ["Delays", "What stopped or slowed work, from when to when, and why."],
+  ["Photos", "Taken on site, inside the report."],
+  ["Tomorrow's plan", "What the site does next."],
+  ["Sent by", "The site engineer's name and the time they sent it."],
+] as const;
+
+const QUESTIONS = [
+  {
+    id: "q-why",
+    q: "Why not WhatsApp, Excel or a suite like Procore?",
+    a: "Klarable Field does one job: a daily report from each site, written on site, sent to you every evening and kept by date. It is not a project management suite. Keep WhatsApp for talking.",
+  },
+  {
+    id: "q-true",
+    q: "How do I know the report is true?",
+    a: "Each Klarable Field report shows who sent it and when.",
+  },
+  {
+    id: "q-dispute",
+    q: "Will this help when a delay is disputed?",
+    a: "Klarable Field gives you a dated daily record of manpower, equipment, delays and photos, written on the day. Disputes are argued over records like these. We don't write notices or give legal advice.",
+  },
+];
+
+export default function LabC() {
+  const date = sampleDate();
+  const months = wallMonths(date);
+  return (
+    <div data-lab="c" className="lc-root">
+      <LabHeader />
+
+      <Hero date={date} />
+
+      <Who />
+
+      <section className="lc-section lc-section-try" id="try-it" aria-labelledby="lc-try">
+        <div className="lc-container">
+          <div className="lc-intro">
+            <h2 id="lc-try" className="lc-h2">
+              What goes into a daily site report.
+            </h2>
+            <div className="lc-intro-body">
+              <p className="lc-lead">
+                A daily site report records one site&apos;s day: the weather, who worked, with what, what got done, any delays, and tomorrow&apos;s plan. Some teams call it a daily progress report (DPR), a site diary or a daily construction report.
+              </p>
+              <p className="lc-body">Klarable Field is daily site report software: your engineers fill the report in on site, and you get one PDF per site every evening.</p>
+            </div>
+          </div>
+          <p className="lc-instruction">Try it: change this sample report, then press Send.</p>
+          <TryIt date={date} />
+          <dl className="lc-fields">
+            {FIELDS.map(([t, d]) => (
+              <div key={t}>
+                <dt>{t}</dt>
+                <dd>{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="lc-cta">
+            <a href="#book" className="lc-btn lc-press">
+              Book a 30-minute demo
+            </a>
+            <p>We will show you this with one of your own sites.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="lc-section" id="how-it-works" aria-labelledby="lc-how">
+        <div className="lc-container">
+          <div className="lc-intro">
+            <h2 id="lc-how" className="lc-h2">
+              How a day on site becomes one report by evening.
+            </h2>
+            <div className="lc-intro-body">
+              <p className="lc-lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
+              <p className="lc-body">We built it around the site engineer&apos;s day, so your office gets a report it can use as it is.</p>
+            </div>
+          </div>
+          <Day date={date} />
+          <ul className="lc-doubts">
+            <li>Klarable Field records who sent the report, when, and the photos. It does not follow anyone&apos;s location.</li>
+            <li>Keep WhatsApp for talking. Every report is saved to your company&apos;s account, not left on one phone.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="lc-section lc-section-record" id="record" aria-labelledby="lc-record">
+        <div className="lc-container">
+          <div className="lc-intro">
+            <h2 id="lc-record" className="lc-h2">
+              Every daily site report, kept by site and date.
+            </h2>
+            <div className="lc-intro-body">
+              <p className="lc-lead">When the consultant asks what happened on site on a day in March, you open that day&apos;s report: who was there, what ran, what stopped, and the photos, as written that evening.</p>
+              <p className="lc-body">Each report keeps the time it was sent.</p>
+            </div>
+          </div>
+        </div>
+        <div className="lc-container lc-container-wide">
+          <Record date={date} months={months} />
+        </div>
+      </section>
+
+      <section className="lc-section" id="questions" aria-labelledby="lc-q">
+        <div className="lc-container lc-q-grid">
+          <div>
+            <h2 id="lc-q" className="lc-h2">
+              Questions.
+            </h2>
+            <p className="lc-lead">What contractors ask us about daily site reports before a demo, answered plainly.</p>
+          </div>
+          <div className="lc-qs">
+            {QUESTIONS.map((q) => (
+              <div key={q.id} className="lc-qa" id={q.id}>
+                <h3>{q.q}</h3>
+                <p>{q.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lc-close" id="book" aria-labelledby="lc-close">
+        <div className="lc-container lc-close-in">
+          <div className="lc-close-paper">
+            <div className="lc-close-sheet">
+              <div className="lc-sheet-head">
+                <span className="lc-mono">Klarable</span>
+                <span className="lc-mono">{date.short}</span>
+              </div>
+              <h2 id="lc-close" className="lc-h2">
+                See it on your own sites.
+              </h2>
+              <p className="lc-close-note">We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits.</p>
+              <p className="lc-close-names">Omar Sadek, product and engineering · Mohammed Shoukry, customers</p>
+              <div className="lc-close-actions">
+                <a href="mailto:contact@klarable.com?subject=Klarable%20Field%20demo" className="lc-btn lc-press">
+                  Book a 30-minute demo
+                </a>
+                <a href="#book" className="lc-btn lc-btn-ghost lc-press">
+                  {CALL}
+                </a>
+              </div>
+            </div>
+            <div className="lc-close-under" aria-hidden="true" />
+          </div>
+          <p className="lc-close-links">
+            <a href="#try-it">See a sample daily report</a>
+            <span aria-hidden="true"> · </span>
+            <a href="mailto:?subject=Klarable%20Field">Send this page to your PM or your business partner</a>
+          </p>
+        </div>
+        <div className="lc-container lc-hero-wallrow lc-close-wall">
+          <div className="lc-wall-anchor lc-wall-anchor-center">
+            <HeroWall half={1700} unit={42} full />
+          </div>
+        </div>
+      </section>
+
+      <LabFooter />
+    </div>
+  );
+}
