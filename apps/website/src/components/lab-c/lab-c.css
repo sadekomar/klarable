@@ -110,6 +110,7 @@ body:has([data-lab="c"]) > a[href="#main"] {
 .lc-sheet-site b { font-weight: 600; font-size: 13.5px; }
 .lc-sheet-date { color: var(--ink-2); }
 .lc-sheet-sender { font-weight: 500; min-height: 18px; }
+.lc-rows { position: relative; z-index: 0; }
 .lc-rows > div { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); position: relative; }
 .lc-rows dt { color: var(--ink-2); }
 .lc-rows dd { display: grid; }
@@ -135,7 +136,7 @@ body:has([data-lab="c"]) > a[href="#main"] {
 
 /* the seal */
 .lc-seal {
-  position: absolute; top: 132px; right: 18px; width: 64px; height: 64px; border-radius: 50%;
+  position: absolute; top: 80px; right: 18px; width: 64px; height: 64px; border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--ink), inset 0 0 0 4px #fff, inset 0 0 0 5px var(--ink);
   display: grid; place-content: center; text-align: center; color: var(--ink); background: rgba(255, 255, 255, 0.9);
   font-family: var(--font-mono), monospace; font-size: 11px; line-height: 1.25; transform: rotate(-6deg);
@@ -209,7 +210,7 @@ body:has([data-lab="c"]) > a[href="#main"] {
 .lc-bento { margin-top: 40px; display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto auto; gap: 12px; }
 .lc-tile { background: var(--stone-bg); border-radius: 20px; padding: 28px; }
 .lc-tile-art { grid-row: span 2; padding: 0; overflow: hidden; position: relative; background: #e9e8e4; }
-.lc-tile-art img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1280 / 845; }
+.lc-tile-art img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1280 / 804; }
 .lc-tile-art figcaption { position: absolute; left: 16px; bottom: 16px; }
 .lc-trades { display: grid; gap: 14px; }
 .lc-trades li { display: grid; gap: 1px; }

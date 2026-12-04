@@ -9,7 +9,7 @@ ART = {
   "talbot-1844": ("b01-talbot-nelsons-column-construction-1844.jpg", (0.06, 0.06, 0.94, 0.94)),
   "woolworth-1912": ("b04-woolworth-ironwork-april-4-1912.jpg", (0.10, 0.04, 0.90, 0.96)),
   "rizzuto-1959": ("b08-rizzuto-cranes-tall-building-1959.jpg", (0.10, 0.05, 0.90, 0.95)),
-  "heliopolis-1934": ("b09-heliopolis-sharia-masr-1934.jpg", (0.04, 0.06, 0.94, 0.94)),
+  "heliopolis-1934": ("b09-heliopolis-sharia-masr-1934.jpg", (0.07, 0.10, 0.93, 0.90)),
 }
 random.seed(7)
 for name, (f, (l, t, r, b)) in ART.items():

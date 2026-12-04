@@ -73,7 +73,7 @@ export function Who() {
               src="/lab/c/heliopolis-1934-1280.webp"
               alt="Sharia Masr in Heliopolis, Cairo, in the 1930s: a wide new avenue lined with arcaded buildings."
               width={1280}
-              height={845}
+              height={804}
               sizes="(max-width: 760px) 100vw, 640px"
             />
             <figcaption>
