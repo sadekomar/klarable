@@ -5,16 +5,15 @@ import { Wordmark } from "@/components/brand/Logo";
 import { DayStage } from "@/components/lab-a/day";
 import { DemoDialog } from "@/components/lab-a/demo-dialog";
 import { EveningPdf } from "@/components/lab-a/evening-pdf";
-import { FitWall } from "@/components/lab-a/fit-wall";
+import { parseFlags } from "@/components/lab-a/flag-defs";
+import { FootCourse, HeroWall, HeroWallPhone, OwnerLive, TakenApartLive } from "@/components/lab-a/flagged";
+import { LabRoot, Only } from "@/components/lab-a/flags";
 import { labFontVars } from "@/components/lab-a/fonts";
 import { HeroStage } from "@/components/lab-a/hero-stage";
-import { OwnerPanel } from "@/components/lab-a/owner";
 import { AwakeBlock, PdfPage1, Sheet } from "@/components/lab-a/parts";
 import { RecordWall } from "@/components/lab-a/record";
 import { sampleDate, sunDay } from "@/components/lab-a/sample-day";
-import { TakenApart } from "@/components/lab-a/taken-apart";
 import { TradeArt } from "@/components/lab-a/trades-art";
-import { Tune } from "@/components/lab-a/tune";
 import "@/components/lab-a/lab-a.css";
 
 // Lab A, "The drawing set" (docs/landing/design/DIRECTIONS.md). Copy from docs/landing/COPY.md, word for word.
@@ -56,7 +55,6 @@ const QUESTIONS = [
 ];
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 // Flags (DIRECTIONS B3, B6): ?tune shows the team's panel; ?t5=small|middle|large sets the Sent moment in K-02;
 // ?t10=on|off the drowsy block at the footer; ?confirm=remind turns the owner's still into the Remind demo.
@@ -65,23 +63,16 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 // ?t7=a|b|c  headline type: Plex Sans 600 (a), Plex Serif for every headline (b), a slab cut for the H1 and the close (c).
 // ?t8=none|a|b|c  human art layer: none (as built), founders' hand (a), trade line studies (b), both (c).
 // ?plate=off drops the two archival plates (Breitner, Lachaise), for the yes or no on archival art.
+// The server reads them for the first paint; the Tune toolbar (components/lab-a/toolbar.tsx) switches them live.
 export default async function LabA({ searchParams }: { searchParams: Search }) {
   const q = await searchParams;
-  const t5 = (["small", "middle", "large"] as const).find((x) => x === one(q.t5)) ?? "middle";
-  const t10 = one(q.t10) !== "off";
-  const remind = one(q.confirm) === "remind";
-  const tune = one(q.tune) !== undefined;
-  const t1 = one(q.t1) === "b" ? "b" : "a";
-  const t7 = (["a", "b", "c"] as const).find((x) => x === one(q.t7)) ?? "a";
-  const t8 = (["none", "a", "b", "c"] as const).find((x) => x === one(q.t8)) ?? "none";
-  const hand = t8 === "a" || t8 === "c";
-  const drawn = t8 === "b" || t8 === "c";
-  const plates = one(q.plate) !== "off";
+  const flags = parseFlags((k) => q[k]);
+  const HAND = ["a", "c"];
+  const DRAWN = ["b", "c"];
   const date = sampleDate();
   const sun = sunDay(date.t);
   return (
-    <div className={`la ${labFontVars}`} data-lab="a" data-t1={t1} data-t7={t7} data-t8={t8} data-plates={plates ? "on" : "off"}>
-      {tune && <Tune />}
+    <LabRoot initial={flags} className={`la ${labFontVars}`}>
       <header className="la-nav">
         <div className="la-wrap la-nav-in">
           <a href="#top" aria-label="Klarable home" className="la-wm"><Wordmark ascender={20} /></a>
@@ -118,14 +109,14 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
                   <PdfPage1 date={date} seal sealClass="la-seal-late" />
                 </HeroStage>
                 <div className="la-hero-ground">
-                  <FitWall h={20} rows={2} topUnits={8} block={t1 === "b" ? "none" : "awake"} toothed fallback={520} tune={tune} className="la-hero-wall" />
-                  {t1 === "b" && <AwakeBlock width={176} className="la-char la-char-d" look={-1} />}
+                  <HeroWall />
+                  <Only flag="t1" is={["b"]}><AwakeBlock width={176} className="la-char la-char-d" look={-1} /></Only>
                 </div>
               </Sheet>
               <div className="la-hero-crop">
                 <PdfPage1 date={date} crop seal sealSize="sm" sealClass="la-seal-late" />
-                {t1 === "b" && <AwakeBlock width={124} className="la-char la-char-m" look={-1} />}
-                <div className="la-hero-ground-m"><FitWall h={14} rows={1} topUnits={t1 === "b" ? -5 : -3} block={t1 === "b" ? "none" : "awake"} toothed fallback={390} /></div>
+                <Only flag="t1" is={["b"]}><AwakeBlock width={124} className="la-char la-char-m" look={-1} /></Only>
+                <div className="la-hero-ground-m"><HeroWallPhone /></div>
               </div>
               <p className="la-method">Sample company and invented data.</p>
             </div>
@@ -139,7 +130,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             <p className="la-lead">Klarable Field is for contractors and subcontractors in Egypt with work on two or more sites, and for the technical office that keeps their records.</p>
             <ul className="la-trades" aria-label="Trades">
               {TRADES.map(([name, what]) => (
-                <li key={name}>{drawn && <TradeArt name={name} />}<b>{name}</b><span>{what}</span></li>
+                <li key={name}><Only flag="t8" is={DRAWN}><TradeArt name={name} /></Only><b>{name}</b><span>{what}</span></li>
               ))}
               <li className="la-trades-not"><b>One site, and you are there every day?</b><span>A notebook may be enough.</span></li>
             </ul>
@@ -159,7 +150,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             </div>
             <p className="la-instr">Try it: change this sample report, then press Send.</p>
             <Sheet sheet="K-02" drawing="Taken apart" date={date} className="la-sp1" id="try">
-              <TakenApart date={date} t5={t5} />
+              <TakenApartLive date={date} />
             </Sheet>
             <div className="la-cta-row">
               <a className="la-btn" href={DEMO} data-demo="">Book a 30-minute demo</a>
@@ -172,14 +163,14 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         <section className="la-sec" id="how-it-works">
           <div className="la-wrap">
             {/* B6.3: the Breitner plate runs full width before the H2. */}
-            {plates && <figure className="la-plate la-plate-wide">
+            <Only flag="plate" is={["on"]}><figure className="la-plate la-plate-wide">
               <div className="la-plate-frame">
                 <div className="la-plate-crop">
                   <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 1140px" quality={75} loading="eager" fetchPriority="low" />
                 </div>
               </div>
               <figcaption className="la-cap">George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</figcaption>
-            </figure>}
+            </figure></Only>
             <div className="la-intro la-how-head">
               <h2 className="la-h2">How a day on site becomes one report by evening.</h2>
               <div>
@@ -222,7 +213,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               <h2 className="la-h2">See which sites have sent today&apos;s report. Before anyone asks.</h2>
               <p className="la-lead">Klarable Field shows every site&apos;s daily report on one screen, and which sites have not sent yet.</p>
             </div>
-            <OwnerPanel date={date} remind={remind} />
+            <OwnerLive date={date} />
           </div>
         </section>
 
@@ -238,7 +229,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             </div>
             <Sheet sheet="K-06" drawing="Wall of days" date={date} className="la-k04" id="wall">
               <RecordWall date={date} />
-              {hand && <p className="la-pencil" aria-hidden="true">Built one day at a time.</p>}
+              <Only flag="t8" is={HAND}><p className="la-pencil" aria-hidden="true">Built one day at a time.</p></Only>
             </Sheet>
           </div>
         </section>
@@ -272,10 +263,10 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               </dl>
             </div>
             {/* On phones the ledger plate follows the list it illustrates, before the founders. */}
-            {plates && <figure className="la-book">
+            <Only flag="plate" is={["on"]}><figure className="la-book">
               <Image src="/lab/a/c01-account-book-1280.webp" alt="" width={1280} height={1988} sizes="(max-width: 760px) 100vw, 440px" quality={75} />
               <figcaption className="la-cap">Jules-Edmond-Charles Lachaise, Interior Decorator&apos;s Account Book of Hours Spent, 1846. The Met.</figcaption>
-            </figure>}
+            </figure></Only>
             <div className="la-data-c">
               <h3 className="la-h3">Who makes Klarable.</h3>
               <p className="la-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry. Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
@@ -306,14 +297,15 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             <h2 className="la-h2">See it on your own sites.</h2>
             <div className="la-letter">
               <p className="la-note">We will walk you through one sample day, look at how your sites report today, and tell you plainly if Klarable fits.</p>
-              {hand ? (
+              <Only flag="t8" is={HAND}>
                 <div className="la-sign la-sign-hand">
                   <p><i className="la-sig la-sig-a" aria-hidden="true">Omar Sadek</i><span>Omar Sadek, product and engineering</span></p>
                   <p><i className="la-sig la-sig-b" aria-hidden="true">Mohammed Shoukry</i><span>Mohammed Shoukry, customers</span></p>
                 </div>
-              ) : (
+              </Only>
+              <Only flag="t8" is={["none", "b"]}>
                 <p className="la-sign"><span>Omar Sadek, product and engineering</span><span>Mohammed Shoukry, customers</span></p>
-              )}
+              </Only>
             </div>
             <div className="la-close-act">
               <a className="la-btn" href={DEMO} data-demo="">Book a 30-minute demo</a>
@@ -348,7 +340,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
           <div className="la-foot-mark">
             <Wordmark ascender={96} className="la-foot-wm" />
             <div className="la-fcourse">
-              <FitWall h={18} rows={0} topUnits={t10 ? -1 : undefined} sky={false} block={t10 ? "drowsy" : "none"} fallback={560} />
+              <FootCourse />
               <i className="la-fstring" aria-hidden="true" />
             </div>
           </div>
@@ -356,6 +348,6 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         </div>
       </footer>
       <DemoDialog />
-    </div>
+    </LabRoot>
   );
 }

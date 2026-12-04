@@ -1,0 +1,101 @@
+/* Lab A tuning toolbar. Fixed above the page, so opening it never moves anything below. */
+.la-tb {
+  --tb-shadow: 0 1px 2px rgba(29, 43, 69, 0.06), 0 12px 32px -12px rgba(29, 43, 69, 0.28);
+  --tb-ring: 0 0 0 2px #fff, 0 0 0 4px var(--deep);
+  --tb-x: max(16px, calc(env(safe-area-inset-left) + 12px));
+  --tb-y: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  font: 400 14px/1.4 var(--sans);
+  color: var(--ink);
+}
+.la-tb :focus-visible { outline: none; box-shadow: var(--tb-ring); }
+
+/* The pill */
+.la-tb .la-tb-pill {
+  position: fixed; left: var(--tb-x); bottom: var(--tb-y); z-index: 80;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--tb-shadow);
+  font: 500 14px/1 var(--sans); color: var(--ink);
+  transition: background-color 160ms, transform 100ms, opacity 160ms;
+}
+.la-tb .la-tb-pill:active { transform: scale(0.97); }
+.la-tb .la-tb-pill svg { width: 16px; height: 16px; fill: #fff; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.la-tb .la-tb-pill[aria-expanded="true"] { background: var(--tile); }
+.la-tb .la-tb-count { min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--ink); color: #fff; font: 500 12px/1 var(--mono); }
+@media (hover: hover) and (pointer: fine) { .la-tb .la-tb-pill:hover { background: var(--tile); } }
+/* Under automation the collapsed pill is not drawn, so mocks show only the page. */
+.la-tb[data-bot]:not([data-open]) .la-tb-pill { display: none; }
+
+/* The panel: a 320 px card above the pill on desktop, a bottom sheet on phones. */
+.la-tb .la-tb-panel {
+  position: fixed; left: var(--tb-x); bottom: calc(var(--tb-y) + 52px); z-index: 81;
+  width: 320px; max-height: min(640px, calc(100svh - var(--tb-y) - 76px));
+  display: none; flex-direction: column;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--tb-shadow);
+  overscroll-behavior: contain;
+  opacity: 0; transform: translateY(6px) scale(0.98); transform-origin: 0 100%;
+  transition: opacity 160ms var(--ease-move), transform 200ms var(--ease-move), display 200ms allow-discrete;
+}
+.la-tb .la-tb-panel:focus { outline: none; }
+.la-tb[data-open] .la-tb-panel { display: flex; opacity: 1; transform: none; }
+@starting-style { .la-tb[data-open] .la-tb-panel { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+.la-tb .la-tb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--line2); }
+.la-tb .la-tb-head p { font-weight: 600; font-size: 15px; }
+.la-tb .la-tb-head p span { margin-left: 6px; font: 400 12px/1 var(--mono); color: var(--ink4); }
+.la-tb .la-tb-x { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--ink6); transition: background-color 160ms; }
+.la-tb .la-tb-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+@media (hover: hover) and (pointer: fine) { .la-tb .la-tb-x:hover { background: var(--tile); color: var(--ink); } }
+
+.la-tb .la-tb-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 8px; }
+.la-tb .la-tb-row { margin: 0; padding: 12px 0 14px; border: 0; min-width: 0; }
+.la-tb .la-tb-row + .la-tb-row { border-top: 1px solid var(--line2); }
+.la-tb .la-tb-row legend { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; padding: 0; float: left; }
+.la-tb .la-tb-row legend b { font-weight: 600; font-size: 14px; }
+.la-tb .la-tb-row legend code { font: 400 12px/1 var(--mono); color: var(--ink4); }
+.la-tb .la-tb-row > p { clear: both; padding-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink6); }
+
+/* Segmented control: real radios, so arrow keys move between options. */
+.la-tb .la-tb-seg { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; margin-top: 8px; padding: 2px; background: var(--tile); border-radius: 10px; }
+.la-tb .la-tb-seg label { position: relative; display: block; }
+.la-tb .la-tb-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.la-tb .la-tb-seg span {
+  display: grid; place-items: center; min-height: 40px; padding: 0 6px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: var(--ink6); text-align: center; line-height: 1.15;
+  transition: background-color 160ms, color 160ms, box-shadow 160ms;
+}
+.la-tb .la-tb-seg input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(29, 43, 69, 0.12), 0 0 0 1px var(--line); }
+.la-tb .la-tb-seg input:focus-visible + span { box-shadow: var(--tb-ring); }
+.la-tb .la-tb-seg input:active + span { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .la-tb .la-tb-seg input:not(:checked):hover + span { color: var(--ink); background: rgba(255, 255, 255, 0.6); } }
+
+.la-tb .la-tb-foot { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line2); }
+.la-tb .la-tb-btn { min-height: 44px; padding: 0 12px; border-radius: 10px; font-weight: 500; font-size: 14px; color: var(--ink); transition: background-color 160ms, transform 100ms; }
+.la-tb .la-tb-btn:first-child { min-width: 92px; }
+.la-tb .la-tb-btn:active { transform: scale(0.97); }
+.la-tb .la-tb-btn:disabled { color: var(--ink4); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .la-tb .la-tb-btn:not(:disabled):hover { background: var(--tile); } }
+.la-tb .la-tb-labs { display: flex; gap: 2px; margin-left: auto; padding: 2px; background: var(--tile); border-radius: 10px; }
+.la-tb .la-tb-labs a { min-width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: 8px; font: 500 13px/1 var(--mono); color: var(--ink6); transition: background-color 160ms, color 160ms; }
+.la-tb .la-tb-labs a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(29, 43, 69, 0.12), 0 0 0 1px var(--line); }
+@media (hover: hover) and (pointer: fine) { .la-tb .la-tb-labs a:not([aria-current]):hover { color: var(--ink); } }
+
+@media (max-width: 760px) {
+  .la-tb .la-tb-seg span, .la-tb .la-tb-labs a { min-height: 44px; }
+  .la-tb .la-tb-labs a { min-width: 44px; }
+  .la-tb .la-tb-panel {
+    left: 0; right: 0; bottom: 0; width: auto; max-height: 70svh;
+    border-width: 1px 0 0; border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(24px); transform-origin: 50% 100%;
+  }
+  .la-tb[data-open] .la-tb-panel { transform: none; }
+  @starting-style { .la-tb[data-open] .la-tb-panel { opacity: 0; transform: translateY(24px); } }
+  /* The sheet covers the pill's corner; its own close button takes over. */
+  .la-tb[data-open] .la-tb-pill { opacity: 0; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .la-tb .la-tb-panel, .la-tb[data-open] .la-tb-panel { transform: none; transition: opacity 120ms linear, display 120ms allow-discrete; }
+  @starting-style { .la-tb[data-open] .la-tb-panel { transform: none; } }
+}
+@media print { .la-tb { display: none; } }
