@@ -1,0 +1,34 @@
+[
+  {
+    "label": "desktop",
+    "title": "Dia Browser | Work",
+    "h1": [
+      "Dia is built for work"
+    ],
+    "h2": [],
+    "fonts": [
+      "\"ABC Oracle\"",
+      "\"ABC Favorit Mono\""
+    ],
+    "bg": "rgb(251, 250, 246)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 1808
+  },
+  {
+    "label": "mobile",
+    "title": "Dia Browser | Work",
+    "h1": [
+      "Dia is built for work"
+    ],
+    "h2": [],
+    "fonts": [
+      "\"ABC Oracle\"",
+      "\"ABC Favorit Mono\""
+    ],
+    "bg": "rgb(251, 250, 246)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 1908
+  }
+]

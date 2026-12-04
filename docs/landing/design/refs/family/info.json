@@ -1,0 +1,38 @@
+[
+  {
+    "label": "desktop",
+    "title": "Family",
+    "h1": [
+      "Your favorite\ncrypto wallet.",
+      "Explore Ethereum in a whole new way.",
+      "Send, receive, swap.\nAll in one place."
+    ],
+    "h2": [],
+    "fonts": [
+      "Inter",
+      "Family"
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "videos": 9,
+    "canvases": 0,
+    "H": 11315
+  },
+  {
+    "label": "mobile",
+    "title": "Family",
+    "h1": [
+      "Your favorite\ncrypto wallet.",
+      "Explore Ethereum in a whole new way.",
+      "Send, receive, swap. All in one place."
+    ],
+    "h2": [],
+    "fonts": [
+      "Inter",
+      "Family"
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "videos": 9,
+    "canvases": 0,
+    "H": 14802
+  }
+]

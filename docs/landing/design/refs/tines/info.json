@@ -1,0 +1,44 @@
+[
+  {
+    "label": "desktop",
+    "title": "Tines | The secure environment for AI agents, apps and automation",
+    "h1": [
+      "AI made everyone a builder.\nNow give them somewhere to build."
+    ],
+    "h2": [
+      "Build software around how your business works.",
+      "One complete environment",
+      "One safe place for every team to build"
+    ],
+    "fonts": [
+      "Roobert",
+      "Reckless",
+      "\"Roobert Mono\""
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "videos": 0,
+    "canvases": 8,
+    "H": 6322
+  },
+  {
+    "label": "mobile",
+    "title": "Tines | The secure environment for AI agents, apps and automation",
+    "h1": [
+      "AI made everyone a builder. Now give them somewhere to build."
+    ],
+    "h2": [
+      "Build software around how your business works.",
+      "One complete environment",
+      "One safe place for every team to build"
+    ],
+    "fonts": [
+      "Roobert",
+      "\"Roobert Mono\"",
+      "Reckless"
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "videos": 0,
+    "canvases": 7,
+    "H": 7609
+  }
+]

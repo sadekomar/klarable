@@ -1,0 +1,36 @@
+[
+  {
+    "label": "desktop",
+    "title": "Dia Browser | Update 1.60.0 for macOS",
+    "h1": [
+      "Less clutter, more context"
+    ],
+    "h2": [],
+    "fonts": [
+      "\"ABC Oracle\"",
+      "\"Exposure VAR\"",
+      "\"ABC Favorit Mono\""
+    ],
+    "bg": "rgb(251, 250, 246)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 1548
+  },
+  {
+    "label": "mobile",
+    "title": "Dia Browser | Update 1.60.0 for macOS",
+    "h1": [
+      "Less clutter, more context"
+    ],
+    "h2": [],
+    "fonts": [
+      "\"ABC Oracle\"",
+      "\"Exposure VAR\"",
+      "\"ABC Favorit Mono\""
+    ],
+    "bg": "rgb(251, 250, 246)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 2542
+  }
+]

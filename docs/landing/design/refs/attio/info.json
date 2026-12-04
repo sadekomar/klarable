@@ -1,0 +1,74 @@
+[
+  {
+    "label": "desktop",
+    "title": "Attio: The CRM for agentic revenue",
+    "h1": [
+      "Welcome to agentic revenue.",
+      "Welcome to agentic revenue."
+    ],
+    "h2": [
+      "The intelligent system that never sleeps. Picks up leads at 2am. Catches renewals before they slip. Hands you the answer before you ask.",
+      "Live from day one. Connect your inbox and calendar. Attio learns your business and builds itself around it, before your first agent even gets to work.",
+      "Universal Context™",
+      "All of the signals, none of the noise. Ready to act on.",
+      "All of the signals, none of the noise. Ready to act on.",
+      "SDK. API. MCP. Build anything on Attio.",
+      "Run at any scale. Production-grade for your team and agents.",
+      "Trusted by 30,000+ customers. From first agent to enterprise scale.",
+      "Better as you grow. New features every week to keep pace with you.",
+      "Agentic revenue runs on Attio.",
+      "Platform",
+      "Company",
+      "Import from",
+      "Attio for",
+      "Apps",
+      "Resources"
+    ],
+    "fonts": [
+      "inter",
+      "interDisplay",
+      "\"JetBrains Mono\"",
+      "tiemposText"
+    ],
+    "bg": "lab(99.9987 0.0337958 0.000309944)",
+    "videos": 0,
+    "canvases": 2,
+    "H": 17627
+  },
+  {
+    "label": "mobile",
+    "title": "Attio: The CRM for agentic revenue",
+    "h1": [
+      "Welcome to agentic revenue.",
+      "Welcome to agentic revenue."
+    ],
+    "h2": [
+      "The intelligent system that never sleeps. Picks up leads at 2am. Catches renewals before they slip. Hands you the answer before you ask.",
+      "Live from day one. Connect your inbox and calendar. Attio learns your business and builds itself around it, before your first agent even gets to work.",
+      "Universal Context™",
+      "All of the signals, none of the noise. Ready to act on.",
+      "All of the signals, none of the noise. Ready to act on.",
+      "SDK. API. MCP. Build anything on Attio.",
+      "Run at any scale. Production-grade for your team and agents.",
+      "Trusted by 30,000+ customers. From first agent to enterprise scale.",
+      "Better as you grow. New features every week to keep pace with you.",
+      "Agentic revenue runs on Attio.",
+      "Platform",
+      "Company",
+      "Import from",
+      "Attio for",
+      "Apps",
+      "Resources"
+    ],
+    "fonts": [
+      "inter",
+      "interDisplay",
+      "\"JetBrains Mono\"",
+      "tiemposText"
+    ],
+    "bg": "lab(99.9987 0.0337958 0.000309944)",
+    "videos": 0,
+    "canvases": 2,
+    "H": 16071
+  }
+]

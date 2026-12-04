@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System A: Plain record</title>
+<meta name="description" content="Klarable visual system A: IBM Plex Sans throughout, cool grey containers, the receipt on a short wall.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+--ground:#FFFFFF;--text:#1D2B45;--text-2:#556176;--text-3:#7C8799;--line:#E7E9EE;
+--container:#F5F7FA;--tile:#FFFFFF;--action:#1D2B45;--action-hover:#2F3D57;--quiet:#EEF1F5;--quiet-hover:#E4E9F0;
+--font-display:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;--font-text:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;
+--h1:clamp(2.5rem,1.6rem + 3.9vw,4.5rem);--h1-w:600;--h1-lh:1.02;--h1-ls:-0.032em;--h1-max:15ch;
+--h2:clamp(1.75rem,1.4rem + 1.5vw,2.75rem);--h2-w:600;--h2-lh:1.08;--h2-ls:-0.025em;
+--lead:clamp(1.0625rem,1rem + .3vw,1.25rem);--lead-lh:1.5;--lead-max:38rem;
+--body:17px;--body-lh:1.55;
+--max:1200px;--gutter:clamp(16px,3vw,32px);--sec:clamp(80px,9vw,128px);
+--r-button:12px;--r-container:24px;--r-tile:12px;--r-paper:2px;
+--bento-gap:12px;--box-pad:clamp(20px,2.4vw,32px);--receipt-w:380px;--wm-h:22px;
+--t-press:100ms;--t-quick:160ms;--t-hover:200ms;
+--ease-set:cubic-bezier(.22,1,.36,1);--ease-lay:cubic-bezier(.5,0,.1,1);--ease-draw:cubic-bezier(.45,0,.2,1);--ease-press:cubic-bezier(.3,0,.5,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--font-text);font-size:var(--body);line-height:var(--body-lh);font-feature-settings:"ss01" 0}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none;margin:0;padding:0}
+.box{min-width:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.wm{height:var(--wm-h);width:auto;display:block;color:var(--text)}
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:32px;height:64px}
+.nav-links{display:flex;gap:28px;margin-left:auto;font-size:15px;color:var(--text-2)}
+.nav-links a{transition:color var(--t-hover) var(--ease-set)}
+@media (hover:hover) and (pointer:fine){.nav-links a:hover{color:var(--text)}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r-button);
+  background:var(--action);color:#fff;font:500 16px/1 var(--font-text);letter-spacing:0;white-space:nowrap;
+  transition:background-color var(--t-hover) var(--ease-set),transform var(--t-quick) var(--ease-set)}
+.btn:active{transform:scale(.97);transition:transform var(--t-press) var(--ease-press)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:var(--action-hover)}.btn-quiet:hover{background:var(--quiet-hover)}}
+.btn-quiet{background:var(--quiet);color:var(--text)}
+.btn-sm{min-height:40px;padding:0 16px;font-size:15px}
+:focus-visible{outline:2px solid #2D6AA3;outline-offset:2px}
+/* type */
+.h1{font-family:var(--font-display);font-weight:var(--h1-w);font-size:var(--h1);line-height:var(--h1-lh);letter-spacing:var(--h1-ls);max-width:var(--h1-max);text-wrap:balance;font-stretch:var(--h1-stretch,normal)}
+.h2{font-family:var(--font-display);font-weight:var(--h2-w);font-size:var(--h2);line-height:var(--h2-lh);letter-spacing:var(--h2-ls);text-wrap:balance;max-width:22ch}
+.h3{font-family:var(--font-text);font-weight:600;font-size:17px;line-height:1.4}
+.lead{font-size:var(--lead);line-height:var(--lead-lh);color:var(--text-2);max-width:var(--lead-max);text-wrap:pretty}
+.body{color:var(--text-2);text-wrap:pretty}
+.body-2{color:var(--text-2);font-size:15px;line-height:1.5;margin-top:4px}
+.measure{max-width:62ch}
+.caption,.method,.status{font-family:var(--font-mono);font-size:13px;line-height:1.4;color:var(--text-2)}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+/* sections */
+.sec{padding:var(--sec) 0}
+.sec .h2+.body{margin-top:16px}
+/* receipt */
+.receipt{background:#fff;color:var(--text);width:100%;max-width:var(--receipt-w);font-size:13px;line-height:1.4}
+.r-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.r-title{font-weight:600;font-size:15px}
+.r-site{color:var(--text-2);font-size:13px;margin-top:2px}
+.r-date{font-family:var(--font-mono);font-size:13px;color:var(--text-2);white-space:nowrap}
+.r-rows{margin-top:12px}
+.r-row{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:8px 0}
+.r-row dt{color:var(--text-2)}
+.r-row dd{font-weight:500;position:relative}
+.r-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px}
+.r-sent{display:flex;align-items:center;gap:8px;font-weight:500;position:relative}
+.r-time{font-family:var(--font-mono);font-weight:400;color:var(--text-2)}
+.r-dot{width:8px;height:8px;border-radius:50%;background:#7AB3E0}
+.r-co{font-family:var(--font-mono);color:var(--text-3);font-size:12px}
+.mark{display:none}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--bento-gap);margin-top:48px}
+.box{grid-column:span 6;padding:var(--box-pad);border-radius:var(--r-container);background:var(--container);display:flex;flex-direction:column}
+.box-wide{grid-column:span 12}
+.ledger{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--bento-gap);margin-top:24px}
+.ledger>div{background:var(--tile);border-radius:var(--r-tile);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.ledger dt{font-size:13px;color:var(--text-2)}
+.ledger dd{font-family:var(--font-mono);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.ledger .sum{background:var(--action);color:#fff}
+.ledger .sum dt{color:#C1C8D3}
+.datum{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:32px;font-family:var(--font-mono);font-size:13px;color:var(--text-2)}
+.datum .bar{flex:1;height:10px;border-radius:var(--r-tile);background:var(--tile);position:relative;overflow:hidden}
+.datum .bar i{position:absolute;inset:0 30% 0 25%;background:#E6775A;border-radius:inherit}
+.datum-big{font-size:40px;line-height:1;color:var(--text);font-weight:500;letter-spacing:-0.02em}
+.box .caption{margin-top:12px}
+.method{margin-top:24px}
+/* tokens */
+.sec-tokens{border-top:1px solid var(--line)}
+.tok-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 48px;margin-top:48px}
+.tok .h3{margin-bottom:16px}
+.swatches{display:flex;flex-direction:column;gap:10px}
+.swatches li{display:flex;gap:12px;align-items:center}
+.sw{width:40px;height:40px;border-radius:var(--r-tile);flex:none}
+.sw-t{display:flex;flex-direction:column;font-size:13px;line-height:1.35;color:var(--text-2)}
+.sw-t b{color:var(--text);font-weight:600;font-size:14px}
+.sw-t em{font-style:normal;color:var(--text-3)}
+.tlist li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:7px 0;font-size:14px;line-height:1.45}
+.ts-k{color:var(--text)}
+.ts-v{color:var(--text-2)}
+.space li{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:12px;color:var(--text-2);height:20px}
+.space i{display:block;height:8px;background:var(--text);border-radius:1px}
+.radii{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.radii li{display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:12px;color:var(--text-2)}
+.radii i{display:block;aspect-ratio:1;background:var(--container);border:1px solid var(--line)}
+/* wall */
+.wall{display:block;width:100%;height:auto}
+@keyframes k-laid-drop{0%{opacity:0;translate:0 -24px}25%{opacity:1}}
+@keyframes k-laid-level{from{rotate:-7deg}}
+@keyframes k-lay-in{from{opacity:0;transform:translateY(8px)}}
+.wall .today{transform-box:fill-box;transform-origin:50% 100%;animation:k-laid-drop 420ms var(--ease-lay) 300ms both,k-laid-level 344ms var(--ease-draw) 300ms both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* phone */
+@media (max-width:760px){
+  .nav-links{display:none}
+  .nav-in{height:56px;justify-content:space-between}
+  .bento{grid-template-columns:minmax(0,1fr);margin-top:32px}
+  .box,.box-wide{grid-column:auto}
+  .ledger{grid-template-columns:repeat(2,1fr)}
+  .ledger .sum{grid-column:span 2}
+  .tok-grid{grid-template-columns:1fr;gap:40px}
+  .r-row{grid-template-columns:76px 1fr}
+  .r-co{display:none}
+  .r-sent{white-space:nowrap}
+}
+
+
+.hero{padding:clamp(48px,7vw,96px) 0 0}
+.hero .lead{margin-top:24px}
+.hero .actions{margin-top:32px}
+.hero .status{margin-top:16px}
+.stage{margin-top:clamp(48px,6vw,72px);background:var(--container);border-radius:var(--r-container);padding:clamp(24px,5vw,64px) clamp(16px,5vw,64px) 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.stage .receipt{border-radius:var(--r-paper);padding:24px 24px 20px;box-shadow:0 1px 2px rgb(29 43 69/.06),0 24px 48px -24px rgb(29 43 69/.28);position:relative;z-index:1;animation:k-lay-in 420ms var(--ease-set) both}
+.stage .r-head{padding-bottom:12px;border-bottom:1.5px solid var(--text)}
+.stage .r-row{border-bottom:1px solid #EDF0F4}
+.stage .r-foot{border-top:0}
+.stage .wall{width:calc(100% + 2 * clamp(16px,5vw,64px));max-width:none;margin:-6px calc(-1 * clamp(16px,5vw,64px)) 0}
+.stage-cap{align-self:flex-start;margin:20px 0 20px}
+.foot{padding:32px 0 48px;border-top:1px solid var(--line)}
+
+</style>
+</head>
+<body class="sys-a">
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="nav-logo" href="#" aria-label="Klarable home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -730 3766.8 740" color="#1D2B45" fill="currentColor" class="wm" role="img" aria-label="Klarable"><path d="M0 0H100V-203.49L179.09 -305.08L348.2 0H455.68L241.87 -385.72L486.52 -700H367.4L100 -356.51V-700H0Z"/><path d="M546.72 0H646.72V-730H546.72Z"/><path d="M1247.16 -84V-510H1027.15C859.16 -510 747.16 -408 747.16 -255C747.16 -102 859.16 0 1027.15 0H1247.16V-84ZM1147.16 -426V-84H1037.15C917.46 -84 847.16 -147.27 847.16 -255C847.16 -362.73 917.46 -426 1037.15 -426H1147.16Z"/><path d="M1371.16 0H1471.16V-426H1520.77C1628.12 -426 1691.16 -370.28 1691.16 -275.4H1791.16C1791.16 -416.16 1687.01 -510 1530.77 -510H1371.16Z"/><path d="M2341.92 -84V-510H2121.91C1953.92 -510 1841.92 -408 1841.92 -255C1841.92 -102 1953.92 0 2121.91 0H2341.92V-84ZM2241.92 -426V-84H2131.91C2012.22 -84 1941.92 -147.27 1941.92 -255C1941.92 -362.73 2012.22 -426 2131.91 -426H2241.92Z"/><path d="M2465.92 0H2685.93C2853.93 0 2965.92 -102 2965.92 -255C2965.92 -408 2853.93 -510 2685.93 -510H2565.92V-730H2465.92ZM2565.92 -84V-426H2675.93C2795.63 -426 2865.92 -362.73 2865.92 -255C2865.92 -147.27 2795.63 -84 2675.93 -84H2565.92Z"/><path d="M3066.36 0H3166.36V-730H3066.36Z"/><path d="M3766.8 -255C3766.8 -272.39 3765.61 -289.15 3763.28 -305.2C3763.1 -306.45 3762.91 -307.7 3762.72 -308.94C3742.53 -437.52 3649.12 -520 3516.8 -520C3384.49 -520 3291.08 -437.52 3270.89 -308.94C3268.19 -291.75 3266.8 -273.75 3266.8 -255C3266.8 -247.55 3267.02 -240.21 3267.46 -233C3267.48 -232.55 3267.51 -232.1 3267.54 -231.66C3276.88 -85.71 3374.27 10 3516.8 10C3631.79 10 3717.4 -52.29 3751.1 -153H3646.92C3622.93 -102.14 3578.06 -74 3516.8 -74C3428.95 -74 3374.8 -131.89 3367.62 -231.66H3665.99L3766.07 -231.66C3766.56 -239.3 3766.8 -247.09 3766.8 -255ZM3371.53 -308.94C3386.78 -389.85 3438.36 -436 3516.8 -436C3595.25 -436 3646.82 -389.85 3662.08 -308.94Z"/></svg>
+</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#">How it works</a><a href="#">Pricing</a><a href="#">Questions</a>
+    </nav>
+    <a class="btn btn-sm" href="#">Book a demo</a>
+  </div>
+</header>
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    
+<h1 class="h1">Your site engineers send the daily report. You read it by evening.</h1>
+<p class="lead">Klarable Field is a daily site report app for construction and contracting companies. Your site engineers fill it in on their phones: manpower, equipment, work done, delays and photos. You get one PDF per site, with the engineer's name and send time on it.</p>
+<div class="actions">
+  <a class="btn" href="#">Book a 30-minute demo</a>
+  <a class="btn btn-quiet" href="#">See a sample report</a>
+</div>
+<p class="status">Available in Egypt now</p>
+    <div class="stage">
+      
+<figure class="receipt" role="img" aria-label="A one-page PDF daily site report for Tower B, New Cairo, sent by Eng. Hany at 17:42 (sample data)" data-nosnippet>
+  <header class="r-head">
+    <div>
+      <p class="r-title">Daily site report</p>
+      <p class="r-site">Tower B, New Cairo</p>
+    </div>
+    <p class="r-date">Wed 3 Dec</p>
+  </header>
+  <dl class="r-rows"><div class="r-row"><dt>Weather</dt><dd>Clear; strong wind from 11:00</dd></div><div class="r-row"><dt>Manpower</dt><dd>26 on site</dd></div><div class="r-row"><dt>Equipment</dt><dd>Tower crane, concrete pump</dd></div><div class="r-row"><dt>Work done</dt><dd>Blockwork level 7; slab formwork level 8</dd></div><div class="r-row"><dt>Delays</dt><dd>Wind stopped the tower crane, 11:00 to 14:00</dd></div><div class="r-row"><dt>Photos</dt><dd>11</dd></div><div class="r-row"><dt>Tomorrow</dt><dd>Pour slab level 8 at 07:00, pump booked</dd></div></dl>
+  <footer class="r-foot">
+    <p class="r-sent"><span class="r-dot" aria-hidden="true"></span>Sent by Eng. Hany<span class="r-time">17:42</span></p>
+    <p class="r-co">Sample company</p>
+  </footer>
+</figure>
+      <svg class="wall" viewBox="0 0 1090.5 134.7" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="0.0" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="84.2" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="168.4" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="252.6" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="336.8" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="421.1" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="505.3" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="589.5" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="673.7" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="757.9" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="842.1" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="926.3" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="1010.5" y="92.6" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="0.0" y="46.3" width="37.9" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="42.1" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="126.3" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="210.5" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="294.7" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="378.9" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="463.2" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="547.4" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="631.6" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="715.8" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="800.0" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="884.2" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="968.4" y="46.3" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="1052.6" y="46.3" width="37.9" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="0.0" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="84.2" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="168.4" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="252.6" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect x="336.8" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#DCE2EA"/><rect x="421.1" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#E9EDF2"/><rect x="505.3" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#E4E9F0"/><rect class="today" x="589.5" y="0.0" width="80.0" height="42.1" rx="2.5" fill="#7AB3E0"/></svg>
+      <p class="caption stage-cap">Sample company and invented data.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2 class="h2">What goes into a daily site report.</h2>
+    <p class="body measure">A daily site report records one site's day: the weather, who worked, with what, what got done, any delays, and tomorrow's plan. Some teams call it a daily progress report, a site diary or a daily construction report.</p>
+    <div class="bento">
+      <article class="box box-wide">
+        <h3 class="h3">Manpower</h3>
+        <p class="body-2">Who was on site, by trade.</p>
+        <dl class="ledger">
+          <div><dt>Steel fixers</dt><dd>8</dd></div>
+          <div><dt>Carpenters</dt><dd>6</dd></div>
+          <div><dt>Masons</dt><dd>7</dd></div>
+          <div><dt>Labourers</dt><dd>5</dd></div>
+          <div class="sum"><dt>On site</dt><dd>26</dd></div>
+        </dl>
+      </article>
+      <article class="box">
+        <h3 class="h3">Delays</h3>
+        <p class="body-2">What stopped work, and from when to when.</p>
+        <p class="datum"><span>11:00</span><span class="bar"><i></i></span><span>14:00</span></p>
+        <p class="caption">Wind stopped the tower crane</p>
+      </article>
+      <article class="box">
+        <h3 class="h3">Tomorrow</h3>
+        <p class="body-2">The plan the next shift starts from.</p>
+        <p class="datum datum-big">07:00</p>
+        <p class="caption">Pour slab level 8, pump booked</p>
+      </article>
+    </div>
+    <p class="method">Sample company and invented data. Times are illustrative.</p>
+  </div>
+</section>
+
+<section class="sec sec-tokens">
+  <div class="wrap">
+    <h2 class="h2">The tokens.</h2>
+    <p class="body measure">Plex Sans does every job, so the page reads as one voice. Hierarchy comes from an ink first line, a grey second line and space. Grey containers hold product only; the paper inside them is the one white object with a shadow.</p>
+    <div class="tok-grid">
+      <div class="tok"><h3 class="h3">Colour on white</h3><ul class="swatches"><li><span class="sw" style="background:#FFFFFF" style="box-shadow: inset 0 0 0 1px #E2E5EA"></span><span class="sw-t"><b>Ground</b><span>#FFFFFF · page</span><em>Locked: Omar, 2 Dec (white, no cream)</em></span></li><li><span class="sw" style="background:#1D2B45"></span><span class="sw-t"><b>Ink</b><span>#1D2B45 · text, buttons</span><em>Locked: brand/FINAL.md</em></span></li><li><span class="sw" style="background:#556176"></span><span class="sw-t"><b>Ink 600</b><span>#556176 · second line</span><em>Locked: brand/FINAL.md</em></span></li><li><span class="sw" style="background:#7AB3E0"></span><span class="sw-t"><b>Sky</b><span>#7AB3E0 · today's block only</span><em>Locked: brand/FINAL.md</em></span></li><li><span class="sw" style="background:#2D6AA3"></span><span class="sw-t"><b>Deep</b><span>#2D6AA3 · links, focus</span><em>Locked: brand/FINAL.md</em></span></li><li><span class="sw" style="background:#F3B23E"></span><span class="sw-t"><b>Sun</b><span>#F3B23E · rare accent</span><em>Locked: brand/FINAL.md</em></span></li><li><span class="sw" style="background:#E6775A"></span><span class="sw-t"><b>Coral</b><span>#E6775A · a missed day, delays</span><em>Locked: brand/FINAL.md</em></span></li><li><span class="sw" style="background:#F5F7FA"></span><span class="sw-t"><b>Container</b><span>#F5F7FA · the one grey container</span><em>Open: this system's choice</em></span></li><li><span class="sw" style="background:#E7E9EE"></span><span class="sw-t"><b>Line</b><span>#E7E9EE · nav edge, receipt rules</span><em>Open: this system's choice</em></span></li><li><span class="sw" style="background:#E4E9F0"></span><span class="sw-t"><b>Wall</b><span>#E4E9F0 · laid units (cool concrete)</span><em>Open: this system's choice</em></span></li></ul></div>
+      <div class="tok"><h3 class="h3">Type</h3><ul class="tlist"><li><span class="ts-k">Display</span><span class="ts-v">Plex Sans 600, 72 / 40 px, 1.02, -0.032em (locked face, open size)</span></li><li><span class="ts-k">H2</span><span class="ts-v">Plex Sans 600, 44 / 28 px, 1.08, -0.025em</span></li><li><span class="ts-k">Lead</span><span class="ts-v">Plex Sans 400, 20 / 17 px, 1.5, ink 600</span></li><li><span class="ts-k">Body</span><span class="ts-v">Plex Sans 400, 17 / 16 px, 1.55</span></li><li><span class="ts-k">H3</span><span class="ts-v">Plex Sans 600, 17 px, 1.4</span></li><li><span class="ts-k">Data</span><span class="ts-v">Plex Mono 400 and 500, 13 px floor (locked)</span></li></ul></div>
+      <div class="tok"><h3 class="h3">Spacing</h3><ul class="space"><li><i style="width:4px"></i><span>4</span></li><li><i style="width:8px"></i><span>8</span></li><li><i style="width:12px"></i><span>12</span></li><li><i style="width:16px"></i><span>16</span></li><li><i style="width:24px"></i><span>24</span></li><li><i style="width:32px"></i><span>32</span></li><li><i style="width:48px"></i><span>48</span></li><li><i style="width:72px"></i><span>72</span></li><li><i style="width:96px"></i><span>96</span></li><li><i style="width:128px"></i><span>128</span></li></ul></div>
+      <div class="tok"><h3 class="h3">Radius</h3><ul class="radii"><li><i style="border-radius:2px"></i><span>paper 2</span></li><li><i style="border-radius:12px"></i><span>tile 12</span></li><li><i style="border-radius:12px"></i><span>button 12</span></li><li><i style="border-radius:24px"></i><span>container 24</span></li><li><i style="border-radius:40px"></i><span>phone 40</span></li><li><i style="border-radius:999px"></i><span>dot 999</span></li></ul></div>
+      <div class="tok"><h3 class="h3">Layout</h3><ul class="tlist"><li><span class="ts-k">Grid</span><span class="ts-v">12 columns, 1200 px, 12 px bento gap</span></li><li><span class="ts-k">Gutter</span><span class="ts-v">16 px phone, 32 px desktop; box padding equals the gutter</span></li><li><span class="ts-k">Measure</span><span class="ts-v">62ch body, 38rem lead, 15ch display</span></li><li><span class="ts-k">Sections</span><span class="ts-v">80 / 128 px</span></li><li><span class="ts-k">Container</span><span class="ts-v">Flat #F5F7FA, no border, no shadow; only paper casts a shadow</span></li></ul></div>
+      <div class="tok"><h3 class="h3">Motion</h3><ul class="tlist"><li><span class="ts-k">Press</span><span class="ts-v">scale 0.97, 100 ms, ease-press</span></li><li><span class="ts-k">Hover</span><span class="ts-v">tint only, 200 ms, fine pointers</span></li><li><span class="ts-k">Enter</span><span class="ts-v">8 px lay-in, 420 ms, ease-set, once</span></li><li><span class="ts-k">Today</span><span class="ts-v">Sky unit lowered with a 7 degree tilt, 420 ms</span></li><li><span class="ts-k">Scale</span><span class="ts-v">100 / 160 / 200 / 420 ms (brand tokens)</span></li></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><p class="caption">System A specimen. IBM Plex Sans and Plex Mono (SIL OFL). Sample company and invented data.</p></div></footer>
+</body>
+</html>

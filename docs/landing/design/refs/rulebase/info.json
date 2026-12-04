@@ -1,0 +1,58 @@
+[
+  {
+    "label": "desktop",
+    "title": "AI for the enterprise back office | Rulebase",
+    "h1": [
+      "AI for the\nenterprise back office."
+    ],
+    "h2": [
+      "Real results and outcomes in production.",
+      "Give agents a goal, not a script. They work every case until it’s done.",
+      "Five areas of back-office work, owned end to end.",
+      "See how leading fintechs move back-office work forward with Rulebase.",
+      "Security and governance for every agent action.",
+      "Runs on the stack you already have.",
+      "Company",
+      "Resources",
+      "Developers",
+      "Privacy choices"
+    ],
+    "fonts": [
+      "Inter",
+      "\"Momo Trust Sans\"",
+      "\"ABC Diatype\""
+    ],
+    "bg": "rgb(239, 237, 235)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 8984
+  },
+  {
+    "label": "mobile",
+    "title": "AI for the enterprise back office | Rulebase",
+    "h1": [
+      "AI for the\nenterprise back office."
+    ],
+    "h2": [
+      "Real results and outcomes in production.",
+      "Give agents a goal, not a script. They work every case until it’s done.",
+      "Five areas of back-office work, owned end to end.",
+      "See how leading fintechs move back-office work forward with Rulebase.",
+      "Security and governance for every agent action.",
+      "Runs on the stack you already have.",
+      "Company",
+      "Resources",
+      "Developers",
+      "Privacy choices"
+    ],
+    "fonts": [
+      "Inter",
+      "\"Momo Trust Sans\"",
+      "\"ABC Diatype\""
+    ],
+    "bg": "rgb(239, 237, 235)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 11484
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "label": "desktop",
+    "title": "Devouring Details",
+    "h1": [
+      ""
+    ],
+    "h2": [
+      "Platform",
+      "Hello",
+      "Structure",
+      "Register",
+      "FAQ"
+    ],
+    "fonts": [
+      "DD"
+    ],
+    "bg": "rgb(252, 252, 252)",
+    "videos": 22,
+    "canvases": 0,
+    "H": 10379
+  },
+  {
+    "label": "mobile",
+    "title": "Devouring Details",
+    "h1": [
+      ""
+    ],
+    "h2": [
+      "Platform",
+      "Hello",
+      "Structure",
+      "Register",
+      "FAQ"
+    ],
+    "fonts": [
+      "DD"
+    ],
+    "bg": "rgb(252, 252, 252)",
+    "videos": 22,
+    "canvases": 0,
+    "H": 6912
+  }
+]

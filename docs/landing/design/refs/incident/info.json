@@ -1,0 +1,53 @@
+[
+  {
+    "label": "desktop",
+    "title": "AI software reliability platform | incident.io",
+    "h1": [
+      "With great product, comes great reliability"
+    ],
+    "h2": [
+      "How Zendesk ditched 15 years of patchwork tooling, in 10 weeks",
+      "Incidents are slowing you down",
+      "Humans and agents, working in lockstep.",
+      "Meet the platform keeping the world's software running",
+      "Built on the power of Nexus",
+      "Move fast when you break things",
+      "Built for teams where downtime isn't an option",
+      "So good, you’ll break things on purpose"
+    ],
+    "fonts": [
+      "STKBureauSans",
+      "STKBureauSerif",
+      "Inter"
+    ],
+    "bg": "rgb(255, 255, 255)",
+    "videos": 0,
+    "canvases": 3,
+    "H": 10694
+  },
+  {
+    "label": "mobile",
+    "title": "AI software reliability platform | incident.io",
+    "h1": [
+      "With great product, comes great reliability"
+    ],
+    "h2": [
+      "How Zendesk ditched 15 years of patchwork tooling, in 10 weeks",
+      "Incidents are slowing you down",
+      "Humans and agents, working in lockstep.",
+      "Meet the platform keeping the world's software running",
+      "Built on the power of Nexus",
+      "Move fast when you break things",
+      "Built for teams where downtime isn't an option",
+      "So good, you’ll break things on purpose"
+    ],
+    "fonts": [
+      "STKBureauSans",
+      "STKBureauSerif"
+    ],
+    "bg": "rgb(255, 255, 255)",
+    "videos": 0,
+    "canvases": 1,
+    "H": 10394
+  }
+]

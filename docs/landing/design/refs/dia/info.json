@@ -1,0 +1,48 @@
+[
+  {
+    "label": "desktop",
+    "title": "Dia | The browser for better days at work.",
+    "h1": [
+      "More than a browser. A better workday."
+    ],
+    "h2": [
+      "Dia reads between the tabs",
+      "Dia reads between the tabs",
+      "Built for how you actually work",
+      "Privacy first with you in control",
+      "Ready for a better day?"
+    ],
+    "fonts": [
+      "\"ABC Oracle\"",
+      "\"Exposure VAR\"",
+      "\"ABC Favorit Mono\""
+    ],
+    "bg": "rgb(251, 250, 246)",
+    "videos": 4,
+    "canvases": 1,
+    "H": 6674
+  },
+  {
+    "label": "mobile",
+    "title": "Dia | The browser for better days at work.",
+    "h1": [
+      "More than a browser. A better workday."
+    ],
+    "h2": [
+      "Dia reads between the tabs",
+      "Dia reads between the tabs",
+      "Built for how you actually work",
+      "Privacy first with you in control",
+      "Ready for a better day?"
+    ],
+    "fonts": [
+      "\"ABC Oracle\"",
+      "\"Exposure VAR\"",
+      "\"ABC Favorit Mono\""
+    ],
+    "bg": "rgb(251, 250, 246)",
+    "videos": 4,
+    "canvases": 1,
+    "H": 7368
+  }
+]

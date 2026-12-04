@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 480" width="1180" height="480">
+<title>Klarable crew concept A: one day in the life of the awake block</title>
+<rect width="1180" height="480" fill="#FFFFFF"/>
+<text x="48" y="60" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#1D2B45" text-anchor="start">One day, one block.</text>
+<text x="48" y="90" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5B6578" text-anchor="start">The awake block is the day still open. When the report is sent, today's Sky unit is laid and the block rests.</text>
+<clipPath id="kl-crewA-wallclip-6"><rect x="48" y="242.2" width="200" height="89.80000000000001"/></clipPath>
+<g clip-path="url(#kl-crewA-wallclip-6)">
+<rect x="48" y="330.00" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="48.00" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="97.40" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="146.80" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="196.20" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="245.60" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="48" y="301.40" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="23.30" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="72.70" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="122.10" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="171.50" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="220.90" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="48" y="272.80" width="0" height="2.60" fill="#B3B3AE"/>
+<rect x="48" y="272.80" width="46.80" height="2.60" fill="#B3B3AE"/>
+<rect x="48.00" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+</g>
+<rect x="165.70" y="272.80" width="64.60" height="3.40" fill="#B3B3AE"/>
+<g transform="translate(198.00,272.80) rotate(0) translate(0.00,0) scale(34.000,34.000)">
+<clipPath id="kl-crewA-clip-7"><path d="M -0.3860,-0.6630 H -0.0940 Q -0.0540,-0.6630 -0.0540,-0.6230 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.6230 Q -0.4260,-0.6630 -0.3860,-0.6630 Z M 0.0940,-0.6630 H 0.3860 Q 0.4260,-0.6630 0.4260,-0.6230 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.6230 Q 0.0540,-0.6630 0.0940,-0.6630 Z"/></clipPath>
+<path fill="#D1D1CD" fill-rule="evenodd" d="M -0.95,-0.8 A 0.2 0.2 0 0 1 -0.75,-1 H 0.75 A 0.2 0.2 0 0 1 0.95,-0.8 V -0.08 A 0.08 0.08 0 0 1 0.87,0 H -0.87 A 0.08 0.08 0 0 1 -0.95,-0.08 Z M -0.3860,-0.6630 H -0.0940 Q -0.0540,-0.6630 -0.0540,-0.6230 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.6230 Q -0.4260,-0.6630 -0.3860,-0.6630 Z M 0.0940,-0.6630 H 0.3860 Q 0.4260,-0.6630 0.4260,-0.6230 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.6230 Q 0.0540,-0.6630 0.0940,-0.6630 Z"/>
+<circle clip-path="url(#kl-crewA-clip-7)" cx="-0.2400" cy="-0.4410" r="0.1045" fill="#1D2B45"/>
+<circle clip-path="url(#kl-crewA-clip-7)" cx="0.2400" cy="-0.4410" r="0.1045" fill="#1D2B45"/>
+</g>
+<text x="48" y="372" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">07:10</text>
+<text x="48" y="396" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1D2B45" text-anchor="start">Wakes.</text>
+<clipPath id="kl-crewA-wallclip-8"><rect x="272" y="242.2" width="200" height="89.80000000000001"/></clipPath>
+<g clip-path="url(#kl-crewA-wallclip-8)">
+<rect x="272" y="330.00" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="272.00" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="321.40" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="370.80" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="420.20" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="469.60" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="272" y="301.40" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="247.30" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="296.70" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="346.10" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="395.50" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="444.90" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="272" y="272.80" width="0" height="2.60" fill="#B3B3AE"/>
+<rect x="272" y="272.80" width="46.80" height="2.60" fill="#B3B3AE"/>
+<rect x="272.00" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+</g>
+<rect x="389.70" y="272.80" width="64.60" height="3.40" fill="#B3B3AE"/>
+<g transform="translate(422.00,272.80) rotate(0) translate(0.00,0) scale(34.000,34.000)">
+<clipPath id="kl-crewA-clip-9"><path d="M -0.3860,-0.5600 H -0.0940 Q -0.0540,-0.5600 -0.0540,-0.5200 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.5200 Q -0.4260,-0.5600 -0.3860,-0.5600 Z M 0.0940,-0.5600 H 0.3860 Q 0.4260,-0.5600 0.4260,-0.5200 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.5200 Q 0.0540,-0.5600 0.0940,-0.5600 Z"/></clipPath>
+<path fill="#D1D1CD" fill-rule="evenodd" d="M -0.95,-0.8 A 0.2 0.2 0 0 1 -0.75,-1 H 0.75 A 0.2 0.2 0 0 1 0.95,-0.8 V -0.08 A 0.08 0.08 0 0 1 0.87,0 H -0.87 A 0.08 0.08 0 0 1 -0.95,-0.08 Z M -0.3860,-0.5600 H -0.0940 Q -0.0540,-0.5600 -0.0540,-0.5200 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.5200 Q -0.4260,-0.5600 -0.3860,-0.5600 Z M 0.0940,-0.5600 H 0.3860 Q 0.4260,-0.5600 0.4260,-0.5200 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.5200 Q 0.0540,-0.5600 0.0940,-0.5600 Z"/>
+<circle clip-path="url(#kl-crewA-clip-9)" cx="-0.1875" cy="-0.3370" r="0.1045" fill="#1D2B45"/>
+<circle clip-path="url(#kl-crewA-clip-9)" cx="0.2925" cy="-0.3370" r="0.1045" fill="#1D2B45"/>
+</g>
+<text x="272" y="372" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">10:20</text>
+<text x="272" y="396" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1D2B45" text-anchor="start">Works.</text>
+<clipPath id="kl-crewA-wallclip-10"><rect x="496" y="242.2" width="200" height="89.80000000000001"/></clipPath>
+<g clip-path="url(#kl-crewA-wallclip-10)">
+<rect x="496" y="330.00" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="496.00" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="545.40" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="594.80" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="644.20" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="693.60" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="496" y="301.40" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="471.30" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="520.70" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="570.10" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="619.50" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="668.90" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="496" y="272.80" width="0" height="2.60" fill="#B3B3AE"/>
+<rect x="496" y="272.80" width="96.20" height="2.60" fill="#B3B3AE"/>
+<rect x="496.00" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="545.40" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#7AB3E0"/>
+</g>
+<line x1="612.0" y1="246.8" x2="601.1" y2="246.8" stroke="#F3B23E" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="613.2" y1="239.6" x2="602.6" y2="237.3" stroke="#E6775A" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="616.6" y1="232.9" x2="607.1" y2="228.4" stroke="#2D6AA3" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="622.0" y1="227.1" x2="614.3" y2="220.8" stroke="#8C8C87" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="629.0" y1="222.7" x2="623.6" y2="214.9" stroke="#F3B23E" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="637.2" y1="219.9" x2="634.4" y2="211.3" stroke="#E6775A" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="646.0" y1="218.9" x2="646.0" y2="210.0" stroke="#2D6AA3" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="654.8" y1="219.9" x2="657.6" y2="211.3" stroke="#8C8C87" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="663.0" y1="222.7" x2="668.4" y2="214.9" stroke="#F3B23E" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="670.0" y1="227.1" x2="677.7" y2="220.8" stroke="#E6775A" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="675.4" y1="232.9" x2="684.9" y2="228.4" stroke="#2D6AA3" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="678.8" y1="239.6" x2="689.4" y2="237.3" stroke="#8C8C87" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="680.0" y1="246.8" x2="690.9" y2="246.8" stroke="#F3B23E" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="613.70" y="272.80" width="64.60" height="3.40" fill="#B3B3AE"/>
+<g transform="translate(613.70,272.80) rotate(-3) translate(32.30,0) scale(34.000,34.000)">
+<clipPath id="kl-crewA-clip-11"><path d="M -0.3860,-0.6630 H -0.0940 Q -0.0540,-0.6630 -0.0540,-0.6230 L -0.0820,-0.2400 Q -0.2400,-0.50 -0.3980,-0.2400 L -0.4260,-0.6230 Q -0.4260,-0.6630 -0.3860,-0.6630 Z M 0.0940,-0.6630 H 0.3860 Q 0.4260,-0.6630 0.4260,-0.6230 L 0.3980,-0.2400 Q 0.2400,-0.50 0.0820,-0.2400 L 0.0540,-0.6230 Q 0.0540,-0.6630 0.0940,-0.6630 Z"/></clipPath>
+<path fill="#D1D1CD" fill-rule="evenodd" d="M -0.95,-0.8 A 0.2 0.2 0 0 1 -0.75,-1 H 0.75 A 0.2 0.2 0 0 1 0.95,-0.8 V -0.08 A 0.08 0.08 0 0 1 0.87,0 H -0.87 A 0.08 0.08 0 0 1 -0.95,-0.08 Z M -0.3860,-0.6630 H -0.0940 Q -0.0540,-0.6630 -0.0540,-0.6230 L -0.0820,-0.2400 Q -0.2400,-0.50 -0.3980,-0.2400 L -0.4260,-0.6230 Q -0.4260,-0.6630 -0.3860,-0.6630 Z M 0.0940,-0.6630 H 0.3860 Q 0.4260,-0.6630 0.4260,-0.6230 L 0.3980,-0.2400 Q 0.2400,-0.50 0.0820,-0.2400 L 0.0540,-0.6230 Q 0.0540,-0.6630 0.0940,-0.6630 Z"/>
+<circle clip-path="url(#kl-crewA-clip-11)" cx="-0.2400" cy="-0.5400" r="0.1045" fill="#1D2B45"/>
+<circle clip-path="url(#kl-crewA-clip-11)" cx="0.2400" cy="-0.5400" r="0.1045" fill="#1D2B45"/>
+</g>
+<text x="496" y="372" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">17:42</text>
+<text x="496" y="396" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1D2B45" text-anchor="start">Sent.</text>
+<clipPath id="kl-crewA-wallclip-12"><rect x="720" y="242.2" width="200" height="89.80000000000001"/></clipPath>
+<g clip-path="url(#kl-crewA-wallclip-12)">
+<rect x="720" y="330.00" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="720.00" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="769.40" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="818.80" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="868.20" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="917.60" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="720" y="301.40" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="695.30" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="744.70" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="794.10" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="843.50" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="892.90" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="720" y="272.80" width="0" height="2.60" fill="#B3B3AE"/>
+<rect x="720" y="272.80" width="96.20" height="2.60" fill="#B3B3AE"/>
+<rect x="720.00" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="769.40" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#7AB3E0"/>
+</g>
+<rect x="837.70" y="272.80" width="64.60" height="3.40" fill="#B3B3AE"/>
+<g transform="translate(870.00,272.80) rotate(0) translate(0.00,0) scale(34.000,34.000)">
+<clipPath id="kl-crewA-clip-13"><path d="M -0.3860,-0.4700 H -0.0940 Q -0.0540,-0.4700 -0.0540,-0.4300 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.4300 Q -0.4260,-0.4700 -0.3860,-0.4700 Z M 0.0940,-0.4700 H 0.3860 Q 0.4260,-0.4700 0.4260,-0.4300 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.4300 Q 0.0540,-0.4700 0.0940,-0.4700 Z"/></clipPath>
+<path fill="#D1D1CD" fill-rule="evenodd" d="M -0.95,-0.8 A 0.2 0.2 0 0 1 -0.75,-1 H 0.75 A 0.2 0.2 0 0 1 0.95,-0.8 V -0.08 A 0.08 0.08 0 0 1 0.87,0 H -0.87 A 0.08 0.08 0 0 1 -0.95,-0.08 Z M -0.3860,-0.4700 H -0.0940 Q -0.0540,-0.4700 -0.0540,-0.4300 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.4300 Q -0.4260,-0.4700 -0.3860,-0.4700 Z M 0.0940,-0.4700 H 0.3860 Q 0.4260,-0.4700 0.4260,-0.4300 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.4300 Q 0.0540,-0.4700 0.0940,-0.4700 Z"/>
+<circle clip-path="url(#kl-crewA-clip-13)" cx="-0.2025" cy="-0.3420" r="0.1045" fill="#1D2B45"/>
+<circle clip-path="url(#kl-crewA-clip-13)" cx="0.2775" cy="-0.3420" r="0.1045" fill="#1D2B45"/>
+</g>
+<text x="720" y="372" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">21:00</text>
+<text x="720" y="396" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1D2B45" text-anchor="start">Site closed.</text>
+<clipPath id="kl-crewA-wallclip-14"><rect x="944" y="242.2" width="200" height="89.80000000000001"/></clipPath>
+<g clip-path="url(#kl-crewA-wallclip-14)">
+<rect x="944" y="330.00" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="944.00" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="993.40" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="1042.80" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="1092.20" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="1141.60" y="304.00" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="944" y="301.40" width="200" height="2.60" fill="#B3B3AE"/>
+<rect x="919.30" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="968.70" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="1018.10" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#E7E7E4"/>
+<rect x="1067.50" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="1116.90" y="275.40" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="944" y="272.80" width="0" height="2.60" fill="#B3B3AE"/>
+<rect x="944" y="272.80" width="96.20" height="2.60" fill="#B3B3AE"/>
+<rect x="944.00" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#D1D1CD"/>
+<rect x="993.40" y="246.80" width="46.80" height="26.00" rx="1.56" fill="#7AB3E0"/>
+</g>
+<g opacity="1"><rect x="1061.70" y="272.80" width="64.60" height="3.40" fill="#B3B3AE"/>
+<path transform="translate(1094.00,272.80) rotate(0.0) translate(0.00,0) scale(34.000,34.000)" fill="#D1D1CD" d="M -0.95,-0.8 A 0.2 0.2 0 0 1 -0.75,-1 H 0.75 A 0.2 0.2 0 0 1 0.95,-0.8 V -0.08 A 0.08 0.08 0 0 1 0.87,0 H -0.87 A 0.08 0.08 0 0 1 -0.95,-0.08 Z"/></g>
+<text x="1094" y="226.8" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#8C8C87" text-anchor="middle">faceless</text>
+<text x="944" y="372" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Next day</text>
+<text x="944" y="396" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1D2B45" text-anchor="start">Laid, quiet.</text>
+<text x="48" y="420" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Opens its eyes when the</text>
+<text x="48" y="438" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">first entry goes in.</text>
+<text x="272" y="420" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Eyes on the work, lid</text>
+<text x="272" y="438" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">lowered, glances only.</text>
+<text x="496" y="420" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Today's unit is lowered</text>
+<text x="496" y="438" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Sky; one hop, settles.</text>
+<text x="720" y="420" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Lids half down. The</text>
+<text x="720" y="438" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">record is complete.</text>
+<text x="944" y="420" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">Its job done, the block</text>
+<text x="944" y="438" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5B6578" text-anchor="start">is part of the record.</text>
+</svg>

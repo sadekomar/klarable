@@ -1,0 +1,54 @@
+[
+  {
+    "label": "desktop",
+    "title": "Interfaces › Design Engineering Magazine",
+    "h1": [
+      "Interfaces"
+    ],
+    "h2": [
+      "What makes an interface feel great?",
+      "About Interfaces",
+      "What you’ll get",
+      "Built for the age of AI",
+      "Every issue so far",
+      "About me",
+      "Still unsure?",
+      "Start building great interfaces today",
+      "Interfaces newsletter"
+    ],
+    "fonts": [
+      "interVariable",
+      "berkeleyMono"
+    ],
+    "bg": "rgb(252, 252, 252)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 13740
+  },
+  {
+    "label": "mobile",
+    "title": "Interfaces › Design Engineering Magazine",
+    "h1": [
+      "Interfaces"
+    ],
+    "h2": [
+      "What makes an interface feel great?",
+      "About Interfaces",
+      "What you’ll get",
+      "Built for the age of AI",
+      "Every issue so far",
+      "About me",
+      "Still unsure?",
+      "Start building great interfaces today",
+      "Interfaces newsletter"
+    ],
+    "fonts": [
+      "interVariable",
+      "berkeleyMono"
+    ],
+    "bg": "rgb(252, 252, 252)",
+    "videos": 0,
+    "canvases": 0,
+    "H": 20825
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "label": "desktop",
+    "title": "Granola — The AI Notepad for back-to-back meetings",
+    "h1": [
+      "The AI notepad for back-to-back meetings"
+    ],
+    "h2": [
+      "Effortless notes, enhanced instantly.",
+      "Effortless notes, enhanced instantly.",
+      "For the doers",
+      "Granola helps you before, during and after your meetings.",
+      "Perfect meeting memory",
+      "Helping busy people through busy days",
+      "Works everywhere you do, how you do",
+      "Use your meeting notes anywhere",
+      "Unlimited meeting notes for free",
+      "OK with Cookies?"
+    ],
+    "fonts": [
+      "melange",
+      "quadrant",
+      "-apple-system"
+    ],
+    "bg": "rgb(255, 255, 255)",
+    "videos": 0,
+    "canvases": 6,
+    "H": 14422
+  },
+  {
+    "label": "mobile",
+    "title": "Granola — The AI Notepad for back-to-back meetings",
+    "h1": [
+      "The AI notepad for back-to-back meetings"
+    ],
+    "h2": [
+      "Effortless notes, enhanced instantly.",
+      "Effortless notes, enhanced instantly.",
+      "For the doers",
+      "Granola helps you before, during and after your meetings.",
+      "Perfect meeting memory",
+      "Helping busy people through busy days",
+      "Works everywhere you do, how you do",
+      "Use your meeting notes anywhere",
+      "Unlimited meeting notes for free"
+    ],
+    "fonts": [
+      "melange",
+      "quadrant"
+    ],
+    "bg": "rgb(255, 255, 255)",
+    "videos": 0,
+    "canvases": 6,
+    "H": 12385
+  }
+]

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820">
+<title>Klarable crew concept A: hero sketch, product leads, one block awake</title>
+<rect width="1440" height="820" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1440" height="64" fill="#FFFFFF"/>
+<line x1="0" y1="64" x2="1440" y2="64" stroke="#E7E7E5"/>
+<text x="120" y="40" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1D2B45" text-anchor="start">Klarable</text>
+<text x="1320" y="40" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1D2B45" text-anchor="end">Book a 30-minute demo</text>
+<text x="120" y="190" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="48" font-weight="600" fill="#1D2B45" text-anchor="start">Your site engineers send the daily report.</text>
+<text x="120" y="248" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="48" font-weight="600" fill="#1D2B45" text-anchor="start">You read it by evening.</text>
+<text x="120" y="300" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#5B6578" text-anchor="start">Klarable Field is a daily site report app for contractors in Egypt.</text>
+<rect x="120" y="336" width="236" height="48" rx="12" fill="#1D2B45"/>
+<text x="238" y="366" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Book a 30-minute demo</text>
+<text x="380" y="366" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#2D6AA3" text-anchor="start">See a sample evening report (PDF)</text>
+<clipPath id="kl-crewA-wallclip-27"><rect x="720" y="680.0" width="600" height="92.0"/></clipPath>
+<g clip-path="url(#kl-crewA-wallclip-27)">
+<rect x="720" y="770.00" width="600" height="4.00" fill="#B3B3AE"/>
+<rect x="720.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#E7E7E4"/>
+<rect x="796.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#E7E7E4"/>
+<rect x="872.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#D1D1CD"/>
+<rect x="948.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#D1D1CD"/>
+<rect x="1024.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#D1D1CD"/>
+<rect x="1100.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#E7E7E4"/>
+<rect x="1176.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#E7E7E4"/>
+<rect x="1252.00" y="730.00" width="72.00" height="40.00" rx="2.40" fill="#D1D1CD"/>
+<rect x="720" y="726.00" width="0" height="4.00" fill="#B3B3AE"/>
+<rect x="720" y="726.00" width="262.00" height="4.00" fill="#B3B3AE"/>
+<rect x="682.00" y="686.00" width="72.00" height="40.00" rx="2.40" fill="#D1D1CD"/>
+<rect x="758.00" y="686.00" width="72.00" height="40.00" rx="2.40" fill="#E7E7E4"/>
+<rect x="834.00" y="686.00" width="72.00" height="40.00" rx="2.40" fill="#E7E7E4"/>
+<rect x="910.00" y="686.00" width="72.00" height="40.00" rx="2.40" fill="#7AB3E0"/>
+</g>
+<line x1="984.0" y1="696.0" x2="1320.0" y2="696.0" stroke="#8C8C87" stroke-width="1"/>
+<line x1="1320.0" y1="691.0" x2="1320.0" y2="701.0" stroke="#8C8C87" stroke-width="1"/>
+<rect x="736" y="368" width="236" height="318" rx="2" fill="#FFFFFF" stroke="#E7E7E5"/>
+<text x="756" y="408.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1D2B45" text-anchor="start">Tower B, New Cairo</text>
+<text x="756" y="436.0" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#5B6578" text-anchor="start">Wednesday 3 Dec</text>
+<text x="756" y="464.0" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#5B6578" text-anchor="start">26 on site</text>
+<text x="756" y="492.0" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#5B6578" text-anchor="start">Crane stopped 11:00 to 14:00</text>
+<text x="756" y="520.0" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#5B6578" text-anchor="start">Sent by Eng. Hany, 17:42</text>
+<rect x="756" y="558" width="196" height="100" fill="#F6F7F8"/>
+<rect x="986.00" y="726.00" width="76.00" height="4.00" fill="#B3B3AE"/>
+<g transform="translate(1024.00,726.00) rotate(0.0) translate(0.00,0) scale(40.000,40.000)">
+<clipPath id="kl-crewA-clip-28"><path d="M -0.3860,-0.6630 H -0.0940 Q -0.0540,-0.6630 -0.0540,-0.6230 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.6230 Q -0.4260,-0.6630 -0.3860,-0.6630 Z M 0.0940,-0.6630 H 0.3860 Q 0.4260,-0.6630 0.4260,-0.6230 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.6230 Q 0.0540,-0.6630 0.0940,-0.6630 Z"/></clipPath>
+<path fill="#D1D1CD" fill-rule="evenodd" d="M -0.95,-0.8 A 0.2 0.2 0 0 1 -0.75,-1 H 0.75 A 0.2 0.2 0 0 1 0.95,-0.8 V -0.08 A 0.08 0.08 0 0 1 0.87,0 H -0.87 A 0.08 0.08 0 0 1 -0.95,-0.08 Z M -0.3860,-0.6630 H -0.0940 Q -0.0540,-0.6630 -0.0540,-0.6230 L -0.0820,-0.3040 Q -0.0820,-0.2200 -0.1660,-0.2200 H -0.3140 Q -0.3980,-0.2200 -0.3980,-0.3040 L -0.4260,-0.6230 Q -0.4260,-0.6630 -0.3860,-0.6630 Z M 0.0940,-0.6630 H 0.3860 Q 0.4260,-0.6630 0.4260,-0.6230 L 0.3980,-0.3040 Q 0.3980,-0.2200 0.3140,-0.2200 H 0.1660 Q 0.0820,-0.2200 0.0820,-0.3040 L 0.0540,-0.6230 Q 0.0540,-0.6630 0.0940,-0.6630 Z"/>
+<circle cx="-0.64" cy="-0.78" r="0.026" fill="#B3B3AE"/>
+<circle cx="0.7" cy="-0.34" r="0.022" fill="#B3B3AE"/>
+<circle cx="0.34" cy="-0.86" r="0.017" fill="#B3B3AE"/>
+<circle clip-path="url(#kl-crewA-clip-28)" cx="-0.3075" cy="-0.4680" r="0.1045" fill="#1D2B45"/>
+<circle clip-path="url(#kl-crewA-clip-28)" cx="0.1725" cy="-0.4680" r="0.1045" fill="#1D2B45"/>
+</g>
+<text x="720" y="806" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#8C8C87" text-anchor="start">Sample company and invented data.</text>
+<text x="1320" y="672.0" font-family="IBM Plex Mono, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#8C8C87" text-anchor="end">today's unit, lowered last</text>
+</svg>
