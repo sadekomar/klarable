@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ContactButton } from "@/components/site/contact-button";
 import { SitesSlider } from "./pricing";
 
 // Scope item 7: plain text from COPY.md 9 to 11 on white. Brackets are values a founder has not set yet;
@@ -30,7 +29,9 @@ export function Pricing() {
 
         <div className="lb-price-grid">
           <div className="lb-figure">
-            <p className="fig">EGP [x]</p>
+            <p className="fig">
+              EGP <span className="slotv" title="Price not set yet">x</span>
+            </p>
             <p className="per">per site, per month</p>
             <SitesSlider />
             <p className="body lb-founders">We price by site, the way contractors run their work. Bring the whole site team.</p>
@@ -65,7 +66,6 @@ export function Pricing() {
         </ol>
 
         <div className="lb-cta-row">
-          <ContactButton topic="Klarable Field" />
           <p className="small">
             Not ready for a call?{" "}
             <a className="tl" href="mailto:contact@klarable.com?subject=One%20old%20report">
@@ -163,7 +163,6 @@ export function Questions() {
           </div>
         </div>
         <div className="lb-cta-row">
-          <ContactButton topic="Klarable Field" />
           <p className="small">
             Rather write first? Email{" "}
             <a className="tl" href="mailto:contact@klarable.com">

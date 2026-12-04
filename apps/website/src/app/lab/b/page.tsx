@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ContactButton } from "@/components/site/contact-button";
 import { LabFooter, LabHeader } from "@/components/lab-b/chrome";
-import { Close, PlateBand } from "@/components/lab-b/close";
+import { Close } from "@/components/lab-b/close";
+import { Contact } from "@/components/lab-b/contact";
 import { DragTheDay } from "@/components/lab-b/day";
 import { Hero } from "@/components/lab-b/hero";
 import { RecordWall } from "@/components/lab-b/record";
@@ -46,7 +46,7 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
           <p className="lb-instr">Try it: change this sample report, then press Send.</p>
           <TryIt dateLong={dateLong} dateShort={dateShort} label={label} />
           <div className="lb-cta-row">
-            <ContactButton topic="Klarable Field" />
+            <Contact topic="Klarable Field" />
             <p className="small">We will show you this with one of your own sites.</p>
           </div>
         </div>
@@ -59,32 +59,6 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
           </h2>
           <p className="lead">With Klarable Field, your site engineer writes things down as they happen and sends one report before the shift ends.</p>
           <DragTheDay dateShort={dateShort} />
-          <div className="lb-route" aria-label="Who reads the report" role="group">
-            <div className="track" aria-hidden="true">
-              <span className="seg s1" />
-              <span className="seg s2" />
-              <span className="run">
-                <span className="sheet" />
-              </span>
-            </div>
-            <ol>
-              <li>
-                <span className="dot" aria-hidden="true" />
-                <b>Site engineer sends it</b>
-                <span>17:42, from site</span>
-              </li>
-              <li>
-                <span className="dot" aria-hidden="true" />
-                <b>You read it by evening</b>
-                <span>One PDF per site</span>
-              </li>
-              <li>
-                <span className="dot" aria-hidden="true" />
-                <b>Technical office, at month end</b>
-                <span>Kept by site and date</span>
-              </li>
-            </ol>
-          </div>
         </div>
       </section>
 
@@ -100,15 +74,14 @@ export default async function LabB({ searchParams }: { searchParams: Promise<Rec
           <p className="body" style={{ marginTop: 16 }}>
             Each report keeps the time it was sent.
           </p>
+          <RecordWall courses={courses} latest={`Latest report, ${dateShort}, sent 17:42`} dateShort={dateShort} />
         </div>
-        <RecordWall courses={courses} latest={`Latest report, ${dateShort}, sent 17:42`} dateShort={dateShort} />
       </section>
 
       <Pricing />
       <YourData />
       <Questions />
 
-      <PlateBand />
       <Close dateShort={dateShort} />
       <LabFooter />
     </div>

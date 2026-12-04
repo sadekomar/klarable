@@ -11,7 +11,7 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
   for (const [w, h, tag] of [[1440, 900, "1440"], [390, 844, "390"], [360, 667, "360"]]) {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const errors = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && errors.push(m.type() + ": " + m.text().slice(0, 240)));
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(URL, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
@@ -29,6 +29,8 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
       continue;
     }
     await page.screenshot({ path: `${OUT}/b-hero-${tag}.png` });
+    // A real reader's first input ends LCP observation; programmatic scrolling alone would let a lower image win.
+    await page.keyboard.press("Shift");
     // scroll through so in-view effects run, then full page
     const H = await page.evaluate(() => document.body.scrollHeight);
     for (let y = 0; y < H; y += 400) {
@@ -50,11 +52,6 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
     await page.click('.step button[aria-label="More: Masons"]');
     await page.waitForTimeout(250);
     await page.screenshot({ path: `${OUT}/b-try-edit-${tag}.png` });
-    if (tag === "390") {
-      await page.evaluate(() => document.querySelector(".lb-try-mini").scrollIntoView({ block: "end" }));
-      await page.waitForTimeout(200);
-      await page.screenshot({ path: `${OUT}/b-try-mini-${tag}.png` });
-    }
     await page.click(".ph-tabs button:nth-of-type(3)");
     await page.click('.step button[aria-label="More: Delay ends"]');
     await page.waitForTimeout(400);
@@ -62,17 +59,13 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
     await page.click(".ph-tabs button:nth-of-type(4)");
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/b-try-photos-${tag}.png` });
+    await page.click(".ph-photos button:nth-of-type(2)");
     await page.click("text=Add to report");
     await page.waitForTimeout(1100);
     await page.screenshot({ path: `${OUT}/b-try-added-${tag}.png` });
     await page.click("text=Send as Eng. Hany");
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1400);
     await page.screenshot({ path: `${OUT}/b-try-sent-${tag}.png` });
-    if (tag === "390") {
-      await page.evaluate(() => document.querySelector(".lb-try-mini").scrollIntoView({ block: "end" }));
-      await page.waitForTimeout(200);
-      await page.screenshot({ path: `${OUT}/b-try-sent-mini-${tag}.png` });
-    }
     // Drag the day: keyboard leaves a detent, then jump to 13:30, then 17:42
     await page.evaluate((b) => document.querySelector(".lb-day-grid").scrollIntoView({ block: b }), tag === "390" ? "start" : "center");
     await page.waitForTimeout(300);
@@ -85,12 +78,37 @@ const URL = process.env.LAB_URL || "http://localhost:3120/lab/b";
     await page.click(".lb-steps li:nth-child(4) button");
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/b-day-1330-${tag}.png` });
+    await page.$eval(".lb-day-grid input[type=range]", (el) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      set.call(el, String(17 * 60 + 35));
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/b-day-1735-${tag}.png` });
     await page.click(".lb-steps li:nth-child(5) button");
-    await page.waitForTimeout(tag === "390" ? 700 : 260);
+    await page.waitForTimeout(tag === "390" ? 700 : 300);
     await page.screenshot({ path: `${OUT}/b-day-shrink-${tag}.png` });
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/b-day-sent-${tag}.png` });
+    // Record wall: hover a kept day
+    await page.evaluate(() => document.querySelector(".lb-wall").scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(300);
+    const box = await page.$eval('.lb-day[data-day^="Tue 8 Sep"]', (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }).catch(() => null);
+    if (box) {
+      if (tag === "390") await page.touchscreen?.tap(box.x, box.y).catch(() => page.mouse.click(box.x, box.y));
+      else await page.mouse.move(box.x, box.y);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${OUT}/b-record-hover-${tag}.png` });
+    }
     report.push({ tag, errorsAfter: errors.slice() });
+    await page.close();
+  }
+  // The hero without the painting, to compare honestly
+  for (const [w, h, tag] of [[1440, 900, "1440"], [390, 844, "390"]]) {
+    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    await page.goto(URL + "?art=none", { waitUntil: "networkidle" });
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${OUT}/b-hero-noart-${tag}.png` });
     await page.close();
   }
   console.log(JSON.stringify(report, null, 1));

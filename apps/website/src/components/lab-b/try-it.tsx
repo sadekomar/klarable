@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AwakeBlock } from "./crew";
-import { INITIAL, Pdf, Seal, SenderLine, total, type ReportState, type RowKey } from "./pdf";
+import { INITIAL, Pdf, PhotoArt, total, type ReportState, type RowKey } from "./pdf";
 import { SAMPLE, hhmm } from "./sample-day";
+import { Strip } from "./strip";
 
 type Tab = "manpower" | "equipment" | "delays" | "photos";
 const TABS: { id: Tab; label: string; row: RowKey }[] = [
@@ -31,70 +31,12 @@ function Stepper({ value, min, max, onChange, label, format = String }: {
   );
 }
 
-/** Four small line drawings for the sample photos (code-drawn, no real photos exist yet). */
-function PhotoArt({ i }: { i: number }) {
-  const k = i % 4;
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#7C8799" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">
-      {k === 0 ? (
-        // blockwork
-        <>
-          <path d="M6 30h28M6 25h28M6 20h20" />
-          <path d="M14 30v-5M24 30v-5M10 25v-5M20 25v-5" />
-        </>
-      ) : k === 1 ? (
-        // tower crane: lattice mast, jib, counter-jib with its weight, apex ties, trolley and hook block
-        <>
-          <path d="M17 35V9M21 35V9M17 35l4-4-4-4 4-4-4-4 4-4-4-4" />
-          <path d="M19 4v5M8 9h29M8 12h29M8 9v3M37 9v3" />
-          <path d="M19 4L8 9M19 4l18 5" />
-          <path d="M9 12h5v3H9z" />
-          <path d="M30 12v9" />
-          <path d="M28.5 21h3v2.5h-3z" />
-          <path d="M14 35h10" />
-        </>
-      ) : k === 2 ? (
-        // riser with a valve
-        <>
-          <path d="M20 6v28M15 6v28" />
-          <circle cx="17.5" cy="20" r="4" />
-        </>
-      ) : (
-        // slab formwork on props
-        <path d="M6 14h28M6 14v4M34 14v4M10 18v14M30 18v14M20 18v14" />
-      )}
-    </svg>
-  );
-}
-
-/** A small Sky unit glyph: the shape a sent report takes on the wall. */
-function UnitGlyph({ w = 44 }: { w?: number }) {
-  return (
-    <svg width={w} height={w / 1.9} viewBox="0 0 38 20" aria-hidden="true">
-      <path d="M4 0H34A4 4 0 0 1 38 4V18.4A1.6 1.6 0 0 1 36.4 20H1.6A1.6 1.6 0 0 1 0 18.4V4A4 4 0 0 1 4 0Z" fill="var(--sky)" />
-    </svg>
-  );
-}
-
-/** The single block under the PDF: awake above an empty slot until Send, then lowered and set as today's Sky unit. */
-function SendBlock({ sent, look, w = 60, cap = false }: { sent: boolean; look: { x: number; y: number }; w?: number; cap?: boolean }) {
-  const h = w / 1.9;
-  return (
-    <div className="lb-sendwrap" aria-hidden="true">
-      <div className="lb-sendblock" data-sent={sent} style={{ width: w, height: h * 2.1 }}>
-        <span className="slot" style={{ height: h }} />
-        <span className="unit" style={{ height: h }}>
-          <UnitGlyph w={w} />
-        </span>
-        <AwakeBlock width={w} look={look} className="who" />
-      </div>
-      {cap ? <span className="cap">{sent ? `Today, sent ${SAMPLE.sent}` : "Today, not sent yet"}</span> : null}
-    </div>
-  );
-}
-
 export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateShort: string; label: string }) {
+  // `base` is what the report holds; `r` is what the PDF shows. A change in an open part shows in wet ink and
+  // is kept only by "Add to report". Leaving the part any other way puts the report back as it was.
+  const [base, setBase] = useState<ReportState>(INITIAL);
   const [r, setR] = useState<ReportState>(INITIAL);
+  const pdfRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<Tab | null>(null);
   const [pending, setPending] = useState<RowKey | null>(null);
   const [sent, setSent] = useState(false);
@@ -139,9 +81,17 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
   };
 
   const open = (t: Tab | null) => {
-    setPending(null); // leaving a part sets its change: the wet ink dries
+    setR(base); // an unadded change is dropped
+    setPending(null);
     setTab(t);
     setHash(t);
+  };
+
+  const add = () => {
+    setBase(r);
+    setPending(null); // the wet ink dries
+    setTab(null);
+    setHash(null);
   };
 
   const change = (row: RowKey, next: ReportState) => {
@@ -155,9 +105,15 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
     setSent(true);
     setHash("sent");
     setLive("Report sent at 17:42. The PDF beside it is what you get.");
+    // On phones the PDF sits under the phone: bring it up so the seal is seen as it lands.
+    if (window.matchMedia("(max-width: 1000px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      pdfRef.current?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    }
   };
 
   const reset = () => {
+    setBase(INITIAL);
     setR(INITIAL);
     setPending(null);
     setTab(null);
@@ -171,17 +127,6 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
   const eqCount = r.equipment.filter(Boolean).length;
   const wet = pending ? [pending] : [];
   const look = tab ? { x: 1, y: -0.6 } : sent ? { x: 0, y: 0 } : { x: 0.3, y: -1 };
-
-  // The phone-width crop under the phone: the row being changed, then the sender line and the seal.
-  const miniRow: RowKey = lifted ?? pending ?? "Manpower";
-  const miniValue =
-    miniRow === "Manpower"
-      ? `${total(r)} on site`
-      : miniRow === "Equipment"
-        ? SAMPLE.equipment.filter((_, i) => r.equipment[i]).join(" · ") || "None on site"
-        : miniRow === "Delays"
-          ? `${SAMPLE.delay.what}, ${hhmm(r.delayFrom)} to ${hhmm(r.delayTo)}`
-          : `${photoCount} photos`;
 
   return (
     <>
@@ -199,9 +144,27 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
 
             {sent ? (
               <div className="ph-sent">
-                <UnitGlyph w={52} />
-                <b>Report sent. 17:42</b>
-                <p className="note">Sent by {SAMPLE.engineer}</p>
+                <p className="ph-sent-h">
+                  <span className="tick" aria-hidden="true" />
+                  <b>Report sent. 17:42</b>
+                </p>
+                <p className="note">Sent by {SAMPLE.engineer}. This is what went:</p>
+                <div className="ph-list ph-list-sent">
+                  {TABS.map((t) => (
+                    <div key={t.id}>
+                      <span>{t.label}</span>
+                      <span>
+                        {t.id === "manpower"
+                          ? `${total(r)} on site`
+                          : t.id === "equipment"
+                            ? `${eqCount} of 2`
+                            : t.id === "delays"
+                              ? `${hhmm(r.delayFrom)} to ${hhmm(r.delayTo)}`
+                              : `${photoCount}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <>
@@ -369,7 +332,7 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
                   Start again
                 </button>
               ) : tab ? (
-                <button type="button" className="ph-btn ink" onClick={() => open(null)}>
+                <button type="button" className="ph-btn ink" onClick={add}>
                   Add to report
                 </button>
               ) : (
@@ -384,27 +347,12 @@ export function TryIt({ dateLong, dateShort, label }: { dateLong: string; dateSh
           </div>
         </div>
 
-        {/* Phones only: the change lands here, right under the thumb. */}
-        <div className="lb-try-mini" aria-hidden="true">
-          <div className="pdf crop">
-            <div className="psite">
-              <b>{SAMPLE.site}</b>
-              <SenderLine sent={sent} />
-              {sent ? <Seal press="press" /> : null}
-            </div>
-            <dl className="prows">
-              <div className="pr" data-wet={pending === miniRow}>
-                <dt>{miniRow}</dt>
-                <dd key={miniRow}>{miniValue}</dd>
-              </div>
-            </dl>
-          </div>
-          <SendBlock sent={sent} look={look} w={52} />
-        </div>
-
-        <div className="lb-try-right">
+        <div className="lb-try-right" ref={pdfRef}>
           <Pdf dateLong={dateLong} dateShort={dateShort} label={label} state={r} lift={lifted} wet={wet} sent={sent} seal={sent ? "press" : null} />
-          <SendBlock sent={sent} look={look} cap />
+          <div className="lb-try-wall" aria-hidden="true">
+            <Strip W={380} h={16} rows={2} today={7} mode="slot" sent={sent} look={look} fluid />
+            <span className="cap">{sent ? `Today, sent ${SAMPLE.sent}` : "Today, not sent yet"}</span>
+          </div>
         </div>
       </div>
       <p className="lb-after" data-on={sent}>

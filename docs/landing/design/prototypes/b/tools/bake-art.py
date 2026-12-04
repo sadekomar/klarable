@@ -30,17 +30,26 @@ def blur_uri(im):
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-# Hero: Roland Holst's sunlit pit. Desktop: the three labourers left of the PDF, the wheelbarrow right of it.
-a05 = Image.open(SRC + "a05-roland-holst-building-site-amsterdam-1891.jpg")
-hero = tone(crop(a05, (80, 360, 1150, 802)), 0.1, 0.78, 1.14, 1.06)
-hero.save(OUT + "a05-holst-wide.jpg", quality=84, optimize=True, progressive=True)
-# Phone band: the three labourers, 2:1.
-band = tone(crop(a05, (70, 360, 730, 690)), 0.1, 0.78, 1.14, 1.06)
-band.save(OUT + "a05-holst-band.jpg", quality=82, optimize=True, progressive=True)
+# Hero: Roland Holst's sunlit pit, untoned apart from a small lift (round 2: the round 1 bake read as a sepia filter).
+# Desktop: the dug sand with the three labourers left and the wheelbarrow right; open sand in the middle for the PDF.
+def sun(im):
+    im = ImageEnhance.Brightness(im.convert("RGB")).enhance(1.05)
+    return ImageEnhance.Color(im).enhance(1.06)
 
-# Plate above the close: Breitner's Lunchtime, baked light like the hero so both read as one site.
+
+a05 = Image.open(SRC + "a05-roland-holst-building-site-amsterdam-1891.jpg")
+sun(a05.crop((200, 150, 2000, 1000))).save(OUT + "a05-holst-pit.jpg", quality=82, optimize=True, progressive=True)
+# Phone band: the street and the two figures on the slope, 2.33:1.
+sun(a05.crop((100, 0, 1500, 600))).resize((840, 360)).save(OUT + "a05-holst-sun-m.jpg", quality=82, optimize=True, progressive=True)
+
+# Close: Breitner's Lunchtime, edge to edge under the founders' letter. Round 2: warmer and lighter, toward noon sun.
+def warm(im):
+    r, g, b = im.split()
+    return Image.merge("RGB", (r.point(lambda v: min(255, int(v * 1.04))), g, b.point(lambda v: int(v * 0.94))))
+
+
 a02 = Image.open(SRC + "a02-breitner-lunchtime-building-site-1897.jpg")
-plate = tone(a02, 0.27, 0.62, 0.86, 1.16)
-plate.save(OUT + "a02-breitner-day.jpg", quality=82, optimize=True, progressive=True)
+plate = warm(tone(a02, 0.22, 0.85, 0.92, 1.32))
+plate.save(OUT + "a02-breitner-noon.jpg", quality=82, optimize=True, progressive=True)
 print("plate blur:", blur_uri(plate))
 print("baked")

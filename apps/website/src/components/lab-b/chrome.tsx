@@ -1,17 +1,11 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Logo";
-import { ContactButton } from "@/components/site/contact-button";
+import { Contact } from "./contact";
 import { wall } from "@/components/brand/wall.js";
 
-/** Art credit on a small perforated stamp plate (DIRECTIONS B3). */
+/** Art credit as a museum label: a plain white card with one hairline. */
 export function Plate({ children }: { children: string }) {
-  return (
-    <p className="lb-plate">
-      <span className="perf">
-        <span>{children}</span>
-      </span>
-    </p>
-  );
+  return <p className="lb-plate">{children}</p>;
 }
 
 export function LabHeader() {
@@ -27,27 +21,24 @@ export function LabHeader() {
           <Link href="/about">About</Link>
         </nav>
         <div className="lb-nav-cta">
-          <ContactButton size="sm" topic="Klarable Field" />
+          <Contact size="sm" topic="Klarable Field" />
         </div>
       </div>
     </header>
   );
 }
 
-const toneClass = (t: string) => (t === "sky-400" ? "u-sky" : t === "stone-400" ? "u-face2" : "u-face1");
-
-/** The footer's wall: two courses and today's, whose last block is lowered once as it comes into view. */
+/** The footer's wall, complete and still: two full courses and today's, ending in its one Sky unit. */
 function FootCourse() {
-  const g = wall({ W: 1440, h: 22, rows: 2, today: 19, seed: 9 });
+  const g = wall({ W: 1440, h: 22, rows: 2, today: 19, seed: 9, line: false, mono: true });
   return (
     <svg viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden="true" preserveAspectRatio="xMidYMax slice">
       {g.mortar.map((m, i) => (
         <rect key={i} className="u-mortar" x={m.x} y={m.y} width={m.w} height={m.h} />
       ))}
       {g.units.map((u, i) => (
-        <path key={i} d={u.d} className={`${toneClass(u.tone)} ${u.sky ? "foot-lay" : ""}`} />
+        <path key={i} d={u.d} className={u.sky ? "u-sky" : "u-face1"} />
       ))}
-      {g.line ? <path d={`M${g.line.x1} ${g.line.y}H${g.line.x2}`} className="u-line" strokeWidth={g.line.width} opacity={0.7} /> : null}
     </svg>
   );
 }

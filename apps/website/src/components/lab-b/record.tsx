@@ -10,13 +10,19 @@ const H = 28; // course height in px at desktop; one unit = one working day
 const J = H * 0.1;
 const UW = H * 1.9;
 const STEP = UW + J;
-const TOP = 30; // room above the top course for the awake block's lift and the leader
+const TOP = 2;
+
+/** Sample numbers for a kept day, the same on every render: a send time between 16:55 and 17:55 and a head count. */
+function dayFacts(i: number, k: number) {
+  const sent = 16 * 60 + 55 + Math.floor(hash(i, k, 11) * 61);
+  const people = 18 + Math.floor(hash(i, k, 12) * 11);
+  return { sent: `${String(Math.floor(sent / 60)).padStart(2, "0")}:${String(sent % 60).padStart(2, "0")}`, people };
+}
 
 /**
  * Showpiece 4, the wall of days. One course per month of Tower B (bottom course June), one unit per working day.
- * The wall starts at the content edge and runs on past the right edge of the page, so no course end shows at
- * desktop widths. The top course stops at the sample date: today's Sky unit, the awake block, then the line.
- * Hover or tap a block and its day shows in the caption docked under the wall.
+ * Round 2: the wall sits inside the content width (scrolling sideways on phones), every sent day is one stone,
+ * today is Sky, and there is no mason's line. Hover or tap a block to open that day's report card.
  */
 export function RecordWall({ courses, latest, dateShort }: { courses: MonthCourse[]; latest: string; dateShort: string }) {
   const n = courses.length;
@@ -25,7 +31,7 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
   const VH = TOP + n * (H + J);
   const [rt, rb] = cornersFor(H);
 
-  type U = { x: number; y: number; d: string; tone: string; label: string; sky: boolean };
+  type U = { x: number; y: number; d: string; label: string; sky: boolean; sent: string; people: number };
   const units: U[] = [];
   const beds: { x: number; y: number; w: number; h: number }[] = [];
   const bats: string[] = []; // half-bats close the odd courses at the content edge (no day of their own)
@@ -38,15 +44,16 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
     if (x0 > 0) bats.push(unitPath(0, y, x0 - J, H, rt, rb));
     c.days.forEach((label, k) => {
       const x = x0 + k * STEP;
-      units.push({ x, y, d: unitPath(x, y, UW, H, rt, rb), tone: hash(i, k, 4) < 0.5 ? "u-face1" : "u-face2", label: `${label} ${c.month}`, sky: isTop && k === last });
+      const sky = isTop && k === last;
+      const f = sky ? { sent: "17:42", people: 26 } : dayFacts(i, k);
+      units.push({ x, y, d: unitPath(x, y, UW, H, rt, rb), label: `${label} ${c.month}`, sky, ...f });
     });
   });
   const sky = units.find((u) => u.sky)!;
   const crewX = sky.x + STEP;
-  const lineX1 = crewX + UW + J * 2;
-  const lineY = sky.y + 0.75;
 
   const box = useRef<HTMLDivElement>(null);
+  const run = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState(false);
   const [laid, setLaid] = useState(false);
   const [mine, setMine] = useState(false);
@@ -72,6 +79,12 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
     return () => io.disconnect();
   }, []);
 
+  // Phones: the wall scrolls sideways inside itself; start at today's end.
+  useEffect(() => {
+    const el = run.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
+
   // If the reader sent the sample in Try it, today's Sky unit is theirs.
   useEffect(() => {
     try {
@@ -91,22 +104,23 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
 
   const latestText = mine ? `Your sample report, ${dateShort}, sent 17:42` : latest;
   const caption = !focus || focus === sky.label ? latestText : `${focus}, daily report kept`;
+  const fu = focus ? units.find((u) => u.label === focus) : undefined;
 
   return (
     <div className="lb-wall" ref={box} data-armed={armed} data-laid={laid}>
       <div className="lb-rod" aria-hidden="true">
         <span className="timber" style={{ top: `${(TOP / VH) * 100}%` }} />
         {courses.map((c, i) => {
-          const bedY = TOP + (n - 1 - i) * (H + J) + H; // the bed joint under the course
+          const midY = TOP + (n - 1 - i) * (H + J) + H / 2; // the middle of the course
           return (
-            <span key={c.month} className="mark" style={{ top: `${(bedY / VH) * 100}%` }}>
+            <span key={c.month} className="mark" style={{ top: `${(midY / VH) * 100}%` }}>
               <span>{c.month}</span>
               <i />
             </span>
           );
         })}
       </div>
-      <div className="lb-wall-run">
+      <div className="lb-wall-run" ref={run}>
         <div className="lb-wall-box" style={{ "--ww": W, "--wh": VH } as React.CSSProperties}>
           <svg
             className="lb-wall-svg"
@@ -124,9 +138,8 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
               <path key={i} d={d} className="u-face1" />
             ))}
             {units.map((u) => (
-              <path key={u.label} d={u.d} className={`lb-day ${u.sky ? "u-sky today" : u.tone}`} data-day={u.label} data-on={focus === u.label} />
+              <path key={u.label} d={u.d} className={`lb-day ${u.sky ? "u-sky today" : "u-face1"}`} data-day={u.label} data-on={focus === u.label} />
             ))}
-            <path d={`M${lineX1} ${lineY}H${W + 2000}`} className="u-line" strokeWidth="1" opacity="0.7" />
           </svg>
           <AwakeBlock
             width={UW}
@@ -134,6 +147,19 @@ export function RecordWall({ courses, latest, dateShort }: { courses: MonthCours
             className="lb-wall-crew"
             style={{ left: `${(crewX / W) * 100}%`, top: `${(sky.y / VH) * 100}%`, width: `${(UW / W) * 100}%`, height: "auto" }}
           />
+          {fu ? (
+            <div
+              className="lb-daycard"
+              aria-hidden="true"
+              data-flip={fu.x > W * 0.7}
+              style={{ left: `${((fu.x + UW / 2) / W) * 100}%`, top: `${(fu.y / VH) * 100}%` }}
+            >
+              <b>Tower B, {fu.label}</b>
+              <span>
+                Sent {fu.sent} by Eng. Hany · {fu.people} on site
+              </span>
+            </div>
+          ) : null}
         </div>
       </div>
       <div className="lb-wall-meta">
