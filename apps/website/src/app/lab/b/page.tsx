@@ -8,6 +8,7 @@ import { LiveClose, LiveDay, LiveHero, LiveTryIt, LiveWho, TasteRoot } from "@/c
 import { Tune } from "@/components/lab-b/tune";
 import "@/components/lab-b/lab.css";
 import "@/components/lab-b/taste.css";
+import "dialkit/styles.css";
 import "@/components/lab-b/tune.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export const revalidate = 3600;
 
 export default async function LabB({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // Taste calls as query params (?t1=b&t5=large&t7=c&t8=both&t10=off&art=photo); see docs/landing/design/prototypes/b/README.md.
-  // The Live* wrappers read them with useSearchParams, so the Tune toolbar switches them without a reload. Awaiting
+  // The Live* wrappers read them with useSearchParams, so the Tune panel switches them without a reload. Awaiting
   // searchParams keeps the page rendered per request, so a shared link's first paint is already the right variant.
   await searchParams;
   const day = sampleDate();

@@ -30,7 +30,23 @@ Code: `apps/website/src/app/lab/b/page.tsx` (noindex) and `apps/website/src/comp
 
 ## Taste calls, as phone mocks
 
-Every mock is the real page at 390 x 844, switched by a query param, so you can open the same link on your phone. Or use the Tune pill at the bottom left (`.` toggles it): it lists every call below, switches it live and keeps the URL in step, so Copy link shares the current mix. Params combine: `/lab/b?t1=b&t5=large&t7=c&t8=both&t10=off&art=photo`. The build default is listed first.
+Every mock is the real page at 390 x 844, switched by a query param, so you can open the same link on your phone. Or use the Tune panel at the bottom left, built on Josh Puckett's DialKit (`.` toggles it): it has a control for every call below plus the design dials, switches them live and keeps the URL in step (defaults left out), so Copy link shares the current mix and a refresh keeps it. Reset goes back to the build defaults; A, B and C open the three labs. Params combine: `/lab/b?t1=b&t5=large&t7=c&t8=both&t10=off&art=photo`. The build default is listed first.
+
+### Design dials
+
+Sliders in the same panel, also query params (left out at their default), defined in `taste.ts` (`DIALS`) and read by `lab.css` as `--lb-*` properties:
+
+| Param | Dial | Default | Range |
+| --- | --- | --- | --- |
+| `pdf` | Hero report size (computer) | 1 | 0.8 to 1.2 |
+| `tilt` | Hero report tilt, degrees (computer) | 0 | -6 to 6 |
+| `stage` | Hero stage height, px (computer) | 424 | 340 to 540 |
+| `dry` | Ink drying at Send, ms per row (rows start a tenth of it apart) | 300 | 100 to 1200 |
+| `seal` | Seal size, every seal | 1 | 0.7 to 1.4 |
+| `pace` | Motion time: lay, lift, move and the seal press | 1 | 0.5 to 3 |
+| `paint` | Art strength, the paintings' opacity on their paper ground | 1 | 0.2 to 1 |
+| `crop` | Hero painting crop, vertical % (computer) | 92 | 0 to 100 |
+| `cropm` | Hero painting crop, vertical % (phone) | 40 | 0 to 100 |
 
 ### T1. Hero: does the product lead, or the character?
 

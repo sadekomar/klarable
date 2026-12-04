@@ -23,9 +23,10 @@ body:has([data-lab="b"]) > footer {
   --ease-lay: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-settle: linear(0, 0.18 6%, 0.53 16%, 0.84 28%, 1.006 42%, 1.012 52%, 1.003 66%, 1);
-  --t-lay: 420ms;
-  --t-lift: 160ms;
-  --t-move: 240ms;
+  /* Tune panel dials (taste.ts DIALS) set the --lb-* properties inline; the fallbacks here are the build defaults. */
+  --t-lay: calc(420ms * var(--lb-pace, 1));
+  --t-lift: calc(160ms * var(--lb-pace, 1));
+  --t-move: calc(240ms * var(--lb-pace, 1));
   color: var(--ink);
   background: #fff;
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -265,7 +266,7 @@ body:has([data-lab="b"]) > footer {
   margin-top: 28px;
   container-type: inline-size;
   --wall-h: 5.81cqw;
-  height: 424px;
+  height: var(--lb-stage-h, 424px);
 }
 /* The hero PDF keeps the headline rows only, so it stands inside the stage and the fold. */
 .pdf.hero .pr dd small,
@@ -286,7 +287,12 @@ body:has([data-lab="b"]) > footer {
 }
 .lb-art img {
   object-fit: cover;
-  object-position: 50% 92%;
+  object-position: 50% var(--lb-crop, 92%);
+}
+.lb-art img,
+.lb-art-m img,
+.lb-close-art img {
+  opacity: var(--lb-paint, 1);
 }
 /* Three courses run along the painting's lower edge, edge to edge of the stage: the wall the PDF stands on. */
 .lb-hero-wall {
@@ -304,6 +310,9 @@ body:has([data-lab="b"]) > footer {
   left: 6%;
   bottom: calc(var(--wall-h) - 1px);
   width: clamp(340px, 36%, 410px);
+  transform-origin: 50% 100%;
+  scale: var(--lb-pdf-scale, 1);
+  rotate: var(--lb-pdf-tilt, 0deg);
 }
 .lb-obj .pdf {
   width: 100%;
@@ -376,7 +385,7 @@ body:has([data-lab="b"]) > footer {
   }
   .lb-art-m img {
     object-fit: cover;
-    object-position: 50% 40%;
+    object-position: 50% var(--lb-crop-m, 40%);
   }
   .lb-hero-m .pdf.crop {
     margin: -44px 12px 0;
@@ -504,34 +513,34 @@ body:has([data-lab="b"]) > footer {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: lb-dry 300ms var(--ease-out) both;
+  animation: lb-dry var(--lb-dry, 300ms) var(--ease-out) both;
 }
 .pdf[data-press] .pr dd small {
   background-image: linear-gradient(90deg, var(--ink6) 0 44%, var(--deep) 50%, var(--ink4) 56% 100%);
 }
 .pdf[data-press] .pr:nth-child(2) dd,
 .pdf[data-press] .pr:nth-child(2) dd small {
-  animation-delay: 30ms;
+  animation-delay: calc(var(--lb-dry, 300ms) * 0.1);
 }
 .pdf[data-press] .pr:nth-child(3) dd,
 .pdf[data-press] .pr:nth-child(3) dd small {
-  animation-delay: 60ms;
+  animation-delay: calc(var(--lb-dry, 300ms) * 0.2);
 }
 .pdf[data-press] .pr:nth-child(4) dd,
 .pdf[data-press] .pr:nth-child(4) dd small {
-  animation-delay: 90ms;
+  animation-delay: calc(var(--lb-dry, 300ms) * 0.3);
 }
 .pdf[data-press] .pr:nth-child(5) dd,
 .pdf[data-press] .pr:nth-child(5) dd small {
-  animation-delay: 120ms;
+  animation-delay: calc(var(--lb-dry, 300ms) * 0.4);
 }
 .pdf[data-press] .pr:nth-child(6) dd,
 .pdf[data-press] .pr:nth-child(6) dd small {
-  animation-delay: 150ms;
+  animation-delay: calc(var(--lb-dry, 300ms) * 0.5);
 }
 .pdf[data-press] .pr:nth-child(7) dd,
 .pdf[data-press] .pr:nth-child(7) dd small {
-  animation-delay: 180ms;
+  animation-delay: calc(var(--lb-dry, 300ms) * 0.6);
 }
 @keyframes lb-dry {
   to {
@@ -638,6 +647,7 @@ body:has([data-lab="b"]) > footer {
   color: var(--ink);
   background: #fff;
   transform: rotate(-5deg);
+  scale: var(--lb-seal, 1);
   pointer-events: none;
 }
 /* Round 3: the time is set small enough to keep clear air inside the inner ring. */
@@ -655,10 +665,10 @@ body:has([data-lab="b"]) > footer {
   letter-spacing: -0.02em;
 }
 .seal[data-press="press"] {
-  animation: lb-seal 380ms var(--ease-lay) 420ms both;
+  animation: lb-seal calc(380ms * var(--lb-pace, 1)) var(--ease-lay) calc(420ms * var(--lb-pace, 1)) both;
 }
 .seal[data-press="load"] {
-  animation: lb-seal 340ms var(--ease-lay) 380ms both;
+  animation: lb-seal calc(340ms * var(--lb-pace, 1)) var(--ease-lay) calc(380ms * var(--lb-pace, 1)) both;
 }
 .no-lay .seal[data-press="load"] {
   animation: none;

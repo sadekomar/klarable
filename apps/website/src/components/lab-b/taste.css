@@ -126,7 +126,7 @@
   font-size: 14.5px;
 }
 .lb-try-box[data-t5="large"] .seal[data-press="press"] {
-  animation: lb-seal-large 460ms var(--ease-lay) 360ms both;
+  animation: lb-seal-large calc(460ms * var(--lb-pace, 1)) var(--ease-lay) calc(360ms * var(--lb-pace, 1)) both;
 }
 @keyframes lb-seal-large {
   0% {
