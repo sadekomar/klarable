@@ -3,14 +3,16 @@
 // fills, no faces, no hard hats, about the same amount of ink in each, and every drawing's ink starting at x = 4 so
 // their left edges line up with the text. Decorative: the trade names are text beside them.
 //
-// Each drawing has one moving part (`data-move`), the one thing that trade's engineers write down: a block laid, a
-// pressure test's needle rising, a panel set into its bay, a trowel combing a tile bed, a beam landed and bolted. It
-// plays once when the trade is hovered or opened (trades.tsx sets data-play on an ancestor); at rest, and with
-// reduced motion, the drawing shows the finished state.
+// Each drawing draws itself in (400 ms, one pen) and then plays its one moving part (`data-move`), the one thing that
+// trade's engineers write down: a block laid, a pressure test's needle rising, a panel set into its bay, a trowel
+// combing a tile bed, a beam landed and bolted. It plays when the list comes into view and again when a trade is
+// hovered (trades.tsx sets data-play on an ancestor); at rest, without JavaScript and with reduced motion, the
+// drawing shows the finished state.
 import type { TradeName } from "./copy";
 import styles from "./who.module.css";
 
-const O = { fill: "none", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+// pathLength 1 on every stroke, so CSS can draw any of them in with one dash (who.module.css).
+const O = { fill: "none", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round", strokeLinejoin: "round", pathLength: 1 } as const;
 const D = O;
 
 function Blockwork() {

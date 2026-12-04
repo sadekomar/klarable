@@ -1,7 +1,7 @@
-/* Who it's for (PAGE.md 5.2). Desktop: a 7 / 5 bento, the photo and the trades sharing one height. Phone: one
-   column, the trades as <details> rows. */
+/* Who it's for (PAGE.md 5.2). Desktop: a 7 / 5 bento, the photo and the trades ending on one line, the photo's
+   catalogue card pinned inside its corner. Phone: one column, the card under the photo, the trades as rows with
+   their lines showing. */
 
-/* Desktop: the H2, the photo and the five trades in one 900 px screen. */
 section.who {
   padding-top: 72px;
 }
@@ -17,23 +17,86 @@ section.who {
   align-items: stretch;
   margin-top: 36px;
 }
-/* The trades set the row's height; the photo fills what its plate leaves, so both columns end on one line, and the
-   plate runs the photo's full width. */
+
+/* The photo fills the row the trades set; its card sits inside the bottom-left corner, 16 px in. */
 .photo {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: grid;
 }
-.photo > div {
-  flex: 1 1 auto;
+.photo > figure {
+  height: 100%;
+}
+.photo > figure > div {
+  height: 100%;
   min-height: 360px;
   aspect-ratio: auto;
 }
-.photo > div img {
+.photo > figure > div img {
   position: absolute;
   inset: 0;
 }
-.photo figcaption > p {
-  width: 100%;
+
+/* The catalogue card: the stamp plate, laid out like an archive record. The credit; the item number; the ink stamp
+   of the street and year, set a little crooked, as a stamp is. */
+.photo .card {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  max-width: min(460px, calc(100% - 32px));
+  padding: 12px 14px 12px 16px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.credit {
+  grid-column: 1;
+  color: var(--color-text);
+}
+.item {
+  grid-column: 1;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-text-3), transparent 50%);
+}
+.itemLink {
+  color: var(--color-text-2);
+  text-decoration: none;
+  border-radius: 3px;
+  transition: color var(--dur-ui) var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .itemLink:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+.mark {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  box-shadow:
+    inset 0 0 0 2px var(--color-ground-2),
+    inset 0 0 0 3px currentColor;
+  color: var(--color-text-2);
+  transform: rotate(-9deg);
+  text-align: center;
+  font-size: 7px;
+  line-height: 1.1;
+}
+.mark b {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 /* The trades: 2 x 3 panels in the live bento's card style. */
@@ -46,47 +109,22 @@ section.who {
   padding: 0;
   list-style: none;
 }
-.trade {
-  position: relative;
-  display: flex;
-  border-radius: var(--radius-panel);
-  background: var(--color-ground-2);
-  transition: background-color var(--dur-ui) var(--ease-set);
-}
-/* A visible step under the pointer (the panel to the wall's colour); the cards are not links, so no pointer. */
-@media (hover: hover) and (pointer: fine) {
-  .trade:hover {
-    background: var(--color-wall);
-  }
-}
-.details {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 18px 20px 18px;
-}
-/* Desktop: every trade's line shows, open or not (trades.tsx opens them after mount; nothing moves). */
-@media (min-width: 768px) {
-  .details::details-content {
-    content-visibility: visible;
-    display: block;
-  }
-}
-.summary {
+.trade,
+.notFor {
   display: grid;
-  grid-template-columns: auto;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 8px;
-  list-style: none;
-  cursor: default;
+  padding: 18px 20px;
+  border-radius: var(--radius-panel);
 }
-.summary::-webkit-details-marker,
-.summary::marker {
-  display: none;
-  content: "";
+.trade {
+  background: var(--color-ground-2);
 }
-.summary:focus-visible {
-  outline: none;
+/* The not-for line: the sixth cell is a hole where a panel would be, drawn as a dashed outline. */
+.notFor {
+  border: 1.5px dashed var(--color-wall-bed);
+  padding: 16.5px 18.5px;
 }
 /* Every drawing's ink starts at x = 4 of its 64 px box, so the -4 px puts its optical left edge on the text's. */
 .drawing {
@@ -98,35 +136,24 @@ section.who {
   overflow: visible;
 }
 .tradeName {
+  margin: 0;
   font-weight: 600;
   font-size: var(--type-h3-size);
   line-height: var(--type-h3-line);
   color: var(--color-text);
 }
-.chevron {
-  display: none;
-}
 .line {
-  margin: 2px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--color-text-2);
-  text-wrap: pretty;
-}
-/* The not-for line: the sixth cell, laid out like a trade (drawing, then words, from the top), but no panel: it is
-   the one who is not in the set. */
-.notFor {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 18px 20px 18px;
-}
-.notFor p {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.4;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
   color: var(--color-text-2);
   text-wrap: pretty;
+}
+.notFor .line {
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .egypt {
@@ -151,34 +178,55 @@ section.who {
   height: 88px;
 }
 
-/* The drawings' one move (trade-drawings.tsx). The end of each move is the drawing at rest. */
+/* The drawings (trade-drawings.tsx): each draws itself in with one pen (every stroke has pathLength 1), then plays its
+   one move. Armed (trades.tsx) means waiting, empty, for the list to come into view. The end of every animation is
+   the drawing at rest, which is what shows without JavaScript and with reduced motion. */
 .drawing [data-move] {
   transform-box: view-box;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .trades[data-armed] > li:not([data-play]) .drawing {
+    opacity: 0;
+  }
+  .trades > [data-play] .drawing :where(path, rect, circle) {
+    stroke-dasharray: 1 1;
+    animation: draw 420ms var(--ease-set) var(--draw-delay, 0ms) backwards;
+  }
   .trade[data-play] [data-move="lay"] {
-    animation: lay var(--dur-lay) var(--ease-lay) 120ms backwards;
+    animation: lay var(--dur-lay) var(--ease-lay) calc(var(--draw-delay, 0ms) + 380ms) backwards;
   }
   .trade[data-play] [data-move="trowel"] {
     transform-origin: 30px 20px;
-    animation: trowel 520ms var(--ease-move);
+    animation: trowel 520ms var(--ease-move) calc(var(--draw-delay, 0ms) + 380ms);
   }
   .trade[data-play] [data-move="needle"] {
     transform-origin: 18px 18px;
-    animation: needle 700ms var(--ease-set);
+    animation: needle 700ms var(--ease-set) calc(var(--draw-delay, 0ms) + 300ms) backwards;
   }
   .trade[data-play] [data-move="panel"] {
     transform-origin: 53px 8px;
-    animation: panel 620ms var(--ease-set);
+    animation: panel 620ms var(--ease-set) calc(var(--draw-delay, 0ms) + 300ms) backwards;
   }
   .trade[data-play] [data-move="comb"] {
-    animation: comb 640ms var(--ease-move);
+    animation: comb 640ms var(--ease-move) calc(var(--draw-delay, 0ms) + 300ms) backwards;
   }
   .trade[data-play] [data-move="beam"] {
-    animation: beam var(--dur-lay) var(--ease-lay);
+    animation: beam var(--dur-lay) var(--ease-lay) calc(var(--draw-delay, 0ms) + 300ms) backwards;
   }
   .trade[data-play] [data-move="bolts"] {
-    animation: bolts 240ms var(--ease-set) 380ms backwards;
+    animation: bolts 240ms var(--ease-set) calc(var(--draw-delay, 0ms) + 700ms) backwards;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 @keyframes lay {
@@ -223,119 +271,97 @@ section.who {
   .bento {
     grid-template-columns: 1fr;
   }
-  .photo {
-    --plate-ratio: 2.2 !important;
-  }
-  .photo > div {
+  .photo > figure > div {
     min-height: 0;
-    aspect-ratio: var(--plate-ratio);
+    aspect-ratio: 2.2;
   }
   .trades {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/* Phone (PAGE.md 5.2): the photo at 2.4 : 1, the trades as <details> rows. */
+/* Phone (PAGE.md 5.2): the photo at 2.4 : 1 with its card under it; the trades as rows, each drawing beside its name
+   and line; the not-for line the list's last row; the Egypt line on its own before the band. */
 @media (max-width: 767.98px) {
   section.who {
-    padding-top: 24px;
-  }
-  .photo {
-    display: grid;
-  }
-  .photo > div {
-    min-height: 0;
-    aspect-ratio: var(--plate-ratio-phone);
+    padding-top: 20px;
   }
   .lead {
     margin-top: 8px;
+    font-size: 16px;
   }
   .bento {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 14px;
   }
-  .photo {
-    gap: 8px;
+  /* the card goes inside the photo here too, as a slim label with the credit alone, so it costs no height */
+  .photo .card {
+    left: 8px;
+    bottom: 8px;
+    display: block;
+    max-width: calc(100% - 16px);
+    padding: 7px 10px 8px;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .item,
+  .mark {
+    display: none;
+  }
+  .photo > figure > div {
+    min-height: 0;
+    aspect-ratio: var(--plate-ratio-phone);
   }
   .trades {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: auto;
     gap: 0;
     border-top: 1px solid var(--color-line);
   }
-  .trade {
+  .trade,
+  .notFor {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 1px;
+    align-items: center;
+    padding: 7px 0;
+    border: 0;
     border-radius: 0;
     background: none;
   }
-  .trade + .trade {
+  .trades > li + li {
     border-top: 1px solid var(--color-line);
   }
-  .details {
-    padding: 0;
-  }
-  .summary {
-    grid-template-columns: 40px 1fr 20px;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 120ms var(--ease-set);
-  }
-  .summary:active {
-    transform: scale(0.98);
-  }
-  .summary:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: -2px;
-  }
   .drawing {
-    width: 36px;
-    height: 28px;
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 31px;
     margin: 0;
   }
   .tradeName {
     font-weight: 500;
     font-size: 16px;
-  }
-  .chevron {
-    display: block;
-    justify-self: end;
-    width: 8px;
-    height: 8px;
-    margin-right: 4px;
-    border-right: 1.5px solid var(--color-text-3);
-    border-bottom: 1.5px solid var(--color-text-3);
-    transform: translateY(-2px) rotate(45deg);
-    transition: transform var(--dur-ui) var(--ease-set);
-  }
-  .details[open] .chevron {
-    transform: translateY(2px) rotate(-135deg);
+    line-height: 1.3;
   }
   .line {
-    margin: -2px 0 0 50px;
-    padding-bottom: 12px;
-  }
-  .notFor {
-    display: block;
-    padding: 8px 0 0;
-    border-top: 1px solid var(--color-line);
+    font-size: 11.5px;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
   }
   .notFor .drawing {
-    display: none;
+    grid-row: 1;
   }
-  .notFor p {
+  .notFor .line {
     font-size: 14px;
-    line-height: 1.4;
-    color: var(--color-text-2);
+    letter-spacing: 0;
   }
   .egypt {
-    margin-top: 6px;
+    margin-top: 22px;
     font-size: 14px;
-    line-height: 1.4;
+    line-height: 1.45;
   }
   .bandGap {
-    height: 4px;
+    height: 8px;
   }
 }

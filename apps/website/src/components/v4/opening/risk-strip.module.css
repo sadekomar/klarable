@@ -1,21 +1,13 @@
-/* The risk strip's line, in the hero under the actions: one of today's units, then the words. */
+/* The risk strip's line, in the hero with the actions. */
 .line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin: 0;
   font-size: 15px;
   line-height: 1.4;
   font-weight: 500;
   color: var(--color-text);
 }
-.unit {
-  flex: none;
-  display: block;
-}
 @media (max-width: 767.98px) {
   .line {
     font-size: 14px;
-    gap: 8px;
   }
 }

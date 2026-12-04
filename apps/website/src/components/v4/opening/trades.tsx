@@ -1,14 +1,13 @@
 "use client";
 
-// The five trades and the not-for line (PAGE.md 5.2, COPY.md 4). One list in server HTML, every word in it. On
-// desktop each trade is an open panel; on phones each is a <details> row with the drawing and the trade name as
-// its summary and the line inside (PAGE.md 7 rule 4). Desktop CSS shows the content of closed <details> too
-// (::details-content), and this component sets `open` there after mount so the state the screen reader hears
-// matches what is drawn; nothing moves.
+// The five trades and the not-for line (PAGE.md 5.2, COPY.md 4). One list in server HTML, every word in it, nothing
+// behind a tap: on desktop each trade is a panel, on phones a row with its line under the name, so the section
+// answers "is this for me?" without a single tap. The not-for line is the list's last item, in the page's "hole"
+// language: a dashed outline where a panel would be on desktop, the last row on phones.
 //
-// Hover a trade (fine pointer) or open it (phone) and its drawing plays its one move once.
+// The drawings draw themselves in when the list comes into view, one after another, and a hovered trade (fine
+// pointer) draws its drawing again and plays its one move. Nothing here is pressable, so nothing changes colour.
 import { useEffect, useRef } from "react";
-import { PHONE_QUERY } from "../foundation";
 import { WHO } from "./copy";
 import { NotebookDrawing, TradeDrawing } from "./trade-drawings";
 import styles from "./who.module.css";
@@ -25,16 +24,23 @@ export function Trades() {
 
   useEffect(() => {
     const ul = list.current;
-    if (!ul) return;
-    const phone = matchMedia(PHONE_QUERY);
-    const all = () => Array.from(ul.querySelectorAll("details"));
-    const sync = () => {
-      if (!phone.matches) all().forEach((d) => (d.open = true));
-      else all().forEach((d) => (d.open = false));
-    };
-    sync();
-    phone.addEventListener("change", sync);
-    return () => phone.removeEventListener("change", sync);
+    if (!ul || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const items = Array.from(ul.children).filter((li) => li.querySelector("svg"));
+    // the drawings wait, empty, until the list is in view; then each draws in, 90 ms after the one before
+    ul.setAttribute("data-armed", "");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        items.forEach((li, i) => {
+          (li as HTMLElement).style.setProperty("--draw-delay", `${i * 90}ms`);
+          play(li);
+        });
+      },
+      { rootMargin: "0px 0px -20% 0px" },
+    );
+    io.observe(ul);
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -43,30 +49,20 @@ export function Trades() {
         <li
           key={t.name}
           className={styles.trade}
-          onPointerEnter={(e) => e.pointerType === "mouse" && play(e.currentTarget)}
+          onPointerEnter={(e) => {
+            if (e.pointerType !== "mouse") return;
+            e.currentTarget.style.setProperty("--draw-delay", "0ms");
+            play(e.currentTarget);
+          }}
         >
-          <details
-            className={styles.details}
-            onToggle={(e) => e.currentTarget.open && matchMedia(PHONE_QUERY).matches && play(e.currentTarget.closest("li"))}
-          >
-            <summary
-              className={styles.summary}
-              onClick={(e) => {
-                // Desktop shows every trade; the summary is a heading there, not a control.
-                if (!matchMedia(PHONE_QUERY).matches) e.preventDefault();
-              }}
-            >
-              <TradeDrawing trade={t.name} />
-              <span className={styles.tradeName}>{t.name}</span>
-              <i className={styles.chevron} aria-hidden="true" />
-            </summary>
-            <p className={styles.line}>{t.line}</p>
-          </details>
+          <TradeDrawing trade={t.name} />
+          <h3 className={styles.tradeName}>{t.name}</h3>
+          <p className={styles.line}>{t.line}</p>
         </li>
       ))}
       <li className={styles.notFor}>
         <NotebookDrawing />
-        <p>{WHO.notFor}</p>
+        <p className={styles.line}>{WHO.notFor}</p>
       </li>
     </ul>
   );

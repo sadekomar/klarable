@@ -1,8 +1,8 @@
 // The hero `#top` (PAGE.md 5.1, COPY.md 1.4, frames/hero.png). Headline left, the evening PDF's page 1 right and
-// the largest object on the screen, standing on band 1; the four crew small on the band under the headline, eyes
-// on the PDF: Planner, Counter and Chaser together, the Closer a step apart, nearest the PDF. The copy column sits
-// on the crew, so headline, crew and band read as one composition. Phone: the method note on one line above the
-// PDF's top, cropped on a row boundary and tucked into the band; the Closer on the band beside the paper.
+// the largest object on the screen, standing on band 1; the crew small on the band, each on the bond, eyes on the
+// PDF: Planner, Counter and Chaser under the copy, the Closer at the PDF's left foot, so the composition runs
+// headline, crew, paper. Phone: the method note on one line, then the PDF's top as a crop, set into the band and
+// bleeding off the right edge; the Closer on the band at the gutter, peeking from behind the paper's corner.
 //
 // Server HTML holds everything a reader needs; the client islands only add life: the crew's gaze target and, while
 // the pointer reads a row of the PDF, the nearest member looking at that row (crewBus "look").
@@ -33,8 +33,8 @@ export function Hero() {
             <a className={styles.sample} href={HERO.sample.href}>
               {HERO.sample.label}
             </a>
+            <RiskLine className={styles.status} />
           </div>
-          <RiskLine className={styles.status} />
         </div>
 
         <div className={styles.paperCol}>
@@ -46,9 +46,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className={styles.crew}>
-          <HeroCrew />
-        </div>
+        <HeroCrew className={styles.crew} />
       </div>
       <WallBand id="hero" />
     </Section>

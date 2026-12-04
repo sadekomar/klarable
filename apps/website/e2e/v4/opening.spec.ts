@@ -68,13 +68,19 @@ test.describe("desktop 1366 x 768", () => {
     await expect(who.getByText("panels installed by elevation and floor, brackets, sealant, access")).toBeVisible();
     await expect(who.getByRole("link", { name: "Tell us your city" })).toHaveAttribute("href", /^mailto:contact@klarable\.com\?subject=/);
     await expect(who.locator("[data-band='who']")).toHaveAttribute("data-lay", "laid", { timeout: 3000 });
-    // the bento squares up: the photo's plate and the trades end on one line, and the plate is as wide as the photo
-    const plate = await who.locator("figure").boundingBox();
+    // the bento squares up: the photo and the trades end on one line, the catalogue card inside the photo's corner
+    const photo = await who.locator("figure").boundingBox();
     const list = await who.getByRole("list", { name: "Trades" }).boundingBox();
-    expect(Math.abs(plate!.y + plate!.height - (list!.y + list!.height))).toBeLessThanOrEqual(1);
-    const crop = await who.locator("figure > div").first().boundingBox();
-    const stamp = await who.locator("figure figcaption > p").boundingBox();
-    expect(Math.abs(crop!.width - stamp!.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(photo!.y + photo!.height - (list!.y + list!.height))).toBeLessThanOrEqual(1);
+    const card = await who.getByText("American Colony Photo Dept., Heliopolis, Sharia Masr, 1934. Library of Congress.").boundingBox();
+    expect(card!.y + card!.height).toBeLessThanOrEqual(photo!.y + photo!.height);
+    await expect(who.getByRole("link", { name: "loc.gov/item/2019713267" })).toHaveAttribute("href", "https://www.loc.gov/item/2019713267/");
+    // nothing in the trades is pressable, so nothing in them changes colour under the pointer
+    const panel = who.getByRole("list", { name: "Trades" }).locator(":scope > li").first();
+    const before = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await panel.hover();
+    await page.waitForTimeout(300);
+    expect(await panel.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before);
   });
 });
 
@@ -97,13 +103,28 @@ test.describe("phone 375 x 667", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the trades are rows that open", async ({ page }) => {
+  test("every trade's line shows without a tap", async ({ page }) => {
     await open(page);
-    const row = page.locator("#who-its-for details").filter({ hasText: "MEP" });
-    const line = row.getByText("pipework and ductwork done, pressure tests");
-    await expect(line).toBeHidden();
-    await row.locator("summary").tap();
-    await expect(line).toBeVisible();
+    const who = page.locator("#who-its-for");
+    await who.getByRole("list", { name: "Trades" }).scrollIntoViewIfNeeded();
+    await expect(who.locator("details")).toHaveCount(0);
+    await expect(who.getByText("pipework and ductwork done, pressure tests")).toBeVisible();
+    await expect(who.getByText("One site, and you are there every day? A notebook may be enough.")).toBeVisible();
+  });
+
+  test("the hero's PDF crop is readable and the Closer stands on the band beside it", async ({ page }) => {
+    await open(page);
+    const paper = await page.locator("#top [data-page='1']").boundingBox();
+    const band = await page.locator("#top [data-band='hero'][data-today]").boundingBox();
+    const closer = await page.locator("[data-crew-stage='hero'] > [data-kind='closer']").boundingBox();
+    // the crop's text reads at about 11 px: the page is drawn at 400 px and scaled to at least 0.74
+    expect(paper!.width / 400).toBeGreaterThanOrEqual(0.74);
+    expect(Math.abs(closer!.y + closer!.height - band!.y)).toBeLessThanOrEqual(2);
+    expect(closer!.x).toBeGreaterThanOrEqual(15);
+    // its eyes (the middle 45% of the body) are clear of the paper; the crew package's body is two phone units wide
+    // (the foundation stub draws it wider, so this waits for the crew engine: its members carry data-crew-member)
+    if ((await page.locator("[data-crew-stage='hero'] > [data-crew-member]").count()) === 0) return;
+    expect(closer!.x + closer!.width * 0.73).toBeLessThanOrEqual(paper!.x);
   });
 });
 
