@@ -49,18 +49,19 @@ export function Seal({ pressed = true, className = "" }: { pressed?: boolean; cl
   );
 }
 
-/** A drawing sheet: 1 px ink frame, inner hairline, zone numbers, title block bottom right. */
-export function Sheet({ children, sheet, drawing, date, className = "", zones = 8 }: { children: ReactNode; sheet: string; drawing: string; date: SampleDate; className?: string; zones?: number }) {
+/** A drawing sheet: 1 px ink frame, inner hairline, zone numbers, title block bottom right inside the hairline. */
+export function Sheet({ children, sheet, drawing, date, className = "", zones = 8, extra, id }: { children: ReactNode; sheet: string; drawing: string; date: SampleDate; className?: string; zones?: number; extra?: ReactNode; id?: string }) {
   return (
-    <div className={`la-sheet ${className}`}>
+    <div className={`la-sheet ${className}`} id={id}>
       <div className="la-zt" aria-hidden="true">{Array.from({ length: zones }, (_, i) => <i key={i}>{i + 1}</i>)}</div>
       <div className="la-zs" aria-hidden="true">{["A", "B", "C", "D"].map((z) => <i key={z}>{z}</i>)}</div>
       <div className="la-sheet-in">{children}</div>
       <div className="la-tblock" aria-hidden="true">
-        <div><span>Project</span>{SITE.split(",")[0]}, sample</div>
+        {extra}
+        <div><span>Project</span>{SITE.split(",")[0]}</div>
         <div><span>Drawing</span>{drawing}</div>
         <div><span>Date</span>{date.short} {date.year}</div>
-        <div><span>Sheet</span>{sheet} of 04</div>
+        <div><span>Sheet</span>{sheet}</div>
       </div>
     </div>
   );
@@ -70,10 +71,28 @@ export function pdfLabel(date: SampleDate) {
   return `Sample daily report for ${SITE}, ${date.long}: ${ON_SITE} people on site, tower crane stopped by wind from ${hhmm(DELAY.from)} to ${hhmm(DELAY.to)}, sent by ${ENGINEER} at ${SENT}.`;
 }
 
-/** The evening PDF, page 1. `rowRef` names rows so the hero can draw leaders to them. */
-export function PdfPage1({ date, seal = false, crop = false, className = "" }: { date: SampleDate; seal?: boolean; crop?: boolean; className?: string }) {
+export type Line = { main: string; sub?: string };
+
+/** The sample report's seven lines, in PDF order: weather, manpower, equipment, work done, delays, photos, tomorrow. */
+export const DEFAULT_LINES: Line[] = [
+  { main: WEATHER },
+  { main: `${ON_SITE} on site`, sub: TRADES.map((t) => `${t.label} ${t.count}`).join(" · ") },
+  { main: EQUIPMENT.join(" · ") },
+  { main: WORK[0], sub: WORK.slice(1).join(" · ") },
+  { main: `${DELAY.what}, ${hhmm(DELAY.from)} to ${hhmm(DELAY.to)}`, sub: `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}` },
+  { main: String(PHOTOS) },
+  { main: `${TOMORROW.what}, ${hhmm(TOMORROW.at)}. ${TOMORROW.pump}` },
+];
+
+const ROW_NAMES = ["Weather", "Manpower", "Equipment", "Work done", "Delays", "Photos", "Tomorrow"];
+const ROW_KEYS = ["weather", "manpower", "equipment", "work", "delay", "photos", "tomorrow"];
+
+/** The evening PDF, page 1. Rows carry data-row so the hero can draw leaders to them. `lines` lets the
+ *  taken-apart sheet assemble the same page from the reader's edits. */
+export function PdfPage1({ date, seal = false, crop = false, className = "", lines = DEFAULT_LINES, label }: { date: SampleDate; seal?: boolean; crop?: boolean; className?: string; lines?: Line[]; label?: string }) {
+  const shown = crop ? [1, 4] : [0, 1, 2, 3, 4, 5, 6];
   return (
-    <div className={`la-pdf ${crop ? "is-crop" : ""} ${className}`} role="img" aria-label={pdfLabel(date)} data-nosnippet="">
+    <div className={`la-pdf ${crop ? "is-crop" : ""} ${className}`} role="img" aria-label={label ?? pdfLabel(date)} data-nosnippet="">
       {!crop && (
         <div className="la-phead">
           <div><span className="la-pco">{COMPANY}</span><b className="la-ptitle">Daily site report</b></div>
@@ -85,13 +104,19 @@ export function PdfPage1({ date, seal = false, crop = false, className = "" }: {
         <span className="la-psent">Sent by {ENGINEER}, {SENT}</span>
       </div>
       <dl className="la-prows">
-        {!crop && <div className="la-pr"><dt>Weather</dt><dd>{WEATHER}</dd></div>}
-        <div className="la-pr" data-row="manpower"><dt>Manpower</dt><dd>{ON_SITE} on site<span>{TRADES.map((t) => `${t.label} ${t.count}`).join(" · ")}</span></dd></div>
-        {!crop && <div className="la-pr"><dt>Equipment</dt><dd>{EQUIPMENT.join(" · ")}</dd></div>}
-        {!crop && <div className="la-pr"><dt>Work done</dt><dd>{WORK[0]}<span>{WORK.slice(1).join(" · ")}</span></dd></div>}
-        <div className="la-pr" data-row="delay"><dt>Delays</dt><dd>Tower crane stopped by wind, {hhmm(DELAY.from)} to {hhmm(DELAY.to)}<span>{hhmm(TEST_FAIL.at)} {TEST_FAIL.text}</span></dd></div>
-        {!crop && <div className="la-pr"><dt>Photos</dt><dd><i className="la-ph" /><i className="la-ph" /><i className="la-ph" /><i className="la-ph" /><em>{PHOTOS}</em></dd></div>}
-        {!crop && <div className="la-pr"><dt>Tomorrow</dt><dd>{TOMORROW.what}, {hhmm(TOMORROW.at)}. {TOMORROW.pump}</dd></div>}
+        {shown.map((i) => {
+          const l = lines[i]!;
+          return (
+            <div className="la-pr" data-row={ROW_KEYS[i]} key={i}>
+              <dt>{ROW_NAMES[i]}</dt>
+              {i === 5 ? (
+                <dd>{Array.from({ length: Math.min(4, Number(l.main)) }, (_, k) => <i className="la-ph" key={k} />)}<em>{l.main}</em></dd>
+              ) : (
+                <dd>{l.main}{l.sub && <span>{l.sub}</span>}</dd>
+              )}
+            </div>
+          );
+        })}
       </dl>
       {!crop && <div className="la-pfoot"><span>Sent by {ENGINEER}, {SENT}</span><span>Page 1 of 3</span></div>}
       {seal && <Seal />}
@@ -99,28 +124,53 @@ export function PdfPage1({ date, seal = false, crop = false, className = "" }: {
   );
 }
 
-/** A short wall strip: `rows` full courses under a top course that ends in today's Sky unit, then the open block. */
-export function WallStrip({ width, h, rows = 2, topUnits, awake = true, lay = true, className = "" }: { width: number; h: number; rows?: number; topUnits: number; awake?: boolean; lay?: boolean; className?: string }) {
-  const j = joint(h), uw = 1.9 * h, step = uw + j;
-  const nFull = Math.floor((width - step / 2) / step);
-  const H = (rows + 1) * (h + j);
-  const courses: { y: number; pieces: { x: number; w: number }[]; top: boolean }[] = [];
-  for (let r = 0; r <= rows; r++) {
+/** Squared running bond (B3): full courses span exactly `width`; odd courses start and end with a half-bat,
+ *  so both ends are plumb and there is no sliver. Units stretch a hair (under 3%) so n units fill the width. */
+export function bond(width: number, h: number) {
+  const j = joint(h), step0 = 1.9 * h + j;
+  const n = Math.max(2, Math.floor((width + j) / step0));
+  const uw = (width + j) / n - j, step = uw + j, hb = (uw - j) / 2;
+  const course = (odd: boolean, count = n) => {
+    const out: { x: number; w: number }[] = [];
+    if (!odd) for (let k = 0; k < count; k++) out.push({ x: k * step, w: uw });
+    else {
+      out.push({ x: 0, w: hb });
+      for (let k = 0; k < count - 1; k++) out.push({ x: hb + j + k * step, w: uw });
+      if (count >= n) out.push({ x: width - hb, w: hb });
+    }
+    return out;
+  };
+  return { n, uw, step, j, course };
+}
+
+/** A wall: `rows` full courses under a top course of `topUnits` units, the last of them today's Sky unit. Then
+ *  either the open block in the next slot (awake), a drowsy block, or nothing. Seated on a ground line. */
+export function WallSvg({ width, h, rows = 2, topUnits, block = "awake", lay = true, ground = 0, sky = true, className = "" }: { width: number; h: number; rows?: number; topUnits?: number; block?: "awake" | "drowsy" | "none"; lay?: boolean; ground?: number; sky?: boolean; className?: string }) {
+  const b = bond(width, h);
+  const top = topUnits === undefined ? b.n : topUnits < 0 ? b.n + topUnits : Math.min(topUnits, b.n);
+  const H = (rows + 1) * (h + b.j);
+  const courses = Array.from({ length: rows + 1 }, (_, r) => {
     const fromBottom = rows - r;
-    const top = r === 0;
-    courses.push({ y: r * (h + j) + j, pieces: coursePieces(top ? topUnits : nFull, h, fromBottom % 2 === 1), top });
-  }
-  const sky = courses[0]!.pieces[topUnits - 1]!;
-  const rest = courses.map((c) => (c.top ? c.pieces.slice(0, -1) : c.pieces));
+    const isTop = r === 0;
+    return { y: r * (h + b.j), pieces: b.course(fromBottom % 2 === 1, isTop ? top : b.n), isTop };
+  });
+  const topRow = courses[0]!;
+  const skyP = sky ? topRow.pieces[topRow.pieces.length - 1]! : null;
+  const rest = courses.map((c) => (c.isTop && skyP ? c.pieces.slice(0, -1) : c.pieces));
+  const lastP = topRow.pieces[topRow.pieces.length - 1];
+  const next = lastP ? lastP.x + lastP.w + b.j : 0;
   return (
-    <div className={`la-wallstrip ${className}`} style={{ width, height: H }} aria-hidden="true">
-      <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`}>
+    <div className={`la-wallstrip ${className}`} style={{ width, height: H + (ground ? 1 : 0) }} aria-hidden="true">
+      <svg width={width} height={H + 1} viewBox={`0 0 ${width} ${H + 1}`}>
         {rest.map((ps, i) => (
           <path key={i} fill={i % 2 ? "#D9D4CB" : "#DDD8CF"} d={ps.map((p) => unitD(p.x, courses[i]!.y, p.w, h)).join("")} />
         ))}
-        <path className={lay ? "la-lay" : ""} fill="#7AB3E0" d={unitD(sky.x, courses[0]!.y, sky.w, h)} />
+        {skyP && <path className={lay ? "la-lay" : ""} fill="#7AB3E0" d={unitD(skyP.x, topRow.y, skyP.w, h)} />}
+        {ground ? <path d={`M${-ground} ${H + 0.5}H${width + ground}`} stroke="#1D2B45" strokeWidth="1" /> : null}
       </svg>
-      {awake && <AwakeBlock width={uw} className="la-awake-blink" style={{ position: "absolute", left: sky.x + step, top: courses[0]!.y }} />}
+      {block !== "none" && next + b.uw <= width + 0.5 && (
+        <AwakeBlock width={b.uw} closed={block === "drowsy"} className={block === "awake" ? "la-awake-blink" : "la-drowsy"} style={{ position: "absolute", left: next, top: topRow.y }} />
+      )}
     </div>
   );
 }

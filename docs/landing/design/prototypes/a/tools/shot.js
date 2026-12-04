@@ -19,27 +19,51 @@ const OUT = path.join(__dirname, "..", "shots");
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     console.log(name, "overflow px:", over);
     await page.screenshot({ path: `${OUT}/${name}-hero.png` });
-    for (const id of ["daily-site-report", "how-it-works", "record", "your-data", "book"]) {
+    for (const id of ["daily-site-report", "try", "how-it-works", "record", "pricing", "your-data", "book"]) {
       await page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: "start" }), id);
       await page.waitForTimeout(700);
       await page.screenshot({ path: `${OUT}/${name}-${id}.png` });
     }
-    // Interactions in the try-it: go to Delays, change it, then send.
-    await page.evaluate(() => document.getElementById("daily-site-report").scrollIntoView({ block: "start" }));
+    // K-03 at three times, K-05 and the owner's still.
+    const k03 = page.locator(".la-k03");
+    await k03.scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelector(".la-k03").scrollIntoView({ block: "start" }));
+    await page.evaluate(() => window.scrollBy(0, -70));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${name}-day-1100.png` });
+    const slider = page.locator(".la-slider input");
+    for (const [label, key] of [["1330", ["PageUp"]], ["1742", ["End"]]]) {
+      await slider.focus();
+      for (const k of key) await page.keyboard.press(k);
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `${OUT}/${name}-day-${label}.png` });
+    }
+    await page.evaluate(() => { document.querySelector(".la-k05").scrollIntoView({ block: "start" }); window.scrollBy(0, -70); });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${name}-evening.png` });
+    await page.evaluate(() => { document.querySelector(".la-owner-wrap").scrollIntoView({ block: "start" }); window.scrollBy(0, -80); });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${name}-owner.png` });
+    // Interactions in the try-it: go to Delays, put it back, then send.
+    await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
     await page.getByRole("button", { name: /^05?\s*Delays|^Delays$/ }).first().click();
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/${name}-try-delays.png` });
-    for (let i = 0; i < 2; i++) await page.locator(".la-callout:visible").getByRole("button", { name: /Next/ }).click();
-    await page.waitForTimeout(400);
-    await page.locator(".la-callout:visible").getByRole("button", { name: /Send as/ }).click();
-    await page.waitForTimeout(1200);
-    await page.evaluate(() => document.querySelector(".la-sp1").scrollIntoView({ block: "start" }));
+    await page.locator(".la-callout:visible").getByRole("button", { name: /More steel fixers/ }).count().catch(() => 0);
+    await page.getByRole("button", { name: /^Put it back$/ }).click();
+    await page.waitForTimeout(900);
+    await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/${name}-try-together.png` });
+    await page.locator(".la-sentnote:visible").getByRole("button", { name: /Send as/ }).click();
+    await page.waitForTimeout(1400);
+    await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-try-sent.png` });
     for (const [k, label] of [["p2", /Work and delays/], ["p3", /Photos and tomorrow/]]) {
       await page.getByRole("button", { name: label }).click();
       await page.waitForTimeout(600);
-      await page.locator(".la-evening").screenshot({ path: `${OUT}/${name}-evening-${k}.png` });
+      await page.locator(".la-k05").screenshot({ path: `${OUT}/${name}-evening-${k}.png` });
     }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);

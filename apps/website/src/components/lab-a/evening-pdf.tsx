@@ -3,7 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { COMPANY, DELAY, ENGINEER, EQUIPMENT, ON_SITE, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WORK, hhmm, type SampleDate } from "./sample-day";
 
-// The evening PDF, all three pages, as a small stack of paper. Pick a page and it comes to the front.
+// The evening PDF, all three pages, as a small stack of paper. Pick a page from the register and it comes to the
+// front. The pages behind are blank paper edges, so nothing half-hidden peeks out.
 
 const PAGES = ["Summary", "Work and delays", "Photos and tomorrow"] as const;
 
@@ -68,29 +69,21 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
         {pages.map((p, i) => {
           const rank = (i - cur + 3) % 3;
           return (
-            <div
-              key={i}
-              className="la-esheet"
-              data-rank={rank}
-              onClick={() => setCur(i)}
-              aria-hidden={rank !== 0}
-            >
-              {p}
+            <div key={i} className="la-esheet" data-rank={rank} onClick={() => setCur(i)} aria-hidden={rank !== 0}>
+              {rank === 0 ? p : <div className="la-pdf la-epage la-blank" />}
             </div>
           );
         })}
       </div>
-      <div className="la-epager">
-        <ol aria-label="Pages of the sample PDF">
-          {PAGES.map((name, i) => (
-            <li key={name}>
-              <button type="button" aria-current={i === cur ? "page" : undefined} onClick={() => setCur(i)}>
-                <span>{i + 1}</span>{name}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <ol className="la-epager" aria-label="Pages of the sample PDF">
+        {PAGES.map((name, i) => (
+          <li key={name}>
+            <button type="button" aria-current={i === cur ? "page" : undefined} onClick={() => setCur(i)}>
+              <span>{i + 1}</span>{name}
+            </button>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

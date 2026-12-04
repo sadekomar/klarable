@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AwakeBlock, Seal } from "./parts";
-import { COMPANY, DELAY, ENGINEER, EQUIPMENT, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WORK, hhmm } from "./sample-day";
+import { AwakeBlock, PdfPage1, type Line } from "./parts";
+import { DELAY, ENGINEER, EQUIPMENT, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WORK, hhmm, type SampleDate } from "./sample-day";
 
-// Sheet K-02, "The report, taken apart." The PDF drawn exploded as seven slabs, an index, a scrubber, a callout
-// per part with one real control, and a course of seven slots at the foot. Put it back assembles the PDF;
-// Send sets the laid parts into today's Sky unit and presses the seal. Hash states #try-weather to #try-send.
+// Sheet K-02, "The report, taken apart." The PDF drawn exploded as seven slabs, an index, one callout pinned
+// beside them with one real control, and a course of seven slots at the foot. Put it back drops the slabs into the
+// hero's PDF (the same component, built from the reader's edits); Send sets the laid parts into today's Sky unit and
+// presses the seal. Hash states #try-weather to #try-send, also reached from the hero's leaders.
 
 const PARTS = [
   { key: "weather", name: "Weather", term: "Site, date and weather", desc: "Recorded by the engineer: the weather, and any wind, rain or heat that stopped work, from when to when." },
@@ -40,21 +41,26 @@ const START: Report = {
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-function lines(r: Report): { main: string; sub?: string }[] {
+function lines(r: Report): Line[] {
   const total = r.trades.reduce((a, b) => a + b, 0);
   const eq = EQUIPMENT.filter((_, i) => r.equip[i]);
   const wk = WORK.filter((_, i) => r.work[i]);
   const ph = r.photos.filter(Boolean).length;
+  const test = `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}`;
   return [
     { main: r.wind ? `Clear; strong wind from ${hhmm(r.windFrom)}.` : "Clear." },
     { main: `${total} on site`, sub: TRADES.map((t, i) => `${t.label} ${r.trades[i]}`).join(" · ") },
     { main: eq.length ? eq.join(" · ") : "No machines on site" },
-    { main: wk.length ? wk[0]! : "Nothing recorded yet", sub: wk.length > 1 ? wk.slice(1).map(lower).join(" · ") : undefined },
-    { main: `${DELAY.what}, ${hhmm(r.delayFrom)} to ${hhmm(r.delayTo)}`, sub: `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}` },
-    { main: `${ph} ${ph === 1 ? "photo" : "photos"}, taken on site` },
+    { main: wk.length ? wk[0]! : "Nothing recorded yet", sub: wk.length > 1 ? wk.slice(1).join(" · ") : undefined },
+    // No wind, no crane stop: the delay line follows the weather.
+    r.wind ? { main: `${DELAY.what}, ${hhmm(r.delayFrom)} to ${hhmm(r.delayTo)}`, sub: test } : { main: test },
+    { main: String(ph) },
     { main: `${TOMORROW.what}, ${hhmm(r.pourAt)}.${r.pump ? ` ${TOMORROW.pump}` : ""}` },
   ];
 }
+
+/** Where each PDF row sits on the assembled page, from its top: slabs drop to these when put back. */
+const ROW_Y = [135, 163, 223, 253, 313, 389, 419];
 
 function Stepper({ label, value, onChange, min, max, step = 1, format = String }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number; format?: (v: number) => string }) {
   return (
@@ -94,33 +100,45 @@ function Ruler({ from, to }: { from: number; to: number }) {
   );
 }
 
-export function TakenApart() {
+export function TakenApart({ date, t5 = "middle" }: { date: SampleDate; t5?: "small" | "middle" | "large" }) {
   const [r, setR] = useState<Report>(START);
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState(1); // parts visited so far; earlier parts are laid
   const [mode, setMode] = useState<"apart" | "together">("apart");
   const [sent, setSent] = useState(false);
+  const [edited, setEdited] = useState(false);
   const [wet, setWet] = useState(-1);
   const [live, setLive] = useState("");
   const wetTimer = useRef<number | undefined>(undefined);
+  const root = useRef<HTMLDivElement>(null);
 
   const go = useCallback((i: number) => {
     setStep(i);
     setSeen((s) => Math.max(s, i + 1));
     setMode("apart");
+    setSent(false);
     history.replaceState(null, "", `#try-${PARTS[i]!.key}`);
   }, []);
 
+  // Restore a shared state from the hash after hydration, and follow the hero's leaders when they change it.
   useEffect(() => {
-    const h = location.hash.replace("#try-", "");
-    const i = PARTS.findIndex((p) => p.key === h);
-    // Restore a shared state from the hash once, after hydration.
-    if (i >= 0) queueMicrotask(() => { setStep(i); setSeen(i + 1); });
-    else if (h === "send") queueMicrotask(() => { setStep(6); setSeen(7); setMode("together"); setSent(true); });
+    const apply = (scroll: boolean) => {
+      const h = location.hash.replace("#try-", "");
+      const i = PARTS.findIndex((p) => p.key === h);
+      if (i < 0 && h !== "send") return;
+      if (i >= 0) { setStep(i); setSeen((s) => Math.max(s, i + 1)); setMode("apart"); setSent(false); }
+      else { setStep(6); setSeen(7); setMode("together"); setSent(true); }
+      if (scroll) root.current?.closest(".la-sheet")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    queueMicrotask(() => apply(location.hash.startsWith("#try-")));
+    const on = () => apply(true);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
   }, []);
 
   const edit = (patch: Partial<Report>) => {
     setR((x) => ({ ...x, ...patch }));
+    setEdited(true);
     setWet(step);
     window.clearTimeout(wetTimer.current);
     wetTimer.current = window.setTimeout(() => setWet(-1), 40);
@@ -129,12 +147,13 @@ export function TakenApart() {
   const send = () => {
     setMode("together");
     setSent(true);
-    setLive(`Report sent at ${SENT}. The PDF beside it is what you get.`);
+    setSeen(7);
+    setLive(`Report sent at ${SENT}. The PDF beside it is what you get tonight.`);
     history.replaceState(null, "", "#try-send");
   };
 
   const reset = () => {
-    setR(START); setStep(0); setSeen(1); setMode("apart"); setSent(false); setLive("");
+    setR(START); setStep(0); setSeen(1); setMode("apart"); setSent(false); setEdited(false); setLive("");
     history.replaceState(null, "", location.pathname + location.search);
   };
 
@@ -142,6 +161,8 @@ export function TakenApart() {
   const total = r.trades.reduce((a, b) => a + b, 0);
   const p = PARTS[step]!;
   const allSeen = seen >= 7;
+  const together = mode === "together";
+  const slabText = (i: number) => (i === 5 ? `${L[5]!.main} ${L[5]!.main === "1" ? "photo" : "photos"}, taken on site` : L[i]!.main);
 
   const control = (() => {
     switch (p.key) {
@@ -149,7 +170,7 @@ export function TakenApart() {
         return (
           <div className="la-ctl">
             <Toggle on={r.wind} onChange={(v) => edit({ wind: v })}>Strong wind</Toggle>
-            {r.wind && <Stepper label="From" value={r.windFrom} min={6 * 60} max={17 * 60} step={30} format={hhmm} onChange={(v) => edit({ windFrom: v })} />}
+            {r.wind && <Stepper label="From" value={r.windFrom} min={7 * 60} max={r.delayTo - 30} step={30} format={hhmm} onChange={(v) => edit({ windFrom: v, delayFrom: v })} />}
           </div>
         );
       case "manpower":
@@ -178,12 +199,16 @@ export function TakenApart() {
           </div>
         );
       case "delays":
-        return (
+        return r.wind ? (
           <div className="la-ctl">
-            <Stepper label="From" value={r.delayFrom} min={7 * 60} max={r.delayTo - 30} step={30} format={hhmm} onChange={(v) => edit({ delayFrom: v })} />
+            <Stepper label="From" value={r.delayFrom} min={7 * 60} max={r.delayTo - 30} step={30} format={hhmm} onChange={(v) => edit({ delayFrom: v, windFrom: v })} />
             <Stepper label="To" value={r.delayTo} min={r.delayFrom + 30} max={18 * 60} step={30} format={hhmm} onChange={(v) => edit({ delayTo: v })} />
             <Ruler from={r.delayFrom} to={r.delayTo} />
-            <p className="la-ctl-cap">Tower crane, {hhmm(r.delayFrom)} to {hhmm(r.delayTo)}</p>
+          </div>
+        ) : (
+          <div className="la-ctl">
+            <p className="la-ctl-note">No wind today, so the crane did not stop. The failed test stays.</p>
+            <button type="button" className="la-tl" onClick={() => edit({ wind: true })}>Put the wind back</button>
           </div>
         );
       case "photos":
@@ -196,7 +221,7 @@ export function TakenApart() {
                 </button>
               ))}
             </div>
-            <p className="la-ctl-cap">Tap a photo to leave it out.</p>
+            <p className="la-ctl-note">Tap a photo to leave it out.</p>
           </div>
         );
       case "tomorrow":
@@ -210,8 +235,7 @@ export function TakenApart() {
   })();
 
   const callout = (
-    <div className="la-callout" key={p.key} style={{ ["--i" as string]: step }} data-low={step >= 4 ? "" : undefined}>
-      <p className="la-ck">Part {step + 1} of 7</p>
+    <div className="la-callout" key={p.key}>
       <p className="la-ct">{p.term}</p>
       <p className="la-cd">{p.desc}</p>
       {control}
@@ -228,98 +252,90 @@ export function TakenApart() {
     </div>
   );
 
+  const pdfLabel = `Sample daily report for ${SITE}, assembled from your changes: ${L[1]!.main}, ${L[4]!.main}${sent ? `, sent by ${ENGINEER} at ${SENT}` : ""}.`;
+
   return (
-    <div className="la-ta" data-mode={mode} data-sent={sent ? "" : undefined}>
+    <div className="la-ta" ref={root} data-mode={mode} data-sent={sent ? "" : undefined} data-t5={t5} style={{ ["--i" as string]: step }}>
       <div className="la-ta-grid">
         <ol className="la-ta-index" aria-label="Parts of a daily site report">
           {PARTS.map((x, i) => (
             <li key={x.key}>
-              <button type="button" aria-current={i === step && !sent ? "step" : undefined} data-done={i < seen ? "" : undefined} onClick={() => go(i)}>
-                <span>{String(i + 1).padStart(2, "0")}</span>
+              <button type="button" aria-current={i === step && !sent && !together ? "step" : undefined} data-done={i < seen || sent ? "" : undefined} onClick={() => go(i)}>
+                <span className="la-ix" aria-hidden="true">{sent ? <svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.3 4.6-5" /></svg> : String(i + 1).padStart(2, "0")}</span>
                 {x.name}
-                <svg className="la-try" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" /></svg>
               </button>
             </li>
           ))}
         </ol>
 
         <div className="la-ta-stack">
-          <div className="la-ta-paper" aria-hidden="true" />
-          <div className="la-ta-phead" aria-hidden={mode !== "together"}>
-            <div className="la-phead"><div><span className="la-pco">{COMPANY}</span><b className="la-ptitle">Daily site report</b></div></div>
-            <div className="la-ta-psite"><b>{SITE}</b><span>Sent by {ENGINEER}, {SENT}</span></div>
-          </div>
-          <ul className="la-slabs" data-nosnippet="">
+          <ul className="la-slabs" data-nosnippet="" aria-hidden={together}>
             {PARTS.map((x, i) => (
-              <li key={x.key} className="la-slab-wrap" style={{ ["--i" as string]: i }}>
+              <li key={x.key} className="la-slab-wrap" style={{ ["--k" as string]: i, ["--py" as string]: `${ROW_Y[i]}px` }}>
                 <button
                   type="button"
                   className="la-slab"
-                  data-state={sent ? "laid" : i === step ? "active" : i < seen ? "laid" : "open"}
+                  data-state={i === step ? "active" : i < seen ? "laid" : "open"}
                   onClick={() => go(i)}
-                  aria-label={`${x.name}: ${L[i]!.main}`}
+                  tabIndex={together ? -1 : 0}
+                  aria-label={`${x.name}: ${slabText(i)}`}
                 >
                   <span className="la-sl">{x.name}</span>
                   <span className={`la-sv ${wet === i ? "is-wet" : ""}`}>
-                    {L[i]!.main}
+                    {slabText(i)}
                     {L[i]!.sub && <small>{L[i]!.sub}</small>}
                   </span>
                 </button>
-                {i === step && !sent && <div className="la-callout-m">{callout}</div>}
+                {i === step && !together && <div className="la-callout-m">{callout}</div>}
               </li>
             ))}
           </ul>
-          <div className="la-ta-pfoot" aria-hidden="true"><span>Sent by {ENGINEER}, {SENT}</span><span>Page 1 of 3</span></div>
-          {sent && <Seal className="la-ta-seal" />}
-          {!sent && <div className="la-callout-d">{callout}</div>}
-          {sent && (
-            <div className="la-sentnote">
-              <div className="la-sent-row"><p className="la-sent-big">Report sent. {SENT}</p><Seal className="la-seal-m" /></div>
-              <button type="button" className="la-tl" onClick={reset}>Start again</button>
-            </div>
-          )}
+          <i className="la-elbow" aria-hidden="true" />
+          <div className="la-ta-pdf" aria-hidden={!together}>
+            <PdfPage1 date={date} lines={L} seal={sent} label={pdfLabel} />
+          </div>
+          <div className="la-side">
+            {!together && <div className="la-callout-d">{callout}</div>}
+            {together && !sent && (
+              <div className="la-sentnote">
+                <p className="la-sent-t">This is the PDF from the top of the page, built from {edited ? "your changes" : "the sample"}.</p>
+                <button type="button" className="la-btn la-btn-sm" onClick={send}>Send as {ENGINEER}</button>
+              </div>
+            )}
+            {sent && (
+              <div className="la-sentnote">
+                <p className="la-sent-t">Report sent. {SENT}</p>
+                <p className="la-sent-s">Tonight, this PDF reaches you. One per site.</p>
+                <button type="button" className="la-tl" onClick={reset}>Start again</button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="la-ta-foot">
-        <div className="la-scrub">
-          <input
-            type="range" min={0} max={6} step={1} value={step}
-            aria-label="Part of the report"
-            aria-valuetext={`${PARTS[step]!.name}, part ${step + 1} of 7`}
-            onChange={(e) => go(Number(e.target.value))}
-            disabled={sent}
-          />
-          <div className="la-scrub-ticks" aria-hidden="true">
-            {PARTS.map((x, i) => <span key={x.key} style={{ ["--k" as string]: i }} data-on={i === step ? "" : undefined}>{x.name}</span>)}
+        <div className="la-ta-course" aria-hidden="true">
+          <i className="la-cu is-old" />
+          <i className="la-cu is-old" />
+          <div className="la-cu-run">
+            {PARTS.map((x, i) => (
+              <i key={x.key} className={`la-cu ${i < seen && (i !== step || together) ? "is-laid" : ""} ${i === step && !together ? "is-now" : ""}`} />
+            ))}
+            <i className="la-cu is-sky" />
+            {t5 === "large" && <i className="la-burst">{Array.from({ length: 6 }, (_, k) => <b key={k} style={{ ["--a" as string]: `${k * 60 - 90}deg` }} />)}</i>}
+            <AwakeBlock width={40} className="la-ta-awake" look={sent ? -1 : 0.6} style={{ ["--slot" as string]: sent ? 1 : together ? 7 : step }} />
           </div>
         </div>
-
-        <div className="la-ta-row">
-          <div className="la-ta-course" aria-hidden="true">
-            <i className="la-cu is-old" />
-            <i className="la-cu is-old" />
-            <div className="la-cu-run">
-              {PARTS.map((x, i) => (
-                <i key={x.key} className={`la-cu ${i < seen && i !== step ? "is-laid" : ""} ${i === step ? "is-now" : ""}`} />
-              ))}
-              <i className="la-cu is-sky" />
-              <AwakeBlock width={40} className="la-ta-awake" closed={false} look={sent ? -1 : 0.6} style={{ ["--slot" as string]: sent ? 1 : step }} />
-            </div>
-          </div>
-          <div className="la-ta-actions">
-            {!sent && (
-              <button type="button" className="la-tl la-dk" onClick={() => setMode((m) => (m === "apart" ? "together" : "apart"))}>
-                {mode === "apart" ? "Put it back" : "Take it apart"}
-              </button>
-            )}
-            {allSeen && !sent && <button type="button" className="la-btn la-btn-sm" onClick={send}>Send as {ENGINEER}</button>}
-            {!allSeen && <p className="la-mono">Filled in during the day. Change anything.</p>}
-          </div>
+        <div className="la-ta-actions">
+          {!sent && (
+            <button type="button" className="la-tl" onClick={() => setMode((m) => (m === "apart" ? "together" : "apart"))}>
+              {together ? "Take it apart" : "Put it back"}
+            </button>
+          )}
+          {allSeen && !sent && !together && <button type="button" className="la-btn la-btn-sm" onClick={send}>Send as {ENGINEER}</button>}
+          <p className="la-ta-sample">Sample only. Nothing leaves this page.</p>
         </div>
-        <p className="la-mono la-ta-sample">Sample only. Nothing leaves this page.</p>
       </div>
-      <p className="la-ta-tonight" data-show={sent ? "" : undefined}>Tonight, this PDF reaches you. One per site.</p>
       <p className="sr-only" aria-live="polite">{live}</p>
     </div>
   );

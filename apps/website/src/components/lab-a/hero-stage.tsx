@@ -4,10 +4,11 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 // Sheet K-01: the PDF with three leaders that name a field. End points come from the PDF rows' rects,
 // measured after fonts load and on resize, so a leader always lands on its row.
+// Each leader is also a way in: it opens that part in the taken-apart sheet (K-02).
 const LEADERS = [
-  { row: "sender", text: "Sender and send time" },
-  { row: "manpower", text: "Manpower, by trade" },
-  { row: "delay", text: "Delay, with times" },
+  { row: "sender", text: "Sender and send time", href: "#try-send" },
+  { row: "manpower", text: "Manpower, by trade", href: "#try-manpower" },
+  { row: "delay", text: "Delay, with times", href: "#try-delays" },
 ];
 
 export function HeroStage({ children }: { children: ReactNode }) {
@@ -39,12 +40,14 @@ export function HeroStage({ children }: { children: ReactNode }) {
   return (
     <div className="la-hero-stage" ref={stage}>
       {children}
-      <ol className="la-leaders" aria-hidden="true" data-ready={pos ? "" : undefined}>
+      <ol className="la-leaders" aria-label="Parts of the sample report" data-ready={pos ? "" : undefined}>
         {LEADERS.map((l, i) => (
           <li key={l.row} style={pos ? { top: pos[i]!.y, left: pos[i]!.x } : undefined}>
-            <i className="la-leader-line" />
-            <b>{i + 1}</b>
-            <span>{l.text}</span>
+            <i className="la-leader-line" aria-hidden="true" />
+            <a href={l.href}>
+              <b aria-hidden="true">{i + 1}</b>
+              <span>{l.text}</span>
+            </a>
           </li>
         ))}
       </ol>
