@@ -1,4 +1,4 @@
-"""Bake the art used only by the taste-call variants (?art=photo, ?t8=c).
+"""Bake the art used only by the taste-call variants (?art=photo).
 Run from the worktree root: python3 docs/landing/design/prototypes/b/tools/bake-mocks.py"""
 from PIL import Image, ImageEnhance
 
@@ -26,8 +26,3 @@ m = Image.blend(m, Image.new("RGB", m.size, (255, 255, 255)), 0.08)
 m.thumbnail((800, 800))
 m.save(OUT + "b09-heliopolis-m.jpg", quality=78, optimize=True, progressive=True)
 
-# ?t8=c: Breitner's chalk sketch of two workers at a wheelbarrow (Rijksmuseum, public domain). Paper kept as it is.
-c08 = Image.open(SRC + "c08-breitner-two-workers-wheelbarrow-drawing.jpg").convert("RGB")
-c = k_crop(c08, (40, 20, 590, 390), 600)
-c.thumbnail((900, 900))
-c.save(OUT + "c08-breitner-barrow.jpg", quality=80, optimize=True, progressive=True)
