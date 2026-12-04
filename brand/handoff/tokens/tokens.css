@@ -1,0 +1,323 @@
+/* Klarable tokens (plain CSS custom properties, framework-free).
+ * Generated from tokens.json by build.py. Do not edit by hand.
+ * Light only: the brand has no dark mode. Do not add prefers-color-scheme rules. */
+:root {
+  color-scheme: light;
+
+  /* colour: primitives */
+  --color-sky-50: #F0F8FE;
+  --color-sky-100: #E0F0FD;
+  --color-sky-200: #C4E3FA;
+  --color-sky-300: #A0D0F7;
+  --color-sky-400: #7AB3E0;
+  --color-sky-500: #519CDB;
+  --color-sky-600: #3881BF;
+  --color-sky-700: #2D6AA3;
+  --color-sky-800: #1E5082;
+  --color-sky-900: #153C65;
+  --color-sky-950: #0D2948;
+  --color-ink-50: #F4F7FB;
+  --color-ink-100: #E9EDF3;
+  --color-ink-200: #D8DDE5;
+  --color-ink-300: #C1C8D3;
+  --color-ink-400: #A0A8B7;
+  --color-ink-500: #7C8799;
+  --color-ink-600: #556176;
+  --color-ink-700: #46536B;
+  --color-ink-800: #2F3D57;
+  --color-ink-900: #1D2B45;
+  --color-ink-950: #0F1B32;
+  --color-stone-50: #FCF9F3;
+  --color-stone-100: #F8F2E8;
+  --color-stone-200: #F1E8DA;
+  --color-stone-300: #E4DACB;
+  --color-stone-400: #CDC2B3;
+  --color-stone-500: #AEA394;
+  --color-stone-600: #8E8478;
+  --color-stone-700: #70675D;
+  --color-stone-800: #564E45;
+  --color-stone-900: #403932;
+  --color-stone-950: #2B2520;
+  --color-sun-50: #FBF6EB;
+  --color-sun-100: #F8EDD5;
+  --color-sun-200: #F3DBAF;
+  --color-sun-300: #F3B23E;
+  --color-sun-400: #E4A335;
+  --color-sun-500: #CA8500;
+  --color-sun-600: #AB6C00;
+  --color-sun-700: #8E5600;
+  --color-sun-800: #724100;
+  --color-sun-900: #592F00;
+  --color-sun-950: #401E00;
+  --color-coral-50: #FFF4F0;
+  --color-coral-100: #FFE8E0;
+  --color-coral-200: #FFD3C4;
+  --color-coral-300: #FFB59E;
+  --color-coral-400: #F79275;
+  --color-coral-500: #E6775A;
+  --color-coral-600: #C45439;
+  --color-coral-700: #A53F2A;
+  --color-coral-800: #842D1E;
+  --color-coral-900: #671F15;
+  --color-coral-950: #49130D;
+  --color-success-50: #EEFBF1;
+  --color-success-100: #DDF5E3;
+  --color-success-200: #C0EBCB;
+  --color-success-300: #99DCAE;
+  --color-success-400: #6DC88E;
+  --color-success-500: #42AE70;
+  --color-success-600: #1A9358;
+  --color-success-700: #007846;
+  --color-success-800: #005E37;
+  --color-success-900: #004829;
+  --color-success-950: #00321B;
+  --color-warning-50: #FFF5E9;
+  --color-warning-100: #FFEAD2;
+  --color-warning-200: #FFD6A8;
+  --color-warning-300: #FCBB74;
+  --color-warning-400: #F09C38;
+  --color-warning-500: #D57E00;
+  --color-warning-600: #B36600;
+  --color-warning-700: #945100;
+  --color-warning-800: #763D00;
+  --color-warning-900: #5C2D00;
+  --color-warning-950: #421D00;
+  --color-danger-50: #FFF4F2;
+  --color-danger-100: #FFE8E5;
+  --color-danger-200: #FFD1CD;
+  --color-danger-300: #FFB3AD;
+  --color-danger-400: #FF8A85;
+  --color-danger-500: #F95458;
+  --color-danger-600: #D93441;
+  --color-danger-700: #B71E30;
+  --color-danger-800: #930C23;
+  --color-danger-900: #730218;
+  --color-danger-950: #52000F;
+
+  /* colour: roles (use these in components) */
+  --color-ground: #F8F2E8;
+  --color-ground-2: #F1E8DA;
+  --color-surface: #FFFDF9;
+  --color-line: #E4DACB;
+  --color-border-input: #7C8799;
+  --color-text: #1D2B45;
+  --color-text-2: #556176;
+  --color-text-3: #7C8799;
+  --color-brand: #7AB3E0;
+  --color-brand-tint: #E0F0FD;
+  --color-on-brand: #1D2B45;
+  --color-action: #1D2B45;
+  --color-action-hover: #2F3D57;
+  --color-action-pressed: #0F1B32;
+  --color-on-action: #F8F2E8;
+  --color-link: #2D6AA3;
+  --color-link-hover: #1E5082;
+  --color-cta-bg: #1D2B45;
+  --color-cta-text: #F8F2E8;
+  --color-accent: #F3B23E;
+  --color-on-accent: #1D2B45;
+  --color-accent-2: #E6775A;
+  --color-focus-ring: #2D6AA3;
+  --color-selection: #C4E3FA;
+
+  /* colour: status (states only, always with an icon and a word) */
+  --color-success-text: #007846;
+  --color-success-bg: #EEFBF1;
+  --color-success-border: #C0EBCB;
+  --color-success-solid: #007846;
+  --color-warning-text: #945100;
+  --color-warning-bg: #FFF5E9;
+  --color-warning-border: #FFD6A8;
+  --color-warning-solid: #D57E00;
+  --color-danger-text: #B71E30;
+  --color-danger-bg: #FFF4F2;
+  --color-danger-border: #FFD1CD;
+  --color-danger-solid: #D93441;
+  --color-info-text: #2D6AA3;
+  --color-info-bg: #F0F8FE;
+  --color-info-border: #C4E3FA;
+  --color-info-solid: #3881BF;
+
+  /* colour: data */
+  --color-chart-cat-deep-sky: #2D6AA3;
+  --color-chart-cat-sun: #E4A335;
+  --color-chart-cat-coral: #C45439;
+  --color-chart-cat-sky: #A0D0F7;
+  --color-chart-cat-stone: #AEA394;
+  --color-chart-cat-ochre: #8E5600;
+  --color-chart-cat-mist: #C1C8D3;
+  --color-chart-seq-1: #E0F0FD;
+  --color-chart-seq-2: #C4E3FA;
+  --color-chart-seq-3: #A0D0F7;
+  --color-chart-seq-4: #7AB3E0;
+  --color-chart-seq-5: #519CDB;
+  --color-chart-seq-6: #3881BF;
+  --color-chart-seq-7: #2D6AA3;
+  --color-chart-seq-8: #1E5082;
+  --color-chart-seq-9: #153C65;
+  --color-chart-div-1: #A53F2A;
+  --color-chart-div-2: #E6775A;
+  --color-chart-div-3: #FFB59E;
+  --color-chart-div-4: #FFE8E0;
+  --color-chart-div-5: #F8F2E8;
+  --color-chart-div-6: #E0F0FD;
+  --color-chart-div-7: #A0D0F7;
+  --color-chart-div-8: #519CDB;
+  --color-chart-div-9: #2D6AA3;
+
+  /* colour: crew (reference only; never redraw the crew) */
+  --color-crew-pupil: #1D2B45;
+  --color-crew-closer: #CDC2B3;
+  --color-crew-counter: #F3B23E;
+  --color-crew-planner: #2D6AA3;
+  --color-crew-chaser: #E6775A;
+
+  /* type */
+  --font-display: var(--font-sans);
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --text-display: clamp(2.75rem, 1.833rem + 4.074vw, 5.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 600;
+  --text-h1: clamp(2.25rem, 1.833rem + 1.852vw, 3.5rem);
+  --text-h1--line-height: 1.06;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+  --text-h2: clamp(1.75rem, 1.5rem + 1.111vw, 2.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 600;
+  --text-h3: clamp(1.375rem, 1.25rem + 0.5556vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-h4: clamp(1.125rem, 1.083rem + 0.1852vw, 1.25rem);
+  --text-h4--line-height: 1.3;
+  --text-h4--letter-spacing: -0.005em;
+  --text-h4--font-weight: 600;
+  --text-lead: clamp(1.125rem, 1.062rem + 0.2778vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: 0em;
+  --text-lead--font-weight: 400;
+  --text-body: clamp(1rem, 0.9792rem + 0.09259vw, 1.0625rem);
+  --text-body--line-height: 1.55;
+  --text-body--letter-spacing: 0em;
+  --text-body--font-weight: 400;
+  --text-ui-lg: 0.9375rem;
+  --text-ui-lg--line-height: 1.33;
+  --text-ui-lg--letter-spacing: 0em;
+  --text-ui-lg--font-weight: 500;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.43;
+  --text-ui--letter-spacing: 0em;
+  --text-ui--font-weight: 400;
+  --text-ui-sm: 0.8125rem;
+  --text-ui-sm--line-height: 1.385;
+  --text-ui-sm--letter-spacing: 0.005em;
+  --text-ui-sm--font-weight: 400;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.333;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 400;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.45;
+  --text-label--letter-spacing: 0.07em;
+  --text-label--font-weight: 600;
+
+  /* spacing (4 px grid) */
+  --spacing: 0.25rem;
+  --space-0: 0px;
+  --space-px: 1px;
+  --space-0_5: 2px;
+  --space-1: 4px;
+  --space-1_5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-40: 160px;
+  --section-sm: clamp(3rem, 2.333rem + 2.963vw, 5rem);
+  --section-md: clamp(4rem, 3rem + 4.444vw, 7rem);
+  --section-lg: clamp(5rem, 3.667rem + 5.926vw, 9rem);
+  --container: 1200px;
+  --container-wide: 1360px;
+  --gutter: clamp(1rem, 0.333rem + 2.963vw, 2rem);
+  --measure: 66ch;
+  --measure-lead: 40ch;
+
+  /* radius, shadow */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+  --shadow-xs: 0 1px 2px rgb(29 43 69 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(29 43 69 / 0.05), 0 2px 8px rgb(29 43 69 / 0.05);
+  --shadow-md: 0 2px 4px rgb(29 43 69 / 0.04), 0 8px 24px rgb(29 43 69 / 0.08);
+  --shadow-lg: 0 4px 8px rgb(29 43 69 / 0.04), 0 20px 48px rgb(29 43 69 / 0.10);
+
+  /* motion (laying a course; see motion/README.md) */
+  --duration-press: 90ms;
+  --duration-quick: 160ms;
+  --duration-base: 240ms;
+  --duration-lay: 420ms;
+  --duration-settle: 520ms;
+  --duration-move: 560ms;
+  --duration-cure: 360ms;
+  --duration-build: 1400ms;
+  --duration-moment: 2800ms;
+  --ease-set: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-lay: cubic-bezier(0.5, 0, 0.1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-draw: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-lift: cubic-bezier(0.4, 0, 1, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+  --ease-crew: linear(0, 0.42 12%, 0.86 28%, 1.03 42%, 1.01 58%, 1);  /* crew only, never UI */
+  --stagger-letter: 60ms;
+  --stagger-course: 140ms;
+  --stagger-item: 40ms;
+  --stagger-row: 20ms;
+  --distance-lay: 8px;
+  --distance-page: 12px;
+  --distance-swap: 8px;
+  --distance-lift: 6px;
+  --scale-press: 0.97;
+  --color-today: #7AB3E0;
+  --color-cured: #CDC2B3;
+  --color-fresh-on-ink: #556176;
+
+  /* z-index */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The end state, at once: no travel, no stagger, no long durations (press and quick stay). */
+  :root {
+    --duration-base: 1ms; --duration-lay: 1ms; --duration-settle: 1ms; --duration-move: 1ms;
+    --duration-cure: 1ms; --duration-build: 1ms; --duration-moment: 1ms;
+    --distance-lay: 0px; --distance-page: 0px; --distance-swap: 0px; --distance-lift: 0px;
+    --stagger-letter: 0ms; --stagger-course: 0ms; --stagger-item: 0ms; --stagger-row: 0ms;
+    --scale-press: 1;
+  }
+}

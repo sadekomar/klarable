@@ -1,0 +1,50 @@
+/* Klarable type: element defaults on the token variables (tokens.tailwind.css or tokens.css).
+ * Optional: copy to apps/website/src/app/brand/type.css and import after the tokens. With Tailwind you can
+ * use the utilities instead: font-display text-h1, text-body, font-mono, tabular-nums.
+ * One face, stock IBM Plex Sans: headings (display, h1-h4, KPI values) in 600, UI in 500, body in 400.
+ * --font-display points at --font-sans, so headings and text are the same family.
+ * Mono (IBM Plex Mono): times and IDs only. The logo is never set in a font: always the SVG artwork (logo/). */
+
+html {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-regular);
+  font-size: 100%;
+  line-height: var(--text-body--line-height);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.t-display, h1, .t-h1, h2, .t-h2, h3, .t-h3, .t-kpi {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: lining-nums proportional-nums;
+  text-wrap: balance;
+}
+.t-display { font-size: var(--text-display); line-height: var(--text-display--line-height); letter-spacing: var(--text-display--letter-spacing); }
+h1, .t-h1  { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: var(--text-h1--letter-spacing); }
+h2, .t-h2  { font-size: var(--text-h2); line-height: var(--text-h2--line-height); letter-spacing: var(--text-h2--letter-spacing); }
+h3, .t-h3  { font-size: var(--text-h3); line-height: var(--text-h3--line-height); letter-spacing: var(--text-h3--letter-spacing); }
+/* h4 and below are UI-sized. */
+h4, .t-h4  { font-family: var(--font-sans); font-weight: var(--font-weight-semibold); font-size: var(--text-h4); line-height: var(--text-h4--line-height); letter-spacing: var(--text-h4--letter-spacing); }
+.t-lead    { font-size: var(--text-lead); line-height: var(--text-lead--line-height); max-width: var(--measure-lead, 40ch); text-wrap: pretty; color: var(--color-text-2); }
+p, .t-body { font-size: var(--text-body); line-height: var(--text-body--line-height); max-width: var(--measure, 66ch); text-wrap: pretty; }
+
+.t-ui-lg   { font-size: var(--text-ui-lg); line-height: var(--text-ui-lg--line-height); font-weight: var(--font-weight-medium); }
+.t-ui      { font-size: var(--text-ui); line-height: var(--text-ui--line-height); }
+.t-ui-sm   { font-size: var(--text-ui-sm); line-height: var(--text-ui-sm--line-height); letter-spacing: var(--text-ui-sm--letter-spacing); }
+.t-caption { font-size: var(--text-caption); line-height: var(--text-caption--line-height); letter-spacing: var(--text-caption--letter-spacing); }
+.t-label   { font-size: var(--text-label); line-height: var(--text-label--line-height); font-weight: var(--font-weight-semibold); letter-spacing: var(--text-label--letter-spacing); text-transform: uppercase; }
+
+/* KPI values sit in rows and change: tabular figures (same drawing, one width). */
+.t-kpi     { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.t-kpi small { font-family: var(--font-sans); font-size: 0.45em; font-weight: var(--font-weight-medium); letter-spacing: 0; margin-inline-start: 0.15em; }
+
+/* Numbers in columns: tabular, right-aligned. Numbers in running text: proportional. */
+.num, td.num, th.num { font-variant-numeric: lining-nums tabular-nums; text-align: end; white-space: nowrap; }
+.t-prose-nums { font-variant-numeric: lining-nums proportional-nums; }
+
+/* Times and IDs: Plex Mono. Never amounts. */
+time.t-time, .t-time, code, kbd, samp, .t-code { font-family: var(--font-mono); font-size: 0.92em; letter-spacing: 0; }

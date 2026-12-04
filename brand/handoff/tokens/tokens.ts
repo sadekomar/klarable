@@ -1,0 +1,348 @@
+// Klarable tokens for JS/TS (OG images, charts, emails). Generated from tokens.json by build.py. Do not edit by hand.
+export const tokens = {
+  "color": {
+    "ground": "#F8F2E8",
+    "ground2": "#F1E8DA",
+    "surface": "#FFFDF9",
+    "line": "#E4DACB",
+    "borderInput": "#7C8799",
+    "text": "#1D2B45",
+    "text2": "#556176",
+    "text3": "#7C8799",
+    "brand": "#7AB3E0",
+    "brandTint": "#E0F0FD",
+    "onBrand": "#1D2B45",
+    "action": "#1D2B45",
+    "actionHover": "#2F3D57",
+    "actionPressed": "#0F1B32",
+    "onAction": "#F8F2E8",
+    "link": "#2D6AA3",
+    "linkHover": "#1E5082",
+    "ctaBg": "#1D2B45",
+    "ctaText": "#F8F2E8",
+    "accent": "#F3B23E",
+    "onAccent": "#1D2B45",
+    "accent2": "#E6775A",
+    "focusRing": "#2D6AA3",
+    "selection": "#C4E3FA"
+  },
+  "palette": {
+    "sky50": "#F0F8FE",
+    "sky100": "#E0F0FD",
+    "sky200": "#C4E3FA",
+    "sky300": "#A0D0F7",
+    "sky400": "#7AB3E0",
+    "sky500": "#519CDB",
+    "sky600": "#3881BF",
+    "sky700": "#2D6AA3",
+    "sky800": "#1E5082",
+    "sky900": "#153C65",
+    "sky950": "#0D2948",
+    "ink50": "#F4F7FB",
+    "ink100": "#E9EDF3",
+    "ink200": "#D8DDE5",
+    "ink300": "#C1C8D3",
+    "ink400": "#A0A8B7",
+    "ink500": "#7C8799",
+    "ink600": "#556176",
+    "ink700": "#46536B",
+    "ink800": "#2F3D57",
+    "ink900": "#1D2B45",
+    "ink950": "#0F1B32",
+    "stone50": "#FCF9F3",
+    "stone100": "#F8F2E8",
+    "stone200": "#F1E8DA",
+    "stone300": "#E4DACB",
+    "stone400": "#CDC2B3",
+    "stone500": "#AEA394",
+    "stone600": "#8E8478",
+    "stone700": "#70675D",
+    "stone800": "#564E45",
+    "stone900": "#403932",
+    "stone950": "#2B2520",
+    "sun50": "#FBF6EB",
+    "sun100": "#F8EDD5",
+    "sun200": "#F3DBAF",
+    "sun300": "#F3B23E",
+    "sun400": "#E4A335",
+    "sun500": "#CA8500",
+    "sun600": "#AB6C00",
+    "sun700": "#8E5600",
+    "sun800": "#724100",
+    "sun900": "#592F00",
+    "sun950": "#401E00",
+    "coral50": "#FFF4F0",
+    "coral100": "#FFE8E0",
+    "coral200": "#FFD3C4",
+    "coral300": "#FFB59E",
+    "coral400": "#F79275",
+    "coral500": "#E6775A",
+    "coral600": "#C45439",
+    "coral700": "#A53F2A",
+    "coral800": "#842D1E",
+    "coral900": "#671F15",
+    "coral950": "#49130D",
+    "success50": "#EEFBF1",
+    "success100": "#DDF5E3",
+    "success200": "#C0EBCB",
+    "success300": "#99DCAE",
+    "success400": "#6DC88E",
+    "success500": "#42AE70",
+    "success600": "#1A9358",
+    "success700": "#007846",
+    "success800": "#005E37",
+    "success900": "#004829",
+    "success950": "#00321B",
+    "warning50": "#FFF5E9",
+    "warning100": "#FFEAD2",
+    "warning200": "#FFD6A8",
+    "warning300": "#FCBB74",
+    "warning400": "#F09C38",
+    "warning500": "#D57E00",
+    "warning600": "#B36600",
+    "warning700": "#945100",
+    "warning800": "#763D00",
+    "warning900": "#5C2D00",
+    "warning950": "#421D00",
+    "danger50": "#FFF4F2",
+    "danger100": "#FFE8E5",
+    "danger200": "#FFD1CD",
+    "danger300": "#FFB3AD",
+    "danger400": "#FF8A85",
+    "danger500": "#F95458",
+    "danger600": "#D93441",
+    "danger700": "#B71E30",
+    "danger800": "#930C23",
+    "danger900": "#730218",
+    "danger950": "#52000F"
+  },
+  "status": {
+    "successText": "#007846",
+    "successBg": "#EEFBF1",
+    "successBorder": "#C0EBCB",
+    "successSolid": "#007846",
+    "warningText": "#945100",
+    "warningBg": "#FFF5E9",
+    "warningBorder": "#FFD6A8",
+    "warningSolid": "#D57E00",
+    "dangerText": "#B71E30",
+    "dangerBg": "#FFF4F2",
+    "dangerBorder": "#FFD1CD",
+    "dangerSolid": "#D93441",
+    "infoText": "#2D6AA3",
+    "infoBg": "#F0F8FE",
+    "infoBorder": "#C4E3FA",
+    "infoSolid": "#3881BF"
+  },
+  "chart": {
+    "catDeepSky": "#2D6AA3",
+    "catSun": "#E4A335",
+    "catCoral": "#C45439",
+    "catSky": "#A0D0F7",
+    "catStone": "#AEA394",
+    "catOchre": "#8E5600",
+    "catMist": "#C1C8D3",
+    "seq1": "#E0F0FD",
+    "seq2": "#C4E3FA",
+    "seq3": "#A0D0F7",
+    "seq4": "#7AB3E0",
+    "seq5": "#519CDB",
+    "seq6": "#3881BF",
+    "seq7": "#2D6AA3",
+    "seq8": "#1E5082",
+    "seq9": "#153C65",
+    "div1": "#A53F2A",
+    "div2": "#E6775A",
+    "div3": "#FFB59E",
+    "div4": "#FFE8E0",
+    "div5": "#F8F2E8",
+    "div6": "#E0F0FD",
+    "div7": "#A0D0F7",
+    "div8": "#519CDB",
+    "div9": "#2D6AA3"
+  },
+  "crew": {
+    "pupil": "#1D2B45",
+    "closer": "#CDC2B3",
+    "counter": "#F3B23E",
+    "planner": "#2D6AA3",
+    "chaser": "#E6775A"
+  },
+  "font": {
+    "display": "'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+    "sans": "'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+    "mono": "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  "fontWeight": {
+    "regular": 400,
+    "medium": 500,
+    "semibold": 600
+  },
+  "type": {
+    "display": {
+      "fontSize": "clamp(2.75rem, 1.833rem + 4.074vw, 5.5rem)",
+      "lineHeight": 1.02,
+      "letterSpacing": "-0.025em",
+      "fontWeight": 600,
+      "fontFamily": "{font.family.display}"
+    },
+    "h1": {
+      "fontSize": "clamp(2.25rem, 1.833rem + 1.852vw, 3.5rem)",
+      "lineHeight": 1.06,
+      "letterSpacing": "-0.02em",
+      "fontWeight": 600,
+      "fontFamily": "{font.family.display}"
+    },
+    "h2": {
+      "fontSize": "clamp(1.75rem, 1.5rem + 1.111vw, 2.5rem)",
+      "lineHeight": 1.1,
+      "letterSpacing": "-0.015em",
+      "fontWeight": 600,
+      "fontFamily": "{font.family.display}"
+    },
+    "h3": {
+      "fontSize": "clamp(1.375rem, 1.25rem + 0.5556vw, 1.75rem)",
+      "lineHeight": 1.2,
+      "letterSpacing": "-0.01em",
+      "fontWeight": 600,
+      "fontFamily": "{font.family.display}"
+    },
+    "h4": {
+      "fontSize": "clamp(1.125rem, 1.083rem + 0.1852vw, 1.25rem)",
+      "lineHeight": 1.3,
+      "letterSpacing": "-0.005em",
+      "fontWeight": 600,
+      "fontFamily": "{font.family.sans}"
+    },
+    "lead": {
+      "fontSize": "clamp(1.125rem, 1.062rem + 0.2778vw, 1.3125rem)",
+      "lineHeight": 1.5,
+      "letterSpacing": "0em",
+      "fontWeight": 400,
+      "fontFamily": "{font.family.sans}"
+    },
+    "body": {
+      "fontSize": "clamp(1rem, 0.9792rem + 0.09259vw, 1.0625rem)",
+      "lineHeight": 1.55,
+      "letterSpacing": "0em",
+      "fontWeight": 400,
+      "fontFamily": "{font.family.sans}"
+    },
+    "ui-lg": {
+      "fontSize": "0.9375rem",
+      "lineHeight": 1.33,
+      "letterSpacing": "0em",
+      "fontWeight": 500,
+      "fontFamily": "{font.family.sans}"
+    },
+    "ui": {
+      "fontSize": "0.875rem",
+      "lineHeight": 1.43,
+      "letterSpacing": "0em",
+      "fontWeight": 400,
+      "fontFamily": "{font.family.sans}"
+    },
+    "ui-sm": {
+      "fontSize": "0.8125rem",
+      "lineHeight": 1.385,
+      "letterSpacing": "0.005em",
+      "fontWeight": 400,
+      "fontFamily": "{font.family.sans}"
+    },
+    "caption": {
+      "fontSize": "0.75rem",
+      "lineHeight": 1.333,
+      "letterSpacing": "0.01em",
+      "fontWeight": 400,
+      "fontFamily": "{font.family.sans}"
+    },
+    "label": {
+      "fontSize": "0.6875rem",
+      "lineHeight": 1.45,
+      "letterSpacing": "0.07em",
+      "fontWeight": 600,
+      "fontFamily": "{font.family.sans}"
+    }
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "4px",
+    "sm": "6px",
+    "md": "10px",
+    "lg": "16px",
+    "xl": "24px",
+    "2xl": "32px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "xs": "0 1px 2px rgb(29 43 69 / 0.06)",
+    "sm": "0 1px 2px rgb(29 43 69 / 0.05), 0 2px 8px rgb(29 43 69 / 0.05)",
+    "md": "0 2px 4px rgb(29 43 69 / 0.04), 0 8px 24px rgb(29 43 69 / 0.08)",
+    "lg": "0 4px 8px rgb(29 43 69 / 0.04), 0 20px 48px rgb(29 43 69 / 0.10)"
+  },
+  "duration": {
+    "press": "90ms",
+    "quick": "160ms",
+    "base": "240ms",
+    "lay": "420ms",
+    "settle": "520ms",
+    "move": "560ms",
+    "cure": "360ms",
+    "build": "1400ms",
+    "moment": "2800ms"
+  },
+  "easing": {
+    "set": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "lay": "cubic-bezier(0.5, 0, 0.1, 1)",
+    "move": "cubic-bezier(0.65, 0, 0.25, 1)",
+    "draw": "cubic-bezier(0.45, 0, 0.2, 1)",
+    "lift": "cubic-bezier(0.4, 0, 1, 1)",
+    "press": "cubic-bezier(0.3, 0, 0.5, 1)",
+    "crew": "linear(0, 0.42 12%, 0.86 28%, 1.03 42%, 1.01 58%, 1)"
+  },
+  "distance": {
+    "lay": "8px",
+    "page": "12px",
+    "swap": "8px",
+    "lift": "6px"
+  },
+  "stagger": {
+    "letter": "60ms",
+    "course": "140ms",
+    "item": "40ms",
+    "row": "20ms"
+  },
+  "scale": {
+    "press": 0.97
+  },
+  "motionColor": {
+    "today": "#7AB3E0",
+    "cured": "#CDC2B3",
+    "fresh-on-ink": "#556176"
+  },
+  "z": {
+    "base": 0,
+    "raised": 10,
+    "sticky": 100,
+    "header": 200,
+    "overlay": 300,
+    "modal": 400,
+    "toast": 500
+  },
+  "breakpoint": {
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px",
+    "2xl": "1440px"
+  },
+  "layout": {
+    "container": "1200px",
+    "containerWide": "1360px",
+    "gutter": "clamp(1rem, 0.333rem + 2.963vw, 2rem)",
+    "measure": "66ch",
+    "measureLead": "40ch"
+  }
+} as const;
+
+export default tokens;

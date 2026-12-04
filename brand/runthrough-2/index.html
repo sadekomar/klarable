@@ -1,0 +1,323 @@
+<title>Klarable Run-through 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one card fills the screen; image on top, claim under it, three big verdict buttons pinned at the bottom. */
+:root{
+  --bg:#F3F1EC; --fg:#15201C; --muted:#646860; --line:#DCD8CF; --card:#FFFFFF;
+  --keep:#0B6B4F; --maybe:#9A6A00; --kill:#A23A22; --ink:#024D3D;
+  --display:"Instrument Sans","Inter",system-ui,sans-serif; --text:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1513;--fg:#ECEAE4;--muted:#A0A49C;--line:#29312E;--card:#171E1B;--keep:#3FBF8F;--maybe:#E0A93A;--kill:#EE7A5C;--ink:#3FA184;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1513;--fg:#ECEAE4;--muted:#A0A49C;--line:#29312E;--card:#171E1B;--keep:#3FBF8F;--maybe:#E0A93A;--kill:#EE7A5C;--ink:#3FA184;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--text)}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
+.top{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.bar{flex:1;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .25s ease}
+.top button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:6px}
+.stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding-block:12px}
+.media{min-height:0;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:pan-y}
+.media img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.media .words{font:700 clamp(32px,7vw,72px)/1.05 var(--display);letter-spacing:-.02em;padding:24px;text-align:center;text-wrap:balance}
+.meta{display:grid;gap:4px}
+.group{font:600 12px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+h1{font:600 clamp(20px,3vw,26px)/1.2 var(--display);margin:0;text-wrap:balance}
+.claim{color:var(--muted);margin:0;max-width:75ch}
+.status{font-size:13px;color:var(--muted)}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.v{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:14px 8px;font:600 16px/1 var(--text);cursor:pointer;display:grid;gap:6px;justify-items:center}
+.v small{font:500 11px/1 var(--text);color:var(--muted)}
+.v:focus-visible,.top button:focus-visible,.note button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.v[data-v=kill].on{background:var(--kill);border-color:var(--kill);color:#fff}
+.v[data-v=maybe].on{background:var(--maybe);border-color:var(--maybe);color:#fff}
+.v[data-v=keep].on{background:var(--keep);border-color:var(--keep);color:#fff}
+.v.on small{color:#fff}
+.note{display:flex;gap:8px;margin-top:10px}
+.note textarea{flex:1;min-width:0;resize:none;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:15px/1.4 var(--text);padding:10px 12px}
+.note button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:0 14px;font:600 14px var(--text);cursor:pointer}
+.note button.rec{background:var(--kill);color:#fff;border-color:var(--kill)}
+.summary{overflow:auto;padding-block:12px;display:grid;gap:18px;align-content:start}
+.summary h2{font:600 24px/1.2 var(--display);margin:0}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row img{width:64px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.row .t{min-width:0}.row .t div{font-size:13px;color:var(--muted)}
+.pill{font:600 12px/1 var(--text);padding:5px 8px;border-radius:6px;color:#fff}
+.pill.keep{background:var(--keep)}.pill.maybe{background:var(--maybe)}.pill.kill{background:var(--kill)}.pill.none{background:var(--line);color:var(--muted)}
+.save{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:6px 11px;font:500 13px/1 var(--text);cursor:pointer}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pane{overflow:auto;padding-block:12px;display:grid;gap:16px;align-content:start}
+.pane h2{font:600 clamp(22px,3vw,30px)/1.2 var(--display);margin:0;text-wrap:balance}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px;cursor:pointer;display:grid;gap:8px;text-align:left;color:var(--fg);font:inherit}
+.pick img{width:100%;height:clamp(140px,32vh,360px);object-fit:contain}
+.pick .words{font:700 26px/1.1 var(--display);min-height:120px;display:grid;place-items:center;text-align:center}
+.pick:hover,.pick:focus-visible{border-color:var(--ink);outline:none}
+.sv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sv button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px;cursor:pointer;display:grid;gap:6px;color:var(--fg);font:500 13px/1.3 var(--text);text-align:left}
+.sv button img{width:100%;height:90px;object-fit:contain}
+.sv button.on{border-color:var(--keep);box-shadow:0 0 0 2px var(--keep)}
+.go{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:14px 18px;font:600 16px var(--text);cursor:pointer;justify-self:start}
+.brief li{margin-bottom:6px}
+
+@media (max-width:600px){.v small{display:none}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<div style="background:#F8EDD5;color:#1D2B45;border-bottom:1px solid #E4DACB;padding:12px 24px;font:500 14px/1.45 sans-serif"><b>Superseded (2 Dec).</b> Run-through 2, 30 Nov: dropped by Omar ("no need"); history. Warm Sky was refined, the Humanist wordmark was rejected. The final state is <code>brand/FINAL.md</code>; the shipped files are in <code>brand/handoff/</code> (v1.2).</div>
+
+
+<div class="app" id="app">
+  <div class="top">
+    <button id="back" aria-label="Previous card">← Back</button>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <span id="count">1 / 36</span>
+    <button id="toSummary">Summary</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="media" id="media"></div>
+    <div class="meta">
+      <span class="group" id="group"></span>
+      <h1 id="title"></h1>
+      <p class="claim" id="claim"></p>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+  <div id="controls">
+    <div class="verdicts">
+      <button class="v" data-v="kill">Kill<small>← or 1</small></button>
+      <button class="v" data-v="maybe">Maybe<small>↑ or 2</small></button>
+      <button class="v" data-v="keep">Keep<small>→ or 3</small></button>
+    </div>
+    <div class="note">
+      <textarea id="note" placeholder="Optional note: what's right, what's wrong (saved with your verdict)"></textarea>
+      <button id="mic" hidden>Talk</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="save" id="save">Saving to your review…</p>
+  </div>
+</div>
+
+<script>
+const CARDS = [
+ {id:"m1",g:"The big moment · celebration",img:"img/take-1.gif",t:"Hop and stomp",c:"It stomps; mortar dust bursts and turns into confetti.",s:"Confetti is plain until a colour is picked."},
+ {id:"m2",g:"The big moment · celebration",img:"img/take-2.gif",t:"The wall cheers",c:"The laid days wake one by one and hop together.",s:""},
+ {id:"m3",g:"The big moment · celebration",img:"img/take-3.gif",t:"Topping out",c:"Blocks stack into a tower; the hero lands on top and wiggles.",s:""},
+ {id:"m4",g:"The big moment · celebration",img:"img/take-4.gif",t:"Stuck the landing",c:"A backflip, a dead-level landing, a ring of rays.",s:"Most playful; may be too much for an owner."},
+ {id:"c-sky",g:"Colour · light grounds, no black",img:"img/col-01-warm-sky.jpg",t:"Warm Sky",c:"Sky blue #7AB3E0, ink-blue text, sun and coral crew.",s:"My first pick."},
+ {id:"c-apricot",g:"Colour · light grounds, no black",img:"img/col-05-apricot.jpg",t:"Apricot",c:"Apricot #F3A873, deep brown text. The warmest.",s:""},
+ {id:"c-periwinkle",g:"Colour · light grounds, no black",img:"img/col-13-periwinkle.jpg",t:"Periwinkle",c:"Blue-violet #7F8DEA. Nobody in construction uses it.",s:""},
+ {id:"c-terracotta",g:"Colour · light grounds, no black",img:"img/col-06-terracotta.jpg",t:"Terracotta and cream",c:"#AC5035 on cream: brick without the black.",s:""},
+ {id:"c-pomegranate",g:"Colour · light grounds, no black",img:"img/col-16-pomegranate.jpg",t:"Pomegranate",c:"Deep red #A93545, wine-brown text, gold.",s:""},
+ {id:"c-plum",g:"Colour · light grounds, no black",img:"img/col-09-plum.jpg",t:"Plum",c:"Plum #6D3B62, apricot and sky accents.",s:""},
+ {id:"c-ochre",g:"Colour · light grounds, no black",img:"img/col-14-ochre.jpg",t:"Ochre and aubergine",c:"Ochre #C9962F, aubergine text. Earthy.",s:""},
+ {id:"c-cobalt",g:"Colour · light grounds, no black",img:"img/col-02-cobalt.jpg",t:"Cobalt and chalk",c:"Cobalt #2E4FD1 on chalk, butter and coral.",s:"Close to Facebook blue."},
+ {id:"w-humanist",g:"Wordmark · finished in-house",img:"img/wm-03-humanist.jpg",t:"Humanist",c:"One pen, two angles; the most grown-up.",s:"The letterer's first pick."},
+ {id:"w-crew",g:"Wordmark · finished in-house",img:"img/wm-06-crew.jpg",t:"Crew",c:"Slightly condensed, a curved kick on the K.",s:""},
+ {id:"w-sturdy",g:"Wordmark · finished in-house",img:"img/wm-01-sturdy.jpg",t:"Sturdy",c:"Domed tops, flat feet; the warmest.",s:""},
+ {id:"w-cast",g:"Wordmark · finished in-house",img:"img/wm-04-cast.jpg",t:"Cast",c:"Letter holes shaped like the block's eyes.",s:""},
+ {id:"w-pressed",g:"Wordmark · finished in-house",img:"img/wm-05-pressed.jpg",t:"Pressed",c:"Soft rounded-square letters.",s:""},
+ {id:"w-engineered",g:"Wordmark · finished in-house",img:"img/wm-02-engineered.jpg",t:"Engineered",c:"Squarish bowls that echo the block.",s:"Drifts toward Klarna."},
+];
+const N = CARDS.length;
+const CHIPS = ["Charming","Grown-up","Ours","Love the idea","Childish","Generic","Feels copied","Weak drawing","Feels like watching","Too literal"];
+let i = 0, phase = "brief";
+const state = {};            // id -> {verdict, note, chips:[]}
+let pairs = [], pi = 0;       // pass 2
+const pairWins = {};         // "a|b" -> winner id
+let supervotes = [], missing = "";
+let db = null, saveTimer = null;
+const $ = id => document.getElementById(id);
+
+function loadLocal(){ try{ const d = JSON.parse(localStorage.getItem("klarable-run3")||"{}");
+  Object.assign(state, d.state||{}); Object.assign(pairWins, d.pairWins||{}); supervotes = d.supervotes||[]; missing = d.missing||"";
+  if (typeof d.i==="number" && d.i>=0 && d.i<N) i = d.i; if (d.phase) phase = d.phase; }catch(e){} }
+function persistLocal(){ try{ localStorage.setItem("klarable-run3", JSON.stringify({state,pairWins,supervotes,missing,i,phase})); }catch(e){} }
+
+function setSave(t){ $("save").textContent = t; }
+async function put(path, data){
+  if (!db) return;
+  try { await db.doc(path).set(Object.assign({at:new Date().toISOString()}, data)); setSave("Saved. Claude can read your reactions."); }
+  catch(e){ setSave("Couldn't save to Claude ("+(e&&e.code||"error")+"); kept on this device."); }
+}
+function saveCard(id){ const r = state[id]||{}; put("reactions/"+id, {card:id, verdict:r.verdict||null, note:r.note||"", chips:r.chips||[], order:CARDS.findIndex(c=>c.id===id)}); }
+
+function clearPanes(){ document.querySelectorAll(".pane").forEach(p=>p.remove()); }
+function showCardUI(on){ $("stage").hidden = !on; $("controls").hidden = !on; }
+function pane(){ clearPanes(); showCardUI(false); const p = document.createElement("div"); p.className="pane"; $("app").insertBefore(p, $("controls")); return p; }
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function cardImg(c){ if (c.img){ const im=el("img"); im.src=c.img; im.alt=c.t; return im; } return el("div","words",c.words); }
+
+function brief(){
+  phase="brief"; persistLocal();
+  const p = pane(); $("count").textContent = "Start"; $("prog").style.width="0%";
+  p.appendChild(el("span","group","Crit, not a decision · about 12 minutes"));
+  p.appendChild(el("h2",null,"Round 5: celebration, colour, wordmark."));
+  const ul = el("ul","brief");
+  ["Round 5, made from your run-through: celebration motion, a new colour pass, and the wordmark finished in-house.",
+   "Shown: "+N+" cards. 4 celebration takes, 8 palettes (cut from 16), 6 wordmarks.",
+   "Following your notes: no 3D, no dark mode, no green, no heavy black. Kills are read as 'this combination', not 'never this colour'.",
+   "Pass 1: Kill, Maybe or Keep. Pass 2: this or that among what you kept. Pass 3: up to three to take further."].forEach(t=>ul.appendChild(el("li",null,t)));
+  p.appendChild(ul);
+  const b = el("button","go","Start"); b.addEventListener("click", ()=>{ phase="pass1"; persistLocal(); render(); }); p.appendChild(b);
+  b.focus();
+}
+
+function renderChips(){
+  const box = $("chips"); box.textContent=""; const c = CARDS[i]; const r = state[c.id]||{}; const on = r.chips||[];
+  CHIPS.forEach(ch=>{ const b=el("button","chip"+(on.includes(ch)?" on":""),ch); b.type="button";
+    b.addEventListener("click", ()=>{ const cur = (state[c.id]&&state[c.id].chips)||[]; const nx = cur.includes(ch)?cur.filter(x=>x!==ch):cur.concat(ch);
+      state[c.id]=Object.assign({},state[c.id],{chips:nx}); persistLocal(); renderChips(); clearTimeout(saveTimer); saveTimer=setTimeout(()=>saveCard(c.id),600); });
+    box.appendChild(b); });
+}
+
+function render(){
+  if (phase==="brief") return brief();
+  if (phase==="pairs") return pairsView();
+  if (phase==="super") return superView();
+  if (phase==="summary") return summary();
+  clearPanes(); showCardUI(true);
+  const c = CARDS[i], r = state[c.id] || {};
+  $("count").textContent = (i+1)+" / "+N;
+  $("prog").style.width = (i/N*100)+"%";
+  const m = $("media"); m.textContent = ""; m.appendChild(cardImg(c));
+  $("group").textContent = c.g; $("title").textContent = c.t; $("claim").textContent = c.c;
+  $("status").textContent = c.s ? "Where it stands: "+c.s : "";
+  document.querySelectorAll(".v").forEach(b => b.classList.toggle("on", b.dataset.v === r.verdict));
+  $("note").value = r.note || "";
+  renderChips();
+  $("back").disabled = false;
+  const nx = CARDS[i+1]; if (nx && nx.img){ const p = new Image(); p.src = nx.img; }
+}
+
+function verdict(v){
+  const c = CARDS[i];
+  state[c.id] = Object.assign({}, state[c.id], {verdict:v, note:$("note").value.trim()});
+  persistLocal(); saveCard(c.id);
+  document.querySelectorAll(".v").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  setTimeout(()=>{ if (i < N-1){ i++; persistLocal(); render(); } else startPairs(); }, 180);
+}
+
+function startPairs(){
+  const live = CARDS.filter(c=>state[c.id]&&(state[c.id].verdict==="keep"||state[c.id].verdict==="maybe"));
+  const byG = {}; live.forEach(c=>{ (byG[c.g]=byG[c.g]||[]).push(c); });
+  pairs = [];
+  Object.values(byG).forEach(list=>{ for (let k=0;k+1<list.length;k++) pairs.push([list[k],list[k+1]]); });
+  pairs = pairs.slice(0,12); pi = 0;
+  phase = pairs.length ? "pairs" : "super"; persistLocal(); render();
+}
+
+function pairsView(){
+  if (!pairs.length){ startPairs(); return; }
+  if (pi>=pairs.length){ phase="super"; persistLocal(); return render(); }
+  const [a,b] = pairs[pi]; const p = pane();
+  $("count").textContent = "Pair "+(pi+1)+" / "+pairs.length; $("prog").style.width = (pi/pairs.length*100)+"%";
+  p.appendChild(el("span","group","Pass 2 · this or that · "+a.g));
+  p.appendChild(el("h2",null,"Which one?"));
+  const row = el("div","pair");
+  [a,b].forEach(c=>{ const bt=el("button","pick"); bt.appendChild(cardImg(c)); bt.appendChild(el("b",null,c.t));
+    bt.addEventListener("click", ()=>{ pairWins[a.id+"|"+b.id]=c.id; persistLocal(); put("pairs/"+a.id+"__"+b.id,{a:a.id,b:b.id,winner:c.id}); pi++; pairsView(); });
+    row.appendChild(bt); });
+  p.appendChild(row);
+  const sk = el("button","chip","Can't choose, skip"); sk.addEventListener("click", ()=>{ pi++; pairsView(); }); p.appendChild(sk);
+}
+
+function superView(){
+  const p = pane(); $("count").textContent = "Last step"; $("prog").style.width="95%";
+  p.appendChild(el("span","group","Pass 3 · take further"));
+  p.appendChild(el("h2",null,"Pick up to three to take further."));
+  const grid = el("div","sv");
+  const live = CARDS.filter(c=>state[c.id]&&(state[c.id].verdict==="keep"||state[c.id].verdict==="maybe"));
+  (live.length?live:CARDS).forEach(c=>{ const bt=el("button"); if (supervotes.includes(c.id)) bt.classList.add("on");
+    if (c.img){ const im=el("img"); im.src=c.img; im.alt=""; bt.appendChild(im);} bt.appendChild(el("span",null,c.t));
+    bt.addEventListener("click", ()=>{ if (supervotes.includes(c.id)) supervotes=supervotes.filter(x=>x!==c.id); else if (supervotes.length<3) supervotes.push(c.id); bt.classList.toggle("on",supervotes.includes(c.id)); persistLocal(); });
+    grid.appendChild(bt); });
+  p.appendChild(grid);
+  p.appendChild(el("h2",null,"What's missing?"));
+  const ta = el("textarea"); ta.id="missing"; ta.value=missing; ta.placeholder="Anything you expected to see and didn't, or a direction to try next.";
+  ta.style.cssText="min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:15px/1.4 var(--text);padding:10px 12px";
+  ta.addEventListener("input", ()=>{ missing=ta.value; persistLocal(); });
+  p.appendChild(ta);
+  const done = el("button","go","Finish"); done.addEventListener("click", ()=>{ put("final/summary",{supervotes, missing}); phase="summary"; persistLocal(); render(); });
+  p.appendChild(done);
+}
+
+function summary(){
+  const s = pane(); $("prog").style.width = "100%"; $("count").textContent = "Summary";
+  const done = CARDS.filter(c=>state[c.id]&&state[c.id].verdict).length;
+  s.appendChild(el("h2",null,done+" of "+N+" reviewed"));
+  s.appendChild(el("p","claim", db ? "Saved. Tell Claude in the chat: \"read my run-through\"." : "Saved on this device only. Copy the summary and paste it into the chat."));
+  if (supervotes.length) s.appendChild(el("p",null,"Take further: "+supervotes.map(id=>(CARDS.find(c=>c.id===id)||{}).t).join(" · ")));
+  CARDS.forEach((c,ix)=>{
+    const r = state[c.id]||{}; const row = el("div","row");
+    if (c.img){ const im=el("img"); im.src=c.img; im.alt=""; row.appendChild(im);} else row.appendChild(el("div"));
+    const t=el("div","t"); t.appendChild(el("b",null,c.t)); const extra=[(r.chips||[]).join(", "), r.note].filter(Boolean).join(" · "); if (extra) t.appendChild(el("div",null,extra));
+    row.appendChild(t);
+    const pill=el("button","pill "+(r.verdict||"none"), r.verdict||"open"); pill.style.border="0"; pill.style.cursor="pointer";
+    pill.addEventListener("click", ()=>{ i=ix; phase="pass1"; persistLocal(); render(); }); row.appendChild(pill);
+    s.appendChild(row);
+  });
+  const again = el("button","chip","Go through the cards again"); again.addEventListener("click", ()=>{ i=0; phase="pass1"; persistLocal(); render(); }); s.appendChild(again);
+  if (!db){ const cp=el("button","go","Copy summary");
+    cp.addEventListener("click", ()=>{ const txt=CARDS.map(c=>{const r=state[c.id]||{}; return [r.verdict||"open", c.t, (r.chips||[]).join(", "), r.note||""].filter(Boolean).join(" | ");}).join("\n")+"\nTake further: "+supervotes.join(", ")+"\nMissing: "+missing;
+      navigator.clipboard.writeText(txt).then(()=>cp.textContent="Copied", ()=>cp.textContent="Couldn't copy"); });
+    s.appendChild(cp); }
+}
+
+$("note").addEventListener("input", ()=>{
+  const c = CARDS[i]; state[c.id] = Object.assign({}, state[c.id], {note:$("note").value});
+  persistLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(()=>saveCard(c.id), 800);
+});
+document.querySelectorAll(".v").forEach(b => b.addEventListener("click", ()=>verdict(b.dataset.v)));
+$("back").addEventListener("click", ()=>{
+  if (phase==="pass1"){ if (i>0){ i--; persistLocal(); render(); } else brief(); }
+  else if (phase==="pairs"){ if (pi>0){ pi--; pairsView(); } else { phase="pass1"; i=N-1; render(); } }
+  else { phase="pass1"; render(); }
+});
+$("toSummary").addEventListener("click", ()=>{ phase="summary"; persistLocal(); render(); });
+document.addEventListener("keydown", e=>{
+  if (phase!=="pass1" || e.target.tagName === "TEXTAREA") return;
+  const k = e.key;
+  if (k==="ArrowLeft"||k==="1") verdict("kill");
+  else if (k==="ArrowUp"||k==="2") verdict("maybe");
+  else if (k==="ArrowRight"||k==="3") verdict("keep");
+});
+let sx=0, sy=0;
+$("media").addEventListener("touchstart", e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; }, {passive:true});
+$("media").addEventListener("touchend", e=>{ const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy;
+  if (Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)) verdict(dx<0?"kill":"keep"); else if (dy<-80 && Math.abs(dy)>Math.abs(dx)) verdict("maybe"); });
+
+loadLocal();
+render();
+
+(async ()=>{
+  if (!window.claude || !window.claude.use) { setSave("Saved on this device only."); return; }
+  const timer = setTimeout(()=>{ if(!db) setSave("Saved on this device only."); }, 10000);
+  try { db = await window.claude.use("db"); } catch(e) { db = null; }
+  clearTimeout(timer);
+  if (!db){ setSave("Saved on this device only."); return; }
+  setSave("Your reactions are saved where Claude can read them.");
+  try {
+    const snap = await db.collection("reactions").get();
+    snap.docs.forEach(d=>{ const v=d.data(); if (v && v.card && !(state[v.card]&&state[v.card].verdict)) state[v.card]={verdict:v.verdict, note:v.note||"", chips:v.chips||[]}; });
+    persistLocal(); if (phase==="pass1") render();
+  } catch(e) {}
+  try {
+    const dict = await window.claude.use("dictation");
+    if (dict){
+      const mic=$("mic"); mic.hidden=false; let base="";
+      dict.onState(({state:st})=>{ mic.classList.toggle("rec", st==="listening"||st==="starting"); mic.textContent = (st==="listening")?"Stop":"Talk"; });
+      dict.onPartial(({text})=>{ $("note").value = (base+" "+text).trim(); });
+      dict.onFinal(({text})=>{ base=(base+" "+text).trim(); $("note").value=base; $("note").dispatchEvent(new Event("input")); });
+      mic.addEventListener("click", ()=>{
+        if (mic.classList.contains("rec")) { dict.stop().catch(()=>{}); return; }
+        base=$("note").value.trim();
+        dict.start().catch(err=>{ if (err && err.code==="not_granted") mic.hidden=true; });
+      });
+    }
+  } catch(e) {}
+})();
+</script>
+

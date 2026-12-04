@@ -1,14 +1,133 @@
 @import "tailwindcss";
+@import "./brand/tokens.tailwind.css";
+@import "./brand/type.css" layer(base); /* base layer, so utilities win over the element defaults */
+@import "./brand/motion.css";
 
-/* Placeholder tokens until the brand is designed. */
-@theme inline {
-  --color-paper: #f6f7f8;
-  --color-ink: #0b0e14;
-  --color-muted: #5b6270;
+/* White, no cream (Omar, 2 Dec): overrides the brand's cream ground and warm stone. Bands, lines, the wall
+   and the crew's concrete are neutral greys; button labels are white. Plain :root variables (not @theme), so
+   Tailwind keeps the ones only the wall uses, and they beat the brand theme layer. */
+:root {
+  --color-ground: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-ground-2: #F6F7F8;
+  --color-line: #E7E7E5;
+  --color-on-action: #FFFFFF;
+  --color-cta-text: #FFFFFF;
+  --color-stone-300: #E7E7E4;
+  --color-stone-400: #D1D1CD;
+  --color-stone-500: #B3B3AE;
+  --color-stone-600: #8C8C87;
 }
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  -webkit-font-smoothing: antialiased;
+/* Scroll reveal, once (motion/README.md). Hidden only when scripts run, so the page never depends on JS. */
+@media (scripting: enabled) {
+  [data-reveal]:not([data-in]) {
+    opacity: 0;
+  }
 }
+
+/* Placeholders Omar fills in (BRAND.md rules 9 and 10). Visible on purpose; never shipped as final. */
+.k-placeholder {
+  border: 1.5px dashed var(--color-border-input);
+  border-radius: var(--radius-md);
+  color: var(--color-text-2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text);
+}
+
+/* The crew's celebration burst (the "done" state). Only plays on that state change. */
+.crew-burst-idle line {
+  opacity: 0;
+}
+.crew-burst line {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crew-burst 1100ms var(--ease-set) both;
+}
+@keyframes crew-burst {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+/* "Inside a daily report.": the ring on the picked part's heading shows, holds, then fades. */
+.inside-flash {
+  animation: inside-flash 1.5s var(--ease-set) both;
+}
+@keyframes inside-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inside-flash { animation-duration: 1.5s; animation-timing-function: steps(1, jump-none); }
+}
+
+/* ---------- v2 ---------- */
+/* Crew stages that drop in: hidden until the first frame is drawn (only when scripts run). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .k-crew-enter:not([data-ready]) { opacity: 0; }
+}
+/* Props pop in once: scale 0 to 1.06 to 1, keeping their rotation. Paused until a revealing parent is in view. */
+.k-pop { transform: rotate(var(--r, 0deg)); animation: k-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
+@keyframes k-pop {
+  0% { transform: rotate(var(--r, 0deg)) scale(0); }
+  70% { transform: rotate(var(--r, 0deg)) scale(1.06); }
+  100% { transform: rotate(var(--r, 0deg)) scale(1); }
+}
+[data-reveal]:not([data-in]) .k-pop { animation-play-state: paused; }
+/* Headline words rise in on load, one after another. */
+.k-word { display: inline-block; animation: k-word 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards; }
+@keyframes k-word { from { opacity: 0; transform: translateY(0.45em); } }
+.k-fade-up { animation: k-word 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards; }
+/* A new inbox row slides in. */
+.k-slide-in { animation: k-slide 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes k-slide { from { opacity: 0; transform: translateY(-12px); } }
+/* The paper plane's flight from the PDF to the inbox. */
+.k-plane { offset-rotate: auto 12deg; animation: k-fly 1100ms cubic-bezier(0.45, 0, 0.2, 1) both; }
+@keyframes k-fly { from { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+/* Confetti chips from the Send button. */
+.k-chip { position: absolute; width: 10px; height: 14px; border-radius: 3px; animation: k-chip 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes k-chip {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--rot)); opacity: 0; }
+}
+/* The PDF stamp. */
+.k-stamp { animation: k-stamp 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes k-stamp { from { transform: scale(1.6) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .k-pop, .k-word, .k-fade-up, .k-slide-in, .k-plane, .k-chip, .k-stamp { animation: none !important; }
+  .k-plane, .k-chip { display: none; }
+}
+.k-dialog[open] { animation: k-word 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .k-dialog[open] { animation: none; } }
+
+/* FAQ answers open and close with height, where the browser supports animating details content. */
+:root { interpolate-size: allow-keywords; }
+.k-details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 260ms cubic-bezier(.22, 1, .36, 1), content-visibility 260ms allow-discrete;
+}
+.k-details[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .k-details::details-content { transition: none; }
+}
+
+/* No page scroll behind an open dialog. */
+html:has(dialog[open]) { overflow: hidden; }
+
+/* A newly arrived email row glows blue, then settles. */
+.k-fresh { animation: k-fresh 1600ms ease-out both; }
+@keyframes k-fresh { from { background: #EEF3FA; } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .k-fresh { animation: none; } }

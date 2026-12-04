@@ -1,0 +1,1960 @@
+{
+  "package": "klarable-brand",
+  "version": "1.2.0",
+  "date": "2026-12-01",
+  "app": "apps/website in the klarable monorepo (Next.js 16 app router, src/ layout, Tailwind 4)",
+  "fonts": "IBM Plex Sans + IBM Plex Mono (stock, OFL) via next/font/google",
+  "logo": {
+    "default": "logo/klarable-wordmark.svg (Wordmark in Logo.tsx)",
+    "symbol_only_on": [
+      "app icon",
+      "favicon",
+      "social avatar",
+      "signage"
+    ],
+    "side_by_side": false
+  },
+  "files": [
+    {
+      "file": "AUDIT-2dec.md",
+      "purpose": "Read: the 2 Dec audit against brand/FINAL.md (file, problem, fix)",
+      "destination": null
+    },
+    {
+      "file": "BRAND.md",
+      "purpose": "Read first: the single entry point",
+      "destination": null
+    },
+    {
+      "file": "CHANGELOG.md",
+      "purpose": "Read: what changed, by version",
+      "destination": null
+    },
+    {
+      "file": "guidelines.html",
+      "purpose": "Read: one-page overview",
+      "destination": null
+    },
+    {
+      "file": "guidelines.png",
+      "purpose": "Read: one-page overview",
+      "destination": null
+    },
+    {
+      "file": "manifest.json",
+      "purpose": "This file",
+      "destination": null
+    },
+    {
+      "file": "app-icons/README.md",
+      "purpose": "Read: favicon decision (ICO only) and head tags",
+      "destination": null
+    },
+    {
+      "file": "app-icons/next/app/apple-icon.png",
+      "purpose": "Next.js metadata file (Next writes the head tags)",
+      "destination": "apps/website/src/app/apple-icon.png"
+    },
+    {
+      "file": "app-icons/next/app/favicon.ico",
+      "purpose": "Next.js metadata file (Next writes the head tags)",
+      "destination": "apps/website/src/app/favicon.ico"
+    },
+    {
+      "file": "app-icons/next/app/manifest.ts",
+      "purpose": "Next.js metadata file (Next writes the head tags)",
+      "destination": "apps/website/src/app/manifest.ts"
+    },
+    {
+      "file": "app-icons/next/public/icon-192.png",
+      "purpose": "Manifest icon",
+      "destination": "apps/website/public/icon-192.png"
+    },
+    {
+      "file": "app-icons/next/public/icon-512.png",
+      "purpose": "Manifest icon",
+      "destination": "apps/website/public/icon-512.png"
+    },
+    {
+      "file": "app-icons/source/app-icon-1024.png",
+      "purpose": "App-icon master and favicon frames (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "app-icons/source/app-icon.svg",
+      "purpose": "App-icon master and favicon frames (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "app-icons/source/favicon-16.png",
+      "purpose": "App-icon master and favicon frames (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "app-icons/source/favicon-32.png",
+      "purpose": "App-icon master and favicon frames (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "app-icons/source/favicon-48.png",
+      "purpose": "App-icon master and favicon frames (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "build/clear-space.html",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/device.mjs",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/do-dont.html",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/icons-sheet.mjs",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/icons.py",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/kit.mjs",
+      "purpose": "Drawing kit for the reference images (Plex, logo files, crew SVGs, wall.js, icons, photos); rebuild only",
+      "destination": null
+    },
+    {
+      "file": "build/logo.py",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/manifest.py",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/motion.py",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/next-check.mjs",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/next-check.png",
+      "purpose": "Screenshot of the package running in a Next.js 16 app (build/next-check.mjs)",
+      "destination": null
+    },
+    {
+      "file": "build/photography.py",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/shoot.mjs",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/type.py",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "build/validate.sh",
+      "purpose": "Package build or check script (rebuild only)",
+      "destination": null
+    },
+    {
+      "file": "copy/approved-copy.md",
+      "purpose": "Read: words and sample data",
+      "destination": null
+    },
+    {
+      "file": "copy/data-rules.md",
+      "purpose": "Read: words and sample data",
+      "destination": null
+    },
+    {
+      "file": "copy/glossary.md",
+      "purpose": "Read: words and sample data",
+      "destination": null
+    },
+    {
+      "file": "copy/voice.md",
+      "purpose": "Read: words and sample data",
+      "destination": null
+    },
+    {
+      "file": "crew/README.md",
+      "purpose": "Read: where the crew may and may not appear",
+      "destination": null
+    },
+    {
+      "file": "crew/build.py",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/crew.py",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/examples.py",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/grounds-test.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/grounds.py",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/moments.mjs",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/motion.py",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/sheet.png",
+      "purpose": "Read: crew master sheet",
+      "destination": null
+    },
+    {
+      "file": "crew/sheet.py",
+      "purpose": "Crew build source (crew.py is the one drawing)",
+      "destination": null
+    },
+    {
+      "file": "crew/examples/01-website-hero.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/examples/02-deck-cover.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/examples/04-foreman-report.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/examples/06-whatsapp-stickers.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/examples/08-onboarding-first-run.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/motion/crew-idle.gif",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/motion/crew-idle.html",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/motion/crew-sent-celebrate.gif",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/motion/crew-sent-celebrate.html",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-drowsy@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-drowsy@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-focused@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-focused@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-chaser@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-chaser@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-closer@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-closer@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-counter@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-counter@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-planner@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-member-planner@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-neutral@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-neutral@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-offline@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-offline@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-pleased@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-pleased@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-sent@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-sent@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-thinking@256.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/png/crew-thinking@512.png",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/stickers/sticker-clocking-off.png",
+      "purpose": "WhatsApp sticker, marketing only",
+      "destination": "apps/website/public/brand/stickers/sticker-clocking-off.png"
+    },
+    {
+      "file": "crew/stickers/sticker-clocking-off.svg",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/stickers/sticker-much-obliged.png",
+      "purpose": "WhatsApp sticker, marketing only",
+      "destination": "apps/website/public/brand/stickers/sticker-much-obliged.png"
+    },
+    {
+      "file": "crew/stickers/sticker-much-obliged.svg",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/stickers/sticker-on-it.png",
+      "purpose": "WhatsApp sticker, marketing only",
+      "destination": "apps/website/public/brand/stickers/sticker-on-it.png"
+    },
+    {
+      "file": "crew/stickers/sticker-on-it.svg",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/stickers/sticker-rock-solid.png",
+      "purpose": "WhatsApp sticker, marketing only",
+      "destination": "apps/website/public/brand/stickers/sticker-rock-solid.png"
+    },
+    {
+      "file": "crew/stickers/sticker-rock-solid.svg",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/stickers/sticker-sent-it.png",
+      "purpose": "WhatsApp sticker, marketing only",
+      "destination": "apps/website/public/brand/stickers/sticker-sent-it.png"
+    },
+    {
+      "file": "crew/stickers/sticker-sent-it.svg",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/stickers/sticker-tea-first.png",
+      "purpose": "WhatsApp sticker, marketing only",
+      "destination": "apps/website/public/brand/stickers/sticker-tea-first.png"
+    },
+    {
+      "file": "crew/stickers/sticker-tea-first.svg",
+      "purpose": "Crew reference (PNG for email/decks, motion, examples)",
+      "destination": null
+    },
+    {
+      "file": "crew/svg/crew-drowsy.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-drowsy.svg"
+    },
+    {
+      "file": "crew/svg/crew-focused.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-focused.svg"
+    },
+    {
+      "file": "crew/svg/crew-member-chaser.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-member-chaser.svg"
+    },
+    {
+      "file": "crew/svg/crew-member-closer.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-member-closer.svg"
+    },
+    {
+      "file": "crew/svg/crew-member-counter.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-member-counter.svg"
+    },
+    {
+      "file": "crew/svg/crew-member-planner.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-member-planner.svg"
+    },
+    {
+      "file": "crew/svg/crew-neutral.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-neutral.svg"
+    },
+    {
+      "file": "crew/svg/crew-offline.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-offline.svg"
+    },
+    {
+      "file": "crew/svg/crew-pleased.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-pleased.svg"
+    },
+    {
+      "file": "crew/svg/crew-sent.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-sent.svg"
+    },
+    {
+      "file": "crew/svg/crew-thinking.svg",
+      "purpose": "Crew pose (where it may appear: crew/README.md)",
+      "destination": "apps/website/public/brand/crew/crew-thinking.svg"
+    },
+    {
+      "file": "device/README.md",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/Wall.tsx",
+      "purpose": "Wall, CountWall, Divider components",
+      "destination": "apps/website/src/components/brand/Wall.tsx"
+    },
+    {
+      "file": "device/device.png",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/reference.html",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/wall.d.ts",
+      "purpose": "Types for wall.js",
+      "destination": "apps/website/src/components/brand/wall.d.ts"
+    },
+    {
+      "file": "device/wall.js",
+      "purpose": "The wall engine (no dependencies)",
+      "destination": "apps/website/src/components/brand/wall.js"
+    },
+    {
+      "file": "device/svg/count-day-31.svg",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/svg/divider.svg",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/svg/pattern-running-bond.svg",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/svg/wall-hero-band.svg",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "device/svg/wall-today.svg",
+      "purpose": "Read: device spec and reference",
+      "destination": null
+    },
+    {
+      "file": "icons/Icon.tsx",
+      "purpose": "UI icons, 16 \u00d7 16/20/24 px, inline",
+      "destination": "apps/website/src/components/brand/Icon.tsx"
+    },
+    {
+      "file": "icons/README.md",
+      "purpose": "Read: icon rules, coverage, sheet",
+      "destination": null
+    },
+    {
+      "file": "icons/icons.png",
+      "purpose": "Read: icon rules, coverage, sheet",
+      "destination": null
+    },
+    {
+      "file": "icons/weights.md",
+      "purpose": "Read: icon rules, coverage, sheet",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/checklist-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/checklist-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/checklist-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/checklist-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/checklist-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/crew-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/crew-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/crew-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/crew-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/crew-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/daily-report-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/daily-report-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/daily-report-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/daily-report-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/daily-report-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/day-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/day-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/day-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/day-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/day-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/delivery-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/delivery-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/delivery-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/delivery-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/delivery-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/issue-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/issue-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/issue-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/issue-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/issue-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/location-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/location-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/location-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/location-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/location-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/materials-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/materials-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/materials-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/materials-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/materials-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/offline-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/offline-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/offline-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/offline-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/offline-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/photo-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/photo-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/photo-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/photo-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/photo-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/send-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/send-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/send-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/send-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/send-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/sign-off-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/sign-off-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/sign-off-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/sign-off-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/sign-off-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/site-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/site-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/site-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/site-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/site-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/time-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/time-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/time-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/time-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/time-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/weather-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/weather-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/weather-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/weather-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/weather-marketing-24.svg"
+    },
+    {
+      "file": "icons/svg/works-16.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/works-20.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/works-24.svg",
+      "purpose": "Icon cut as a file (Icon.tsx carries the same drawing)",
+      "destination": null
+    },
+    {
+      "file": "icons/svg/works-marketing-24.svg",
+      "purpose": "Two-tone marketing icon (feature lists only)",
+      "destination": "apps/website/public/brand/icons/works-marketing-24.svg"
+    },
+    {
+      "file": "logo/Logo.tsx",
+      "purpose": "Wordmark (default logo), ProductLockup, LogoSymbol",
+      "destination": "apps/website/src/components/brand/Logo.tsx"
+    },
+    {
+      "file": "logo/README.md",
+      "purpose": "Read: logo rules, files, sizes",
+      "destination": null
+    },
+    {
+      "file": "logo/clear-space.png",
+      "purpose": "Read: clear space and minimum sizes",
+      "destination": null
+    },
+    {
+      "file": "logo/do-dont.png",
+      "purpose": "Read: logo do and don't",
+      "destination": null
+    },
+    {
+      "file": "logo/klarable-symbol-16-cream.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-16-cream.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-16.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-16.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-24-cream.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-24-cream.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-24.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-24.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-32-cream.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-32-cream.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-32.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-32.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-cream.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-cream.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-small-cream.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-small-cream.svg"
+    },
+    {
+      "file": "logo/klarable-symbol-small.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol-small.svg"
+    },
+    {
+      "file": "logo/klarable-symbol.svg",
+      "purpose": "Coursed K symbol, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-symbol.svg"
+    },
+    {
+      "file": "logo/klarable-wordmark-cream.svg",
+      "purpose": "Wordmark (R15 Section), outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-wordmark-cream.svg"
+    },
+    {
+      "file": "logo/klarable-wordmark-small-cream.svg",
+      "purpose": "Wordmark (R15 Section), outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-wordmark-small-cream.svg"
+    },
+    {
+      "file": "logo/klarable-wordmark-small.svg",
+      "purpose": "Wordmark (R15 Section), outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-wordmark-small.svg"
+    },
+    {
+      "file": "logo/klarable-wordmark.svg",
+      "purpose": "Wordmark (R15 Section), outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/klarable-wordmark.svg"
+    },
+    {
+      "file": "logo/png/klarable-crm-cream@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-crm-cream@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-crm@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-crm@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-field-cream@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-field-cream@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-field@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-field@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-office-cream@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-office-cream@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-office@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-office@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-symbol-cream@1024.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-symbol-cream@256.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-symbol-cream@512.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-symbol@1024.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-symbol@256.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-symbol@512.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark-cream@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark-cream@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark-small-cream@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark-small-cream@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark-small@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark-small@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark@1x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/png/klarable-wordmark@2x.png",
+      "purpose": "Logo PNG for email, decks and places without SVG",
+      "destination": null
+    },
+    {
+      "file": "logo/product/klarable-crm-cream.svg",
+      "purpose": "Product lockup, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/product/klarable-crm-cream.svg"
+    },
+    {
+      "file": "logo/product/klarable-crm.svg",
+      "purpose": "Product lockup, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/product/klarable-crm.svg"
+    },
+    {
+      "file": "logo/product/klarable-field-cream.svg",
+      "purpose": "Product lockup, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/product/klarable-field-cream.svg"
+    },
+    {
+      "file": "logo/product/klarable-field.svg",
+      "purpose": "Product lockup, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/product/klarable-field.svg"
+    },
+    {
+      "file": "logo/product/klarable-office-cream.svg",
+      "purpose": "Product lockup, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/product/klarable-office-cream.svg"
+    },
+    {
+      "file": "logo/product/klarable-office.svg",
+      "purpose": "Product lockup, outlined, currentColor",
+      "destination": "apps/website/public/brand/logo/product/klarable-office.svg"
+    },
+    {
+      "file": "motion/README.md",
+      "purpose": "Read: motion principles and tokens",
+      "destination": null
+    },
+    {
+      "file": "motion/motion-tokens.json",
+      "purpose": "Read: motion principles and tokens",
+      "destination": null
+    },
+    {
+      "file": "motion/motion.css",
+      "purpose": "Optional ready-made motion classes",
+      "destination": "apps/website/src/app/brand/motion.css"
+    },
+    {
+      "file": "motion/reference/gifs/logo-symbol.gif",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/gifs/ui-progress.gif",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/gifs/ui-sent.gif",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/html/logo-symbol.html",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/html/ui-progress.html",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/html/ui-sent.html",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/mp4/logo-symbol.mp4",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/mp4/ui-progress.mp4",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/mp4/ui-sent.mp4",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/strips/logo-symbol.png",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/strips/ui-progress.png",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "motion/reference/strips/ui-sent.png",
+      "purpose": "Motion reference clip (not deployed)",
+      "destination": null
+    },
+    {
+      "file": "photography/CREDITS.md",
+      "purpose": "Read: photo rules, licences, credits, grade, shoot brief",
+      "destination": null
+    },
+    {
+      "file": "photography/README.md",
+      "purpose": "Read: photo rules, licences, credits, grade, shoot brief",
+      "destination": null
+    },
+    {
+      "file": "photography/credits.csv",
+      "purpose": "Read: photo rules, licences, credits, grade, shoot brief",
+      "destination": null
+    },
+    {
+      "file": "photography/grade.py",
+      "purpose": "Read: photo rules, licences, credits, grade, shoot brief",
+      "destination": null
+    },
+    {
+      "file": "photography/shoot-brief.md",
+      "purpose": "Read: photo rules, licences, credits, grade, shoot brief",
+      "destination": null
+    },
+    {
+      "file": "photography/interim/contact-sheet.png",
+      "purpose": "Read: every interim photo and its grade",
+      "destination": null
+    },
+    {
+      "file": "photography/interim/r13-01-frame-brick-infill-luxor-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-01-frame-brick-infill-luxor-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-01-frame-brick-infill-luxor-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-01-frame-brick-infill-luxor-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-01-frame-brick-infill-luxor-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-01-frame-brick-infill-luxor-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-01-frame-brick-infill-luxor.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-01-frame-brick-infill-luxor.jpg"
+    },
+    {
+      "file": "photography/interim/r13-02-cairo-red-brick-blocks-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-02-cairo-red-brick-blocks-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-02-cairo-red-brick-blocks-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-02-cairo-red-brick-blocks-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-02-cairo-red-brick-blocks-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-02-cairo-red-brick-blocks-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-02-cairo-red-brick-blocks.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-02-cairo-red-brick-blocks.jpg"
+    },
+    {
+      "file": "photography/interim/r13-03-brick-infill-elevation-sfax-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-03-brick-infill-elevation-sfax-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-03-brick-infill-elevation-sfax-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-03-brick-infill-elevation-sfax-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-03-brick-infill-elevation-sfax-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-03-brick-infill-elevation-sfax-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-03-brick-infill-elevation-sfax.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-03-brick-infill-elevation-sfax.jpg"
+    },
+    {
+      "file": "photography/interim/r13-04-block-storey-going-up-morocco-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-04-block-storey-going-up-morocco-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-04-block-storey-going-up-morocco-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-04-block-storey-going-up-morocco-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-04-block-storey-going-up-morocco-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-04-block-storey-going-up-morocco-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-04-block-storey-going-up-morocco.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-04-block-storey-going-up-morocco.jpg"
+    },
+    {
+      "file": "photography/interim/r13-05-block-house-crew-jordan-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-05-block-house-crew-jordan-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-05-block-house-crew-jordan-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-05-block-house-crew-jordan-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-05-block-house-crew-jordan-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-05-block-house-crew-jordan-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-05-block-house-crew-jordan.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-05-block-house-crew-jordan.jpg"
+    },
+    {
+      "file": "photography/interim/r13-06-frame-scaffold-saudi-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-06-frame-scaffold-saudi-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-06-frame-scaffold-saudi-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-06-frame-scaffold-saudi-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-06-frame-scaffold-saudi-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-06-frame-scaffold-saudi-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-06-frame-scaffold-saudi.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-06-frame-scaffold-saudi.jpg"
+    },
+    {
+      "file": "photography/interim/r13-07-portal-frame-scaffold-nabeul-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-07-portal-frame-scaffold-nabeul-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-07-portal-frame-scaffold-nabeul-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-07-portal-frame-scaffold-nabeul-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-07-portal-frame-scaffold-nabeul-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-07-portal-frame-scaffold-nabeul-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-07-portal-frame-scaffold-nabeul.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-07-portal-frame-scaffold-nabeul.jpg"
+    },
+    {
+      "file": "photography/interim/r13-08-basement-formwork-amman-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-08-basement-formwork-amman-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-08-basement-formwork-amman-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-08-basement-formwork-amman-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-08-basement-formwork-amman-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-08-basement-formwork-amman-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-08-basement-formwork-amman.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-08-basement-formwork-amman.jpg"
+    },
+    {
+      "file": "photography/interim/r13-09-pump-pour-tunisia-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-09-pump-pour-tunisia-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-09-pump-pour-tunisia-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-09-pump-pour-tunisia-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-09-pump-pour-tunisia-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-09-pump-pour-tunisia-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-09-pump-pour-tunisia.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-09-pump-pour-tunisia.jpg"
+    },
+    {
+      "file": "photography/interim/r13-10-rib-slab-wide-tunisia-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-10-rib-slab-wide-tunisia-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-10-rib-slab-wide-tunisia-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-10-rib-slab-wide-tunisia-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-10-rib-slab-wide-tunisia-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-10-rib-slab-wide-tunisia-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-10-rib-slab-wide-tunisia.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-10-rib-slab-wide-tunisia.jpg"
+    },
+    {
+      "file": "photography/interim/r13-11-rib-slab-detail-tunisia-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-11-rib-slab-detail-tunisia-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-11-rib-slab-detail-tunisia-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-11-rib-slab-detail-tunisia-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-11-rib-slab-detail-tunisia-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-11-rib-slab-detail-tunisia-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-11-rib-slab-detail-tunisia.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-11-rib-slab-detail-tunisia.jpg"
+    },
+    {
+      "file": "photography/interim/r13-12-slab-formwork-underside-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-12-slab-formwork-underside-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-12-slab-formwork-underside-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-12-slab-formwork-underside-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-12-slab-formwork-underside-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-12-slab-formwork-underside-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-12-slab-formwork-underside.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-12-slab-formwork-underside.jpg"
+    },
+    {
+      "file": "photography/interim/r13-13-rebar-tying-iraq-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-13-rebar-tying-iraq-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-13-rebar-tying-iraq-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-13-rebar-tying-iraq-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-13-rebar-tying-iraq-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-13-rebar-tying-iraq-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-13-rebar-tying-iraq.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-13-rebar-tying-iraq.jpg"
+    },
+    {
+      "file": "photography/interim/r13-14-mason-laying-block-hivis-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-14-mason-laying-block-hivis-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-14-mason-laying-block-hivis-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-14-mason-laying-block-hivis-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-14-mason-laying-block-hivis-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-14-mason-laying-block-hivis-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-14-mason-laying-block-hivis.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-14-mason-laying-block-hivis.jpg"
+    },
+    {
+      "file": "photography/interim/r13-15-mason-hivis-hard-hat-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-15-mason-hivis-hard-hat-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-15-mason-hivis-hard-hat-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-15-mason-hivis-hard-hat-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-15-mason-hivis-hard-hat-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-15-mason-hivis-hard-hat-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-15-mason-hivis-hard-hat.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-15-mason-hivis-hard-hat.jpg"
+    },
+    {
+      "file": "photography/interim/r13-16-hand-render-trowel-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-16-hand-render-trowel-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-16-hand-render-trowel-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-16-hand-render-trowel-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-16-hand-render-trowel-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-16-hand-render-trowel-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-16-hand-render-trowel.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-16-hand-render-trowel.jpg"
+    },
+    {
+      "file": "photography/interim/r13-17-plasterer-gondola-egypt-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-17-plasterer-gondola-egypt-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-17-plasterer-gondola-egypt-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-17-plasterer-gondola-egypt-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-17-plasterer-gondola-egypt-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-17-plasterer-gondola-egypt-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-17-plasterer-gondola-egypt.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-17-plasterer-gondola-egypt.jpg"
+    },
+    {
+      "file": "photography/interim/r13-18-setting-out-tape-tunisia-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-18-setting-out-tape-tunisia-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-18-setting-out-tape-tunisia-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-18-setting-out-tape-tunisia-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-18-setting-out-tape-tunisia-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-18-setting-out-tape-tunisia-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-18-setting-out-tape-tunisia.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-18-setting-out-tape-tunisia.jpg"
+    },
+    {
+      "file": "photography/interim/r13-19-wheelbarrow-morning-tunisia-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-19-wheelbarrow-morning-tunisia-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-19-wheelbarrow-morning-tunisia-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-19-wheelbarrow-morning-tunisia-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-19-wheelbarrow-morning-tunisia-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-19-wheelbarrow-morning-tunisia-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-19-wheelbarrow-morning-tunisia.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-19-wheelbarrow-morning-tunisia.jpg"
+    },
+    {
+      "file": "photography/interim/r13-20-cutting-slab-dust-algeria-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-20-cutting-slab-dust-algeria-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-20-cutting-slab-dust-algeria-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-20-cutting-slab-dust-algeria-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-20-cutting-slab-dust-algeria-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-20-cutting-slab-dust-algeria-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-20-cutting-slab-dust-algeria.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-20-cutting-slab-dust-algeria.jpg"
+    },
+    {
+      "file": "photography/interim/r13-21-crew-briefing-doha-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-21-crew-briefing-doha-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-21-crew-briefing-doha-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-21-crew-briefing-doha-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-21-crew-briefing-doha-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-21-crew-briefing-doha-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-21-crew-briefing-doha.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-21-crew-briefing-doha.jpg"
+    },
+    {
+      "file": "photography/interim/r13-22-brick-yard-tunisia-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-22-brick-yard-tunisia-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-22-brick-yard-tunisia-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-22-brick-yard-tunisia-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-22-brick-yard-tunisia-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-22-brick-yard-tunisia-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-22-brick-yard-tunisia.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-22-brick-yard-tunisia.jpg"
+    },
+    {
+      "file": "photography/interim/r13-23-brick-wall-square-on-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-23-brick-wall-square-on-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-23-brick-wall-square-on-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-23-brick-wall-square-on-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-23-brick-wall-square-on-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-23-brick-wall-square-on-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-23-brick-wall-square-on.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-23-brick-wall-square-on.jpg"
+    },
+    {
+      "file": "photography/interim/r13-24-phone-dusty-hands-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-24-phone-dusty-hands-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-24-phone-dusty-hands-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-24-phone-dusty-hands-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-24-phone-dusty-hands-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-24-phone-dusty-hands-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-24-phone-dusty-hands.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-24-phone-dusty-hands.jpg"
+    },
+    {
+      "file": "photography/interim/r13-25-sky-haze-giza-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-25-sky-haze-giza-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-25-sky-haze-giza-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-25-sky-haze-giza-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-25-sky-haze-giza-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-25-sky-haze-giza-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-25-sky-haze-giza.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-25-sky-haze-giza.jpg"
+    },
+    {
+      "file": "photography/interim/r13-26-sky-sunrise-haze-cairo-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-26-sky-sunrise-haze-cairo-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-26-sky-sunrise-haze-cairo-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-26-sky-sunrise-haze-cairo-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-26-sky-sunrise-haze-cairo-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-26-sky-sunrise-haze-cairo-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-26-sky-sunrise-haze-cairo.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-26-sky-sunrise-haze-cairo.jpg"
+    },
+    {
+      "file": "photography/interim/r13-27-sky-haze-ring-road-cairo-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-27-sky-haze-ring-road-cairo-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-27-sky-haze-ring-road-cairo-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-27-sky-haze-ring-road-cairo-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-27-sky-haze-ring-road-cairo-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-27-sky-haze-ring-road-cairo-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-27-sky-haze-ring-road-cairo.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-27-sky-haze-ring-road-cairo.jpg"
+    },
+    {
+      "file": "photography/interim/r13-29-sky-clouds-cairo-3x2.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-29-sky-clouds-cairo-3x2.jpg"
+    },
+    {
+      "file": "photography/interim/r13-29-sky-clouds-cairo-4x3.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-29-sky-clouds-cairo-4x3.jpg"
+    },
+    {
+      "file": "photography/interim/r13-29-sky-clouds-cairo-4x5.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-29-sky-clouds-cairo-4x5.jpg"
+    },
+    {
+      "file": "photography/interim/r13-29-sky-clouds-cairo.jpg",
+      "purpose": "Interim licensed photo, graded (credit line: photography/CREDITS.md)",
+      "destination": "apps/website/public/photos/r13-29-sky-clouds-cairo.jpg"
+    },
+    {
+      "file": "social/README.md",
+      "purpose": "Read: OG card and avatar",
+      "destination": null
+    },
+    {
+      "file": "social/avatar-400.png",
+      "purpose": "LinkedIn / X profile picture: upload, not deployed",
+      "destination": null
+    },
+    {
+      "file": "social/avatar-800.png",
+      "purpose": "LinkedIn / X profile picture: upload, not deployed",
+      "destination": null
+    },
+    {
+      "file": "social/og-default.png",
+      "purpose": "Read: the OG card as Next renders it",
+      "destination": null
+    },
+    {
+      "file": "social/og-wall.svg",
+      "purpose": "The wall on the OG card (from device/wall.js)",
+      "destination": "apps/website/public/brand/social/og-wall.svg"
+    },
+    {
+      "file": "social/opengraph-image.tsx",
+      "purpose": "OG / social card template (1200 x 630), rendered by Next at build",
+      "destination": "apps/website/src/app/opengraph-image.tsx"
+    },
+    {
+      "file": "social/fonts/IBMPlexSans-Medium.ttf",
+      "purpose": "Stock IBM Plex Sans TTF for the OG card (next/og reads TTF, not woff2)",
+      "destination": "apps/website/assets/fonts/IBMPlexSans-Medium.ttf"
+    },
+    {
+      "file": "social/fonts/IBMPlexSans-Regular.ttf",
+      "purpose": "Stock IBM Plex Sans TTF for the OG card (next/og reads TTF, not woff2)",
+      "destination": "apps/website/assets/fonts/IBMPlexSans-Regular.ttf"
+    },
+    {
+      "file": "social/fonts/IBMPlexSans-SemiBold.ttf",
+      "purpose": "Stock IBM Plex Sans TTF for the OG card (next/og reads TTF, not woff2)",
+      "destination": "apps/website/assets/fonts/IBMPlexSans-SemiBold.ttf"
+    },
+    {
+      "file": "social/fonts/OFL-IBM-Plex.txt",
+      "purpose": "Font licence (ship with the fonts)",
+      "destination": "apps/website/assets/fonts/OFL-IBM-Plex.txt"
+    },
+    {
+      "file": "tokens/build.py",
+      "purpose": "Token tooling or generated report",
+      "destination": null
+    },
+    {
+      "file": "tokens/check-tailwind.sh",
+      "purpose": "Token tooling or generated report",
+      "destination": null
+    },
+    {
+      "file": "tokens/colour.md",
+      "purpose": "Read: the colour rules (single source), contrast table",
+      "destination": null
+    },
+    {
+      "file": "tokens/contrast.json",
+      "purpose": "Token tooling or generated report",
+      "destination": null
+    },
+    {
+      "file": "tokens/tokens.css",
+      "purpose": "Plain CSS variables, for pages without Tailwind (used by guidelines.html and device/reference.html)",
+      "destination": null
+    },
+    {
+      "file": "tokens/tokens.json",
+      "purpose": "Source of every value (DTCG); edit here, then python3 tokens/build.py",
+      "destination": null
+    },
+    {
+      "file": "tokens/tokens.tailwind.css",
+      "purpose": "Tailwind 4 theme; import after tailwindcss in globals.css",
+      "destination": "apps/website/src/app/brand/tokens.tailwind.css"
+    },
+    {
+      "file": "tokens/tokens.ts",
+      "purpose": "Token values for JS (themeColor, OG images, charts)",
+      "destination": "apps/website/src/lib/brand/tokens.ts"
+    },
+    {
+      "file": "type/README.md",
+      "purpose": "Read: type rules, scale, setup",
+      "destination": null
+    },
+    {
+      "file": "type/fonts.css",
+      "purpose": "@font-face for pages without Next.js",
+      "destination": null
+    },
+    {
+      "file": "type/fonts.ts",
+      "purpose": "next/font/google setup: IBM Plex Sans and Plex Mono",
+      "destination": "apps/website/src/app/fonts.ts"
+    },
+    {
+      "file": "type/type.css",
+      "purpose": "Optional element type defaults on the tokens",
+      "destination": "apps/website/src/app/brand/type.css"
+    },
+    {
+      "file": "type/fonts/OFL-IBM-Plex.txt",
+      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
+      "destination": null
+    },
+    {
+      "file": "type/fonts/ibm-plex-mono-400.woff2",
+      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
+      "destination": null
+    },
+    {
+      "file": "type/fonts/ibm-plex-mono-500.woff2",
+      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
+      "destination": null
+    },
+    {
+      "file": "type/fonts/ibm-plex-sans-var-latin.woff2",
+      "purpose": "Stock IBM Plex file or licence, for fonts.css (the website uses next/font/google)",
+      "destination": null
+    }
+  ],
+  "excluded": []
+}

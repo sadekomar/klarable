@@ -1,12 +1,22 @@
-// Placeholder until the landing page is designed.
+import { Hero } from "@/components/v2/hero";
+import { Owner } from "@/components/v2/owner";
+import { Pdf } from "@/components/v2/pdf";
+import { Try } from "@/components/v2/try";
+import { Details, Founders, Finale, StartAndQuestions } from "@/components/v2/rest";
+
+// Klarable Field, v2: one working day on one site, told by the crew, ending with the report on the owner's
+// phone by evening. Spec: the v2 research workflow (scratchpad v2-all.json), adapted to crew v3.
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-3xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-5xl font-semibold tracking-tight">Klarable</h1>
-      <p className="text-lg text-muted">
-        Site reports, sales and the technical office for construction,
-        contracting and trading companies. Coming soon.
-      </p>
-    </main>
+    <>
+      <Hero />
+      <Owner />
+      <Try />
+      <Pdf />
+      <StartAndQuestions />
+      <Details />
+      <Founders />
+      <Finale />
+    </>
   );
 }

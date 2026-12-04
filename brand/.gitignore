@@ -1,0 +1,8 @@
+# Brand build scripts are source: keep them (root .gitignore ignores "build").
+!build/
+# Third-party font binaries used as build inputs are fetched, not committed.
+build/**/*.ttf
+build/**/*.otf
+build/**/*.woff
+build/**/*.woff2
+build/**/node_modules/

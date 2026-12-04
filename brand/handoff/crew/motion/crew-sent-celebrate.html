@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hop and stomp 14</title>
+<link rel="stylesheet" href="../../type/fonts.css">
+<style>
+:root { --ground: #F8F2E8; --ink: #1D2B45; }
+html, body { margin: 0; background: var(--ground); }
+body { display: grid; place-items: center; min-height: 100vh; font-family: 'IBM Plex Sans', sans-serif; }
+svg { width: min(800px, 100vw); height: auto; display: block; overflow: hidden; }
+#replay { position: fixed; bottom: 16px; right: 16px; font: 13px 'IBM Plex Sans', sans-serif; background: none; border: 1px solid #E4DACB;
+  color: var(--ink); border-radius: 16px; padding: 6px 14px; cursor: pointer; }
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="The block is set on its bed, sees the work is done, hops and stomps; confetti bursts; happy closed eyes, then pleased."></svg>
+<button id="replay" type="button">Replay</button>
+<script>
+const GEO = {"REF": 100, "W": 190.0, "JOINT": 10, "BED_Y": 15.5, "CORE_H": 53.0, "PEB": [8.5, 6.6000000000000005], "body": "M-95 -80C-95 -91.05 -86.05 -100 -75 -100L75 -100C86.05 -100 95 -91.05 95 -80L95 -8C95 -3.58 91.42 0 87 0L-87 0C-91.42 0 -95 -3.58 -95 -8Z", "cores": "M-60.37 -51.06C-61.27 -64.28 -51.26 -75 -38 -75L-26 -75C-12.74 -75 -2.73 -64.28 -3.63 -51.06L-4.99 -30.98C-5.33 -26.02 -9.63 -22 -14.6 -22L-49.4 -22C-54.37 -22 -58.67 -26.02 -59.01 -30.98ZM8.47 -50.65C7.66 -62.99 17.03 -73 29.4 -73L40.6 -73C52.97 -73 62.34 -62.99 61.53 -50.65L60.23 -30.98C59.9 -26.02 55.61 -22 50.64 -22L19.36 -22C14.39 -22 10.1 -26.02 9.77 -30.98Z", "lids": ["M-63.5 -275L-0.5 -275L-0.5 -75C-21.5 -84.33 -42.5 -84.33 -63.5 -75Z", "M5.5 -273L64.5 -273L64.5 -73C44.83 -82.33 25.17 -82.33 5.5 -73Z"], "cheeks": ["M-67 178L-67 -22.68C-53.8 -67.55 -10.2 -67.55 3 -22.68L3 178Z", "M2 178L2 -22.65C14.32 -65.84 55.68 -65.84 68 -22.65L68 178Z"], "ledges": "M-5.07 -30.25C-5.75 -25.63 -9.88 -22 -14.6 -22L-49.4 -22C-54.12 -22 -58.25 -25.63 -58.93 -30.25L-56.07 -30.25C-54.32 -28.55 -51.95 -27.5 -49.4 -27.5L-14.6 -27.5C-12.05 -27.5 -9.68 -28.55 -7.93 -30.25L-5.07 -30.25ZM60.15 -30.25C59.48 -25.63 55.36 -22 50.64 -22L19.36 -22C14.64 -22 10.52 -25.63 9.85 -30.25L12.7 -30.25C14.45 -28.55 16.81 -27.5 19.36 -27.5L50.64 -27.5C53.19 -27.5 55.55 -28.55 57.3 -30.25L60.15 -30.25Z", "pebbles": ["M8.5 0C8.38 1.46 6.63 3.56 5.08 4.7C3.54 5.84 1.13 6.94 -0.77 6.84C-2.67 6.74 -5 5.35 -6.32 4.12C-7.63 2.88 -8.81 0.78 -8.64 -0.59C-8.47 -1.96 -6.73 -3.32 -5.29 -4.11C-3.85 -4.89 -1.85 -5.29 0 -5.28C1.85 -5.27 4.39 -4.94 5.81 -4.06C7.23 -3.18 8.62 -1.46 8.5 0Z", "M8.04 1.1C7.46 2.56 6.18 5.09 4.38 5.89C2.58 6.69 -0.7 6.5 -2.76 5.89C-4.82 5.29 -7.22 3.59 -7.99 2.26C-8.75 0.93 -8.18 -0.86 -7.35 -2.08C-6.52 -3.29 -4.66 -4.48 -3.02 -5.02C-1.38 -5.57 0.69 -5.7 2.5 -5.33C4.31 -4.97 6.94 -3.92 7.86 -2.85C8.78 -1.77 8.62 -0.36 8.04 1.1Z"], "mark": "M-79.04 -18.59C-79.04 -19.09 -78.63 -19.5 -78.13 -19.5L-76.31 -19.5C-75.81 -19.5 -75.4 -19.09 -75.4 -18.59L-75.4 -14.37L-69.77 -18.96C-69.59 -19.12 -69.31 -19.09 -69.16 -18.9L-67.64 -17.04C-67.49 -16.85 -67.52 -16.58 -67.7 -16.43L-71.49 -13.33L-67.18 -8.44C-67.02 -8.26 -67.04 -7.98 -67.22 -7.82L-69.02 -6.23C-69.2 -6.08 -69.48 -6.09 -69.64 -6.27L-74.03 -11.26L-74.75 -10.67C-74.94 -10.52 -75.22 -10.54 -75.37 -10.73L-75.4 -10.77L-75.4 -6.41C-75.4 -5.91 -75.81 -5.5 -76.31 -5.5L-78.13 -5.5C-78.63 -5.5 -79.04 -5.91 -79.04 -6.41Z", "mortar": "M-95 0H95V10H-95Z", "joint": "M0 0Z", "boxes": [{"xl": -44.949999999999996, "xr": -19.05, "yf": -31.361, "yt": -52.400000000000006, "cx": -32.0}, {"xl": 23.810000000000002, "xr": 46.19000000000001, "yf": -31.361, "yt": -50.4, "cx": 35.0}]};
+const WALLBODY = "M-89 -100H89A6 6 0 0 1 95 -94V-3A3 3 0 0 1 92 0H-92A3 3 0 0 1 -95 -3V-94A6 6 0 0 1 -89 -100Z";
+const BODY = "M-75 -100H75A20 20 0 0 1 95 -80V-8A8 8 0 0 1 87 0H-87A8 8 0 0 1 -95 -8V-80A20 20 0 0 1 -75 -100Z";
+const EYE = {"n": "14", "holes": [{"d": "M-42.4654 -57.0075C-42.7607 -67.4971 -34.4937 -76 -24 -76L-24 -76C-13.5063 -76 -5.2393 -67.4971 -5.5346 -57.0075L-6.2848 -30.3567C-6.4147 -25.7413 -10.2628 -22 -14.88 -22L-33.12 -22C-37.7372 -22 -41.5853 -25.7413 -41.7152 -30.3567Z", "cx": -24.0, "yt": -76.0, "yb": -22.0, "w": 38.0, "h": 54.0}, {"d": "M5.5346 -57.0075C5.2393 -67.4971 13.5063 -76 24 -76L24 -76C34.4937 -76 42.7607 -67.4971 42.4654 -57.0075L41.7152 -30.3567C41.5853 -25.7413 37.7372 -22 33.12 -22L14.88 -22C10.2628 -22 6.4147 -25.7413 6.2848 -30.3567Z", "cx": 24.0, "yt": -76.0, "yb": -22.0, "w": 38.0, "h": 54.0}], "pr": 0.55, "lid": 0.18, "label": "14 tall arch, close-set"};
+const PAL = {"ground": "#F8F2E8", "line": "#E4DACB", "shadow": "#F8F2E8", "bed": "#AEA394", "joint": "#AEA394", "dust": "#E4DACB", "brand": "#7AB3E0", "ink": "#1D2B45", "sun": "#F3B23E", "coral": "#E6775A", "hero": "#CDC2B3", "laid": "#E4DACB", "fleck": "#AEA394", "confetti": ["#7AB3E0", "#F3B23E", "#E6775A", "#1D2B45", "#7AB3E0", "#F3B23E", "#E6775A"]};
+const FLECKS = [[-64.0, -78.0, 2.6], [70.0, -34.0, 2.2], [34.0, -86.0, 1.7]];
+const VIEW = { w: 800, h: 500 };
+// R7 motion engine: the R4/R5 block as a puppet with R6 eyes (hole, flat upper
+// lid, centred round ink pupil, no highlight). Inlined by build.py so each HTML
+// is self-contained. Pure in t: window.render(t) draws any moment directly.
+'use strict';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+
+// ---------------------------------------------------------------- timing
+const E = {
+  lin: x => x,
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  sio: x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  out2: x => 1 - Math.pow(1 - x, 2),
+  in: x => x * x * x,
+  in2: x => x * x,
+  hold: x => 0,
+  back: x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); },
+};
+// keys: [[t, v, ease], ...]; the ease names the segment that STARTS at t
+function kf(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, v0, e] = keys[i], [t1, v1] = keys[i + 1];
+    if (t <= t1) return v0 + (v1 - v0) * E[e || 'io']((t - t0) / (t1 - t0));
+  }
+  return keys[keys.length - 1][1];
+}
+const ring = (t, amp, f, damp) => t < 0 ? 0 : amp * Math.exp(-damp * t) * Math.sin(2 * Math.PI * f * t);
+// a blink: lid down 0.06 s, up 0.11 s (the down is quicker, as real blinks)
+const blink = (t, t0, depth = 1) => t < t0 || t > t0 + .17 ? 0 : depth * (t < t0 + .06 ? E.out2((t - t0) / .06) : 1 - E.sio((t - t0 - .06) / .11));
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function mix(a, b, k) {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * k).toString(16).padStart(2, '0')).join('');
+}
+function shade(hx, k) { return k > 0 ? mix(hx, '#FFFDF9', k) : mix(hx, '#000000', -k); }
+
+// ---------------------------------------------------------------- the block
+// pose: { x, y: base centre at rest (top of its bed), lift, rot (deg, cw +),
+//   pivot: 'low' | 'c' | 'bc' | [px,py], sy: squash (sx = 1/sqrt sy), dx,
+//   eyes: lid (added to the option's resting lid; negative = wider),
+//   blink 0..1 (covers, never moves the pupil), cheek 0..0.6 (lower-lid smile;
+//   >= 0.5 is the closed "^ ^"), gx, gy (-1..1 gaze), tilt (+ inner end lower),
+//   lidL / lidR (extra per eye, for the assessing look) }
+let UID = 0;
+class Block {
+  constructor(o) {
+    this.o = Object.assign({ H: 100, face: true, mark: false, bed: true, shadow: true, body: PAL.hero }, o);
+    this.id = 'b' + (UID++);
+    this.k = this.o.H / GEO.REF;
+    const b = this.o.body;
+    this.col = { top: shade(b, .16), mid: b, bot: shade(b, -.05), mark: shade(b, -.14) };
+  }
+  svg() {
+    const G = GEO, id = this.id, c = this.col, o = this.o;
+    let s = '';
+    if (o.bed) s += `<g id="${id}bed" transform="translate(${o.x} ${o.y}) scale(${this.k})"><path d="${G.mortar}" fill="${PAL.bed}"/><path d="${G.joint}" fill="${PAL.joint}"/></g>`;
+    if (o.shadow) s += `<ellipse id="${id}sh" cx="${o.x}" cy="${o.y + G.BED_Y * this.k + 3}" rx="${G.W * this.k * .52}" ry="${4 * this.k + 1}" fill="${PAL.shadow}" fill-opacity="0"/>`;
+    s += `<g id="${id}"><g id="${id}s">`;
+    s += `<mask id="${id}h" maskUnits="userSpaceOnUse" x="-200" y="-260" width="400" height="400"><rect x="-200" y="-260" width="400" height="400" fill="#fff"/>${o.face ? EYE.holes.map((e, i) => `<path d="${e.d}" fill="#000"/><path id="${id}U${i}" fill="#fff"/><ellipse id="${id}C${i}" fill="#fff"/>`).join("") : ""}</mask><g mask="url(#${id}h)"><path d="${o.face === false ? WALLBODY : BODY}" fill="${c.mid}"/>${FLECKS.map(f => `<circle cx="${f[0]}" cy="${f[1]}" r="${f[2]}" fill="${PAL.fleck}"/>`).join("")}</g>`; // R14 canonical crew: flat, three flecks, the eyes are holes
+    if (o.mark) s += `<path d="${G.mark}" fill="${c.mark}"/>`;
+    if (o.face) EYE.holes.forEach((e, i) => {
+      s += `<mask id="${id}m${i}" maskUnits="userSpaceOnUse" x="-120" y="-120" width="240" height="160"><path d="${e.d}" fill="#fff"/>` +
+        `<path id="${id}u${i}" fill="#000"/><ellipse id="${id}c${i}" fill="#000"/></mask>` +
+        `<g mask="url(#${id}m${i})">` +
+        `<circle id="${id}p${i}" fill="${PAL.ink}"/></g>`;
+    });
+    s += `</g></g>`;
+    return s;
+  }
+  bind() {
+    const $ = s => document.getElementById(this.id + s);
+    this.el = { g: $(''), s: $('s'), u: [$('u0'), $('u1')], c: [$('c0'), $('c1')], p: [$('p0'), $('p1')], sh: $('sh') };
+    // holes: every lid and cheek also cuts the body's mask (U, C), so the hole follows the expression
+    const pair = (a, b) => a && ({ setAttribute: (k, v) => { a.setAttribute(k, v); if (b) b.setAttribute(k, v); } });
+    this.el.u = [pair(this.el.u[0], $('U0')), pair(this.el.u[1], $('U1'))];
+    this.el.c = [pair(this.el.c[0], $('C0')), pair(this.el.c[1], $('C1'))];
+    this.draw({ x: this.o.x, y: this.o.y });
+  }
+  frame(p) {
+    const k = this.k, W2 = GEO.W / 2 * k;
+    const th = (p.rot || 0) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    let px = 0, py = 0;
+    const pv = p.pivot || 'low';
+    if (pv === 'c') py = -GEO.REF / 2 * k;
+    else if (pv === 'low') px = (p.rot || 0) < 0 ? -W2 : W2;
+    else if (Array.isArray(pv)) { px = pv[0] * k; py = pv[1] * k; }
+    const ox = p.x + (p.dx || 0), oy = p.y - (p.lift || 0);
+    const tx = ox + px - (cs * px - sn * py), ty = oy + py - (sn * px + cs * py);
+    return [cs * k, sn * k, -sn * k, cs * k, tx, ty];
+  }
+  eyes(p) {
+    const cheek = clamp(p.cheek || 0, 0, .62), joy = sstep(0, .3, cheek);
+    EYE.holes.forEach((e, i) => {
+      const side = i ? 1 : -1;
+      // the expression lid (moves the pupil's resting centre) and the blink (only covers)
+      let lid = EYE.lid * (1 - joy) + (p.lid || 0) + (i ? (p.lidR || 0) : (p.lidL || 0));
+      lid = clamp(lid, 0, 1);
+      const bl = clamp(p.blink || 0, 0, 1), lidB = lid + (1 - lid) * bl;
+      const ly = e.yt + lidB * e.h, t = (p.tilt || 0) * 6;   // tilt in px at the ends
+      const yi = ly + t, yo = ly - t, xl = e.cx - e.w, xr = e.cx + e.w;
+      const [a, b] = side < 0 ? [yo, yi] : [yi, yo];
+      const top = e.yt - 60;
+      this.el.u[i].setAttribute('d', lidB <= 0 && !t ? 'M0 0Z' :
+        `M${xl.toFixed(2)} ${top}L${xr.toFixed(2)} ${top}L${xr.toFixed(2)} ${(b + (bl > .98 ? 8 : 0)).toFixed(2)}L${xl.toFixed(2)} ${(a + (bl > .98 ? 8 : 0)).toFixed(2)}Z`);
+      // lower-lid smile: an ellipse rising from below
+      const ct = e.yb - cheek * e.h, ry = cheek * e.h + 35, ce = this.el.c[i];
+      if (cheek > 0) { ce.setAttribute('cx', e.cx); ce.setAttribute('cy', (ct + ry).toFixed(2)); ce.setAttribute('rx', (e.w * .95).toFixed(2)); ce.setAttribute('ry', ry.toFixed(2)); }
+      else ce.setAttribute('rx', 0);
+      // pupil: centred in the open part, big in the eye; shrinks away as the eye closes into "^ ^"
+      const vt = e.yt + lid * e.h, vb = e.yb - cheek * e.h;
+      let r = Math.min(EYE.pr * e.w / 2, (e.yb - Math.min(cheek, .3) * e.h - vt) / 2 * .98);
+      const cy0 = (e.yt + lid * e.h * .5 + vb) / 2 - r * .15 * joy;
+      const fx = Math.max(0, (e.w / 2 - r) * .9), fy = Math.max(0, ((vb - vt) / 2 - r) * .9);
+      const pe = this.el.p[i];
+      pe.setAttribute('cx', (e.cx + clamp(p.gx || 0, -1, 1) * fx).toFixed(2));
+      const cyg = clamp(cy0 + clamp(p.gy || 0, -1, 1) * fy, vt + r * .6, Math.max(vt + r * .6, vb - r * .6));
+      // closing into "^ ^": the pupil sinks behind the rising lower lid (and rises from it on opening)
+      pe.setAttribute('cy', lerp(cyg, e.yb + r * 1.1, sstep(.32, .52, cheek)).toFixed(2));
+      pe.setAttribute('r', Math.max(0, r).toFixed(2));
+    });
+  }
+  draw(p) {
+    const M = this.frame(p), sy = p.sy || 1, sx = 1 / Math.sqrt(sy);
+    this.el.g.setAttribute('transform', `matrix(${M.map(v => v.toFixed(4)).join(' ')})`);
+    this.el.s.setAttribute('transform', `scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+    if (this.o.face) this.eyes(p);
+    if (this.el.sh) {
+      const h = Math.max(0, p.lift || 0) / (this.o.H * 2.4), sh = Math.max(.3, 1 - h);
+      this.el.sh.setAttribute('rx', GEO.W * this.k * .52 * sh);
+      this.el.sh.setAttribute('cx', this.o.x + (p.dx || 0));
+      this.el.sh.setAttribute('opacity', (p.shadow == null ? 1 : p.shadow) * sh);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- particles
+function puffSvg(id, n, col) {
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<ellipse id="${id}${i}" rx="0" ry="0" fill="${col}" opacity="0"/>`;
+  return s;
+}
+function puffDraw(id, n, t, t0, x, y, dir, size, dur) {
+  const u = (t - t0) / (dur || .5);
+  for (let i = 0; i < n; i++) {
+    const e = document.getElementById(id + i);
+    if (u <= 0 || u >= 1) { e.setAttribute('opacity', 0); continue; }
+    const v = E.out(u), sp = (i + 1) / n;
+    e.setAttribute('cx', x + dir * (size * .2 + size * 1.2 * sp * v));
+    e.setAttribute('cy', y - size * .18 * v - (i % 2) * size * .12 * v);
+    const r = size * (.34 - .08 * i / n) * (.55 + .7 * v);
+    e.setAttribute('rx', r); e.setAttribute('ry', r * .78);
+    e.setAttribute('opacity', (.85 * (1 - u) * (u < .12 ? u / .12 : 1)).toFixed(3));
+  }
+}
+// confetti: analytic flight (launch, drag, flutter), so any t can be drawn directly
+function confetti(n, seed, o) {
+  const R = rng(seed), parts = [];
+  for (let i = 0; i < n; i++) {
+    const side = i % 2 ? 1 : -1, ang = side * (o.a0 + (o.a1 - o.a0) * Math.pow(R(), .8)) * Math.PI / 180, sp = o.sp * (.75 + .5 * R());
+    parts.push({ x0: o.x + side * o.spread * (.1 + .9 * R()), y0: o.y, vx: Math.sin(ang) * sp, vy: -Math.cos(ang) * sp,
+      spin: (R() - .5) * 14, col: PAL.confetti[i % PAL.confetti.length], w: 8 + 5 * R(), h: 12 + 7 * R(),
+      ph: R() * 6.28, fl: 7 + 6 * R(), sway: 18 + 26 * R(), dl: R() * .05, round: R() < .25 });
+  }
+  return parts;
+}
+function confettiSvg(id, parts) {
+  return `<g id="${id}">` + parts.map((p, i) => p.round
+    ? `<circle id="${id}${i}" r="${p.w * .45}" fill="${p.col}" opacity="0"/>`
+    : `<rect id="${id}${i}" x="${-p.w / 2}" y="${-p.h / 2}" width="${p.w}" height="${p.h}" rx="1.5" fill="${p.col}" opacity="0"/>`).join('') + '</g>';
+}
+function confettiDraw(id, parts, t, t0, tEnd, floor) {
+  const D = 2.4, G = 240;   // drag and gravity once the paper catches the air
+  parts.forEach((p, i) => {
+    const e = document.getElementById(id + i), u = t - t0 - p.dl;
+    if (u <= 0) { e.setAttribute('opacity', 0); return; }
+    const ex = (1 - Math.exp(-D * u)) / D;
+    const x = p.x0 + p.vx * ex + Math.sin(u * 3.6 + p.ph) * p.sway * clamp(u * 2, 0, 1);
+    const y = p.y0 + p.vy * ex + G / D * (u - ex);
+    const fade = clamp((tEnd - t) / .3, 0, 1) * clamp((floor - y) / 40, 0, 1);
+    const pop = 1 + .3 * Math.sin(Math.PI * clamp(u / .18, 0, 1));
+    const flip = Math.max(.15, Math.abs(Math.cos(u * p.fl + p.ph)));
+    e.setAttribute('opacity', fade.toFixed(3));
+    e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(p.spin * u * 57.3 * .4).toFixed(1)}) scale(${pop.toFixed(3)} ${(pop * (p.round ? 1 : flip)).toFixed(3)})`);
+  });
+}
+
+// ---------------------------------------------------------------- the stage
+const STAGE = { blocks: [], P: [], DUR: 4, loop: false };
+function stage(list) {
+  STAGE.blocks = list.map(x => x[0]); STAGE.P = list.map(x => x[1]);
+  STAGE.blocks.forEach(b => b.bind());
+}
+window.render = function (t) {
+  t = clamp(t, 0, STAGE.DUR);
+  STAGE.blocks.forEach((b, i) => b.draw(STAGE.P[i](t)));
+  STAGE.draw && STAGE.draw(t);
+};
+function start() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = null;
+  const loop = ts => {
+    if (t0 === null) t0 = ts;
+    let t = (ts - t0) / 1000;
+    if (STAGE.loop) t %= STAGE.DUR;
+    render(t);
+    if (STAGE.loop || t < STAGE.DUR) requestAnimationFrame(loop); else running = false;
+  };
+  let running = false;
+  const play = () => { if (reduce) { render(STAGE.REST == null ? STAGE.DUR : STAGE.REST); return; } t0 = null; if (!running) { running = true; requestAnimationFrame(loop); } };
+  document.getElementById('replay').onclick = play;
+  render(0);
+  if (!window.__capture) play();
+}
+
+// ---------------------------------------------------------------- celebrate
+// Celebrate: R5 take 1 "hop and stomp", with eyes that think. Set down on its
+// bed (it watches the bed come up, blinks on contact), looks at you, glances
+// at the laid work beside it, back to you: done. The lid settles (resolve) for
+// the crouch, a level gaze through the hop, a squeeze on the stomp that goes
+// straight into closed "^ ^"; confetti fountains from the bed and a ring of
+// short rays snaps out; two little hops; then it opens to pleased and leans back.
+STAGE.DUR = 3.5;
+const H = 110, k = H / GEO.REF, XC = 430, GY = 356, YB = GY - GEO.BED_Y * k;
+const svg = document.getElementById('stage');
+const prev = [1, 2].map(i => new Block({ H, x: XC - i * (GEO.W + GEO.JOINT) * k, y: YB, face: false, mark: false, body: PAL.laid, shadow: false }));
+const hero = new Block({ H, x: XC, y: YB });
+
+// ---- timing (s)
+const L1 = 0.72, CR = 1.36, LAUNCH = 1.52, APEX = 1.76, L2 = 2.0, OPEN = 3.08;
+const LIFT = [[0, 2.7 * H, 'out'], [0.42, .62 * H, 'sio'], [0.56, .66 * H, 'in'], [L1, 0, 'hold'],
+  [LAUNCH, 0, 'out'], [APEX, 1.6 * H, 'sio'], [APEX + .1, 1.66 * H, 'in2'], [L2, 0, 'hold'],
+  [2.5, 0, 'out2'], [2.61, .22 * H, 'in2'], [2.72, 0, 'hold'], [2.8, 0, 'out2'], [2.9, .14 * H, 'in2'], [3.0, 0]];
+const SY = [[0, 1.03], [0.56, 1.03, 'in'], [L1, 1.06, 'out'], [L1 + .06, .86, 'io'], [L1 + .18, 1.04, 'io'], [L1 + .3, .99, 'io'], [L1 + .4, 1, 'sio'],
+  [1.22, 1, 'sio'], [CR, 1, 'sio'], [LAUNCH - .02, .84, 'out'], [LAUNCH + .08, 1.06, 'sio'], [APEX, 1, 'in'], [L2, 1.05, 'out'],
+  [L2 + .05, .84, 'io'], [L2 + .17, 1.06, 'io'], [L2 + .30, .97, 'io'], [L2 + .42, 1],
+  [2.48, 1, 'out'], [2.52, 1.04, 'io'], [2.72, 1.03, 'out'], [2.75, .9, 'io'], [2.82, 1.03, 'io'], [3.0, 1.02, 'out'], [3.03, .93, 'io'], [3.14, 1]];
+const ROT = [[0, 0], [APEX - .1, 0, 'sio'], [APEX + .06, -3, 'sio'], [L2 - .02, 0], [3.04, 0, 'back'], [3.32, -5, 'sio'], [3.5, -4.6]];
+// eyes
+const GX = [[0, 0], [L1 + .12, 0, 'sio'], [1.0, -.8, 'sio'], [1.2, -.8, 'sio'], [1.32, 0]];
+const GY_ = [[0, .7], [.5, .7, 'sio'], [L1 + .14, 0, 'sio'], [1.0, .35, 'sio'], [1.2, .35, 'sio'], [1.32, 0]];
+const LID = [[0, 0], [1.0, 0, 'sio'], [1.12, .06, 'sio'], [1.24, -.08, 'out'], [1.3, -.08, 'sio'],   // a small widen: "done!"
+  [CR - .04, .1, 'sio'], [LAUNCH + .02, .1, 'out'], [LAUNCH + .12, 0]];                             // resolve for the hop
+const CHEEK = [[0, 0], [L2 - .02, 0, 'out'], [L2 + .14, .58], [OPEN, .58, 'sio'], [OPEN + .15, .3]];
+const BL = t => blink(t, L1 - .02) + (t > L2 - .03 && t < L2 + .08 ? .55 * Math.sin(Math.PI * (t - L2 + .03) / .11) : 0);
+const P = t => ({ x: XC, y: YB, lift: kf(LIFT, t), sy: kf(SY, t), rot: kf(ROT, t), pivot: 'low',
+  gx: kf(GX, t), gy: kf(GY_, t), lid: kf(LID, t), cheek: kf(CHEEK, t), blink: BL(t) });
+
+// ---- confetti fountain from the bed, and a ring of short rays from the block
+const parts = confetti(78, 11, { x: XC, y: GY - 4, spread: GEO.W * k * .45, a0: 4, a1: 62, sp: 900 });
+const NR = 11, RC = [PAL.sun, PAL.brand, PAL.coral, PAL.ink];
+const rays = Array.from({ length: NR }, (_, i) => ({ a: (-170 + i * 16) * Math.PI / 180, c: RC[i % 4], l: i % 2 ? .8 : 1 }));
+svg.insertAdjacentHTML('beforeend',
+  `<rect x="0" y="${GY + 1}" width="${VIEW.w}" height="1.5" fill="${PAL.line}"/>` +
+  /* R14 perpends */ `<rect x="${XC - (2 * (GEO.W + GEO.JOINT) + GEO.W / 2) * k}" y="${YB - GEO.REF * k}" width="${2 * (GEO.W + GEO.JOINT) * k}" height="${(GEO.REF + 10) * k}" fill="${PAL.bed}"/>` + prev.map(b => b.svg()).join('') +
+  `<g>${puffSvg('pa', 4, PAL.dust)}${puffSvg('pb', 4, PAL.dust)}${puffSvg('pc', 5, PAL.dust)}${puffSvg('pd', 5, PAL.dust)}</g>` +
+  `<g>${rays.map((r, i) => `<line id="ry${i}" stroke="${r.c}" stroke-width="${.07 * H}" stroke-linecap="round" opacity="0"/>`).join('')}</g>` +
+  hero.svg() + confettiSvg('cf', parts));
+prev.forEach(b => b.bind());
+stage([[hero, P]]);
+
+STAGE.draw = t => {
+  puffDraw('pa', 4, t, L1, XC - GEO.W * k / 2, GY - 4, -1, 26, .45);
+  puffDraw('pb', 4, t, L1, XC + GEO.W * k / 2, GY - 4, 1, 26, .45);
+  puffDraw('pc', 5, t, L2, XC - GEO.W * k / 2, GY - 4, -1, 62, .7);
+  puffDraw('pd', 5, t, L2, XC + GEO.W * k / 2, GY - 4, 1, 62, .7);
+  const sh = ring(t - L2, 5, 9, 9);
+  svg.setAttribute('viewBox', `0 ${(-sh).toFixed(2)} ${VIEW.w} ${VIEW.h}`);
+  prev.forEach((b, i) => b.draw({ x: b.o.x, y: b.o.y, lift: 0 }));
+  confettiDraw('cf', parts, t, L2, STAGE.DUR + .25, GY + 30);
+  // rays: snap out from the block on the stomp, then retract and fade
+  const u = (t - L2 - .03) / .5, cx = XC, cy = YB - .55 * H;
+  rays.forEach((r, i) => {
+    const e = document.getElementById('ry' + i);
+    if (u <= 0 || u >= 1) { e.setAttribute('opacity', 0); return; }
+    const r0 = H * (1.05 + .35 * E.out(u)), r1 = r0 + H * .42 * r.l * (u < .3 ? E.out(u / .3) : 1 - E.sio((u - .3) / .7));
+    e.setAttribute('x1', cx + r0 * Math.cos(r.a) * 1.15); e.setAttribute('y1', cy + r0 * Math.sin(r.a) * .78);
+    e.setAttribute('x2', cx + r1 * Math.cos(r.a) * 1.15); e.setAttribute('y2', cy + r1 * Math.sin(r.a) * .78);
+    e.setAttribute('opacity', 1);
+  });
+};
+
+start();
+</script>
+</body></html>
