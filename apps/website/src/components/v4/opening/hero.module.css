@@ -216,3 +216,15 @@
     margin-top: 12px;
   }
 }
+
+/* Reading the page: the row under a fine pointer is tinted, and the crew look at it (hero-life.tsx). */
+@media (hover: hover) and (pointer: fine) {
+  .paper [data-row] {
+    transition: background-color 120ms var(--ease-set), box-shadow 120ms var(--ease-set);
+  }
+  .paper [data-row]:hover {
+    --tint: color-mix(in srgb, var(--color-brand), transparent 86%);
+    background: var(--tint);
+    box-shadow: -8px 0 0 var(--tint), 8px 0 0 var(--tint);
+  }
+}
