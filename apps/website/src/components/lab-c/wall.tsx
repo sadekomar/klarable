@@ -1,6 +1,9 @@
-import { AwakeBlock } from "./crew";
+"use client";
 
-// Running bond, 1.9:1 units, joints at 0.1 h. One stone face for every unit; the one Sky unit is today's report.
+import { AwakeBlock } from "./crew";
+import { useTune } from "./tune-root";
+
+// Running bond, 1.9:1 units, joints at 0.1 h (the Tune panel's Unit and Joint knobs scale both). One stone face for every unit; the one Sky unit is today's report.
 export const FACE = "#E2E0DA";
 export const SKY = "#7AB3E0";
 
@@ -11,9 +14,12 @@ type Rect = { x: number; y: number; w: number; key: string };
  * x = half. The top course stops at the Sky unit; the awake block stands in the next slot. `asleep` is the close:
  * the same block closes its eyes as the end of the page scrolls in (?t10).
  */
-export function HeroWall({ half = 1600, unit = 42, className = "", asleep = false }: { half?: number; unit?: number; className?: string; asleep?: boolean }) {
+export function HeroWall({ half = 1600, unit: base = 42, className = "", asleep = false }: { half?: number; unit?: number; className?: string; asleep?: boolean }) {
+  const { block, joint } = useTune();
+  // `base` is the unit at the build's 56 px; the knob scales it, so the phone wall keeps its proportion.
+  const unit = Math.round(((base * block) / 56) * 10) / 10;
   const h = unit / 1.9;
-  const j = Math.max(2, h * 0.1);
+  const j = Math.max(2, (h * joint) / 100);
   const p = unit + j;
   const W = half * 2;
   const skyX = half - unit / 2;

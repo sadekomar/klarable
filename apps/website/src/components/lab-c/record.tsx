@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ReportSheet } from "./report-sheet";
 import { SENT, describe, isMissed, type SampleDate, type WallDay } from "./sample-day";
-import { useTune } from "./tune-root";
+import { useTuneContext } from "./tune-root";
 import { FACE, SKY } from "./wall";
 
 // Showpiece 4, the record (DIRECTIONS B6 C5): the wall of days, laid bottom up once in view. One unit per Saturday
@@ -168,7 +168,7 @@ function Wall({ months, date, W, J, split, className }: { months: Month[]; date:
   );
 }
 
-/** The wall, laid once as it scrolls in. Keyed on ?t6 by Record, so switching the call lays it again. */
+/** The wall, laid once as it scrolls in. Keyed on ?t6 and the Tune panel's "Lay again" by Record, so either lays it again. */
 function LaidWall({ date, months }: { date: SampleDate; months: Month[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [laid, setLaid] = useState(false);
@@ -198,7 +198,7 @@ function LaidWall({ date, months }: { date: SampleDate; months: Month[] }) {
 }
 
 export function Record({ date, months }: { date: SampleDate; months: Month[] }) {
-  const { t6 } = useTune();
+  const { tune, replay } = useTuneContext();
 
   return (
     <>
@@ -227,7 +227,7 @@ export function Record({ date, months }: { date: SampleDate; months: Month[] }) 
           <span className="lc-stamp">Klarable Field, sample daily report for Tower B, {date.long}. Sample company.</span>
         </li>
       </ol>
-      <LaidWall key={t6} date={date} months={months} />
+      <LaidWall key={`${tune.t6}-${replay}`} date={date} months={months} />
       <p className="lc-wall-label lc-hide-sm">Tower B, sample project and invented data. One block per working day, two rows per month. Hover a block to see that day.</p>
       <p className="lc-wall-label lc-show-sm">Tower B, sample project and invented data, the last three months. One block per working day. Tap a block to see that day.</p>
     </>

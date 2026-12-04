@@ -10,7 +10,7 @@ import { Pricing } from "@/components/lab-c/pricing";
 import { TryIt } from "@/components/lab-c/try-it";
 import { HeroWall } from "@/components/lab-c/wall";
 import { labFontVariables } from "@/components/lab-c/fonts";
-import { TuneBar } from "@/components/lab-c/tune-bar";
+import { TunePanel } from "@/components/lab-c/tune-panel";
 import { TuneRoot } from "@/components/lab-c/tune-root";
 import "@/components/lab-c/lab-c.css";
 
@@ -287,7 +287,7 @@ export default async function LabC({ searchParams }: Props) {
 
       <LabFooter confirm={confirm} />
       <BookDialog />
-      <TuneBar />
+      <TunePanel />
     </TuneRoot>
   );
 }
