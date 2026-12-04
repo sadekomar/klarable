@@ -9,8 +9,9 @@ export const HERO = {
   // report's pages in How it works (sheet K-01), which is the same report.
   sample: { label: "See a sample daily report", href: "#how-it-works" },
   // The status line ships only its true parts. "Available in Egypt now", "Arabic and English" and the price wait for
-  // their CONFIRMs (on sale, B7, B3); until then COPY.md's fallback stands alone.
-  status: "Free sample report, no email needed",
+  // their CONFIRMs (on sale, B7, B3). COPY.md's fallback, "Free sample report, no email needed", waits for /sample:
+  // while the link only scrolls to the report in How it works, "no email needed" promises a download that is not
+  // there. Until then the risk strip's line stands in the status line's place (risk-strip.tsx).
   method: "Sample company and invented data.",
 } as const;
 

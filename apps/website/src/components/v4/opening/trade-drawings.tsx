@@ -1,6 +1,7 @@
 // The five trade drawings (PAGE.md 5.2): ink line studies of each trade's work, ported from lab C's
-// trade-drawings.tsx and recoloured to the tokens (currentColor is --color-text). One pen family (1.2 outline,
-// 0.8 detail), no fills, no faces, no hard hats. Decorative: the trade names are text beside them.
+// trade-drawings.tsx and recoloured to the tokens (currentColor is --color-text). One pen, one weight (1.1), no
+// fills, no faces, no hard hats, about the same amount of ink in each, and every drawing's ink starting at x = 4 so
+// their left edges line up with the text. Decorative: the trade names are text beside them.
 //
 // Each drawing has one moving part (`data-move`), the one thing that trade's engineers write down: a block laid, a
 // pressure test's needle rising, a panel set into its bay, a trowel combing a tile bed, a beam landed and bolted. It
@@ -9,8 +10,8 @@
 import type { TradeName } from "./copy";
 import styles from "./who.module.css";
 
-const O = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const D = { ...O, strokeWidth: 0.8 } as const;
+const O = { fill: "none", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const D = O;
 
 function Blockwork() {
   // three courses of running bond, the last block of the top course just laid, a trowel resting beside it
@@ -38,10 +39,9 @@ function Pipework() {
     <g>
       <path {...O} d="M4 34 H34 a8 8 0 0 0 8 -8 V8" />
       <path {...O} d="M4 42 H34 a16 16 0 0 0 16 -16 V8" />
-      <path {...D} d="M12 31 v14 M24 31 v14 M39 14 h14 M39 22 h14" />
+      <path {...D} d="M28 31 v14 M39 15 h14" />
       <path {...D} d="M18 34 v-8 M15 26 h6" />
       <circle {...O} cx={18} cy={18} r={8} />
-      <path {...D} d="M12 20 h1 M24 20 h-1 M18 12 v1" />
       <path {...D} d="M18 18 l4 -4" data-move="needle" />
     </g>
   );
@@ -53,7 +53,7 @@ function Facade() {
     <g>
       <path {...O} d="M6 4 V46 M24 4 V46 M42 4 V46" />
       <path {...O} d="M6 18 H42 M6 32 H42" />
-      <path {...D} d="M9 7 l12 8 M9 21 l12 8 M27 7 l12 8" />
+      <path {...D} d="M10 8 l9 6" />
       <g data-move="panel">
         <rect {...O} x={46} y={22} width={14} height={13} transform="rotate(-8 53 28)" />
         <path {...D} d="M48 20 l-4 -12 M58 18 l2 -10" />
@@ -79,9 +79,9 @@ function Tiling() {
 }
 
 function Steel() {
-  // an I-beam landed on a column cap, bolted through the end plate
+  // an I-beam landed on a column cap, bolted through the end plate (drawn from x = 10, set 6 left to start at 4)
   return (
-    <g>
+    <g transform="translate(-6 0)">
       <g data-move="beam">
         <path {...O} d="M10 10 H54 M10 22 H54 M10 10 v3 h20 M30 13 v6 M10 22 v-3 h20" />
         <path {...O} d="M54 10 v12" />
@@ -95,6 +95,18 @@ function Steel() {
         <circle {...D} cx={34} cy={33} r={1.3} />
       </g>
     </g>
+  );
+}
+
+/** The not-for cell's drawing: one open notebook and a pencil, in the same pen. */
+export function NotebookDrawing() {
+  return (
+    <svg className={styles.drawing} viewBox="0 0 64 50" width={64} height={50} aria-hidden="true" focusable="false">
+      <path {...O} d="M4 12 Q17 8 31 13 V45 Q17 40 4 44 Z" />
+      <path {...O} d="M31 13 Q45 8 58 12 V44 Q45 40 31 45" />
+      <path {...D} d="M9 20 Q17 18 26 21 M9 27 Q17 25 26 28 M9 34 Q14 33 19 34" />
+      <path {...O} d="M38 37 L53 20 l3 2.6 L41 39.6 l-4 1.2 Z" />
+    </svg>
   );
 }
 

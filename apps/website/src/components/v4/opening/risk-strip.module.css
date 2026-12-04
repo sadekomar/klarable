@@ -1,19 +1,21 @@
-/* One line, body size, in the content column under band 1. */
-.strip {
-  box-sizing: border-box;
-  max-width: calc(var(--container) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 28px var(--gutter) 0;
-}
+/* The risk strip's line, in the hero under the actions: one of today's units, then the words. */
 .line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
+  font-size: 15px;
+  line-height: 1.4;
   font-weight: 500;
   color: var(--color-text);
 }
+.unit {
+  flex: none;
+  display: block;
+}
 @media (max-width: 767.98px) {
-  .strip {
-    padding-top: 12px;
+  .line {
+    font-size: 14px;
+    gap: 8px;
   }
 }

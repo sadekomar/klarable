@@ -1,8 +1,13 @@
 /* Who it's for (PAGE.md 5.2). Desktop: a 7 / 5 bento, the photo and the trades sharing one height. Phone: one
    column, the trades as <details> rows. */
 
+/* Desktop: the H2, the photo and the five trades in one 900 px screen. */
+section.who {
+  padding-top: 72px;
+}
+
 .lead {
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .bento {
@@ -10,10 +15,25 @@
   grid-template-columns: 7fr 5fr;
   gap: var(--column-gap);
   align-items: stretch;
-  margin-top: 56px;
+  margin-top: 36px;
 }
+/* The trades set the row's height; the photo fills what its plate leaves, so both columns end on one line, and the
+   plate runs the photo's full width. */
 .photo {
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+}
+.photo > div {
+  flex: 1 1 auto;
+  min-height: 360px;
+  aspect-ratio: auto;
+}
+.photo > div img {
+  position: absolute;
+  inset: 0;
+}
+.photo figcaption > p {
+  width: 100%;
 }
 
 /* The trades: 2 x 3 panels in the live bento's card style. */
@@ -33,16 +53,17 @@
   background: var(--color-ground-2);
   transition: background-color var(--dur-ui) var(--ease-set);
 }
+/* A visible step under the pointer (the panel to the wall's colour); the cards are not links, so no pointer. */
 @media (hover: hover) and (pointer: fine) {
   .trade:hover {
-    background: color-mix(in srgb, var(--color-ground-2), var(--color-text) 4%);
+    background: var(--color-wall);
   }
 }
 .details {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 18px 20px 20px;
+  padding: 18px 20px 18px;
 }
 /* Desktop: every trade's line shows, open or not (trades.tsx opens them after mount; nothing moves). */
 @media (min-width: 768px) {
@@ -55,7 +76,7 @@
   display: grid;
   grid-template-columns: auto;
   align-content: start;
-  gap: 10px;
+  gap: 8px;
   list-style: none;
   cursor: default;
 }
@@ -67,6 +88,7 @@
 .summary:focus-visible {
   outline: none;
 }
+/* Every drawing's ink starts at x = 4 of its 64 px box, so the -4 px puts its optical left edge on the text's. */
 .drawing {
   display: block;
   width: 64px;
@@ -85,25 +107,25 @@
   display: none;
 }
 .line {
-  margin: 4px 0 0;
-  font-family: var(--font-data);
-  font-size: var(--type-data-size);
-  line-height: var(--type-data-line);
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--color-text-2);
   text-wrap: pretty;
 }
+/* The not-for line: the sixth cell, laid out like a trade (drawing, then words, from the top), but no panel: it is
+   the one who is not in the set. */
 .notFor {
-  display: flex;
-  align-items: flex-end;
-  padding: 18px 20px 20px;
-  border-radius: var(--radius-panel);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px 20px 18px;
 }
 .notFor p {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-text-2);
   text-wrap: pretty;
 }
 
@@ -204,6 +226,10 @@
   .photo {
     --plate-ratio: 2.2 !important;
   }
+  .photo > div {
+    min-height: 0;
+    aspect-ratio: var(--plate-ratio);
+  }
   .trades {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -212,7 +238,14 @@
 /* Phone (PAGE.md 5.2): the photo at 2.4 : 1, the trades as <details> rows. */
 @media (max-width: 767.98px) {
   section.who {
-    padding-top: 32px;
+    padding-top: 24px;
+  }
+  .photo {
+    display: grid;
+  }
+  .photo > div {
+    min-height: 0;
+    aspect-ratio: var(--plate-ratio-phone);
   }
   .lead {
     margin-top: 8px;
@@ -285,10 +318,12 @@
     padding-bottom: 12px;
   }
   .notFor {
+    display: block;
     padding: 8px 0 0;
     border-top: 1px solid var(--color-line);
-    border-radius: 0;
-    box-shadow: none;
+  }
+  .notFor .drawing {
+    display: none;
   }
   .notFor p {
     font-size: 14px;
@@ -301,6 +336,6 @@
     line-height: 1.4;
   }
   .bandGap {
-    height: 10px;
+    height: 4px;
   }
 }

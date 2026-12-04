@@ -1,6 +1,7 @@
 /* The hero (PAGE.md 5.1, frames/hero.png). Desktop: copy in columns 1 to 6, the PDF in 8 to 12 standing on band 1,
    whose top falls at about 712 px, so at 1366 x 768 the whole composition, band included, is in the first screen.
-   The crew stands on the band under the copy. */
+   The crew stands on the band under the copy, and the copy sits on the crew (40 px), so the column, the crew and
+   the band read as one composition at every height. */
 
 .grid {
   --hero-h: calc(712px - var(--header-h)); /* the band's top, from the header's foot */
@@ -14,10 +15,12 @@
 .copy {
   grid-column: 1 / 8;
   grid-row: 1;
-  padding-top: 78px;
+  align-self: end;
+  padding-top: 48px;
 }
 .h1 {
   max-width: 620px;
+  text-wrap: balance;
 }
 .sub {
   max-width: 600px;
@@ -63,11 +66,9 @@
 .sample:active {
   transform: scale(0.97);
 }
+/* The risk strip's line, where the status line would be (risk-strip.tsx). */
 .status {
-  margin: 20px 0 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--color-text-3);
+  margin-top: 24px;
 }
 
 /* The PDF: page 1, 400 x 566, standing on the band. */
@@ -122,12 +123,26 @@
   outline-offset: 6px;
 }
 
-/* The crew: on the band, under the copy. */
+/* The crew: on the band, under the copy. Not a row of icons: Planner, Counter and Chaser stand together at uneven
+   spacing, and the Closer stands a step apart, nearest the PDF (PAGE.md 3). The engine reads each member's home
+   from its box, so margins are all it takes. */
 .crew {
   grid-column: 1 / 8;
   grid-row: 2;
   align-self: end;
   margin-top: 40px;
+}
+.crew [data-crew-stage] {
+  gap: 0;
+}
+.crew [data-crew-stage] > [data-kind="counter"] {
+  margin-left: 10px;
+}
+.crew [data-crew-stage] > [data-kind="chaser"] {
+  margin-left: 18px;
+}
+.crew [data-crew-stage] > [data-kind="closer"] {
+  margin-left: 64px;
 }
 
 /* Small laptops and tablets: the PDF scaled down, still the largest object. */
@@ -151,17 +166,22 @@
   }
 }
 
-/* Phone (PAGE.md 5.1): copy; then the PDF's top as a 240 x 230 crop, right-aligned on the band, the Closer on the
-   band to its left, the method note above the Closer. */
+/* Phone (PAGE.md 5.1): copy; then the method note on one line, and under it the PDF's top as a crop, right-aligned,
+   tucked into the band on a row boundary (after Work done), so the paper reads as set into the wall, not clipped;
+   the Closer on the band to its left, 8 px from the paper. */
 @media (max-width: 767.98px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr) 240px;
+    --k: 0.62;
+    /* the crop ends under Work done: 358 px of the 400 px page, scaled */
+    --crop-w: calc(400px * var(--k));
+    grid-template-columns: minmax(0, 1fr) var(--crop-w);
     grid-template-rows: auto auto auto;
-    column-gap: 12px;
+    column-gap: 8px;
     min-height: 0;
   }
   .copy {
     grid-column: 1 / 3;
+    align-self: start;
     padding-top: 16px;
   }
   .sub {
@@ -181,28 +201,27 @@
     font-size: 16px;
   }
   .status {
-    margin-top: 2px;
-    font-size: 13px;
+    margin-top: 6px;
   }
   .paperCol {
     display: contents;
   }
   .method {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 2;
-    align-self: start;
-    margin-top: 20px;
+    margin-top: 22px;
     font-size: 11px;
     line-height: 1.4;
+    white-space: nowrap;
   }
   .paperFrame {
-    --k: 0.6;
+    --k: inherit;
     grid-column: 2;
-    grid-row: 2 / 4;
+    grid-row: 3;
     align-self: end;
-    width: 240px;
-    height: 230px;
-    margin-top: 16px;
+    width: var(--crop-w);
+    height: calc(358px * var(--k));
+    margin-top: 8px;
     /* only the foot is cut: the page goes on below the band */
     clip-path: inset(-24px -24px 0 -24px);
   }
@@ -212,8 +231,20 @@
   }
   .crew {
     grid-column: 1;
-    grid-row: 3;
-    margin-top: 12px;
+    grid-row: 2 / 4;
+    justify-self: end;
+    margin-top: 0;
+  }
+  .crew [data-crew-stage] {
+    justify-content: flex-end;
+  }
+  .crew [data-crew-stage] > [data-kind] {
+    margin-left: 0;
+  }
+}
+@media (max-width: 379.98px) {
+  .grid {
+    --k: 0.58;
   }
 }
 

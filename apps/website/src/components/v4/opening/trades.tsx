@@ -10,7 +10,7 @@
 import { useEffect, useRef } from "react";
 import { PHONE_QUERY } from "../foundation";
 import { WHO } from "./copy";
-import { TradeDrawing } from "./trade-drawings";
+import { NotebookDrawing, TradeDrawing } from "./trade-drawings";
 import styles from "./who.module.css";
 
 function play(el: Element | null) {
@@ -65,6 +65,7 @@ export function Trades() {
         </li>
       ))}
       <li className={styles.notFor}>
+        <NotebookDrawing />
         <p>{WHO.notFor}</p>
       </li>
     </ul>
