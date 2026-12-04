@@ -20,13 +20,13 @@ export const CTA_LABEL = "Book a 30-minute demo";
 
 // COPY: draft. Where the CTA goes is open: the content review recommends WhatsApp first (wa.me with the
 // company number) for this audience. Until there's a number and a settled domain, it's an email.
-export const ctaHref = (topic = "Klarable") => `mailto:hello@klarable.com?subject=${encodeURIComponent(topic)}`;
+export const ctaHref = (topic = "Klarable") => `mailto:contact@klarable.com?subject=${encodeURIComponent(topic)}`;
 export const CTA_HREF = ctaHref();
 
 // COPY: draft. Where "Book a walkthrough" leads. Add the company WhatsApp number (digits only, with the country
 // code, e.g. "2010...") and the WhatsApp row appears first.
 export const CONTACT = {
-  email: "hello@klarable.com", // CONFIRM: the domain isn't settled
+  email: "contact@klarable.com",
   whatsapp: null as string | null,
   note: "Tell us your company and how many sites you run.",
 };
@@ -187,7 +187,7 @@ export const CLOSING = {
   heading: "Talk to the people behind it.",
   body: "30 minutes. We walk through one day on a sample site, then look at how your sites report today. If it fits, we set up one team first.", // CONFIRM
   productBody: "We'll walk you through a full day on Tower B, with sample data. If it fits, we set up one of your sites.",
-  email: "hello@klarable.com", // CONFIRM: the domain isn't settled
+  email: "contact@klarable.com",
 };
 
 // COPY: draft. How a company starts, shared by the product pages and /about.
