@@ -1,52 +1,165 @@
-/* Crew stub styles. The engine replaces the motion; the box and the bodies stay. */
+/* The crew (CREW-LIFE.md). The stage reserves its box in server HTML and takes no pointer events; only the bodies
+   do. Colours are read from the v4 tokens; nothing here declares one. */
+
 .stage {
+  position: relative;
   display: flex;
   align-items: flex-end;
-  gap: calc(var(--crew-h) * 0.55);
-  height: calc(var(--crew-h) * 1.12);
-  pointer-events: auto;
+  gap: calc(var(--crew-h) * 0.62);
+  height: var(--crew-h);
+  pointer-events: none;
   user-select: none;
-  -webkit-touch-callout: none;
+  -webkit-user-select: none;
 }
 .stage[data-anchor="right"] {
   justify-content: flex-end;
 }
+.stage[data-anchor="center"] {
+  justify-content: center;
+}
 .stage[data-anchor="x"] {
   padding-left: var(--crew-x);
 }
+
 .member {
+  position: relative;
   display: block;
+  flex: none;
   line-height: 0;
   transform-origin: 50% 100%;
-  transition: transform 100ms var(--ease-set);
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
-/* An answer before the engine (CREW-LIFE.md 11): a press scales the member to 0.98 about the foot. */
-.member:active {
-  transform: scale(0.98);
+/* Touch targets: at least 44 x 44, centred on the body (10.4). */
+.member::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
+.member[data-held] {
+  z-index: 10;
+}
+@media (hover: hover) and (pointer: fine) {
+  .member {
+    cursor: grab;
+  }
+  .member[data-held] {
+    cursor: grabbing;
+  }
+}
+
 .body {
   display: block;
   overflow: visible;
-  height: calc(var(--crew-h) * 1.12);
+  transform-origin: 50% 100%;
+}
+.stage .body {
+  height: var(--crew-h);
   width: auto;
 }
-.pupil {
-  transition: transform 160ms var(--ease-set);
+
+/* An answer before the engine (CREW-LIFE.md 11): a press scales the member to 0.98 about the foot, and a hover nudges
+   the pupils up 0.03 H. Gone once the engine is live; it answers in the same frame itself. */
+.stage:not([data-live]) .member {
+  transition: transform 100ms var(--ease-set);
+}
+.stage:not([data-live]) .member:active {
+  transform: scale(0.98);
 }
 @media (hover: hover) and (pointer: fine) {
-  .member:hover .pupil {
-    transform: translateY(-0.03px);
+  .stage:not([data-live]) .member [data-p] {
+    transition: translate 160ms var(--ease-set);
+  }
+  .stage:not([data-live]) .member:hover [data-p] {
+    translate: 0 -0.03px;
   }
 }
+
+/* Marks: the sparkle, the burst and the "Sent it." bubble. HTML, animated on transform and opacity only. */
+.marks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  line-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.mark svg {
+  display: block;
+  overflow: visible;
+}
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 6px 12px 7px;
+  border: 1px solid var(--color-text);
+  border-radius: 14px;
+  background: var(--color-ground);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  transform-origin: 0% 100%;
+}
+/* The bubble's tail, toward the Closer. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid var(--color-text);
+  border-bottom: 1px solid var(--color-text);
+  background: var(--color-ground);
+  transform: rotate(45deg) skew(10deg, 10deg);
+}
+.burst line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.burst[data-go] line {
+  animation: draw 240ms var(--ease-set) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (max-width: 767.98px) {
   .stage {
-    gap: calc(var(--crew-h-phone) * 0.55);
-    height: calc(var(--crew-h-phone) * 1.12);
+    gap: calc(var(--crew-h-phone) * 0.62);
+    height: var(--crew-h-phone);
   }
-  .body {
-    height: calc(var(--crew-h-phone) * 1.12);
+  .stage .body {
+    height: var(--crew-h-phone);
   }
   .member:not([data-phone]) {
     display: none;
   }
+}
+.bubble[data-side="left"]::after {
+  left: auto;
+  right: 10px;
+  transform: rotate(45deg) skew(10deg, 10deg) scaleX(-1);
 }

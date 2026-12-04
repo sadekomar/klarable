@@ -1,98 +1,76 @@
-// <CrewBody>: one member as a static SVG, server HTML (CREW-LIFE.md 1). The brand's 2D block: 1.90 : 1, top corners
-// 0.20 H, foot corners 0.08 H, two arched eye holes cut through the body (0.38 x 0.54 H, gap 0.10 H, lid line at
-// 0.18 H) so the page shows through, round ink pupils (r 0.1045 H), a mortar bed of 0.10 H. Each member in its rest
-// stance (1.3). Ported from docs/landing/design/v4/crew-life/gen.mjs; the crew package owns it from here.
-import { useId } from "react";
+// <CrewBody>: one member as a static SVG, server HTML (CREW-LIFE.md 1 and 11). The brand's 2D block: 1.90 : 1, top
+// corners 0.20 H, foot corners 0.08 H, two arched eye holes cut through the body so the page shows through, round
+// ink pupils, a mortar bed of 0.10 H. Each member stands in its rest stance (1.3).
+//
+// These are the engine's own nodes: inside each hole a pupil, and a frame, a lid and a cheek in the body colour, each
+// moved only by `transform` (5.1, "one honest shortcut"). The engine finds them by their data attributes, so the
+// first paint and the living crew are one drawing.
+import { useId, type CSSProperties } from "react";
+import { BODY_D, EYES, PUPIL_R, STANCE, TOTAL_H, BODY_W, VIEWBOX, BED, cheekEllipse, eyeClipD, eyeTransforms, faceOf, frameD, lidRect } from "./geometry";
 import type { CrewKind, CrewPose } from "./types";
 import styles from "./crew.module.css";
 
-type Face = { lid?: number; lidL?: number; lidR?: number; px?: number; py?: number; sy?: number; roll?: number; noPupil?: boolean };
-
-/** Rest stances (CREW-LIFE.md 1.3) and asleep (the "asleep" state sketch). */
-const POSES: Record<CrewPose, Record<CrewKind, Face>> = {
-  rest: {
-    closer: {},
-    counter: { sy: 1.035, py: -0.03 },
-    chaser: { roll: -3, px: 0.03 },
-    planner: { sy: 0.96, lid: 0.32, py: 0.04 },
-  },
-  asleep: {
-    closer: { lid: 0.88, sy: 0.97, roll: 2, noPupil: true },
-    counter: { lid: 0.88, sy: 0.97, roll: -2, noPupil: true },
-    chaser: { lid: 0.88, sy: 0.97, roll: 2, noPupil: true },
-    planner: { lid: 0.9, sy: 0.95, roll: -1, noPupil: true },
-  },
-};
-
-const f = (n: number) => Math.round(n * 1000) / 1000;
-function rr(x: number, y: number, w: number, h: number, rt: number, rb: number) {
-  return `M${f(x + rt)} ${f(y)}H${f(x + w - rt)}Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + rt)}V${f(y + h - rb)}Q${f(x + w)} ${f(y + h)} ${f(x + w - rb)} ${f(y + h)}H${f(x + rb)}Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - rb)}V${f(y + rt)}Q${f(x)} ${f(y)} ${f(x + rt)} ${f(y)}Z`;
-}
-
-/** Drawn in H units: the block is 1.9 wide and 1 tall (0.9 body over a 0.1 bed), foot centre at (0, 0). */
-const W = 1.9;
-const PAD = 0.12; // room for lean and stance
-
 export type CrewBodyProps = {
   kind: CrewKind;
-  /** visual height in px (body and bed) */
+  /** visual height in px: the block and its bed */
   height: number;
   pose?: CrewPose;
+  /** false: no stance transform on the SVG (the stage's wrapper carries it) */
+  stance?: boolean;
   className?: string;
 };
 
-export function CrewBody({ kind, height, pose = "rest", className = "" }: CrewBodyProps) {
-  const uid = useId().replace(/:/g, "");
-  const s = POSES[pose][kind];
-  const { lid = 0, px = 0, py = 0, sy = 1, roll = 0, noPupil = false } = s;
-  const top = -0.9;
-  const x0 = -W / 2;
-  const holeW = 0.38;
-  const holeH = 0.54;
-  const gap = 0.1;
-  const hy = top + 0.18;
-  const holes = [-1, 1].map((k) => ({ x: k * (gap / 2 + 0.19) - holeW / 2, y: hy, k }));
-  const holeD = (h: { x: number; y: number }) => rr(h.x, h.y, holeW, holeH, 0.04, 0.084);
-  const t = `rotate(${roll}) scale(${f(Math.pow(sy, -0.6))} ${sy})`;
-  const vb = `${f(x0 - PAD)} ${f(-1 - PAD)} ${f(W + 2 * PAD)} ${f(1 + PAD)}`;
-  const width = (height * (W + 2 * PAD)) / (1 + PAD);
+/** Asleep (CREW-LIFE.md 8.6): lids 0.88, slumped to sy 0.97, rolled 2 degrees toward the neighbour. */
+export const ASLEEP_ROLL: Record<CrewKind, number> = { planner: 2, counter: -2, chaser: 2, closer: -2 };
+
+export function CrewBody({ kind, height, pose = "rest", stance = true, className = "" }: CrewBodyProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const asleep = pose === "asleep";
+  const face = faceOf(kind, asleep ? "asleep" : "neutral");
+  const st = STANCE[kind];
+  const sy = asleep ? 0.97 : st.sy;
+  const roll = asleep ? ASLEEP_ROLL[kind] : st.roll;
+  const style = {
+    "--crew-fill": `var(--crew-${kind})`,
+    ...(stance && (sy !== 1 || roll !== 0) ? { transform: `rotate(${roll}deg) scale(${Math.round(Math.pow(sy, -0.6) * 1000) / 1000},${sy})` } : {}),
+  } as CSSProperties;
 
   return (
     <svg
       className={`${styles.body} ${className}`}
       data-kind={kind}
       data-pose={pose}
-      viewBox={vb}
-      width={f(width)}
-      height={f((height * (1 + PAD)) / 1)}
+      viewBox={VIEWBOX}
+      width={Math.round(((height * BODY_W) / TOTAL_H) * 100) / 100}
+      height={height}
       aria-hidden="true"
       focusable="false"
-      style={{ ["--crew-fill" as string]: `var(--crew-${kind})` }}
+      style={style}
     >
       <defs>
-        <mask id={`${uid}m`} maskUnits="userSpaceOnUse" x={x0 - 0.2} y={-1.2} width={W + 0.4} height={1.4}>
-          <rect x={x0 - 0.2} y={-1.2} width={W + 0.4} height={1.4} fill="#fff" />
-          {holes.map((h, i) => {
-            const l = (h.k < 0 ? s.lidL : s.lidR) ?? lid;
-            return (
-              <g key={i}>
-                <clipPath id={`${uid}l${i}`}>
-                  <rect x={h.x - 0.02} y={h.y + holeH * l} width={holeW + 0.04} height={holeH * (1 - l) + 0.02} />
-                </clipPath>
-                <path d={holeD(h)} fill="#000" clipPath={`url(#${uid}l${i})`} />
-              </g>
-            );
-          })}
-        </mask>
+        {EYES.map((e, i) => (
+          <clipPath key={i} id={`${uid}e${i}`}>
+            <path d={eyeClipD(e)} />
+          </clipPath>
+        ))}
       </defs>
-      <g transform={t}>
-        {!noPupil &&
-          holes.map((h, i) => (
-            <circle key={i} className={styles.pupil} cx={f(h.x + holeW / 2 + px)} cy={f(h.y + holeH / 2 + py)} r={0.1045} fill="var(--color-text)" />
-          ))}
-        <path d={rr(x0, top, W, 0.9, 0.2, 0.08)} fill="var(--crew-fill)" mask={`url(#${uid}m)`} />
-        <rect x={x0} y={-0.1} width={W} height={0.1} fill="var(--color-wall-bed)" />
-      </g>
+      <path d={BODY_D} fill="var(--crew-fill)" fillRule="evenodd" />
+      {EYES.map((e, i) => {
+        const t = eyeTransforms(e, i === 0 ? face.lidL : face.lidR, face.cheek, face.scale, face.px, face.py, face.pk);
+        const l = lidRect(e);
+        const c = cheekEllipse(e);
+        return (
+          <g key={i} clipPath={`url(#${uid}e${i})`}>
+            <circle data-p="" r={PUPIL_R} fill="var(--color-text)" transform={t.pupil} />
+            <g data-s="" transform={t.scale}>
+              <path d={frameD(e)} fill="var(--crew-fill)" fillRule="evenodd" />
+              <rect data-l="" x={l.x} y={l.y} width={l.w} height={l.h} fill="var(--crew-fill)" transform={t.lid} />
+              <ellipse data-c="" cx={c.cx} cy={c.cy} rx={c.rx} ry={c.ry} fill="var(--crew-fill)" transform={t.cheek} />
+            </g>
+          </g>
+        );
+      })}
+      <rect x={-BODY_W / 2} y={-BED} width={BODY_W} height={BED} fill="var(--color-wall-bed)" />
     </svg>
   );
 }

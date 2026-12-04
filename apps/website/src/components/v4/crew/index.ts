@@ -1,6 +1,6 @@
 // The crew package (PAGE.md 10.2 and 10.3, CREW-LIFE.md). Sections import only these names.
-// Foundation stub: CrewBody is the real static body; CrewStage draws the bodies with no engine; crewBus is a plain
-// emitter. The crew package fills these in without changing the signatures.
+// CrewBody is the static body (server HTML). CrewStage stands members on a band and loads the living engine on
+// demand. Sections never animate the crew; they emit page events on crewBus.
 export { CrewBody, type CrewBodyProps } from "./body";
 export { CrewStage } from "./stage";
 export { crewBus } from "./bus";
