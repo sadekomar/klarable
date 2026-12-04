@@ -2,6 +2,7 @@
 @import "./brand/tokens.tailwind.css";
 @import "./brand/type.css" layer(base); /* base layer, so utilities win over the element defaults */
 @import "./brand/motion.css";
+@import "../components/v4/foundation/tokens.css"; /* v4 tokens, scoped to .v4 (app/v4); the live site is untouched */
 
 /* White, no cream (Omar, 2 Dec): overrides the brand's cream ground and warm stone. Bands, lines, the wall
    and the crew's concrete are neutral greys; button labels are white. Plain :root variables (not @theme), so

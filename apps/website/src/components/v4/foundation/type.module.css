@@ -1,0 +1,55 @@
+/* Shared type classes (PAGE.md 2.1). Sentence case, every headline ends with a full stop, no eyebrows. */
+.h1,
+.h2,
+.h3 {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 600;
+  color: var(--color-text);
+  text-wrap: balance;
+  max-width: none;
+}
+.h1 {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-line);
+  letter-spacing: var(--type-h1-track);
+}
+.h2 {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  letter-spacing: var(--type-h2-track);
+}
+.h3 {
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+}
+.lead {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-line);
+  color: var(--color-text-2);
+  text-wrap: pretty;
+}
+.body {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  text-wrap: pretty;
+}
+.data {
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  font-variant-numeric: tabular-nums;
+}
+.link {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.link:hover {
+  color: var(--color-link-hover);
+}

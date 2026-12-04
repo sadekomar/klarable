@@ -1,0 +1,115 @@
+/* v4 tokens (docs/landing/design/v4/PAGE.md 2.1). The only place v4 declares colours, type, shapes, motion and the
+ * wall's unit sizes. Scoped to `.v4` (the root of app/v4), so nothing here changes the live site. Packages read these
+ * custom properties; they never declare a colour. The same values, typed, are in tokens.ts for SVG and canvas code.
+ * Breakpoint: phone below 768px (custom properties cannot be used in media queries; use `max-width: 767.98px`). */
+
+.v4 {
+  /* Colour: the live site's (pick 9), as roles. */
+  --color-ground: #FFFFFF;
+  --color-ground-2: #F6F7F8; /* panels, bento cards, stamp plates */
+  --color-line: #E7E7E5;
+  --color-text: #1D2B45;
+  --color-text-2: #556176;
+  --color-text-3: #7C8799;
+  --color-action: #1D2B45;
+  --color-action-hover: #2F3D57;
+  --color-on-action: #FFFFFF;
+  --color-link: #2D6AA3;
+  --color-link-hover: #1E5082;
+  --color-wall: #E4E9F0;
+  --color-wall-bed: #CBD3DE;
+  --color-brand: #7AB3E0; /* today's unit */
+  --color-brand-bed: #5C9BD0;
+  --color-accent-2: #E6775A; /* delay span, late slot */
+  --color-ink-900: #1D2B45; /* the one dark section (pricing) */
+  --color-focus: #2D6AA3;
+
+  /* The crew (CREW-LIFE.md 1.2). Bed is --color-wall-bed, pupils --color-text. */
+  --crew-closer: #2D6AA3;
+  --crew-counter: #F3B23E;
+  --crew-chaser: #C45439;
+  --crew-planner: #7AB3E0;
+  --crew-sparkle: #F3B23E;
+
+  /* Type: Plex Sans 400/500/600, Plex Mono 400/500 (app/fonts.ts). Desktop values; phone below. */
+  --font-text: var(--font-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-data: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --type-h1-size: 56px;
+  --type-h1-line: 1.06;
+  --type-h1-track: -0.02em;
+  --type-h2-size: 44px;
+  --type-h2-line: 1.1;
+  --type-h2-track: -0.02em;
+  --type-lead-size: 19px;
+  --type-lead-line: 1.5;
+  --type-body-size: 17px;
+  --type-body-line: 1.55;
+  --type-h3-size: 18px;
+  --type-h3-line: 1.35;
+  --type-data-size: 13px;
+  --type-data-line: 1.45;
+
+  /* Shapes and grid. */
+  --container: 1200px;
+  --measure: 680px;
+  --gutter: 32px;
+  --columns: 12;
+  --column-gap: 24px;
+  --section-pad: 128px;
+  --header-h: 72px;
+  --radius-panel: 24px;
+  --radius-paper: 2px;
+  --radius-pill: 999px;
+  --shadow-paper: 0 0 0 1px var(--color-text), 0 18px 36px -24px rgba(29, 43, 69, 0.35);
+
+  /* Motion (STRATEGY.md 5.6). UI 100 to 250 ms; laying a unit 420 ms; never an overshoot. */
+  --ease-lay: cubic-bezier(0.5, 0, 0.1, 1);
+  --ease-set: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.25, 1);
+  --dur-ui: 200ms;
+  --dur-lay: 420ms;
+  --dur-unit: 240ms; /* one unit of a course being laid */
+  --stagger-unit: 24ms;
+  --lay-drop: 12px;
+
+  /* The wall (PAGE.md 4): unit 61 x 32, joint 3 (a course is 35 px). */
+  --wall-h: 32px;
+  --wall-joint: 3px;
+  --wall-unit: 61px;
+  --wall-course: 35px;
+
+  --z-header: 200;
+}
+
+@media (max-width: 767.98px) {
+  .v4 {
+    --type-h1-size: 36px;
+    --type-h2-size: 30px;
+    --type-lead-size: 17px;
+    --type-body-size: 16px;
+    --type-body-line: 1.5;
+    --type-h3-size: 16px;
+    --gutter: 16px;
+    --section-pad: 48px;
+    --header-h: 56px;
+    /* unit 30 x 16, joint 2 (a course is 18 px) */
+    --wall-h: 16px;
+    --wall-joint: 2px;
+    --wall-unit: 30px;
+    --wall-course: 18px;
+  }
+}
+
+/* The v4 root: white ground, ink text, Plex. Clips the full-bleed wall bands so they never scroll the page sideways. */
+.v4 {
+  background: var(--color-ground);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  overflow-x: clip;
+}
+.v4 :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

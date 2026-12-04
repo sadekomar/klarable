@@ -1,0 +1,52 @@
+/* Crew stub styles. The engine replaces the motion; the box and the bodies stay. */
+.stage {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--crew-h) * 0.55);
+  height: calc(var(--crew-h) * 1.12);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage[data-anchor="right"] {
+  justify-content: flex-end;
+}
+.stage[data-anchor="x"] {
+  padding-left: var(--crew-x);
+}
+.member {
+  display: block;
+  line-height: 0;
+  transform-origin: 50% 100%;
+  transition: transform 100ms var(--ease-set);
+}
+/* An answer before the engine (CREW-LIFE.md 11): a press scales the member to 0.98 about the foot. */
+.member:active {
+  transform: scale(0.98);
+}
+.body {
+  display: block;
+  overflow: visible;
+  height: calc(var(--crew-h) * 1.12);
+  width: auto;
+}
+.pupil {
+  transition: transform 160ms var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .member:hover .pupil {
+    transform: translateY(-0.03px);
+  }
+}
+@media (max-width: 767.98px) {
+  .stage {
+    gap: calc(var(--crew-h-phone) * 0.55);
+    height: calc(var(--crew-h-phone) * 1.12);
+  }
+  .body {
+    height: calc(var(--crew-h-phone) * 1.12);
+  }
+  .member:not([data-phone]) {
+    display: none;
+  }
+}

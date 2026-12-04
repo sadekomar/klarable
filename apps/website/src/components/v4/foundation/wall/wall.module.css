@@ -1,0 +1,90 @@
+/* The wall bands (PAGE.md 4). Full bleed from the viewport's left edge, so every band shares one x-origin. */
+.band {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: var(--band-h-desktop);
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+.band svg {
+  display: block;
+  overflow: visible;
+}
+.phone {
+  display: none !important;
+}
+@media (max-width: 767.98px) {
+  .band {
+    height: var(--band-h-phone);
+  }
+  .desktop {
+    display: none !important;
+  }
+  .phone {
+    display: block !important;
+  }
+}
+
+.unit,
+.today {
+  transform-box: fill-box;
+}
+
+/* Before a laying band arrives, its top course is not there yet (only when scripts run). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .band[data-lay="pending"] .top {
+    opacity: 0;
+  }
+  .band[data-lay="laying"] .unit {
+    animation: lay var(--dur-unit) var(--ease-lay) calc(min(var(--i), var(--imax)) * var(--stagger)) backwards;
+  }
+  .band[data-lay="laying"] .today {
+    animation: lay var(--dur-unit) var(--ease-lay) calc((var(--imax) + 1) * var(--stagger)) backwards;
+  }
+  /* The hero: built at first paint, today's unit lowered once (420 ms, settled by 600 ms). */
+  .band[data-today="lowered"] .today {
+    animation: lower var(--dur-lay) var(--ease-lay) 160ms backwards;
+  }
+  /* A waiting slot being filled (Send, Remind). */
+  .band[data-today="filling"] .today {
+    animation: lower var(--dur-lay) var(--ease-lay) both;
+  }
+}
+.band[data-today="waiting"] .today {
+  visibility: hidden;
+}
+
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--lay-drop)));
+  }
+}
+@keyframes lower {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--lay-drop)));
+  }
+}
+
+/* Tomorrow's string line over the finished wall: drawn once, left to right, as the close enters view. The closing
+   package triggers it by setting data-string="draw" on an ancestor. */
+.string {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-string="wait"] .string {
+    transform: scaleX(0);
+  }
+  [data-string="draw"] .string {
+    animation: string 600ms var(--ease-set) both;
+  }
+}
+@keyframes string {
+  from {
+    transform: scaleX(0);
+  }
+}

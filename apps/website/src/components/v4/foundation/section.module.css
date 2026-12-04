@@ -1,0 +1,22 @@
+.section {
+  position: relative;
+  padding-block: var(--section-pad);
+  scroll-margin-top: var(--header-h);
+}
+.section[data-end="band"] {
+  padding-bottom: 0;
+}
+.section[data-flush-top] {
+  padding-top: 0;
+}
+.section[data-tone="dark"] {
+  background: var(--color-ink-900);
+  color: #fff;
+}
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}

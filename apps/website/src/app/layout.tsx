@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { fontVariables } from "./fonts";
-import { Header } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
-import { RevealObserver } from "@/components/site/reveal";
 import { DESCRIPTOR, META_TITLE } from "@/lib/copy";
 import "./globals.css";
 
@@ -14,6 +11,7 @@ export const metadata: Metadata = {
   description: DESCRIPTOR,
 };
 
+// The shell only. The live site's header and footer are in (site)/layout.tsx; /v4 brings its own (app/v4/layout.tsx).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
@@ -24,10 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <RevealObserver />
+        {children}
       </body>
     </html>
   );

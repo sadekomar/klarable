@@ -1,0 +1,146 @@
+/* Plates, stamps and drawing sheets. */
+
+.plate {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.crop {
+  position: relative;
+  aspect-ratio: var(--plate-ratio);
+  overflow: hidden;
+  background: var(--color-ground-2);
+}
+.crop[data-frame="panel"] {
+  border-radius: var(--radius-panel);
+}
+.crop[data-frame="hairline"] {
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--plate-focus);
+}
+@media (max-width: 767.98px) {
+  .crop {
+    aspect-ratio: var(--plate-ratio-phone);
+  }
+  .crop[data-frame="panel"] {
+    border-radius: 16px;
+  }
+}
+
+/* Lab C's stamp plate: a solid plate inset 4 px, ringed by a row of dots that fits the edge exactly. */
+.stamp {
+  display: block;
+  justify-self: start;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 11px 14px 12px;
+  background:
+    linear-gradient(var(--color-ground-2) 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle at 50% 50%, var(--color-ground-2) 2.6px, transparent 3px) 0 0 / 8px 8px round;
+  color: var(--color-text-2);
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  text-wrap: pretty;
+}
+
+/* Lab A's drawing sheet. */
+.sheet {
+  position: relative;
+  margin-top: 30px;
+  padding: 24px 24px 0;
+  border: 1px solid var(--color-text);
+  background: #fff;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--color-line);
+  pointer-events: none;
+}
+.zonesTop {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: -18px;
+  display: flex;
+  justify-content: space-around;
+  font: 400 10px/1 var(--font-data);
+  color: var(--color-text-3);
+}
+.zonesSide {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: -16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  font: 400 10px/1 var(--font-data);
+  color: var(--color-text-3);
+}
+.zonesTop i,
+.zonesSide i {
+  font-style: normal;
+}
+.inner {
+  position: relative;
+}
+.titleBlock {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  width: max-content;
+  max-width: calc(100% + 18px);
+  margin: 24px -18px 6px auto;
+  border: 1px solid var(--color-text);
+  background: #fff;
+  font: 400 12px/1.3 var(--font-data);
+}
+.titleBlock div {
+  padding: 6px 12px 7px 10px;
+  border-right: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+.titleBlock div:last-child {
+  border-right: 0;
+}
+.titleBlock span {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--color-text-3);
+  font-size: 10px;
+}
+@media (max-width: 767.98px) {
+  .sheet {
+    margin-top: 20px;
+    padding: 12px 12px 0;
+  }
+  .zonesTop,
+  .zonesSide {
+    display: none;
+  }
+  .titleBlock {
+    grid-auto-flow: row;
+    grid-template-columns: auto 1fr;
+    width: auto;
+    max-width: none;
+    margin: 16px -6px 6px;
+  }
+  .titleBlock div:nth-child(2n) {
+    border-right: 0;
+  }
+  .titleBlock div:nth-child(n + 3) {
+    border-top: 1px solid var(--color-line);
+  }
+}
