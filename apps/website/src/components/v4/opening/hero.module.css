@@ -1,0 +1,218 @@
+/* The hero (PAGE.md 5.1, frames/hero.png). Desktop: copy in columns 1 to 6, the PDF in 8 to 12 standing on band 1,
+   whose top falls at about 712 px, so at 1366 x 768 the whole composition, band included, is in the first screen.
+   The crew stands on the band under the copy. */
+
+.grid {
+  --hero-h: calc(712px - var(--header-h)); /* the band's top, from the header's foot */
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr auto;
+  column-gap: var(--column-gap);
+  min-height: var(--hero-h);
+}
+
+.copy {
+  grid-column: 1 / 8;
+  grid-row: 1;
+  padding-top: 78px;
+}
+.h1 {
+  max-width: 620px;
+}
+.sub {
+  max-width: 600px;
+  margin-top: 22px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 32px;
+}
+/* The live pill, at hero size. */
+.cta :global(button) {
+  height: 52px;
+  padding-inline: 26px;
+  font-size: 17px;
+  font-weight: 500;
+  transition: background-color var(--dur-ui) var(--ease-set), transform 120ms var(--ease-set);
+}
+.cta :global(button):active {
+  transform: scale(0.97);
+}
+.sample {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: var(--radius-pill);
+  color: var(--color-link);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur-ui) var(--ease-set), background-color var(--dur-ui) var(--ease-set), transform 120ms var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sample:hover {
+    color: var(--color-link-hover);
+    background: color-mix(in srgb, var(--color-link), transparent 92%);
+  }
+}
+.sample:active {
+  transform: scale(0.97);
+}
+.status {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-3);
+}
+
+/* The PDF: page 1, 400 x 566, standing on the band. */
+.paperCol {
+  grid-column: 8 / 13;
+  grid-row: 1 / 3;
+  align-self: end;
+  justify-self: end;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.method {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  color: var(--color-text-2);
+}
+.paperFrame {
+  --k: 1;
+  width: calc(400px * var(--k));
+  /* one px taller than the page, so the page's ink edge stands on the band; nothing of it shows below the band */
+  height: calc(567px * var(--k));
+  clip-path: inset(-48px -48px 0 -48px);
+}
+.paper {
+  display: block;
+  width: 400px;
+  color: inherit;
+  text-decoration: none;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+  border-radius: var(--radius-paper);
+}
+.paper .pdf {
+  height: 566px;
+  min-height: 0;
+  box-shadow: var(--shadow-paper);
+  transform-origin: 50% 100%;
+  transition: box-shadow var(--dur-ui) var(--ease-set), transform 140ms var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .paper:hover .pdf {
+    box-shadow: 0 0 0 1px var(--color-text), 0 22px 44px -22px color-mix(in srgb, var(--color-text) 45%, transparent);
+  }
+}
+.paper:active .pdf {
+  transform: scale(0.985);
+}
+.paper:focus-visible {
+  outline-offset: 6px;
+}
+
+/* The crew: on the band, under the copy. */
+.crew {
+  grid-column: 1 / 8;
+  grid-row: 2;
+  align-self: end;
+  margin-top: 40px;
+}
+
+/* Small laptops and tablets: the PDF scaled down, still the largest object. */
+@media (max-width: 1099.98px) {
+  .paperFrame {
+    --k: 0.82;
+  }
+  .copy {
+    grid-column: 1 / 8;
+  }
+  .paperCol {
+    grid-column: 8 / 13;
+  }
+}
+@media (max-width: 899.98px) and (min-width: 768px) {
+  .paperFrame {
+    --k: 0.7;
+  }
+  .h1 {
+    font-size: 46px;
+  }
+}
+
+/* Phone (PAGE.md 5.1): copy; then the PDF's top as a 240 x 230 crop, right-aligned on the band, the Closer on the
+   band to its left, the method note above the Closer. */
+@media (max-width: 767.98px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-rows: auto auto auto;
+    column-gap: 12px;
+    min-height: 0;
+  }
+  .copy {
+    grid-column: 1 / 3;
+    padding-top: 16px;
+  }
+  .sub {
+    margin-top: 12px;
+  }
+  .actions {
+    display: grid;
+    gap: 2px;
+    margin-top: 18px;
+  }
+  .cta :global(button) {
+    width: 100%;
+    height: 52px;
+  }
+  .sample {
+    justify-self: start;
+    font-size: 16px;
+  }
+  .status {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  .paperCol {
+    display: contents;
+  }
+  .method {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 20px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .paperFrame {
+    --k: 0.6;
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: end;
+    width: 240px;
+    height: 230px;
+    margin-top: 16px;
+    /* only the foot is cut: the page goes on below the band */
+    clip-path: inset(-24px -24px 0 -24px);
+  }
+  .paper .pdf {
+    height: auto;
+    min-height: 566px;
+  }
+  .crew {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 12px;
+  }
+}

@@ -1,0 +1,306 @@
+/* Who it's for (PAGE.md 5.2). Desktop: a 7 / 5 bento, the photo and the trades sharing one height. Phone: one
+   column, the trades as <details> rows. */
+
+.lead {
+  margin-top: 20px;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: var(--column-gap);
+  align-items: stretch;
+  margin-top: 56px;
+}
+.photo {
+  align-content: start;
+}
+
+/* The trades: 2 x 3 panels in the live bento's card style. */
+.trades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trade {
+  position: relative;
+  display: flex;
+  border-radius: var(--radius-panel);
+  background: var(--color-ground-2);
+  transition: background-color var(--dur-ui) var(--ease-set);
+}
+@media (hover: hover) and (pointer: fine) {
+  .trade:hover {
+    background: color-mix(in srgb, var(--color-ground-2), var(--color-text) 4%);
+  }
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 18px 20px 20px;
+}
+/* Desktop: every trade's line shows, open or not (trades.tsx opens them after mount; nothing moves). */
+@media (min-width: 768px) {
+  .details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+}
+.summary {
+  display: grid;
+  grid-template-columns: auto;
+  align-content: start;
+  gap: 10px;
+  list-style: none;
+  cursor: default;
+}
+.summary::-webkit-details-marker,
+.summary::marker {
+  display: none;
+  content: "";
+}
+.summary:focus-visible {
+  outline: none;
+}
+.drawing {
+  display: block;
+  width: 64px;
+  height: 50px;
+  margin-left: -4px;
+  color: var(--color-text);
+  overflow: visible;
+}
+.tradeName {
+  font-weight: 600;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+  color: var(--color-text);
+}
+.chevron {
+  display: none;
+}
+.line {
+  margin: 4px 0 0;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: var(--type-data-line);
+  color: var(--color-text-2);
+  text-wrap: pretty;
+}
+.notFor {
+  display: flex;
+  align-items: flex-end;
+  padding: 18px 20px 20px;
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.notFor p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+
+.egypt {
+  max-width: var(--measure);
+  margin: 32px 0 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--color-text-2);
+  text-wrap: pretty;
+}
+.link {
+  color: var(--color-link);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color var(--dur-ui) var(--ease-set), background-color var(--dur-ui) var(--ease-set);
+}
+.link:hover {
+  color: var(--color-link-hover);
+  background: color-mix(in srgb, var(--color-link), transparent 92%);
+}
+.bandGap {
+  height: 88px;
+}
+
+/* The drawings' one move (trade-drawings.tsx). The end of each move is the drawing at rest. */
+.drawing [data-move] {
+  transform-box: view-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trade[data-play] [data-move="lay"] {
+    animation: lay var(--dur-lay) var(--ease-lay) 120ms backwards;
+  }
+  .trade[data-play] [data-move="trowel"] {
+    transform-origin: 30px 20px;
+    animation: trowel 520ms var(--ease-move);
+  }
+  .trade[data-play] [data-move="needle"] {
+    transform-origin: 18px 18px;
+    animation: needle 700ms var(--ease-set);
+  }
+  .trade[data-play] [data-move="panel"] {
+    transform-origin: 53px 8px;
+    animation: panel 620ms var(--ease-set);
+  }
+  .trade[data-play] [data-move="comb"] {
+    animation: comb 640ms var(--ease-move);
+  }
+  .trade[data-play] [data-move="beam"] {
+    animation: beam var(--dur-lay) var(--ease-lay);
+  }
+  .trade[data-play] [data-move="bolts"] {
+    animation: bolts 240ms var(--ease-set) 380ms backwards;
+  }
+}
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes trowel {
+  40% {
+    transform: rotate(-9deg) translate(2px, -1px);
+  }
+}
+@keyframes needle {
+  from {
+    transform: rotate(-150deg);
+  }
+}
+@keyframes panel {
+  from {
+    transform: rotate(7deg) translate(3px, -3px);
+  }
+}
+@keyframes comb {
+  from {
+    transform: translateX(9px);
+  }
+}
+@keyframes beam {
+  from {
+    transform: translateY(-7px);
+  }
+}
+@keyframes bolts {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tablet: the trades under the photo, three across. */
+@media (max-width: 1099.98px) and (min-width: 768px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+  .photo {
+    --plate-ratio: 2.2 !important;
+  }
+  .trades {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Phone (PAGE.md 5.2): the photo at 2.4 : 1, the trades as <details> rows. */
+@media (max-width: 767.98px) {
+  section.who {
+    padding-top: 32px;
+  }
+  .lead {
+    margin-top: 8px;
+  }
+  .bento {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .photo {
+    gap: 8px;
+  }
+  .trades {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    gap: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .trade {
+    border-radius: 0;
+    background: none;
+  }
+  .trade + .trade {
+    border-top: 1px solid var(--color-line);
+  }
+  .details {
+    padding: 0;
+  }
+  .summary {
+    grid-template-columns: 40px 1fr 20px;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ease-set);
+  }
+  .summary:active {
+    transform: scale(0.98);
+  }
+  .summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+  .drawing {
+    width: 36px;
+    height: 28px;
+    margin: 0;
+  }
+  .tradeName {
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .chevron {
+    display: block;
+    justify-self: end;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-right: 1.5px solid var(--color-text-3);
+    border-bottom: 1.5px solid var(--color-text-3);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--dur-ui) var(--ease-set);
+  }
+  .details[open] .chevron {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  .line {
+    margin: -2px 0 0 50px;
+    padding-bottom: 12px;
+  }
+  .notFor {
+    padding: 8px 0 0;
+    border-top: 1px solid var(--color-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .notFor p {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--color-text-2);
+  }
+  .egypt {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .bandGap {
+    height: 10px;
+  }
+}
