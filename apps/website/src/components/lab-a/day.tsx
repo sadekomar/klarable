@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Seal } from "./parts";
-import { DAY_TIMES, DELAY, ENGINEER, EQUIPMENT, ON_SITE, PHOTOS, SENT, TEST_FAIL, TOMORROW, WORK, hhmm, type SunDay } from "./sample-day";
+import { equipOn, onSite, photoCount, tomorrowLine, useReport, workOn, type Report } from "./report";
+import { ENGINEER, SENT, TEST_FAIL, hhmm, type SunDay } from "./sample-day";
 
 // Sheet K-03, the day. Tower B in elevation, north side, looking south, under the real sun for New Cairo on the
 // sample date (NOAA equations, computed at build). Drag 06:30 to 17:42: the sun moves on its arc, the frame and
@@ -11,28 +12,39 @@ import { DAY_TIMES, DELAY, ENGINEER, EQUIPMENT, ON_SITE, PHOTOS, SENT, TEST_FAIL
 // on. The engineer's phone beside it shows each report line when it was written.
 
 const MIN = 6 * 60 + 30, MAX = 17 * 60 + 42;
-const DETENTS: number[] = DAY_TIMES.map((d) => d.at);
-const STEP_AT = [7 * 60 + 10, 10 * 60 + 20, 11 * 60, 13 * 60 + 30, 17 * 60 + 42];
-const TICKS = [7 * 60 + 10, 11 * 60, 13 * 60 + 30, 17 * 60 + 42];
+const OPEN = 7 * 60 + 10, PEOPLE = 10 * 60 + 20;
+const TICKS = [OPEN, 11 * 60, TEST_FAIL.at, MAX];
 
-function snap(v: number) {
-  return DETENTS.find((x) => Math.abs(x - v) <= 8) ?? v;
+type Moment = { at: number; key: string; text: string };
+
+/** The day's moments, built from the shared report so an edit in K-02 (people on site, the wind's hours) shows
+ *  here too. The slider rests only on these times, so the caption and the weather box always agree. */
+function moments(r: Report): Moment[] {
+  const eq = equipOn(r);
+  const machines = eq.includes("Tower crane") ? "the tower crane" : eq.length ? "the concrete pump" : "no machines";
+  const out: Moment[] = [
+    { at: MIN, key: "site", text: "06:30. The site opens." },
+    { at: OPEN, key: "open", text: `${hhmm(OPEN)}. ${ENGINEER} opens today's report for Tower B on his own phone.` },
+    { at: PEOPLE, key: "people", text: `${hhmm(PEOPLE)}. People and equipment go in: ${onSite(r)} on site, by trade, and ${machines}.` },
+    { at: TEST_FAIL.at, key: "test", text: `${hhmm(TEST_FAIL.at)}. The MEP subcontractor's pressure test on the level 3 riser fails. He notes it with a photo.` },
+    { at: MAX, key: "sent", text: `${hhmm(MAX)}. He sends it from site. His name and the send time are on it.` },
+  ];
+  if (r.wind) out.push({ at: r.delayFrom, key: "wind", text: `${hhmm(r.delayFrom)}. Wind stops the crane. He logs it with a photo. At ${hhmm(r.delayTo)} the crane works again.` });
+  return out.sort((x, y) => x.at - y.at || (x.key === "wind" ? -1 : 1));
 }
-function valueText(v: number) {
-  const d = DAY_TIMES.find((x) => x.at === v);
-  return d ? `${hhmm(v)}, ${d.label.toLowerCase()}` : hhmm(v);
-}
+
+const nearest = (v: number, at: number[]) => at.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 
 // Drawing geometry (viewBox 760 x 426, from y -64). Ground at y 290; the band below it takes the shadows.
 const GY = 290, LV = 26, BX = 260, BW = 220, BH = 8 * LV, MX = 560, MT = 34;
 const sunX = (az: number) => 30 + ((az - 110) / 140) * 700;
 const sunY = (el: number) => GY - el * 7.8;
 
-function Elevation({ t, sun }: { t: number; sun: SunDay }) {
+function Elevation({ t, sun, stop }: { t: number; sun: SunDay; stop: { from: number; to: number } | null }) {
   const p = sun.points.reduce((a, b) => (Math.abs(b.at - t) < Math.abs(a.at - t) ? b : a));
   const up = p.el > 0;
   const dark = t >= sun.set;
-  const stopped = t >= DELAY.from && t < DELAY.to;
+  const stopped = !!stop && t >= stop.from && t < stop.to;
   const failed = t >= TEST_FAIL.at;
   // Shadow vector on the ground: away from the sun, x true scale (west is right), depth foreshortened.
   const L = up ? 1 / Math.tan((Math.max(p.el, 2) * Math.PI) / 180) : 0;
@@ -132,62 +144,78 @@ function Elevation({ t, sun }: { t: number; sun: SunDay }) {
   );
 }
 
-export function DayStage({ steps, dateShort, sun }: { steps: string[]; dateShort: string; sun: SunDay }) {
+export function DayStage({ dateShort, sun }: { dateShort: string; sun: SunDay }) {
+  const r = useReport();
   const [t, setT] = useState(11 * 60);
-  const active = STEP_AT.reduce((a, at, i) => (t >= at ? i : a), -1);
+  const ms = moments(r);
+  const stops = ms.map((m) => m.at);
+  const stop = r.wind ? { from: r.delayFrom, to: r.delayTo } : null;
+  const now = ms.reduce<Moment>((a, m) => (t >= m.at ? m : a), ms[0]!);
   const pct = (m: number) => ((m - MIN) / (MAX - MIN)) * 100;
   const sent = t >= MAX;
-  const photos = sent ? PHOTOS : t >= TEST_FAIL.at ? 2 : t >= DELAY.from ? 1 : 0;
-  const p = sun.points.reduce((a, b) => (Math.abs(b.at - t) < Math.abs(a.at - t) ? b : a));
-  const stopped = t >= DELAY.from && t < DELAY.to;
+  const opened = t >= OPEN, people = t >= PEOPLE;
+  const windIn = !!stop && t >= stop.from;
   const failed = t >= TEST_FAIL.at;
-  // The newest line on the engineer's phone, and how many of the report's seven parts hold something.
-  const latest = sent ? { key: "sent", label: "Tomorrow", text: `${TOMORROW.what}, ${hhmm(TOMORROW.at)}` }
-    : t >= DELAY.to ? { key: "eased", label: "Delays", text: `Tower crane stopped by wind, ${hhmm(DELAY.from)} to ${hhmm(DELAY.to)}` }
-    : failed ? { key: "test", label: "Delays", text: `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}` }
-    : t >= DELAY.from ? { key: "wind", label: "Delays", text: `Tower crane stopped by wind, from ${hhmm(DELAY.from)}` }
-    : t >= STEP_AT[1]! ? { key: "people", label: "Manpower", text: `${ON_SITE} on site, tower crane and pump` }
-    : t >= STEP_AT[0]! ? { key: "open", label: "Weather", text: "Clear." }
-    : { key: "none", label: "Not open yet", text: "Opens at 07:10" };
-  const filled = sent ? 7 : (t >= STEP_AT[0]! ? 1 : 0) + (t >= STEP_AT[1]! ? 2 : 0) + (t >= DELAY.from ? 2 : 0);
+  const stopped = !!stop && t >= stop.from && t < stop.to;
+  const photos = sent ? photoCount(r) : (windIn ? 1 : 0) + (failed ? 1 : 0);
+  const p = sun.points.reduce((a, b) => (Math.abs(b.at - t) < Math.abs(a.at - t) ? b : a));
+  const eq = equipOn(r), wk = workOn(r);
+  const windLine = stop ? (t >= stop.to ? `Tower crane stopped by wind, ${hhmm(stop.from)} to ${hhmm(stop.to)}` : `Tower crane stopped by wind, from ${hhmm(stop.from)}`) : "";
+  const delays = [windIn ? windLine : "", failed ? `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}` : ""].filter(Boolean);
 
+  // The newest line on the engineer's phone, and how many of the report's seven parts hold something.
+  const latest = sent ? { key: "sent", label: "Tomorrow", text: tomorrowLine(r) }
+    : now.key === "test" || (now.key === "wind" && failed) ? { key: "test", label: "Delays", text: `${hhmm(TEST_FAIL.at)} ${TEST_FAIL.text}` }
+    : now.key === "wind" ? { key: "wind", label: "Delays", text: windLine }
+    : now.key === "people" ? { key: "people", label: "Manpower", text: `${onSite(r)} on site${eq.length ? `, ${eq.join(" and ").toLowerCase()}` : ""}` }
+    : now.key === "open" ? { key: "open", label: "Weather", text: "Clear." }
+    : { key: "none", label: "Not open yet", text: `Opens at ${hhmm(OPEN)}` };
+  const filled = sent ? 7 : (opened ? 1 : 0) + (people ? 2 : 0) + (delays.length ? 1 : 0) + (photos ? 1 : 0);
+
+  // Keys move from moment to moment; a pointer drags freely and settles on the nearest moment when let go.
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "PageUp" || e.key === "PageDown") {
+    const fwd = ["ArrowRight", "ArrowUp", "PageUp"].includes(e.key), back = ["ArrowLeft", "ArrowDown", "PageDown"].includes(e.key);
+    if (fwd || back || e.key === "Home" || e.key === "End") {
       e.preventDefault();
-      setT(e.key === "PageUp" ? DETENTS.find((d) => d > t) ?? MAX : [...DETENTS].reverse().find((d) => d < t) ?? MIN);
+      if (e.key === "Home") setT(MIN);
+      else if (e.key === "End") setT(MAX);
+      else setT(fwd ? stops.find((d) => d > t) ?? MAX : [...stops].reverse().find((d) => d < t) ?? MIN);
     }
   };
+  const settle = () => setT((v) => nearest(v, stops));
 
   return (
     <div className="la-day">
       <div className="la-day-draw">
         <div className="la-elev-box">
-          <Elevation t={t} sun={sun} />
+          <Elevation t={t} sun={sun} stop={stop} />
           <p className="la-el-riser" data-on={failed ? "" : undefined} aria-hidden="true">{hhmm(TEST_FAIL.at)} Test failed,<br />level 3 riser</p>
           <dl className="la-wbox" aria-label="Weather box">
             <div><dt>Time</dt><dd>{hhmm(t)}</dd></div>
             <div>
               <dt>Weather</dt>
-              <dd>{stopped ? <>Strong wind<svg className="la-wind" data-on="" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5L21.5 6 16 10.5M3 6l-2-3M7 6l-2-3" /></svg></> : t >= DELAY.to ? `Wind eased ${hhmm(DELAY.to)}` : "Clear"}</dd>
+              <dd>{stopped ? <>Strong wind<svg className="la-wind" data-on="" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5L21.5 6 16 10.5M3 6l-2-3M7 6l-2-3" /></svg></> : stop && t >= stop.to ? `Wind eased ${hhmm(stop.to)}` : "Clear"}</dd>
             </div>
             <div><dt>Sun</dt><dd>{t < sun.rise ? `Rises ${hhmm(sun.rise)}` : t >= sun.set ? "Below horizon" : `${Math.max(1, Math.round(p.el))}° up`}</dd></div>
             <div><dt>Sunset</dt><dd>{hhmm(sun.set)}</dd></div>
           </dl>
         </div>
 
-        <p className="la-day-cap" aria-live="polite">{active < 0 ? "06:30. The site opens." : steps[active]}</p>
+        <p className="la-day-cap" aria-live="polite">{now.text}</p>
 
         <div className="la-slider">
           <input
-            type="range" min={MIN} max={MAX} step={5} value={t}
+            type="range" min={MIN} max={MAX} step={1} value={t}
             aria-label="Time of day on site"
-            aria-valuetext={valueText(t)}
-            onChange={(e) => setT(snap(Number(e.target.value)))}
+            aria-valuetext={`${hhmm(t)}. ${now.text.replace(/^\d\d:\d\d\. /, "")}`}
+            onChange={(e) => setT(Number(e.target.value))}
+            onPointerUp={settle}
+            onTouchEnd={settle}
             onKeyDown={onKey}
           />
           <div className="la-slider-rail" aria-hidden="true">
-            <i className="la-slider-stop" style={{ left: `${pct(DELAY.from)}%`, width: `${pct(DELAY.to) - pct(DELAY.from)}%` }} />
-            {DETENTS.map((d) => <b key={d} style={{ left: `${pct(d)}%` }} data-on={t >= d ? "" : undefined} />)}
+            {stop && <i className="la-slider-stop" style={{ left: `${pct(stop.from)}%`, width: `${pct(stop.to) - pct(stop.from)}%` }} />}
+            {stops.filter((d) => d > MIN).map((d) => <b key={d} style={{ left: `${pct(d)}%` }} data-on={t >= d ? "" : undefined} />)}
           </div>
           <div className="la-slider-ticks" aria-hidden="true">
             {TICKS.map((d) => <span key={d} style={{ left: `${pct(d)}%` }} data-end={d === MAX ? "" : undefined}>{hhmm(d)}</span>)}
@@ -200,30 +228,30 @@ export function DayStage({ steps, dateShort, sun }: { steps: string[]; dateShort
           <p key={latest.key}><b>{latest.label}</b>{latest.text}</p>
           <span className="la-ds-state">{sent ? `Sent ${SENT}` : `${filled} of 7 filled in`}</span>
         </div>
-        <p className="la-el-src">Sun for New Cairo (30.03 N, 31.47 E) on {dateShort}, from NOAA&apos;s solar position equations: up {hhmm(sun.rise)}, down {hhmm(sun.set)}.</p>
+        <p className="la-el-src">Sun for New Cairo (30.03 N, 31.47 E) on {dateShort}, from NOAA&apos;s solar position equations with standard refraction: up {hhmm(sun.rise)}, down {hhmm(sun.set)}.</p>
       </div>
 
-      <div className="la-phone" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${valueText(t)}.`} data-nosnippet="">
+      <div className="la-phone" role="img" aria-label={`Sample day at Tower B: the site engineer's phone at ${hhmm(t)}. ${filled} of 7 parts filled in${sent ? `, sent at ${SENT}` : ""}.`} data-nosnippet="">
         <div className="la-scr">
           <div className="la-pbar"><b>{hhmm(t)}</b><span>Sample</span></div>
           <div className="la-ph-h">
             <div><b>Tower B, New Cairo</b><span>{dateShort}</span></div>
             {sent && <Seal className="la-day-seal" />}
           </div>
-          <dl className="la-ph-rows" data-open={t >= STEP_AT[0]! ? "" : undefined}>
-            <div data-empty={t < STEP_AT[0]! ? "" : undefined}><dt>Weather</dt><dd key={t >= DELAY.from ? "w2" : t >= STEP_AT[0]! ? "w1" : "w0"}>{t < STEP_AT[0]! ? "Opens at 07:10" : t >= DELAY.from ? `Clear; strong wind from ${hhmm(DELAY.from)}.` : "Clear."}</dd></div>
-            <div data-empty={t < STEP_AT[1]! ? "" : undefined}><dt>Manpower</dt><dd key={String(t >= STEP_AT[1]!)}>{t >= STEP_AT[1]! ? `${ON_SITE} on site` : "Not filled in yet"}</dd></div>
-            <div data-empty={t < STEP_AT[1]! ? "" : undefined}><dt>Equipment</dt><dd key={String(t >= STEP_AT[1]!)}>{t >= STEP_AT[1]! ? EQUIPMENT.join(" · ") : "Not filled in yet"}</dd></div>
-            <div data-empty={t < DELAY.from ? "" : undefined} className="la-ph-tall">
+          <dl className="la-ph-rows" data-open={opened ? "" : undefined}>
+            <div data-empty={!opened ? "" : undefined}><dt>Weather</dt><dd key={windIn ? "w2" : opened ? "w1" : "w0"}>{!opened ? `Opens at ${hhmm(OPEN)}` : windIn ? `Clear; strong wind from ${hhmm(stop!.from)}.` : "Clear."}</dd></div>
+            <div data-empty={!people ? "" : undefined}><dt>Manpower</dt><dd key={String(people)}>{people ? `${onSite(r)} on site` : "Not filled in yet"}</dd></div>
+            <div data-empty={!people ? "" : undefined}><dt>Equipment</dt><dd key={String(people)}>{people ? (eq.length ? eq.join(" · ") : "No machines on site") : "Not filled in yet"}</dd></div>
+            <div data-empty={!delays.length ? "" : undefined} className="la-ph-tall">
               <dt>Delays</dt>
-              <dd key={t >= DELAY.to ? "d3" : t >= TEST_FAIL.at ? "d2" : t >= DELAY.from ? "d1" : "d0"}>
-                {t < DELAY.from ? "None" : t < DELAY.to ? <>Tower crane stopped by wind, from {hhmm(DELAY.from)}</> : <>Tower crane stopped by wind, {hhmm(DELAY.from)} to {hhmm(DELAY.to)}</>}
-                {t >= TEST_FAIL.at && <span>{hhmm(TEST_FAIL.at)} {TEST_FAIL.text}</span>}
+              <dd key={delays.join("|") || "d0"}>
+                {delays.length ? delays[0] : "Not filled in yet"}
+                {delays[1] && <span>{delays[1]}</span>}
               </dd>
             </div>
-            <div data-empty={!sent ? "" : undefined}><dt>Work done</dt><dd key={String(sent)}>{sent ? WORK[0] : "Not filled in yet"}{sent && <span>{WORK.slice(1).join(" · ")}</span>}</dd></div>
-            <div data-empty={photos === 0 ? "" : undefined}><dt>Photos</dt><dd key={photos}>{photos}</dd></div>
-            <div data-empty={!sent ? "" : undefined}><dt>Tomorrow</dt><dd key={String(sent)}>{sent ? `${TOMORROW.what}, ${hhmm(TOMORROW.at)}` : "Not filled in yet"}</dd></div>
+            <div data-empty={!sent ? "" : undefined}><dt>Work done</dt><dd key={String(sent)}>{sent ? (wk[0] ?? "Nothing recorded") : "Not filled in yet"}{sent && wk.length > 1 && <span>{wk.slice(1).join(" · ")}</span>}</dd></div>
+            <div data-empty={photos === 0 ? "" : undefined}><dt>Photos</dt><dd key={photos}>{photos ? photos : "Not filled in yet"}</dd></div>
+            <div data-empty={!sent ? "" : undefined}><dt>Tomorrow</dt><dd key={String(sent)}>{sent ? tomorrowLine(r) : "Not filled in yet"}</dd></div>
           </dl>
           <div className="la-ph-send" data-sent={sent ? "" : undefined}>
             {sent ? <p>Report sent. {SENT}</p> : <span className="la-ph-btn">Send as {ENGINEER}</span>}

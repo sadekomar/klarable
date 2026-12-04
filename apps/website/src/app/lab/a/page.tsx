@@ -8,8 +8,7 @@ import { EveningPdf } from "@/components/lab-a/evening-pdf";
 import { FitWall } from "@/components/lab-a/fit-wall";
 import { HeroStage } from "@/components/lab-a/hero-stage";
 import { OwnerPanel } from "@/components/lab-a/owner";
-import { PdfPage1, Sheet, StampPlate } from "@/components/lab-a/parts";
-import { SitesStepper } from "@/components/lab-a/pricing";
+import { PdfPage1, Sheet } from "@/components/lab-a/parts";
 import { RecordWall } from "@/components/lab-a/record";
 import { sampleDate, sunDay } from "@/components/lab-a/sample-day";
 import { TakenApart } from "@/components/lab-a/taken-apart";
@@ -27,14 +26,17 @@ export const revalidate = 3600;
 
 const DEMO = "mailto:contact@klarable.com?subject=Klarable%20Field%20demo";
 
-const STEPS = [
-  "07:10. Eng. Hany opens today's report for Tower B on his own phone.",
-  "10:20. People and equipment go in: 26 on site, by trade, and the tower crane.",
-  "11:00. Wind stops the crane. He adds it with a photo, then or later in the day. At 14:00 the crane is working again.",
-  "13:30. The MEP subcontractor's pressure test on the level 3 riser fails. He notes it with a photo.",
-  "17:42. He sends it from site. His name and the send time are on it.",
-];
 const STEP_6 = "By evening, you have one PDF per site. You choose who else gets it, by email.";
+
+// The drawing set, in page order. The footer lists it as a sheet index.
+const SHEETS = [
+  { n: "K-01", name: "Report", href: "#top" },
+  { n: "K-02", name: "Parts", href: "#try" },
+  { n: "K-03", name: "Day", href: "#day" },
+  { n: "K-04", name: "Issue", href: "#issue" },
+  { n: "K-05", name: "Key plan", href: "#key-plan" },
+  { n: "K-06", name: "Record", href: "#wall" },
+];
 
 const TRADES = [
   ["General contracting", "blockwork, pours, cranes"],
@@ -89,7 +91,12 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               <div className="la-actions">
                 <a className="la-btn" href={DEMO} data-demo="">Book a 30-minute demo</a>
               </div>
-              <p className="la-links2"><a className="la-tl" href="#sample-report">See a sample daily report</a></p>
+              <p className="la-links2">
+                <a className="la-tl la-tl-arrow" href="#sample-report">
+                  See a sample daily report
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" /></svg>
+                </a>
+              </p>
               <p className="la-status">Free sample report, no email needed</p>
             </div>
             <div className="la-hero-art">
@@ -98,19 +105,17 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
                   <PdfPage1 date={date} seal sealClass="la-seal-late" />
                 </HeroStage>
                 <div className="la-hero-ground">
-                  <FitWall h={20} rows={2} topUnits={8} block="awake" fallback={540} tune={tune} className="la-hero-wall" />
+                  <FitWall h={20} rows={2} topUnits={8} block="awake" toothed fallback={520} tune={tune} className="la-hero-wall" />
                 </div>
               </Sheet>
               <div className="la-hero-crop">
-                <PdfPage1 date={date} crop />
-                <div className="la-hero-ground-m"><FitWall h={14} rows={1} topUnits={8} block="awake" fallback={358} /></div>
+                <PdfPage1 date={date} crop seal sealSize="sm" sealClass="la-seal-late" />
+                <div className="la-hero-ground-m"><FitWall h={14} rows={1} topUnits={-3} block="awake" toothed fallback={390} /></div>
               </div>
               <p className="la-method">Sample company and invented data.</p>
             </div>
           </div>
         </section>
-
-        <div className="la-risk"><p className="la-wrap">Start with one site. Nobody pays per person.</p></div>
 
         {/* 4. Who it's for */}
         <section className="la-sec" id="who-its-for">
@@ -154,11 +159,11 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
             {/* B6.3: the Breitner plate runs full width before the H2. */}
             <figure className="la-plate la-plate-wide">
               <div className="la-plate-frame">
-                <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 1140px" quality={75} />
+                <div className="la-plate-crop">
+                  <Image src="/lab/a/c08-wheelbarrow-1920.webp" alt="" width={1920} height={1289} sizes="(max-width: 760px) 100vw, 1140px" quality={75} loading="eager" fetchPriority="low" />
+                </div>
               </div>
-              <figcaption>
-                <StampPlate>George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</StampPlate>
-              </figcaption>
+              <figcaption className="la-cap">George Hendrik Breitner, Building site with two workers at a wheelbarrow, c. 1898 to 1914. Rijksmuseum.</figcaption>
             </figure>
             <div className="la-intro la-how-head">
               <h2 className="la-h2">How a day on site becomes one report by evening.</h2>
@@ -167,11 +172,11 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
                 <p className="la-founders">We built it around the site engineer&apos;s day, so your office gets a report it can use as it is.</p>
               </div>
             </div>
-            <Sheet sheet="K-03" drawing="North elevation" date={date} className="la-k03">
-              <DayStage steps={STEPS} dateShort={date.short} sun={sun} />
+            <Sheet sheet="K-03" drawing="North elevation" date={date} className="la-k03" id="day">
+              <DayStage dateShort={date.short} sun={sun} />
             </Sheet>
 
-            <Sheet sheet="K-05" drawing="Issued for information" date={date} className="la-k05" id="sample-report">
+            <Sheet sheet="K-04" drawing="Issued for information" date={date} className="la-k05" id="issue">
               <div className="la-evening-wrap">
                 <div className="la-evening-text">
                   <p className="la-ev-t">{STEP_6}</p>
@@ -188,7 +193,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
                     </ol>
                   </figure>
                 </div>
-                <EveningPdf date={date} page1={<PdfPage1 date={date} seal className="la-epage" />} />
+                <EveningPdf date={date} />
               </div>
             </Sheet>
 
@@ -216,7 +221,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
                 <p className="la-body">Each report keeps the time it was sent.</p>
               </div>
             </div>
-            <Sheet sheet="K-04" drawing="Wall of days" date={date} className="la-k04">
+            <Sheet sheet="K-06" drawing="Wall of days" date={date} className="la-k04" id="wall">
               <RecordWall date={date} />
             </Sheet>
           </div>
@@ -226,16 +231,12 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         <section className="la-price" id="pricing">
           <div className="la-wrap">
             <h2 className="la-h2">What it costs, and how it starts.</h2>
-            {/* The price is not set (B3). Until it is, the figure is a drawn blank, not a bracket. */}
-            <p className="la-lead">Klarable Field costs one price per site per month. Everyone on that site is included.</p>
-            <div className="la-price-grid">
-              <div className="la-price-fig">
-                <p className="la-fig"><span>EGP</span><i className="la-fig-slot" aria-label="Price not set yet" role="img" /></p>
-                <p className="la-fig-u">per site, per month. The price is set before launch.</p>
-              </div>
-              <SitesStepper />
+            {/* The price is not set (B3). Until it is, one plain line says so; no blank box, no calculator. */}
+            <div className="la-price-in">
+              <p className="la-lead">One price per site per month, set before launch. Everyone on the site is included.</p>
+              <p className="la-price-big">Start with one site. Nobody pays per person.</p>
+              <p className="la-price-f">We price by site, the way contractors run their work. Bring the whole site team.</p>
             </div>
-            <p className="la-price-f">We price by site, the way contractors run their work. Bring the whole site team.</p>
             <div className="la-cta-row">
               <a className="la-btn la-btn-inv" href={DEMO} data-demo="">Book a 30-minute demo</a>
             </div>
@@ -245,7 +246,7 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
         {/* 10. Your reports */}
         <section className="la-sec" id="your-data">
           <div className="la-wrap la-data-grid">
-            <div>
+            <div className="la-data-a">
               <h2 className="la-h2">Your daily site reports stay with your company.</h2>
               <p className="la-lead">Your reports belong to your company. Only your people see them, and you can take them all.</p>
               <dl className="la-ledger">
@@ -253,13 +254,16 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
                 <div><dt>Only your people</dt><dd>Each company&apos;s reports are kept apart. Only people you add can open them. We never sell them.</dd></div>
                 <div><dt>Take them all, any time</dt><dd>Download every report as a PDF. No fee, no request.</dd></div>
               </dl>
+            </div>
+            {/* On phones the ledger plate follows the list it illustrates, before the founders. */}
+            <figure className="la-book">
+              <Image src="/lab/a/c01-account-book-1280.webp" alt="" width={1280} height={1988} sizes="(max-width: 760px) 100vw, 440px" quality={75} />
+              <figcaption className="la-cap">Jules-Edmond-Charles Lachaise, Interior Decorator&apos;s Account Book of Hours Spent, 1846. The Met.</figcaption>
+            </figure>
+            <div className="la-data-c">
               <h3 className="la-h3">Who makes Klarable.</h3>
               <p className="la-body">Klarable is a software company in Cairo, founded by Omar Sadek and Mohammed Shoukry. Klarable is new, so we set up every company ourselves. You will know both of us by name.</p>
             </div>
-            <figure className="la-book">
-              <Image src="/lab/a/c01-account-book-1280.webp" alt="" width={1280} height={1988} sizes="(max-width: 760px) 100vw, 480px" quality={75} />
-              <figcaption><StampPlate>Jules-Edmond-Charles Lachaise, Interior Decorator&apos;s Account Book of Hours Spent, 1846. The Met.</StampPlate></figcaption>
-            </figure>
           </div>
         </section>
 
@@ -310,6 +314,13 @@ export default async function LabA({ searchParams }: { searchParams: Search }) {
               <li><a href="mailto:contact@klarable.com">contact@klarable.com</a></li>
             </ul>
           </div>
+          <nav className="la-sheets" aria-label="Drawing set">
+            <ol>
+              {SHEETS.map((x) => (
+                <li key={x.n}><a href={x.href}><span>{x.n}</span>{x.name}</a></li>
+              ))}
+            </ol>
+          </nav>
           <p className="la-foot-note" data-nosnippet="">Mock-ups on this page use a sample company and invented data.</p>
           <div className="la-foot-mark">
             <Wordmark ascender={96} className="la-foot-wm" />

@@ -48,17 +48,17 @@ export function DemoDialog() {
           <p id="la-dialog-t">Talk to Omar or Mohammed.</p>
           <button type="button" className="la-btn la-btn-sm la-btn-quiet" onClick={close}>Close</button>
         </div>
-        <p className="la-dialog-l">30 minutes with a founder.</p>
+        <p className="la-dialog-l">30 minutes with a founder. Book it by email: we reply with times that suit you.</p>
         <ul>
           <li>
-            <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Klarable Field demo")}`}>
-              <b>Write an email</b>
+            <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Klarable Field demo")}&body=${encodeURIComponent("Hello, I would like a 30-minute demo of Klarable Field.")}`}>
+              <b>Email to book a 30-minute demo</b>
               <span>{CONTACT.email}</span>
             </a>
           </li>
           <li>
             <button type="button" onClick={copy}>
-              <b>{copied ? "Email copied." : "Copy the email"}</b>
+              <b>{copied ? "Email copied." : "Copy the email address"}</b>
             </button>
           </li>
         </ul>

@@ -1,5 +1,6 @@
 // Lab A: shared drawing parts (server components). The drawing sheet, the PDF, the wall, the open block, the seal.
 import type { CSSProperties, ReactNode } from "react";
+import type { Line } from "./report";
 import { COMPANY, DELAY, ENGINEER, EQUIPMENT, ON_SITE, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WEATHER, WORK, hhmm, type SampleDate } from "./sample-day";
 
 const f = (n: number) => +n.toFixed(2);
@@ -71,7 +72,7 @@ export function pdfLabel(date: SampleDate) {
   return `Sample daily report for ${SITE}, ${date.long}: ${ON_SITE} people on site, tower crane stopped by wind from ${hhmm(DELAY.from)} to ${hhmm(DELAY.to)}, sent by ${ENGINEER} at ${SENT}.`;
 }
 
-export type Line = { main: string; sub?: string };
+export type { Line };
 
 /** The sample report's seven lines, in PDF order: weather, manpower, equipment, work done, delays, photos, tomorrow. */
 export const DEFAULT_LINES: Line[] = [
@@ -88,11 +89,12 @@ const ROW_NAMES = ["Weather", "Manpower", "Equipment", "Work done", "Delays", "P
 const ROW_KEYS = ["weather", "manpower", "equipment", "work", "delay", "photos", "tomorrow"];
 
 /** The evening PDF, page 1. Rows carry data-row so the hero can draw leaders to them. `lines` lets the
- *  taken-apart sheet assemble the same page from the reader's edits. */
-export function PdfPage1({ date, seal = false, crop = false, className = "", lines = DEFAULT_LINES, label, sealClass = "" }: { date: SampleDate; seal?: boolean; crop?: boolean; className?: string; lines?: Line[]; label?: string; sealClass?: string }) {
+ *  taken-apart sheet assemble the same page from the reader's edits. The seal is pressed in the clear space to
+ *  the right of the site block, which grows to hold it, so it never covers a rule or a line of text. */
+export function PdfPage1({ date, seal = false, crop = false, className = "", lines = DEFAULT_LINES, label, sealClass = "", sealSize = "md" }: { date: SampleDate; seal?: boolean; crop?: boolean; className?: string; lines?: Line[]; label?: string; sealClass?: string; sealSize?: "sm" | "md" | "lg" }) {
   const shown = crop ? [1, 4] : [0, 1, 2, 3, 4, 5, 6];
   return (
-    <div className={`la-pdf ${crop ? "is-crop" : ""} ${className}`} role="img" aria-label={label ?? pdfLabel(date)} data-nosnippet="">
+    <div className={`la-pdf ${crop ? "is-crop" : ""} ${className}`} data-seal={sealSize} role="img" aria-label={label ?? pdfLabel(date)} data-nosnippet="">
       {!crop && (
         <div className="la-phead">
           <div><span className="la-pco">{COMPANY}</span><b className="la-ptitle">Daily site report</b></div>
@@ -100,8 +102,10 @@ export function PdfPage1({ date, seal = false, crop = false, className = "", lin
         </div>
       )}
       <div className="la-psite">
-        {crop ? <div className="la-cr1"><b>{SITE}</b><span>{date.short}</span></div> : <><b>{SITE}</b><span>{date.long}</span></>}
+        <b>{SITE}</b>
+        <span>{crop ? `${date.short} ${date.year}` : date.long}</span>
         <span className="la-psent" data-row="sender">Sent by {ENGINEER}, {SENT}</span>
+        {(seal || crop) && <i className="la-sealbox" aria-hidden="true">{seal && <Seal className={sealClass} />}</i>}
       </div>
       <dl className="la-prows">
         {shown.map((i) => {
@@ -112,27 +116,28 @@ export function PdfPage1({ date, seal = false, crop = false, className = "", lin
               {i === 5 ? (
                 <dd className="la-pphotos">{Array.from({ length: Math.min(4, Number(l.main)) }, (_, k) => <Sketch n={k} className="la-ph" key={k} />)}<em>{l.main}</em></dd>
               ) : (
-                <dd>{l.main}{l.sub && <span>{l.sub}</span>}</dd>
+                <dd>{l.main}{l.sub && !crop && <span>{l.sub}</span>}</dd>
               )}
             </div>
           );
         })}
       </dl>
       {!crop && <div className="la-pfoot"><span>Sent by {ENGINEER}, {SENT}</span><span>Page 1 of 3</span></div>}
-      {seal && <Seal className={sealClass} />}
     </div>
   );
 }
 
 /** Squared running bond (B3): full courses span exactly `width`; odd courses start and end with a half-bat,
  *  so both ends are plumb and there is no sliver. Units stretch a hair (under 3%) so n units fill the width. */
-export function bond(width: number, h: number) {
+export function bond(width: number, h: number, toothed = false) {
   const j = joint(h), step0 = 1.9 * h + j;
   const n = Math.max(2, Math.floor((width + j) / step0));
   const uw = (width + j) / n - j, step = uw + j, hb = (uw - j) / 2;
   const course = (odd: boolean, count = n) => {
     const out: { x: number; w: number }[] = [];
     if (!odd) for (let k = 0; k < count; k++) out.push({ x: k * step, w: uw });
+    // Toothed: odd courses set back half a unit and stop on a whole unit, so every end is a whole block.
+    else if (toothed) for (let k = 0; k < Math.min(count, n - 1); k++) out.push({ x: step / 2 + k * step, w: uw });
     else {
       out.push({ x: 0, w: hb });
       for (let k = 0; k < count - 1; k++) out.push({ x: hb + j + k * step, w: uw });
@@ -145,8 +150,8 @@ export function bond(width: number, h: number) {
 
 /** A wall: `rows` full courses under a top course of `topUnits` units, the last of them today's Sky unit. Then
  *  either the open block in the next slot (awake), a drowsy block, or nothing. Seated on a ground line. */
-export function WallSvg({ width, h, rows = 2, topUnits, block = "awake", lay = true, ground = 0, sky = true, className = "" }: { width: number; h: number; rows?: number; topUnits?: number; block?: "awake" | "drowsy" | "none"; lay?: boolean; ground?: number; sky?: boolean; className?: string }) {
-  const b = bond(width, h);
+export function WallSvg({ width, h, rows = 2, topUnits, block = "awake", lay = true, ground = 0, sky = true, toothed = false, className = "" }: { width: number; h: number; rows?: number; topUnits?: number; block?: "awake" | "drowsy" | "none"; lay?: boolean; ground?: number; sky?: boolean; toothed?: boolean; className?: string }) {
+  const b = bond(width, h, toothed);
   const top = topUnits === undefined ? b.n : topUnits < 0 ? b.n + topUnits : Math.min(topUnits, b.n);
   const H = (rows + 1) * (h + b.j);
   const courses = Array.from({ length: rows + 1 }, (_, r) => {
@@ -189,7 +194,7 @@ const SKETCHES = [
   // Tower crane
   "M13 27V7M17 27V7M13 11L17 15M17 15L13 19M13 19L17 23M5 7H37M15 2L5 7M15 2L37 7M31 7V17M29.5 17H32.5M9 27H21",
   // Concrete pump, booked for the pour
-  "M3 26H37M4 19H18V24H4ZM18 21H22V24H18M7 26a1.6 1.6 0 1 0 0.1 0M15 26a1.6 1.6 0 1 0 0.1 0M12 19L22 7L33 10V18M33 18L35 21",
+  "M2 27.5H38M4 20H27V24H4ZM27 24V15H32L36 19.5V24ZM29 16.5H31.5L34 19.5H29ZM9 24a1.8 1.8 0 1 0 0.01 0M20 24a1.8 1.8 0 1 0 0.01 0M31 24a1.8 1.8 0 1 0 0.01 0M8 20V17H13V20M10.5 17L6 6L24 3.5L29 8M29 8V12.5",
 ] as const;
 export const SKETCH_NAMES = ["Blockwork, level 7", "Rebar, level 8", "Riser test, level 3", "Formwork, level 8", "Tower crane", "Concrete pump"];
 

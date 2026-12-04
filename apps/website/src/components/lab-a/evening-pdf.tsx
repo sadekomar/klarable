@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SKETCH_NAMES, Sketch } from "./parts";
-import { COMPANY, DELAY, ENGINEER, EQUIPMENT, ON_SITE, PHOTOS, SENT, SITE, TEST_FAIL, TOMORROW, TRADES, WORK, hhmm, type SampleDate } from "./sample-day";
+import { PdfPage1, SKETCH_NAMES, Sketch } from "./parts";
+import { delayLine, equipOn, lines, onSite, photoCount, tomorrowLine, useReport, workOn } from "./report";
+import { COMPANY, ENGINEER, SENT, SITE, TEST_FAIL, TRADES, hhmm, type SampleDate } from "./sample-day";
 
 // The evening PDF, all three pages, as a small stack of paper. Pick a page from the register and it comes to the
-// front. The pages behind are blank paper edges, so nothing half-hidden peeks out.
+// front. The pages behind are blank paper edges, so nothing half-hidden peeks out. Built from the shared report,
+// so an edit made in sheet K-02 is in tonight's PDF too.
 
-const PAGES = ["Summary", "Work and delays", "Photos and tomorrow"] as const;
+const PAGES = [["Summary", "Summary"], ["Work and delays", "Work"], ["Photos and tomorrow", "Photos"]] as const;
 
 function Page({ n, date, children }: { n: number; date: SampleDate; children: ReactNode }) {
   return (
@@ -22,7 +24,8 @@ function Page({ n, date, children }: { n: number; date: SampleDate; children: Re
   );
 }
 
-export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode }) {
+export function EveningPdf({ date }: { date: SampleDate }) {
+  const r = useReport();
   const [cur, setCur] = useState(0);
   const pager = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -34,35 +37,35 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
   const a = 7 * 60, b = 18 * 60, pct = (m: number) => ((m - a) / (b - a)) * 100;
 
   const pages = [
-    page1,
+    <PdfPage1 key="1" date={date} seal lines={lines(r)} className="la-epage" />,
     <Page key="2" n={2} date={date}>
       <p className="la-eh">Manpower, by trade</p>
       <table className="la-etable">
         <tbody>
-          {TRADES.map((t) => <tr key={t.key}><td>{t.label}</td><td>{t.count}</td></tr>)}
-          <tr className="is-total"><td>On site</td><td>{ON_SITE}</td></tr>
+          {TRADES.map((t, i) => <tr key={t.key}><td>{t.label}</td><td>{r.trades[i]}</td></tr>)}
+          <tr className="is-total"><td>On site</td><td>{onSite(r)}</td></tr>
         </tbody>
       </table>
       <p className="la-eh">Equipment</p>
-      <p className="la-ep">{EQUIPMENT.join(" · ")}</p>
+      <p className="la-ep">{equipOn(r).join(" · ") || "No machines on site"}</p>
       <p className="la-eh">Work done</p>
-      <ul className="la-elist">{WORK.map((w) => <li key={w}>{w}</li>)}</ul>
+      <ul className="la-elist">{workOn(r).map((w) => <li key={w}>{w}</li>)}</ul>
       <p className="la-eh">Delays</p>
       <div className="la-eruler" aria-hidden="true">
-        <i style={{ left: `${pct(DELAY.from)}%`, width: `${pct(DELAY.to) - pct(DELAY.from)}%` }} />
+        {r.wind && <i style={{ left: `${pct(r.delayFrom)}%`, width: `${pct(r.delayTo) - pct(r.delayFrom)}%` }} />}
         <b style={{ left: `${pct(TEST_FAIL.at)}%` }} />
       </div>
       <div className="la-eruler-l" aria-hidden="true"><span>07:00</span><span>18:00</span></div>
       <ul className="la-elist">
-        <li>{DELAY.what}, {hhmm(DELAY.from)} to {hhmm(DELAY.to)}</li>
+        {r.wind && <li>{delayLine(r)}</li>}
         <li>{hhmm(TEST_FAIL.at)} {TEST_FAIL.text}</li>
       </ul>
     </Page>,
     <Page key="3" n={3} date={date}>
-      <p className="la-eh">Photos, {PHOTOS}</p>
-      <div className="la-ephotos">{Array.from({ length: PHOTOS }, (_, i) => <i key={i} title={SKETCH_NAMES[i % SKETCH_NAMES.length]}><Sketch n={i} /><span>{i + 1}</span></i>)}</div>
+      <p className="la-eh">Photos, {photoCount(r)}</p>
+      <div className="la-ephotos">{r.photos.map((on, i) => (on ? <i key={i} title={SKETCH_NAMES[i % SKETCH_NAMES.length]}><Sketch n={i} /><span>{i + 1}</span></i> : null))}</div>
       <p className="la-eh">Tomorrow</p>
-      <p className="la-ep">{TOMORROW.what}, {hhmm(TOMORROW.at)}. {TOMORROW.pump}</p>
+      <p className="la-ep">{tomorrowLine(r)}</p>
       <div className="la-esign">
         <span>Sent by</span>
         <b>{ENGINEER}</b>
@@ -72,7 +75,7 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
   ];
 
   return (
-    <div className="la-evening">
+    <div className="la-evening" id="sample-report">
       <div className="la-estack" role="group" aria-label={`Sample PDF, page ${cur + 1} of 3`}>
         {pages.map((p, i) => {
           const rank = (i - cur + 3) % 3;
@@ -84,10 +87,10 @@ export function EveningPdf({ date, page1 }: { date: SampleDate; page1: ReactNode
         })}
       </div>
       <ol className="la-epager" ref={pager} aria-label="Pages of the sample PDF">
-        {PAGES.map((name, i) => (
+        {PAGES.map(([name, short], i) => (
           <li key={name}>
-            <button type="button" aria-current={i === cur ? "page" : undefined} onClick={() => setCur(i)}>
-              <span>{i + 1}</span>{name}
+            <button type="button" aria-current={i === cur ? "page" : undefined} onClick={() => setCur(i)} aria-label={`Page ${i + 1}, ${name.toLowerCase()}`}>
+              <span>{i + 1}</span><em className="la-dk">{name}</em><em className="la-mb">{short}</em>
             </button>
           </li>
         ))}

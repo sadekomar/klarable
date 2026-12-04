@@ -10,7 +10,7 @@ const OUT = path.join(__dirname, "..", "shots");
   const errors = [];
   for (const [name, w, h] of [["1440", 1440, 900], ["390", 390, 844]]) {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    page.on("console", (m) => { if (m.type() === "error") errors.push(`${name}: ${m.text()}`); });
+    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`${name}: ${m.text()}`); });
     page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
     await page.goto(BASE + "/lab/a", { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
@@ -55,9 +55,9 @@ const OUT = path.join(__dirname, "..", "shots");
     await page.evaluate(() => { document.getElementById("owner").scrollIntoView({ block: "start" }); });
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/${name}-owner.png` });
-    // Interactions in the try-it: step 7, then Delays, put it back, then send.
+    // Interactions in the try-it: step 7, then Delays, then Manpower +2, put it back, then send.
     await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
-    await page.locator(".la-ta-index button").nth(6).click();
+    await page.locator(".la-slab").nth(6).click();
     await page.waitForTimeout(600);
     await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
     await page.waitForTimeout(300);
@@ -67,22 +67,40 @@ const OUT = path.join(__dirname, "..", "shots");
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${OUT}/${name}-try-step7-callout.png` });
     }
-    await page.getByRole("button", { name: /^05?\s*Delays|^Delays$/ }).first().click();
+    await page.locator(".la-slab").nth(5).click();
     await page.waitForTimeout(500);
+    await page.locator(".la-callout:visible").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${OUT}/${name}-try-photos.png` });
+    await page.locator(".la-slab").nth(4).click();
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
     await page.screenshot({ path: `${OUT}/${name}-try-delays.png` });
-    await page.locator(".la-callout:visible").getByRole("button", { name: /More steel fixers/ }).count().catch(() => 0);
+    await page.locator(".la-callout:visible").getByRole("button", { name: "More to" }).click();
+    await page.locator(".la-slab").nth(1).click();
+    await page.waitForTimeout(300);
+    for (let k = 0; k < 2; k++) await page.locator(".la-callout:visible").getByRole("button", { name: "More steel fixers" }).click();
     await page.getByRole("button", { name: /^Put it back$/ }).click();
     await page.waitForTimeout(900);
     await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-try-together.png` });
     await page.locator(".la-sentnote:visible").getByRole("button", { name: /Send as/ }).click();
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(1600);
     await page.screenshot({ path: `${OUT}/${name}-try-sent-view.png` });
     await page.evaluate(() => document.getElementById("try").scrollIntoView({ block: "start" }));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-try-sent.png` });
-    for (const [k, label] of [["p2", /Work and delays/], ["p3", /Photos and tomorrow/]]) {
+    // The edit carries down the page: the day, the evening PDF, the owner's row.
+    await page.evaluate(() => { document.querySelector(".la-k03").scrollIntoView({ block: "start" }); window.scrollBy(0, -70); });
+    await slider.focus();
+    await page.keyboard.press("Home");
+    for (let k = 0; k < 2; k++) await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/${name}-day-1020-edited.png` });
+    await page.evaluate(() => { document.getElementById("owner").scrollIntoView({ block: "start" }); });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${name}-owner-edited.png` });
+    for (const [k, label] of [["p2", /work and delays/i], ["p3", /photos and tomorrow/i]]) {
       await page.getByRole("button", { name: label }).click();
       await page.waitForTimeout(600);
       await page.locator(".la-k05").screenshot({ path: `${OUT}/${name}-evening-${k}.png` });
@@ -90,6 +108,22 @@ const OUT = path.join(__dirname, "..", "shots");
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-full.png`, fullPage: true });
+    await page.close();
+  }
+  for (const [name, w, h] of [["1440", 1440, 900], ["390", 390, 844]]) {
+    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`${name} remind: ${m.text()}`); });
+    await page.goto(BASE + "/lab/a?confirm=remind", { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.evaluate(() => document.getElementById("owner").scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(500);
+    const box0 = await page.locator(".la-opanel ul").boundingBox();
+    await page.screenshot({ path: `${OUT}/${name}-owner-remind-0.png` });
+    await page.getByRole("button", { name: /Remind/ }).click();
+    await page.waitForTimeout(2000);
+    const box1 = await page.locator(".la-opanel ul").boundingBox();
+    console.log(name, "remind list shift px:", Math.round(box1.y - box0.y));
+    await page.screenshot({ path: `${OUT}/${name}-owner-remind.png` });
     await page.close();
   }
   const p = await browser.newPage({ viewport: { width: 360, height: 667 }, deviceScaleFactor: 1 });
