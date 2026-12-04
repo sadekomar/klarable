@@ -29,7 +29,7 @@ function unit(x: number, y: number) {
 
 function KeyPlan({ hot, setHot, state }: { hot: Key | null; setHot: (k: Key | null) => void; state: 0 | 1 | 2 }) {
   return (
-    <svg className="la-kplan" viewBox="0 0 520 370" role="img" aria-label="Key plan of Greater Cairo and the Sokhna road with the five sample sites. Sample company. Invented sites.">
+    <svg className="la-kplan" viewBox="-24 0 560 370" role="img" aria-label="Key plan of Greater Cairo and the Sokhna road with the five sample sites. Sample company. Invented sites.">
       <g fill="none" stroke="#1D2B45" strokeLinecap="round">
         {/* The Nile, drawn as its two banks */}
         <path d="M176 370C182 330 186 300 184 262S178 214 182 176 190 120 184 84 172 30 170 0" strokeOpacity="0.55" strokeWidth="1" />
