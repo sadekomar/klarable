@@ -1,0 +1,32 @@
+.c-hero{padding:40px 0 0;background:#fff}
+.c-grid{display:grid;grid-template-columns:6fr 6fr;gap:48px;align-items:end}
+.c-text{padding-bottom:40px}
+.c-pdf{display:flex;justify-content:center;padding-right:40px}
+.c-pdf .pdf{width:320px;--pw:320px;box-shadow:0 0 0 1px rgba(29,43,69,.14),0 2px 0 rgba(29,43,69,.05)}
+.c-wall{overflow:hidden;display:flex;justify-content:center}
+.c-wall .wallbox{flex:none}
+.c-under{display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+.c-under .risk{padding:14px 0 18px}
+.c-mobile{display:none}
+.c-stage{margin-top:28px;display:flex;gap:72px;justify-content:center;align-items:flex-end;padding:40px 0 0;border-top:1px solid var(--line)}
+.c-right{width:auto;display:flex;flex-direction:column;align-items:center}
+.c-right .pdf{width:360px;--pw:360px}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--ink6)}
+.fld b,.fld2 b{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font-weight:500;font-size:15px}
+.fld2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fld2 label{font-size:13px;color:var(--ink6)}.fld2 b{font-family:var(--mono);font-weight:400}
+.scr .btn{margin-top:auto}
+.ccourse{display:flex;gap:4px;margin-top:0;padding-top:96px;position:relative}
+.cslot{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.cslot .u{display:block;width:84px;height:44px;background:#DDD7CD;border-radius:2px}
+.cslot .u.ghost{background:none;outline:1px dashed #B9C0CA;outline-offset:-1px}
+.cslot span{font:400 13px/1 var(--mono);color:var(--ink6)}
+.cslot.now span{color:var(--ink)}
+.cslot .lower{position:absolute;bottom:72px;left:10px}
+.cslot .lower::after{content:"";position:absolute;left:50%;top:100%;height:14px;border-left:1px dashed var(--ink4)}
+@media (max-width:760px){
+ .c-hero{padding-top:20px}.c-grid{grid-template-columns:1fr;gap:0}.c-text{padding-bottom:18px}
+ .c-pdf{display:none}.c-mobile{display:block}
+ .c-wall{margin-top:0}.c-under{flex-direction:column;gap:0}
+ .c-stage{flex-direction:column;align-items:center;gap:32px}.c-right .pdf{width:100%;max-width:340px}
+ .cslot .u{width:70px;height:37px}.cslot .lower{bottom:60px;left:8px}.cslot .lower svg{width:54px;height:28px}.ccourse{padding-top:84px}
+}

@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Frame A: The drawing set</title><link rel="stylesheet" href="../systems/fonts/fonts.css"><style>:root{--ink:#1D2B45;--ink6:#556176;--ink4:#7C8799;--line:#E2E5EA;--tile:#F4F6F8;--sky:#7AB3E0;--deep:#2D6AA3;--coral:#E6775A;--stone:#CDC2B3;
+--sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--gut:clamp(16px,3vw,32px)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:hidden}
+h1,h2,p,dl,dd,dt,figure,ol{margin:0;padding:0}ol{list-style:none}a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--gut)}
+.nav{border-bottom:1px solid var(--line);background:#fff}
+.nav-in{display:flex;align-items:center;gap:32px;height:64px}
+.wm{height:21px;width:auto}
+.links{display:flex;gap:28px;margin-left:auto;font-size:15px;color:var(--ink6)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--ink);color:#fff;font:500 16px/1 var(--sans);white-space:nowrap}
+.btn.quiet{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+.btn.full{width:100%}
+.h1{font:600 56px/1.04 var(--sans);letter-spacing:-0.028em;text-wrap:balance}
+.h2{font:600 40px/1.1 var(--sans);letter-spacing:-0.022em;text-wrap:balance;max-width:24ch}
+.sub{font-size:18px;line-height:1.55;color:var(--ink6);margin-top:20px;max-width:36rem;text-wrap:pretty}
+.lead{font-size:19px;line-height:1.5;color:var(--ink6);margin-top:16px;max-width:40rem}
+.instr{margin-top:24px;font-size:15px;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.links2{margin-top:14px;font-size:15px}.tl{color:var(--deep);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.status,.method,.mono,.note{font-family:var(--mono);font-size:13px;line-height:1.4;color:var(--ink6)}
+.status{margin-top:10px}
+.method{margin-top:10px}
+.center{text-align:center;justify-content:center;margin-left:auto;margin-right:auto}
+.risk{font-size:17px;color:var(--ink);padding-top:20px;padding-bottom:20px}
+.sec{padding:96px 0}
+.cta-row{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:48px;text-align:center}
+/* PDF */
+.pdf{position:relative;background:#fff;width:340px;min-height:calc(var(--pw,340px) * 1.414);padding:22px 22px 18px;font-size:12px;line-height:1.4;box-shadow:0 0 0 1px #D9DDE3,0 1px 2px rgba(29,43,69,.06);border-radius:2px;display:flex;flex-direction:column}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--ink);padding-bottom:8px}
+.pco{font-family:var(--mono);font-size:11px;color:var(--ink6)}.ptitle{font-weight:600;font-size:14px}
+.pmeta{font-family:var(--mono);font-size:11px;color:var(--ink6)}
+.psite{display:grid;gap:1px;padding:8px 0;border-bottom:1px solid var(--line)}
+.psite b{font-size:13px}.psite span{color:var(--ink6);font-size:11.5px}.psite .psent{color:var(--ink);font-weight:500}
+.prows{flex:1}
+.pr{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid #EEF0F3;position:relative;transition:transform .2s}
+.pr dt{color:var(--ink6);font-size:11px}.pr dd{font-weight:500;font-size:11.5px}.pr dd span{display:block;font-weight:400;color:var(--ink6);font-size:11px}
+.pr .ph{display:inline-block;width:26px;height:19px;background:#E9ECEF;margin-right:4px;vertical-align:middle;border-radius:1px}.pr em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink6)}
+.pr.lifted{transform:translateY(-6px);background:#fff;box-shadow:0 6px 14px rgba(29,43,69,.12);z-index:2}
+.pr.wet dd{color:rgba(29,43,69,.55)}
+.pfoot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--ink6);border-top:1px solid var(--ink);padding-top:6px;margin-top:8px}
+.pdf.crop{width:100%;min-height:0;padding:12px 14px 4px}
+.cr1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cr1 span{font-family:var(--mono);font-size:12.5px;color:var(--ink6)}.pdf.crop .pr{padding:5px 0}.pdf.crop .pr:last-child{border-bottom:0}.pdf.crop .psite{padding-top:0}
+.pdf.crop .pr dt{font-size:12px}.pdf.crop .pr dd{font-size:13px}.pdf.crop .psite b{font-size:14px}.pdf.crop .psite span{font-size:12.5px}
+.seal{position:absolute;right:22px;top:74px;width:78px;height:78px;border-radius:50%;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-5deg);color:var(--ink);font-family:var(--mono);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px var(--ink);background:rgba(255,255,255,.85)}
+.seal span{font-size:11px;line-height:1}.seal b{font-size:17px;font-weight:500;line-height:1.1}
+/* wall + crew */
+.wallbox{position:relative}
+.wallbox .awake{position:absolute}
+.wall{display:block}
+/* phone */
+.phone{width:290px;border-radius:38px;padding:10px;background:var(--ink);flex:none}
+.scr{background:#fff;border-radius:30px;min-height:540px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.pbar{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px}
+.ph-h{display:grid}.ph-h span{font-family:var(--mono);font-size:13px;color:var(--ink6)}
+.tabs{display:flex;gap:4px;font-size:12.5px;background:var(--tile);border-radius:10px;padding:3px}
+.tabs span{flex:1;text-align:center;padding:6px 0;border-radius:8px;color:var(--ink6)}.tabs .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(29,43,69,.12)}
+.ruler{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;color:var(--ink6)}
+.ruler::before{content:none}
+.ruler .span{flex:1;height:8px;background:linear-gradient(90deg,var(--line) 0 36.4%,var(--coral) 36.4% 63.6%,var(--line) 63.6%);border-radius:2px}
+@media (max-width:760px){
+ .links{display:none}.h1{font-size:34px;line-height:1.08}.h2{font-size:28px}.sub{font-size:16px;margin-top:14px}.lead{font-size:17px}
+ .actions{margin-top:18px;gap:10px}.actions .btn{min-height:46px;padding:0 16px;font-size:15px}.links2{margin-top:10px}.status{margin-top:6px}
+ .sec{padding:64px 0}.risk{font-size:16px}
+}
+.mb{display:none}
+@media (max-width:760px){.dk{display:none}.mb{display:inline}.nav-in{height:56px}.h1{font-size:32px}.sub{font-size:15.5px;line-height:1.5}
+ .btn.sm{min-height:38px}}
+.mb-b{display:none!important}@media (max-width:760px){.mb-b{display:flex!important}}
+.a-hero{padding:40px 0 0}
+.a-grid{display:grid;grid-template-columns:5.2fr 6.8fr;gap:48px;align-items:start}
+.a-text{padding-top:28px}.a-text .h1{font-size:50px}
+.sheet{position:relative;border:1px solid var(--ink);padding:22px 22px 0 22px;background:#fff}
+.sheet::before{content:"";position:absolute;inset:6px;border:1px solid var(--line);pointer-events:none}
+.zt{position:absolute;left:22px;right:22px;top:-1px;display:flex;justify-content:space-around;font:400 10px/1 var(--mono);color:var(--ink4);transform:translateY(-14px)}
+.zs{position:absolute;top:22px;bottom:22px;left:-1px;display:flex;flex-direction:column;justify-content:space-around;font:400 10px/1 var(--mono);color:var(--ink4);transform:translateX(-14px)}
+.zt i,.zs i{font-style:normal}
+.sin{position:relative;padding:14px 14px 0}
+.a-pdfzone{position:relative;height:500px}
+.a-pdfzone .pdf{width:300px;--pw:300px;position:absolute;left:24px;bottom:0;box-shadow:0 0 0 1px var(--ink)}
+.leaders li{position:absolute;left:324px;right:0;font:400 13px/1.2 var(--mono);color:var(--ink);display:flex;align-items:center;gap:8px;padding-left:72px}
+.leaders li::before{content:"";position:absolute;left:0;width:64px;top:50%;border-top:1px solid var(--ink)}
+.leaders li::after{content:"";position:absolute;left:-3px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.leaders b{display:inline-flex;width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);align-items:center;justify-content:center;font-weight:400;font-size:11px;flex:none}
+.a-wall{margin:0 -14px;overflow:hidden}
+.a-wall .wallbox{margin-left:10px}
+.tblock{display:grid;grid-template-columns:1.6fr 1.2fr 1fr .9fr;margin:14px -22px 0 auto;border-top:1px solid var(--ink);border-left:1px solid var(--ink);width:78%;font:400 12px/1.3 var(--mono)}
+.tblock div{padding:6px 8px;border-right:1px solid var(--line)}
+.tblock div:last-child{border-right:0}
+.tblock span{display:block;color:var(--ink4);font-size:10px}
+.a-mobile-pdf{display:none}
+/* sp1 */
+.a-sp1 .sheet{margin-top:28px}
+.ex{display:grid;grid-template-columns:180px 1fr 300px;gap:40px;padding:24px 8px 8px}
+.index li{display:flex;gap:12px;padding:7px 0 7px 12px;font-size:15px;color:var(--ink6);border-left:2px solid transparent}
+.index li span{font-family:var(--mono);font-size:13px;color:var(--ink4)}
+.index li.done{color:var(--ink)}
+.index li.on{color:var(--ink);font-weight:600;border-left-color:var(--ink)}
+.exploded{position:relative;display:flex;flex-direction:column;gap:14px;padding:0 76px 0 0}
+.slab{border:1px solid var(--ink);background:#fff;padding:8px 14px;display:flex;gap:16px;align-items:baseline;font-size:14px;transform:translateX(calc(var(--i) * 6px));position:relative;z-index:1}
+.slab b{font-weight:600;width:88px;flex:none;font-size:13px}.slab span{color:var(--ink6);font-size:13px}
+.slab.laid{border-color:#B9C0CA}.slab.laid b,.slab.laid span{color:var(--ink6)}
+.slab:not(.laid):not(.active){border-style:dashed;border-color:#B9C0CA}
+.slab.active{transform:translateX(calc(var(--i) * 6px + 28px));box-shadow:0 8px 18px rgba(29,43,69,.10)}
+.slab.active span{color:var(--ink)}
+.slab.active::after{content:"";position:absolute;left:100%;top:50%;width:30px;border-top:1px solid var(--ink)}
+.guides{position:absolute;inset:-6px 0;width:100%;height:calc(100% + 12px);overflow:visible;z-index:0}
+.guides line{stroke:var(--line);stroke-dasharray:3 3}
+.callout{padding-top:196px}
+.ck{font:400 13px/1 var(--mono);color:var(--ink4)}
+.callout b{display:block;font-size:22px;font-weight:600;margin-top:8px;letter-spacing:-0.01em}
+.callout p{color:var(--ink6);margin-top:6px;font-size:16px}
+.callout .ruler{margin-top:16px}.callout .cap{font-family:var(--mono);font-size:13px;margin-top:6px}
+.scrub{padding:32px 30px 24px 228px}
+.track{position:relative;height:2px;background:var(--ink)}
+.track i{position:absolute;top:-5px;width:1px;height:12px;background:var(--ink)}
+.track i span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font:400 12px/1 var(--mono);color:var(--ink6);white-space:nowrap}
+.track i.on span{color:var(--ink);font-weight:500}
+.thumb{position:absolute;top:-11px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 2px 6px rgba(29,43,69,.18)}
+.ex-foot .tl{white-space:nowrap}.ex-foot{margin-top:28px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px 6px 228px}
+.course{display:flex;gap:3px;align-items:flex-end}
+.course .u{display:block;width:46px;height:24px;background:#DDD7CD;border-radius:1.5px;position:relative}
+.course .u.slot{background:none;outline:1px dashed #B9C0CA;outline-offset:-1px}
+.course .u.now svg{position:absolute;left:0;bottom:30px}
+@media (max-width:1100px){.a-grid{grid-template-columns:1fr}}
+@media (max-width:760px){
+ .a-hero{padding-top:20px}.a-text{padding-top:0}.a-text .h1{font-size:32px}.a-grid{gap:18px}
+ .a-stage{display:none}.a-mobile-pdf{display:block}
+ .ex{grid-template-columns:1fr;gap:16px;padding:8px 0}
+ .index{display:flex;gap:6px;overflow:hidden}.index li{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}.index li span{display:none}.index li.on{border-color:var(--ink)}
+ .slab{transform:none!important;flex-direction:column;gap:2px}.slab.active::after{display:none}.slab:nth-child(n+6){display:none}
+ .callout{padding-top:0}.guides{display:none}
+ .scrub{display:none}.ex-foot{padding:12px 0 6px}.course .u{width:34px;height:18px}.course .u.now svg{width:34px;height:18px;bottom:22px}
+ .zt,.zs{display:none}.sheet{padding:12px 12px 0}.sin{padding:0}.tblock{width:100%;grid-template-columns:1fr 1fr;margin:12px -12px 0}
+}
+</style></head><body class="a"><header class="nav"><div class="wrap nav-in"><img class="wm" src="../systems/klarable-wordmark.svg" alt="Klarable"><nav class="links"><a>How it works</a><a>Pricing</a><a>Questions</a><a>Sample report</a></nav><a class="btn sm">Book a demo</a></div></header>
+<section class="hero a-hero"><div class="wrap a-grid">
+ <div class="a-text"><h1 class="h1">Your site engineers send the daily report. You read it by evening.</h1><p class="sub">Klarable Field is a daily site report app for construction and contracting companies. Your site engineers fill it in on their phones: manpower, equipment, work done, delays and photos. You get one PDF per site, with the engineer's name and send time on it.</p><div class="actions"><a class="btn">Book a 30-minute demo</a><a class="btn quiet dk">Call +20 [number]</a></div><p class="links2"><a class="tl">See a sample daily report</a><span class="mb"> · <a class="tl">Call +20 [number]</a></span></p><p class="status">Free sample report, no email needed</p></div>
+ <div class="a-stage">
+  <div class="sheet "><div class="zt" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div><div class="zs" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></div><div class="sin"><div class="a-pdfzone"><figure class="pdf full" role="img" aria-label="Sample daily report for Tower B, New Cairo, Thursday 3 Dec 2026: 26 people on site, tower crane stopped by wind from 11:00 to 14:00, sent by Eng. Hany at 17:42."><div class="phead"><div><div class="pco">Sample company</div><div class="ptitle">Daily site report</div></div><div class="pmeta">Thu 3 Dec</div></div><div class="psite"><b>Tower B, New Cairo</b><span>Thursday 3 Dec 2026</span><span class="psent">Sent by Eng. Hany, 17:42</span></div><dl class="prows"><div class="pr " data-k="Weather"><dt>Weather</dt><dd>Clear; strong wind from 11:00.</dd></div><div class="pr " data-k="Manpower"><dt>Manpower</dt><dd><b>26 on site</b><span>Steel fixers 8 · Carpenters 6 · Masons 7 · Labourers 5</span></dd></div><div class="pr " data-k="Equipment"><dt>Equipment</dt><dd>Tower crane · Concrete pump</dd></div><div class="pr " data-k="Work done"><dt>Work done</dt><dd>Blockwork, level 7<span>Slab formwork, level 8 · Rebar fixing, level 8</span></dd></div><div class="pr " data-k="Delays"><dt>Delays</dt><dd>Tower crane stopped by wind, 11:00 to 14:00<span>13:30 MEP pressure test failed, level 3 riser</span></dd></div><div class="pr " data-k="Photos"><dt>Photos</dt><dd><i class="ph"></i><i class="ph"></i><i class="ph"></i><i class="ph"></i><em>11</em></dd></div><div class="pr " data-k="Tomorrow"><dt>Tomorrow</dt><dd>Pour slab, level 8, 07:00. Pump booked.</dd></div></dl><div class="pfoot"><span>Sent by Eng. Hany, 17:42</span><span>Page 1 of 3</span></div></figure>
+     <ol class="leaders" aria-hidden="true">
+      <li data-for="Manpower"><b>1</b>Manpower, by trade</li>
+      <li data-for="Delays"><b>2</b>Delay, with times</li>
+      <li data-for="sent"><b>3</b>Sender and send time</li>
+     </ol></div>
+     <div class="a-wall"><div class="wallbox" style="width:600px;height:60px"><svg class="wall" width="600" height="60" viewBox="0 0 600 60" aria-hidden="true"><rect x="1.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="39.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="77.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="115.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="153.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="191.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="229.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="267.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="305.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="343.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="381.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="419.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="457.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="495.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="533.0" y="41.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="571.0" y="41.0" width="28.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="1.0" y="21.0" width="17.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="20.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="58.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="96.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="134.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="172.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="210.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="248.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="286.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="324.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="362.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="400.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="438.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="476.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="514.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="552.0" y="21.0" width="36.0" height="18.0" rx="1.5" fill="#D8D2C8"/><rect x="1.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="39.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="77.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="115.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="153.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="191.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="229.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="267.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="305.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="343.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#DDD7CD"/><rect x="381.0" y="1.0" width="36.0" height="18.0" rx="1.5" fill="#7AB3E0"/></svg><div class="awake" style="left:419px;top:-1px"><svg class="crew" width="36" height="19" viewBox="-0.95 -1 1.9 1" aria-hidden="true"><path fill="#CDC2B3" fill-rule="evenodd" d="m -0.95,-0.8 c 0,-0.1105 0.0895,-0.2 0.2,-0.2 h 1.5 c 0.1105,0 0.2,0.0895 0.2,0.2 v 0.72 C 0.95,-0.0358 0.9142,0 0.87,0 h -1.74 c -0.0442,0 -0.08,-0.0358 -0.08,-0.08 z m 0.5257,0.242 0.0071,0.2544 c 0.0013,0.0462 0.0398,0.0836 0.086,0.0836 h 0.1824 c 0.0462,0 0.0847,-0.0374 0.086,-0.0836 l 0.0065,-0.2328 c 6e-4,-0.0221 -0.0167,-0.041 -0.0388,-0.0423 l -0.2904,-0.017 c -0.0221,-0.0013 -0.0394,0.0156 -0.0388,0.0377 z m 0.4806,0.0216 0.0065,0.2328 c 0.0013,0.0462 0.0398,0.0836 0.086,0.0836 h 0.1824 c 0.0462,0 0.0847,-0.0374 0.086,-0.0836 L 0.4243,-0.558 c 6e-4,-0.0221 -0.0167,-0.039 -0.0388,-0.0377 l -0.2904,0.017 C 0.073,-0.5774 0.0557,-0.5585 0.0563,-0.5364 Z"/><circle cx="-0.187" cy="-0.387" r="0.1045" fill="#1D2B45"/><circle cx="0.293" cy="-0.387" r="0.1045" fill="#1D2B45"/><circle cx="-0.64" cy="-0.78" r="0.026" fill="#AEA394"/><circle cx="0.7" cy="-0.34" r="0.022" fill="#AEA394"/></svg></div></div></div></div><div class="tblock"><div><span>Project</span>Tower B, New Cairo, sample</div><div><span>Drawing</span>Daily site report</div><div><span>Date</span>Thu 3 Dec 2026</div><div><span>Sheet</span>K-01 of 04</div></div></div>
+  <p class="method">Sample company and invented data.</p>
+ </div>
+ <div class="a-mobile-pdf"><figure class="pdf crop" role="img" aria-label="Sample daily report for Tower B, New Cairo, Thursday 3 Dec 2026: 26 people on site, tower crane stopped by wind from 11:00 to 14:00, sent by Eng. Hany at 17:42."><div class="psite"><div class="cr1"><b>Tower B, New Cairo</b><span>Thu 3 Dec</span></div><span class="psent">Sent by Eng. Hany, 17:42</span></div><dl class="prows"><div class="pr " data-k="Manpower"><dt>Manpower</dt><dd><b>26 on site</b></dd></div><div class="pr " data-k="Delays"><dt>Delays</dt><dd>Tower crane stopped by wind, 11:00 to 14:00</dd></div></dl></figure><p class="method">Sample company and invented data.</p></div>
+</div></section>
+<p class="risk wrap">Start with one site. Nobody pays per person.</p><section class="sec a-sp1" id="sp1"><div class="wrap">
+ <h2 class="h2">What goes into a daily site report.</h2>
+ <p class="lead">A daily site report records one site's day: the weather, who worked, with what, what got done, any delays, and tomorrow's plan.</p>
+ <p class="instr">Try it: change this sample report, then press Send.</p>
+ <div class="sheet big"><div class="zt" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div><div class="zs" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></div><div class="sin"><div class="ex">
+   <ol class="index"><li class="done"><span>01</span>Weather</li><li class="done"><span>02</span>Manpower</li><li class="done"><span>03</span>Equipment</li><li class="done"><span>04</span>Work done</li><li class="on"><span>05</span>Delays</li><li class=""><span>06</span>Photos</li><li class=""><span>07</span>Tomorrow</li></ol>
+   <div class="exploded"><div class="slab laid" style="--i:0"><b>Weather</b><span>Clear; strong wind from 11:00.</span></div><div class="slab laid" style="--i:1"><b>Manpower</b><span>26 on site, by trade</span></div><div class="slab laid" style="--i:2"><b>Equipment</b><span>Tower crane · Concrete pump</span></div><div class="slab laid" style="--i:3"><b>Work done</b><span>Blockwork, level 7 · Slab formwork, level 8</span></div><div class="slab active" style="--i:4"><b>Delays</b><span>Tower crane stopped by wind, 11:00 to 14:00</span></div><div class="slab" style="--i:5"><b>Photos</b><span>11 photos, taken on site</span></div><div class="slab" style="--i:6"><b>Tomorrow</b><span>Pour slab, level 8, 07:00</span></div><svg class="guides" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="100%"/><line x1="100%" y1="0" x2="100%" y2="100%"/></svg></div>
+   <div class="callout"><span class="ck">Step 5 of 7</span><b>Delays, with times.</b><p>What stopped or slowed work, from when to when, and why.</p>
+     <div class="ruler"><span>07:00</span><i class="span"></i><span>18:00</span></div><p class="cap">Tower crane, 11:00 to 14:00</p></div>
+  </div>
+  <div class="scrub" aria-hidden="true"><div class="track"><i class="" style="left:0.00%"><span>Weather</span></i><i class="" style="left:16.67%"><span>Manpower</span></i><i class="" style="left:33.33%"><span>Equipment</span></i><i class="" style="left:50.00%"><span>Work done</span></i><i class="on" style="left:66.67%"><span>Delays</span></i><i class="" style="left:83.33%"><span>Photos</span></i><i class="" style="left:100.00%"><span>Tomorrow</span></i><b class="thumb" style="left:66.67%"></b></div></div>
+  <div class="ex-foot"><div class="course"><i class="u"></i><i class="u"></i><i class="u"></i><i class="u"></i><i class="u slot now"><svg class="crew" width="46" height="24" viewBox="-0.95 -1 1.9 1" aria-hidden="true"><path fill="#CDC2B3" fill-rule="evenodd" d="m -0.95,-0.8 c 0,-0.1105 0.0895,-0.2 0.2,-0.2 h 1.5 c 0.1105,0 0.2,0.0895 0.2,0.2 v 0.72 C 0.95,-0.0358 0.9142,0 0.87,0 h -1.74 c -0.0442,0 -0.08,-0.0358 -0.08,-0.08 z m 0.5257,0.242 0.0071,0.2544 c 0.0013,0.0462 0.0398,0.0836 0.086,0.0836 h 0.1824 c 0.0462,0 0.0847,-0.0374 0.086,-0.0836 l 0.0065,-0.2328 c 6e-4,-0.0221 -0.0167,-0.041 -0.0388,-0.0423 l -0.2904,-0.017 c -0.0221,-0.0013 -0.0394,0.0156 -0.0388,0.0377 z m 0.4806,0.0216 0.0065,0.2328 c 0.0013,0.0462 0.0398,0.0836 0.086,0.0836 h 0.1824 c 0.0462,0 0.0847,-0.0374 0.086,-0.0836 L 0.4243,-0.558 c 6e-4,-0.0221 -0.0167,-0.039 -0.0388,-0.0377 l -0.2904,0.017 C 0.073,-0.5774 0.0557,-0.5585 0.0563,-0.5364 Z"/><circle cx="-0.187" cy="-0.387" r="0.1045" fill="#1D2B45"/><circle cx="0.293" cy="-0.387" r="0.1045" fill="#1D2B45"/><circle cx="-0.64" cy="-0.78" r="0.026" fill="#AEA394"/><circle cx="0.7" cy="-0.34" r="0.022" fill="#AEA394"/></svg></i><i class="u slot"></i><i class="u slot"></i></div><a class="tl">Put it back</a></div></div><div class="tblock"><div><span>Project</span>Tower B, New Cairo, sample</div><div><span>Drawing</span>The report, taken apart</div><div><span>Date</span>Thu 3 Dec 2026</div><div><span>Sheet</span>K-02 of 04</div></div></div>
+ <div class="cta-row"><a class="btn">Book a 30-minute demo</a><p class="note">We will show you this with one of your own sites.</p></div>
+</div></section><script>document.fonts.ready.then(()=>{const z=document.querySelector('.a-pdfzone');if(!z)return;const zr=z.getBoundingClientRect();
+z.querySelectorAll('.leaders li').forEach(li=>{const k=li.dataset.for;const el=k==='sent'?z.querySelector('.psite .psent'):z.querySelector('.pr[data-k="'+k+'"] dd');
+const r=el.getBoundingClientRect();li.style.top=(r.top+ (k==='sent'?r.height/2:9) -zr.top-10)+'px';});});</script></body></html>
