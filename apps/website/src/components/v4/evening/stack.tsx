@@ -7,11 +7,14 @@
 // top of them. The pages are drawn from the shared report, so what the visitor changed in Try it is what they read
 // here, with each changed row marked in the light blue of today.
 //
-// The steps beside the stack drive it too: pointing at a step (or focusing it, or opening it on a phone) turns the
-// stack to the page that step produced and marks its rows (copy.ts STEPS page and mark).
+// The steps beside the stack drive it too, both ways. Pointing at a step turns the stack to the page
+// that step produced and marks its rows; when the pointer leaves the steps, the stack goes back to the page the
+// visitor last picked. Pointing at a row of the front page lights the steps that wrote it. On phones the day ruler's
+// tick turns the stack for good (it is the visitor's pick), and the stack sits right under it.
 //
-// The first time the stack comes into view, the Sent seal stamps down once and the front page lifts its corner, to
-// say the paper can be turned. Under reduced motion neither plays; the still is the same.
+// The seal stamps when its step happens: on desktop the first time the 17:42 step comes into view, on phones each
+// time the 17:42 tick is chosen. The first time the stack comes into view the front page lifts its corner, to say
+// the paper can be turned. Under reduced motion neither plays; the still is the same.
 //
 // Layout is reserved in server HTML (PAGE.md 5.4: 420 x 594 desktop, 280 x 396 phone, plus the fan and the tabs),
 // so a page change never moves anything. Reduced motion: pages swap in place and nothing travels.
@@ -62,6 +65,27 @@ const PHONE = "(max-width: 767.98px)";
 const isPhone = () => window.matchMedia(PHONE).matches;
 /** Hover intent before a step turns the stack, so a pointer crossing the list does not flip pages. */
 const STEP_INTENT_MS = 140;
+/** How far the front page follows a mouse drag before it resists, as a share of its width (it stays on the sheet). */
+const DRAG_FREE = 0.6;
+
+/** Past its free run the paper resists more the further it goes, and travels at most RUBBER_MAX px further. */
+const RUBBER_MAX = 32;
+const rubber = (over: number) => RUBBER_MAX * (1 - 1 / ((over * 0.5) / RUBBER_MAX + 1));
+
+/** The seal presses down once: a small overshoot, a one-frame squash, the ink spreading from a soft edge. */
+function stamp(root: HTMLElement | null, delay = 0): Animation | null {
+  const seal = root?.querySelector<HTMLElement>('[data-rank="0"] [data-row="seal"]');
+  if (!seal || reducedMotion()) return null;
+  return seal.animate(
+    [
+      { transform: "scale(1.22)", opacity: 0, filter: "blur(1.4px)" },
+      { transform: "scale(0.94)", opacity: 1, filter: "blur(0.4px)", offset: 0.62 },
+      { transform: "scale(1.015)", opacity: 1, filter: "blur(0)", offset: 0.82 },
+      { transform: "scale(1)", opacity: 1, filter: "blur(0)" },
+    ],
+    { duration: 260, delay, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" },
+  );
+}
 
 type Tuck = { page: number; dir: -1 | 1; from?: string };
 
@@ -70,6 +94,8 @@ export function Stack({ date }: { date: SampleDate }) {
   const changed = changedRows(report);
   const [cur, setCur] = useState(0);
   const [mark, setMark] = useState<string | null>(null);
+  /** The page the visitor last chose (tab, click, flick or a ruler tick); a hovered step only borrows the stack. */
+  const picked = useRef(0);
   const tuck = useRef<Tuck | null>(null);
   const leaves = useRef<(HTMLDivElement | null)[]>([]);
   const stackRef = useRef<HTMLDivElement>(null);
@@ -122,12 +148,19 @@ export function Stack({ date }: { date: SampleDate }) {
   }, [cur]);
 
   // ---- Flick the front page away (pointer: touch, pen or mouse) ----
-  const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; vx: number; live: boolean } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; vx: number; live: boolean; free: number } | null>(null);
   const moved = useRef(false);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>, page: number) => {
     if (rankOf(page, cur) !== 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, vx: 0, live: false };
+    // How far right the page may run free: to the sheet's inner edge, and never more than DRAG_FREE of a page.
+    const stack = stackRef.current;
+    const width = stack ? readGeometry(stack).width : DESKTOP_WIDTH;
+    const room = stack?.parentElement?.parentElement
+      ? stack.parentElement.parentElement.getBoundingClientRect().right - e.currentTarget.getBoundingClientRect().right
+      : width;
+    const free = Math.max(72, Math.min(width * DRAG_FREE, room - 48)); // 48: the tilt and the rubber run
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, vx: 0, live: false, free };
     moved.current = false;
   };
 
@@ -153,8 +186,10 @@ export function Stack({ date }: { date: SampleDate }) {
     d.dx = dx;
     d.t = e.timeStamp;
     const el = leaves.current[page];
-    // On desktop the steps sit to the left: a pull that way meets resistance, so the paper stays off the words.
-    const x = dx < 0 && !isPhone() ? dx * 0.3 : dx;
+    // On desktop the steps sit to the left: a pull that way meets resistance, so the paper stays off the words. A pull
+    // to the right runs free for most of a page width, then resists like the left, so the paper stays on the sheet.
+    let x = dx;
+    if (!isPhone()) x = dx < 0 ? dx * 0.3 : dx > d.free ? d.free + rubber(dx - d.free) : dx;
     if (el) el.style.transform = `translate(${x}px, ${Math.abs(x) * -0.04}px) rotate(${x * 0.025}deg)`;
   };
 
@@ -171,6 +206,7 @@ export function Stack({ date }: { date: SampleDate }) {
     if (Math.abs(d.dx) > g.width * 0.22 || Math.abs(d.vx) > 0.45) {
       el.setAttribute("data-tucking", "");
       setMark(null);
+      picked.current = (cur + 1) % N;
       go((cur + 1) % N, d.dx < 0 && isPhone() ? -1 : 1, from);
       return;
     }
@@ -188,6 +224,7 @@ export function Stack({ date }: { date: SampleDate }) {
     // The page in front turns to the next one; a page behind comes to the front.
     const next = rank === 0 ? (cur + 1) % N : page;
     setMark(null);
+    picked.current = next;
     leaves.current[cur]?.setAttribute("data-tucking", "");
     go(next);
   };
@@ -195,6 +232,7 @@ export function Stack({ date }: { date: SampleDate }) {
   // ---- Tabs ----
   const pick = (i: number) => {
     setMark(null);
+    picked.current = i;
     if (i === cur) return;
     leaves.current[cur]?.setAttribute("data-tucking", "");
     go(i);
@@ -212,19 +250,23 @@ export function Stack({ date }: { date: SampleDate }) {
     tabs.current[i]?.focus();
   };
 
-  // ---- The steps turn the stack ----
-  const show = useRef<(page: number, mark: string) => void>(() => {});
+  // ---- The steps turn the stack, and the stack points back at the steps ----
+  const show = useRef<(page: number, mark: string | null, keep?: boolean) => void>(() => {});
   useEffect(() => {
-    show.current = (page, m) => {
+    show.current = (page, m, keep) => {
       setMark(m);
+      if (keep) picked.current = page;
       if (page === cur) return;
       leaves.current[cur]?.setAttribute("data-tucking", "");
       go(page);
     };
   });
   useEffect(() => {
-    const ol = stackRef.current?.closest("section")?.querySelector<HTMLElement>("ol:has(> li[data-page])");
-    if (!ol) return;
+    const stack = stackRef.current;
+    const section = stack?.closest("section");
+    const ol = section?.querySelector<HTMLElement>("ol:has(> li[data-page])");
+    if (!stack || !section || !ol) return;
+    const steps = [...ol.querySelectorAll<HTMLElement>(":scope > li[data-page]")];
     let timer = 0;
     const stepOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("li[data-page]") : null);
     const fire = (li: HTMLElement | null) => li && show.current(Number(li.dataset.page), li.dataset.mark ?? "");
@@ -234,34 +276,76 @@ export function Stack({ date }: { date: SampleDate }) {
       window.clearTimeout(timer);
       if (li) timer = window.setTimeout(() => fire(li), STEP_INTENT_MS);
     };
+    // Leaving the steps hands the stack back: the page the visitor last picked, unmarked.
     const leave = () => {
       window.clearTimeout(timer);
-      if (!isPhone()) setMark(null);
+      if (!isPhone()) show.current(picked.current, null);
     };
-    const focus = (e: FocusEvent) => {
-      if (!isPhone()) fire(stepOf(e.target));
+    // Phones: a tick on the day ruler is a pick. The 17:42 tick presses the seal.
+    const tick = (e: Event) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement) || input.name !== "how-day") return;
+      const li = steps[Number(input.value)];
+      if (!li) return;
+      show.current(Number(li.dataset.page), li.dataset.mark ?? "", true);
+      if (li.dataset.note !== undefined) requestAnimationFrame(() => requestAnimationFrame(() => stamp(stack, 80)));
     };
-    // <details> toggle does not bubble; it is caught on the way down.
-    const toggle = (e: Event) => {
-      const d = e.target;
-      if (!(d instanceof HTMLDetailsElement) || !isPhone()) return;
-      if (d.open) fire(stepOf(d));
-      else if (!ol.querySelector("details[open]")) setMark(null);
+    // Pointing at a row of the front page lights the steps that wrote it.
+    let lit: HTMLElement[] = [];
+    const unlight = () => {
+      lit.forEach((li) => li.removeAttribute("data-lit"));
+      lit = [];
+    };
+    const rowOver = (e: globalThis.PointerEvent) => {
+      if (e.pointerType !== "mouse" || isPhone()) return;
+      const t = e.target instanceof Element ? e.target : null;
+      const front = t?.closest<HTMLElement>('[data-rank="0"]');
+      const row = t?.closest<HTMLElement>("[data-row]")?.dataset.row;
+      unlight();
+      if (!front || !row || front.hasAttribute("data-dragging")) return;
+      const page = leaves.current.indexOf(front as HTMLDivElement);
+      lit = steps.filter((li) => Number(li.dataset.page) === page && (li.dataset.mark ?? "").split(" ").includes(row));
+      lit.forEach((li) => li.setAttribute("data-lit", ""));
     };
     ol.addEventListener("pointerover", over);
     ol.addEventListener("pointerleave", leave);
-    ol.addEventListener("focusin", focus);
-    ol.addEventListener("toggle", toggle, true);
+    section.addEventListener("change", tick);
+    stack.addEventListener("pointerover", rowOver);
+    stack.addEventListener("pointerleave", unlight);
     return () => {
       window.clearTimeout(timer);
+      unlight();
       ol.removeEventListener("pointerover", over);
       ol.removeEventListener("pointerleave", leave);
-      ol.removeEventListener("focusin", focus);
-      ol.removeEventListener("toggle", toggle, true);
+      section.removeEventListener("change", tick);
+      stack.removeEventListener("pointerover", rowOver);
+      stack.removeEventListener("pointerleave", unlight);
     };
   }, []);
 
-  // ---- First view: the seal stamps, then the corner lifts. Once, and only if the stack starts below the fold. ----
+  // ---- Desktop: the seal stamps the first time the 17:42 step comes into view, with the step ----
+  useEffect(() => {
+    const stack = stackRef.current;
+    const sent = stack?.closest("section")?.querySelector<HTMLElement>("li[data-note]");
+    if (!stack || !sent || typeof IntersectionObserver === "undefined" || reducedMotion() || isPhone()) return;
+    if (sent.getBoundingClientRect().top < window.innerHeight * 0.75) return; // already read: the seal is simply there
+    let anim: Animation | null = null;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        anim = stamp(stack, 120);
+      },
+      { rootMargin: "0px 0px -25% 0px" },
+    );
+    io.observe(sent);
+    return () => {
+      io.disconnect();
+      anim?.cancel();
+    };
+  }, []);
+
+  // ---- First view: the corner lifts. Once, and only if the stack starts below the fold. ----
   useEffect(() => {
     const stack = stackRef.current;
     if (!stack || typeof IntersectionObserver === "undefined" || reducedMotion()) return;
@@ -272,20 +356,6 @@ export function Stack({ date }: { date: SampleDate }) {
       ([e]) => {
         if (!e?.isIntersecting) return;
         io.disconnect();
-        const front = stack.querySelector<HTMLElement>('[data-rank="0"]');
-        const seal = front?.querySelector<HTMLElement>('[data-row="seal"]');
-        if (seal) {
-          anims.push(
-            seal.animate(
-              [
-                { transform: "scale(1.18)", opacity: 0, filter: "blur(1.2px)" },
-                { transform: "scale(0.97)", opacity: 1, filter: "blur(0.3px)", offset: 0.7 },
-                { transform: "scale(1)", opacity: 1, filter: "blur(0)" },
-              ],
-              { duration: 200, delay: 260, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" },
-            ),
-          );
-        }
         timers.push(
           window.setTimeout(() => {
             const f = stack.querySelector<HTMLElement>('[data-rank="0"]');
@@ -297,7 +367,7 @@ export function Stack({ date }: { date: SampleDate }) {
                 easing: EASE_MOVE,
               }),
             );
-          }, 900),
+          }, 500),
         );
       },
       { rootMargin: "0px 0px -22% 0px" },
@@ -370,14 +440,11 @@ export function Stack({ date }: { date: SampleDate }) {
           </button>
         ))}
       </div>
-      <p className={styles.hint} aria-hidden="true">
-        <span>
-          Page {cur + 1} of {N}
-        </span>
-        <span className={styles.hintFine}>Click the page to turn it.</span>
-        <span className={styles.hintTouch}>Tap or flick the page.</span>
-        {changed && <span className={styles.hintChanged}>Your changes from Try it are marked.</span>}
-      </p>
+      {changed && (
+        <p className={styles.hint} aria-hidden="true">
+          Your changes from Try it are marked.
+        </p>
+      )}
     </div>
   );
 }

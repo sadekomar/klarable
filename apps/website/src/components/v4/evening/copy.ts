@@ -121,7 +121,7 @@ export const DOUBTS: readonly string[] = [
 ];
 
 /** The readers diagram, drawn as pick 5's transmittal slip (PAGE.md 9.5), with COPY.md's labels. */
-export const READERS: readonly { who: string; what: string; gate?: true }[] = [
+export const READERS: readonly { who: string; what: string; gate?: true; later?: true }[] = [
   { who: "Site engineer", what: "sends it" },
   ...(FACTS.pmReview ? [{ who: "PM", what: "checks it first, and the PDF says who checked", gate: true as const }] : []),
   {
@@ -130,7 +130,7 @@ export const READERS: readonly { who: string; what: string; gate?: true }[] = [
       ? "read it by evening, and so do the consultant and main contractor if you share the site"
       : "read it by evening",
   },
-  { who: "Technical office", what: "at month end" },
+  { who: "Technical office", what: "at month end", later: true },
 ];
 
 /** The stack's three pages, as the tabs name them (pick 5); the short names are for phones. */

@@ -18,7 +18,7 @@ test.describe("how it works", () => {
     await page.goto(URL);
     const sec = page.locator("#how-it-works");
     await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How a day on site becomes one report by evening.");
-    await expect(sec.locator("ol > li details")).toHaveCount(7);
+    await expect(sec.locator("ol > li[data-page]")).toHaveCount(7);
     const text = (await sec.innerText()) ?? "";
     expect(text).not.toMatch(/—|\[|CONFIRM/);
   });
@@ -42,7 +42,7 @@ test.describe("how it works", () => {
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   });
 
-  test("desktop: pointing at a step turns the stack to what it produced and marks it", async ({ page }: { page: Untyped }) => {
+  test("desktop: pointing at a step turns the stack and marks it; leaving hands the stack back", async ({ page }: { page: Untyped }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(URL);
     const sec = page.locator("#how-it-works");
@@ -52,15 +52,24 @@ test.describe("how it works", () => {
     await sec.locator("li[data-page] p", { hasText: "17:42" }).hover();
     await expect(sec.getByRole("tab").nth(0)).toHaveAttribute("aria-selected", "true");
     await expect(sec.locator('[role="tabpanel"]')).toHaveAttribute("data-mark", "seal foot");
+    await sec.locator("li[data-page] p", { hasText: "Month end" }).hover();
+    await expect(sec.getByRole("tab").nth(2)).toHaveAttribute("aria-selected", "true");
+    await page.mouse.move(1400, 40);
+    await expect(sec.getByRole("tab").nth(0)).toHaveAttribute("aria-selected", "true");
+    // and back: a PDF row lights the steps that wrote it
+    await sec.locator('[data-rank="0"] [data-row="delays"]').hover();
+    await expect(sec.locator("li[data-lit]")).toHaveCount(1);
   });
 
-  test("phone: steps are rows, no sideways scroll, height reported against the budget", async ({ page }: { page: Untyped }) => {
+  test("phone: the day ruler shows one step and turns the stack under it", async ({ page }: { page: Untyped }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(URL);
     const sec = page.locator("#how-it-works");
+    await expect(sec.getByText("Eng. Hany opens", { exact: false })).toBeVisible();
     await expect(sec.getByText("He sends it from site.", { exact: false })).toBeHidden();
-    await sec.locator("summary", { hasText: "Sent" }).click();
-    await expect(sec.getByText("He sends it from site.", { exact: false })).toBeVisible();
+    await sec.getByRole("radio", { name: "11:00, Crane stopped" }).check({ force: true });
+    await expect(sec.getByText("Wind stops the crane.", { exact: false })).toBeVisible();
+    await expect(sec.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(sw).toBeLessThanOrEqual(375);
     const h = await sec.evaluate((s: Element) => s.getBoundingClientRect().height);

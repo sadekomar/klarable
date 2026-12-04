@@ -1,10 +1,12 @@
 "use client";
 
 // The one handwritten note (COPY.md 6): "sent from site", in pencil beside step 5, aria-hidden (the step says it).
+// On phones it sits in the 17:42 step's box and writes the first time that tick is chosen.
 // It writes itself once, at one even pen speed, the first time the reader stops near it (dwell-to-play), and then
 // stays. Its still is the finished note: without JavaScript, with reduced motion, or before it plays on a fast
 // scroll past, the note is simply there.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { PHONE_QUERY } from "../foundation";
 import { NOTE_STROKES, NOTE_TOTAL, NOTE_VIEWBOX } from "./note-strokes";
 import styles from "./evening.module.css";
 
@@ -25,6 +27,20 @@ export function Note() {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones: the note lives in the 17:42 step, which shows only when its tick is chosen. It writes the first time.
+    if (window.matchMedia(PHONE_QUERY).matches) {
+      const li = el.closest("li");
+      const section = el.closest("section");
+      if (!li || !section) return;
+      const onTick = () => {
+        if (getComputedStyle(li).visibility !== "visible") return;
+        setPhase("writing");
+        section.removeEventListener("change", onTick);
+      };
+      setPhase("ready");
+      section.addEventListener("change", onTick);
+      return () => section.removeEventListener("change", onTick);
+    }
     if (el.getBoundingClientRect().top < window.innerHeight) return; // already seen: keep the still
     let timer = 0;
     const io = new IntersectionObserver(

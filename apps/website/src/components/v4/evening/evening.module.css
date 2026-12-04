@@ -1,6 +1,6 @@
 /* How it works (PAGE.md 5.4). Desktop first; phones below 768 px. Colours, type and motion come from tokens.css. */
 
-/* ---- The Breitner band (pick 3): a hairline frame with the drawing inset, 3:1, then a plain Mono caption. ---- */
+/* ---- The Breitner band (pick 3): a hairline frame with the drawing inset, 4:1, then a plain Mono caption. ---- */
 .breitner {
   display: grid;
   gap: 12px;
@@ -11,7 +11,7 @@
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
 .breitnerCrop {
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 4 / 1;
   overflow: hidden;
   background: var(--color-ground-2);
 }
@@ -20,9 +20,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* the two workers and the wheelbarrow fill 39% to 78% of the sheet's height; the scale trims its scanned edge */
-  object-position: 50% 66%;
-  transform: scale(1.08);
+  /* At 4:1 the full width shows 37% of the sheet's height. 58% puts the band from the workers' heads (40% of the
+     sheet) to their knees (73%), both whole and the wheelbarrow beside them, as pick 3. The small scale trims the
+     sketchbook's dark binding off the left edge and nothing else. */
+  object-position: 50% 58%;
+  transform: scale(1.06);
 }
 .credit {
   max-width: 760px;
@@ -53,8 +55,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "text stack"
-    "doubts stack";
-  grid-template-rows: auto 1fr;
+    "doubts doubts";
   gap: 40px 48px;
   align-items: start;
   padding: 24px 8px 0 16px;
@@ -78,29 +79,40 @@
 .step {
   position: relative;
 }
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  .step {
-    cursor: default;
-  }
+@media (min-width: 768px) {
   .step .stepBody {
     margin: -6px -10px;
     padding: 6px 10px;
     border-radius: 8px;
     transition: background-color var(--dur-ui) var(--ease-set);
   }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .step {
+    cursor: default;
+  }
   .step:hover .stepBody {
     background: var(--color-ground-2);
   }
 }
-.stepSummary {
+/* A PDF row pointed at lights the steps that wrote it (the reverse of a step marking its rows). */
+.step[data-lit] .stepBody {
+  background: color-mix(in srgb, var(--color-brand) 14%, transparent);
+}
+.stepHead,
+.ruler {
   display: none;
 }
-/* Desktop: the text of a closed <details> shows; there is nothing to open. */
-@media (min-width: 768px) {
-  .stepDetails::details-content {
-    content-visibility: visible;
-    display: contents;
-  }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .stepBody {
   display: grid;
@@ -161,7 +173,7 @@
 /* The transmittal slip (pick 5): who reads the report, set like the form it is, with a pencil tick per copy. */
 .slip {
   max-width: 512px;
-  margin: 44px 0 0;
+  margin: 40px 0 0;
   border: 1px solid var(--color-text);
   background: #fff;
 }
@@ -443,47 +455,41 @@
   }
 }
 
-/* The page count and how to turn it, in Mono under the tabs. */
+/* Only when the visitor changed the day in Try it: one line, in the second text colour (AA on white). */
 .hint {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
   margin: -6px 0 0;
-  font: 400 12px/1.5 var(--font-data);
-  color: var(--color-text-3);
-}
-.hint > span:first-child {
+  font: 400 13px/1.5 var(--font-data);
   color: var(--color-text-2);
 }
-.hintFine {
-  display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .hintFine {
-    display: inline;
-  }
-  .hintTouch {
-    display: none;
-  }
-}
-.hintChanged {
-  flex-basis: 100%;
-}
 
-/* ---- The doubt lines: plain sentences in the body colour, under the transmittal (pick 5) ---- */
+/* ---- The doubt lines (pick 5): dash-led, one row across the sheet under both columns, each line under its column,
+   so the sheet closes on words and then its title block. ---- */
 .doubts {
   grid-area: doubts;
   display: grid;
-  gap: 12px;
-  max-width: 512px;
-  padding-bottom: 8px;
-}
-.doubts p {
+  grid-template-columns: subgrid;
+  gap: 12px 48px;
   margin: 0;
+  padding: 28px 0 8px;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+.doubts li {
+  position: relative;
+  max-width: 480px;
+  padding-left: 26px;
   color: var(--color-text);
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
   text-wrap: pretty;
+}
+.doubts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--type-body-line) * 0.5em);
+  width: 12px;
+  border-top: 1px solid var(--color-text-3);
 }
 
 /* Band 4 follows the sheet. */
@@ -495,6 +501,9 @@
 @media (max-width: 1180px) {
   .k01Grid {
     gap: 40px;
+  }
+  .doubts {
+    gap: 12px 40px;
   }
   .stepBody {
     grid-template-columns: 72px minmax(0, 1fr);
@@ -513,7 +522,9 @@
   .k01Grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "text" "stack" "doubts";
-    grid-template-rows: none;
+  }
+  .doubts {
+    grid-template-columns: minmax(0, 1fr);
   }
   .stackWrap {
     justify-self: center;
@@ -536,13 +547,12 @@
   .breitnerFrame {
     padding: 6px;
   }
-  .breitnerCrop {
-    aspect-ratio: 2.4 / 1;
-  }
+  /* 4:1, about 86 px tall. The full width would make the workers specks, so the band closes in on them, heads to
+     knees with the wheelbarrow at their left (sheet x 20% to 93%), as pick 3 frames them. */
   .breitnerCrop img {
-    object-position: 50% 72%;
-    transform: scale(1.3);
-    transform-origin: 58% 62%;
+    object-position: 50% 54%;
+    transform: scale(1.37);
+    transform-origin: 56% 50%;
   }
   .credit {
     font-size: 11px;
@@ -557,9 +567,9 @@
     gap: 8px;
   }
 
-  /* The sheet goes plain on phones: no frame or title block, just the steps and the stack (PAGE.md 7). */
+  /* The sheet goes plain on phones: no frame or title block, just the day and the stack (PAGE.md 7). */
   .k01 {
-    margin-top: 24px;
+    margin-top: 28px;
     padding: 0;
     border: 0;
   }
@@ -570,95 +580,145 @@
   .k01Grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "text" "stack" "doubts";
-    grid-template-rows: none;
-    gap: 24px;
+    gap: 20px;
     padding: 0;
   }
 
-  /* Each step is a row: its tick name as the summary, its words inside. One open at a time. */
-  .steps {
-    gap: 0;
-    border-top: 1px solid var(--color-line);
-  }
-  .step {
-    border-bottom: 1px solid var(--color-line);
-  }
-  .stepSummary {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    min-height: 44px;
-    box-sizing: border-box;
-    padding: 11px 32px 10px 0;
+  /* The day ruler: seven ticks on one hairline, 07:10 to Month end. The chosen tick is an ink dot. */
+  .ruler {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin: 0 -4px;
+    padding: 0;
+    border: 0;
     position: relative;
-    list-style: none;
-    cursor: pointer;
-    font-size: 16px;
-    line-height: 1.4;
-    -webkit-tap-highlight-color: transparent;
   }
-  .stepSummary::-webkit-details-marker {
-    display: none;
-  }
-  /* a plus that turns into a minus */
-  .stepSummary::before,
-  .stepSummary::after {
+  .ruler::before {
     content: "";
     position: absolute;
-    right: 4px;
-    top: 50%;
+    top: 12px;
+    left: calc(100% / 14);
+    right: calc(100% / 14);
+    border-top: 1px solid var(--color-line);
+  }
+  .tickLabel {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    min-height: 52px;
+    padding: 6px 0 4px;
+    font: 400 11px/1.25 var(--font-data);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: var(--color-text-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tickMark {
+    width: 1px;
+    height: 13px;
+    background: var(--color-text-3);
+    transition:
+      width var(--dur-ui) var(--ease-set),
+      height var(--dur-ui) var(--ease-set),
+      margin var(--dur-ui) var(--ease-set),
+      border-radius var(--dur-ui) var(--ease-set),
+      background-color var(--dur-ui) var(--ease-set);
+  }
+  .tickLabel:has(:checked) {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+  .tickLabel:has(:checked) .tickMark {
     width: 11px;
-    border-top: 1.5px solid var(--color-text-3);
-    transition: transform var(--dur-ui) var(--ease-set);
+    height: 11px;
+    margin-top: 1px;
+    margin-bottom: 1px;
+    border-radius: 50%;
+    background: var(--color-action);
   }
-  .stepSummary::after {
-    transform: rotate(90deg);
+  .tickLabel:has(:focus-visible) {
+    outline: 2px solid var(--color-action);
+    outline-offset: -2px;
+    border-radius: 8px;
   }
-  .stepDetails[open] .stepSummary::after {
-    transform: rotate(0deg);
+  .tickLabel:active .tickMark {
+    scale: 0.85;
   }
-  .stepSummary .time {
-    flex: none;
-    width: 76px;
-    padding-top: 0;
+
+  /* One step at a time under the ruler, its tick name in Mono over its words. The box keeps the height of the
+     longest step, so the stack under it never moves. */
+  .steps {
+    display: grid;
+    gap: 0;
+    margin-top: 6px;
+  }
+  .step {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    /* the head and three lines: the longest step (11:00) at 343 px */
+    min-height: 92px;
+  }
+  .k01Text:has(input[value="0"]:checked) .step:nth-child(1),
+  .k01Text:has(input[value="1"]:checked) .step:nth-child(2),
+  .k01Text:has(input[value="2"]:checked) .step:nth-child(3),
+  .k01Text:has(input[value="3"]:checked) .step:nth-child(4),
+  .k01Text:has(input[value="4"]:checked) .step:nth-child(5),
+  .k01Text:has(input[value="5"]:checked) .step:nth-child(6),
+  .k01Text:has(input[value="6"]:checked) .step:nth-child(7) {
+    visibility: visible;
   }
   .stepBody {
-    display: block;
-    padding: 0 0 14px 88px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
     font-size: 15px;
     line-height: 1.5;
-    color: var(--color-text-2);
   }
-  .stepBody .time {
+  .stepBody > .time {
     display: none;
   }
-  /* On the Sent row, right after the word, its arrow pointing back at it; clear of the row's lines and its plus. */
+  .stepHead {
+    display: block;
+    font: 400 12px/1.4 var(--font-data);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-2);
+  }
+  /* "sent from site" in the step's own box, on its empty third line, its arrow pointing back at the words. */
   .note {
     display: block;
-    top: 14px;
-    left: 128px;
-    right: auto;
-    width: 100px;
+    top: auto;
+    bottom: 2px;
+    left: auto;
+    right: 4px;
+    width: 108px;
     transform: rotate(-3deg);
   }
   .note path {
-    stroke-width: 64;
+    stroke-width: 62;
   }
 
   .slip {
     display: none;
   }
 
+  /* The paper as wide as the phone allows, so its rows stay at about 11 px (PdfPage is designed at 340 px). */
   .stackWrap {
-    --paper-w: 280px;
-    --paper-h: 396px;
-    --pdf-s: calc(280 / 340);
-    --fan-step: 8px;
-    --fan-tilt: 1deg;
-    gap: 12px;
+    --paper-w: 316px;
+    --paper-h: 447px;
+    --pdf-s: calc(316 / 340);
+    --fan-step: 4px;
+    --fan-tilt: 0.6deg;
+    gap: 10px;
   }
-  /* The PdfPage is drawn at 420 px in the HTML; on phones it is the same page as wide as the phone allows, up to
-     340 px (every size in it scales with --s), so server HTML holds one stack for every width. */
+  .stack {
+    width: calc(var(--paper-w) + 2 * var(--fan-step) + 4px);
+  }
+  /* The PdfPage is drawn at 420 px in the HTML; on phones every size in it scales with --s, so server HTML holds one
+     stack for every width. */
   .leaf .paper {
     --s: var(--pdf-s) !important;
     width: var(--paper-w) !important;
@@ -686,12 +746,19 @@
   }
 
   .doubts {
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    padding: 0;
+    padding: 4px 0 0;
+    border-top: 0;
   }
-  .doubts p {
+  .doubts li {
+    padding-left: 22px;
     font-size: 15px;
     line-height: 1.5;
+  }
+  .doubts li::before {
+    width: 10px;
+    top: 0.75em;
   }
   .section > div > :last-child {
     margin-top: 40px;
@@ -700,23 +767,16 @@
 
 @media (max-width: 767.98px) and (min-width: 375px) {
   .stackWrap {
-    --paper-w: 304px;
-    --paper-h: 430px;
-    --pdf-s: calc(304 / 340);
+    --paper-w: 331px;
+    --paper-h: 468px;
+    --pdf-s: calc(331 / 340);
   }
 }
-@media (max-width: 767.98px) and (min-width: 388px) {
+@media (max-width: 767.98px) and (min-width: 390px) {
   .stackWrap {
-    --paper-w: 320px;
-    --paper-h: 452px;
-    --pdf-s: calc(320 / 340);
-  }
-}
-@media (max-width: 767.98px) and (min-width: 410px) {
-  .stackWrap {
-    --paper-w: 340px;
-    --paper-h: 481px;
-    --pdf-s: 1;
+    --paper-w: 346px;
+    --paper-h: 489px;
+    --pdf-s: calc(346 / 340);
   }
 }
 
@@ -726,10 +786,9 @@
   .stack [data-row],
   .step .stepBody,
   .paper > *,
+  .tickMark,
   .tab,
-  .tabNum,
-  .stepSummary::before,
-  .stepSummary::after {
+  .tabNum {
     transition: none !important;
   }
   .note path {
