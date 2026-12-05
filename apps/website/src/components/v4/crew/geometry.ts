@@ -76,33 +76,41 @@ export function holeD(cx: number, cy: number, s = 1) {
   );
 }
 
-/** The block with both holes cut at their widest (one compound path, evenodd): the page shows through. */
-export const BODY_D = rr(-BODY_W / 2, TOP, BODY_W, BODY_H, R_TOP, R_FOOT) + EYES.map((e) => holeD(e.cx, e.cy, EYE_MAX)).join("");
+/** The block, solid. The eyes are cut out of it by a mask (body.tsx), so the page shows through them. */
+export const BLOCK_D = rr(-BODY_W / 2, TOP, BODY_W, BODY_H, R_TOP, R_FOOT);
 
-/** Where an eye's moving parts may paint: the widest hole and a hair more, so the frame overlaps the body and no
- *  seam shows. */
-export const eyeClipD = (e: { cx: number; cy: number }) => holeD(e.cx, e.cy, EYE_MAX + 0.03);
+/** The open eye is one shape: the hole, minus the lid, minus the cheek, minus the arch. Each "minus" is a clip path
+ *  holding a huge rectangle with the part cut out of it (even-odd), and the clips nest, so the eye is their
+ *  intersection. Clip coverage multiplies, so where two edges meet the body never shows a seam, and a face is always
+ *  one clean shape (no stacked overlays leaving hairlines). */
+const BIG = 8;
+const bigRect = (cx: number, cy: number) => `M${f(cx - BIG)} ${f(cy - BIG)}h${2 * BIG}v${2 * BIG}h${-2 * BIG}Z`;
 
-/** The frame: body colour everywhere in the clip except the hole at rest. Scaled about the eye centre for surprise. */
-export const frameD = (e: { cx: number; cy: number }) => {
-  const w = HOLE.w * EYE_MAX + 0.1;
-  const h = HOLE.h * EYE_MAX + 0.1;
-  return `M${f(e.cx - w / 2)} ${f(e.cy - h / 2)}h${f(w)}v${f(h)}h${f(-w)}Z` + holeD(e.cx, e.cy, 1);
-};
+/** The hole at rest (scaled about the eye centre for surprise). */
+export const restHoleD = (e: { cx: number; cy: number }) => holeD(e.cx, e.cy, 1);
 
 /** The lid: body colour above the hole, slid down by lid x hole height, tilted about the middle of its edge. */
-export const lidRect = (e: { cx: number; cy: number }) => ({ x: e.cx - HOLE.w, y: e.cy - HOLE.h / 2 - HOLE.h - 0.1, w: HOLE.w * 2, h: HOLE.h + 0.1 });
-/** The cheek: a dome as wide as the hole on a block, raised by cheek x hole height. Its top is a clean upward arch. */
-export const cheekD = (e: { cx: number; cy: number }) => {
+const lidShape = (e: { cx: number; cy: number }) => {
+  const x = e.cx - HOLE.w;
+  const y = e.cy - HOLE.h / 2 - HOLE.h - 0.1;
+  return `M${f(x)} ${f(y)}h${f(HOLE.w * 2)}v${f(HOLE.h + 0.1)}h${f(-HOLE.w * 2)}Z`;
+};
+export const lidCutD = (e: { cx: number; cy: number }) => bigRect(e.cx, e.cy) + lidShape(e);
+
+/** The cheek: a dome as wide as the hole, with flat shoulders out past the hole's sides (so its edge never runs along
+ *  the hole's), raised by cheek x hole height. */
+const cheekShape = (e: { cx: number; cy: number }) => {
   const rx = HOLE.w * 0.5;
   const ry = HOLE.h * 0.5;
   const y = e.cy + HOLE.h / 2 + ry;
-  return `M${f(e.cx - rx)} ${f(y)}A${f(rx)} ${f(ry)} 0 0 1 ${f(e.cx + rx)} ${f(y)}V${f(y + HOLE.h * 1.5)}H${f(e.cx - rx)}Z`;
+  return `M${f(e.cx - HOLE.w)} ${f(y)}H${f(e.cx - rx)}A${f(rx)} ${f(ry)} 0 0 1 ${f(e.cx + rx)} ${f(y)}H${f(e.cx + HOLE.w)}V${f(y + HOLE.h * 1.5)}H${f(e.cx - HOLE.w)}Z`;
 };
-/** The arch: body colour in the hole's two top corners, outside an ellipse of the same size as the cheek's dome, so the
- *  hole's top becomes an arch parallel to the cheek's. With the cheek up and the pupils hidden, a glad eye is a clean
- *  crescent (the arches of states.png). Opened by stretching it sideways (scaleX 4 leaves the corners square). */
-export const archD = (e: { cx: number; cy: number }) => {
+export const cheekCutD = (e: { cx: number; cy: number }) => bigRect(e.cx, e.cy) + cheekShape(e);
+
+/** The arch: body colour in the hole's two top corners, outside an ellipse of the same size as the cheek's dome, so
+ *  the hole's top becomes an arch parallel to the cheek's. With the cheek up, a glad eye is a clean crescent (the
+ *  arches of states.png). Off by stretching it sideways (scaleX 4 leaves the corners square). */
+const archShape = (e: { cx: number; cy: number }) => {
   const rx = HOLE.w * 0.5;
   const ry = HOLE.h * 0.5;
   const top = e.cy - HOLE.h / 2;
@@ -110,27 +118,27 @@ export const archD = (e: { cx: number; cy: number }) => {
   const x1 = e.cx + HOLE.w;
   return `M${f(x0)} ${f(top - 0.2)}H${f(x1)}V${f(top + ry)}H${f(e.cx + rx)}A${f(rx)} ${f(ry)} 0 0 0 ${f(e.cx - rx)} ${f(top + ry)}H${f(x0)}Z`;
 };
-/** The lash: an ink line on the lid's edge, with the body colour under it, so a shut eye is one clear dark line across
- *  the hole at any size, never a faint white slit. It rides on the lid's transform and fades in only as the lid
- *  passes 0.52 (drowsy stays open-eyed). */
+export const archCutD = (e: { cx: number; cy: number }) => bigRect(e.cx, e.cy) + archShape(e);
+
+/** The eye region in the mask: everything the eye can ever reach. */
+export const eyeBox = (e: { cx: number; cy: number }) => ({ x: e.cx - HOLE.w, y: e.cy - HOLE.h, w: HOLE.w * 2, h: HOLE.h * 2 });
+
+/** The lash: a shut eye is the body with one clear ink line where the lid stopped, never a faint slit. It is all or
+ *  nothing: from LASH_ON the eye is shut (no hole, no pupil, the line), below it the eye is open. */
 export const LASH_W = 0.075;
+export const LASH_ON = 0.6;
 /** Asleep, the lid stops here: the lash line then crosses the hole at its full width. */
 export const SLEEP_LID = 0.66;
 export const lashD = (e: { cx: number; cy: number }) => {
-  const y = e.cy - HOLE.h / 2 + LASH_W / 2 - 0.006;
-  const x0 = e.cx - HOLE.w * 0.62;
-  const x1 = e.cx + HOLE.w * 0.62;
+  const y = e.cy - HOLE.h / 2;
+  const x0 = e.cx - HOLE.w * 0.4;
+  const x1 = e.cx + HOLE.w * 0.4;
   return `M${f(x0)} ${f(y)}Q${f(e.cx)} ${f(y + 0.05)} ${f(x1)} ${f(y)}`;
 };
-/** The body colour under the lash: from the lid's edge to below the hole. */
-export const lashFillRect = (e: { cx: number; cy: number }) => ({ x: e.cx - HOLE.w, y: e.cy - HOLE.h / 2 + 0.01, w: HOLE.w * 2, h: HOLE.h + 0.1 });
-/** Lash opacity for a lid: none to 0.52, full from 0.63. */
-export const lashOpacity = (lid: number) => {
-  const t = Math.max(0, Math.min(1, (lid - 0.52) / 0.11));
-  return Math.round(t * t * (3 - 2 * t) * 100) / 100;
-};
-/** The most a lid ever closes: a closed eye always leaves its lid line, so a face never goes blank. */
+/** The most a lid ever closes. */
 export const LID_SHUT = 0.9;
+/** A glad face (arch up) never lets its lid cover more than this: the crescent always reads. */
+export const GLAD_LID = 0.2;
 
 /** A face: lids 0 open to 1 shut, lid tilt (degrees, left eye; positive tips the inner end down), cheek 0 to 0.7, eye
  *  scale, pupil offset (H) and pupil size (0 hides them). */
@@ -157,7 +165,7 @@ export type Expression =
 type FacePart = Partial<Omit<Face, "lidL" | "lidR">> & { lid?: number; lidL?: number; lidR?: number };
 
 /** CREW-LIFE.md states sketch, by name. Every glad face hides the pupils, so the cheek's arch reads as a smile and
- *  never as a block peeking over a wall. Lids slant: down toward the middle for determined, up for worried. */
+ *  never as a block peeking over a wall. Lids slant only for the huff (down toward the middle) and a little for worried (up); every other face keeps a flat lid, since at 52 px any inward slant reads as cross. */
 export const EXPRESSIONS: Record<Expression, FacePart> = {
   neutral: {},
   pleased: { lid: 0.12, arch: 1, cheek: 0.6 },
@@ -165,16 +173,16 @@ export const EXPRESSIONS: Record<Expression, FacePart> = {
   petted: { lid: 0.22, arch: 1, cheek: 0.6 },
   melted: { lid: 0.24, arch: 1, cheek: 0.5, scale: 1.04 },
   surprised: { lid: 0, scale: 1.16, pk: 1.04 },
-  startled: { lid: 0, scale: 1.18, pk: 0.96 },
-  determined: { lid: 0.36, tilt: 22 },
+  startled: { lid: 0, scale: 1.16, pk: 0.62 },
+  determined: { lid: 0.4, tilt: 30 },
   focused: { lid: 0.16 },
   drowsy: { lid: 0.5, py: 0.03 },
   asleep: { lid: SLEEP_LID, pk: 0 },
-  worried: { lid: 0.26, tilt: -22, scale: 1.06, py: -0.03 },
+  worried: { lid: 0.18, tilt: -12, scale: 1.06, py: 0.02 },
   tickled: { lid: 0.18, arch: 1, cheek: 0.6 },
-  held: { scale: 1.1, py: 0.03 },
+  held: { lid: 0, scale: 1.14, pk: 0.86 },
   huh: { lid: 0, scale: 1.1, py: -0.02 },
-  landed: { lid: 0.2 },
+  landed: { lid: 0, scale: 1.08, pk: 0.8 },
 };
 
 /** Rest stances (CREW-LIFE.md 1.3): told apart by stance and timing, not only colour. */
@@ -216,21 +224,28 @@ function buildFace(kind: CrewKind, e: Expression): Face {
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
-/** The four transforms of one eye, as SVG transform strings. Used by the server body and every engine frame. k is the
- *  eye's side (-1 left, 1 right); tilt is mirrored for the right eye. */
+/** The transforms of one eye, as SVG transform strings. Used by the server body and every engine frame. k is the
+ *  eye's side (-1 left, 1 right); tilt is mirrored for the right eye. From LASH_ON the eye is shut: the hole goes
+ *  (scale 0) and the lash shows. A glad face keeps its lid at or above GLAD_LID. */
 export function eyeTransforms(e: { cx: number; cy: number; k?: number }, lid: number, cheek: number, scale: number, px: number, py: number, pk: number, tilt = 0, arch = 0) {
   const s = r3(scale);
-  const l = Math.max(0, Math.min(LID_SHUT, lid));
+  const a0 = Math.max(0, Math.min(1, arch));
+  let l = Math.max(0, Math.min(LID_SHUT, lid));
+  if (a0 > 0.5) l = Math.min(l, GLAD_LID);
+  const shut = l >= LASH_ON;
   const a = r3(tilt * (e.k ?? -1) * -1);
   const top = r3(e.cy - HOLE.h / 2);
+  const sc = s === 1 ? "" : `matrix(${s} 0 0 ${s} ${r3(e.cx * (1 - s))} ${r3(e.cy * (1 - s))}) `;
+  const lidT = `translate(0 ${r3(l * HOLE.h)})` + (a ? ` rotate(${a} ${r3(e.cx)} ${top})` : "");
   return {
-    // a rising cheek tucks the pupils away with it: a glad face never shows pupils peeking over a cheek, and the eye
-    // never empties before the cheek is up
+    shut,
+    hole: shut ? "scale(0)" : sc || "translate(0 0)",
+    // a rising cheek tucks the pupils away with it: a glad face never shows pupils peeking over a cheek
     pupil: `translate(${r3(e.cx + px)} ${r3(e.cy + py)}) scale(${r3(pk * (1 - Math.max(0, Math.min(1, (cheek - 0.08) / 0.34))))})`,
-    scale: `matrix(${s} 0 0 ${s} ${r3(e.cx * (1 - s))} ${r3(e.cy * (1 - s))})`,
-    lid: `translate(0 ${r3(l * HOLE.h)})` + (a ? ` rotate(${a} ${r3(e.cx)} ${top})` : ""),
-    cheek: `translate(0 ${r3(-Math.max(0, cheek) * HOLE.h)})`,
-    arch: archTransform(e, l, arch),
+    lid: sc + lidT,
+    lash: shut ? sc + lidT : "scale(0)",
+    cheek: sc + `translate(0 ${r3(-Math.max(0, cheek) * HOLE.h)})`,
+    arch: sc + archTransform(e, l, a0),
   };
 }
 

@@ -35,7 +35,9 @@ const TRY: [string, string][] = [
 ];
 
 /** Today's slot on this page's wall: right beside the Closer on both widths, so the Send reads as one action. */
-const SLOT = { desktop: 52, phone: 150 };
+const SLOT = { desktop: 410, phone: 150 };
+/** px of air over the stage; playground.module.css pads the pin by the same. */
+const AIR = { desktop: 124, phone: 112 };
 
 export function CrewPlayground() {
   const wall = useWall();
@@ -45,12 +47,15 @@ export function CrewPlayground() {
   const [phone, setPhone] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [framed, setFramed] = useState(false);
+  // the air the crew hops in, the same as the pin's padding above the stage (CSS): less on a phone
+  const [air, setAir] = useState(AIR.desktop);
   useEffect(() => {
     // read once on the client: the switch lives in the URL so a reload keeps it
     const q = new URLSearchParams(location.search);
     const id = requestAnimationFrame(() => {
       setReduced(q.has("reduced"));
       setFramed(q.has("frame"));
+      setAir(matchMedia("(max-width: 767.98px)").matches ? AIR.phone : AIR.desktop);
     });
     return () => cancelAnimationFrame(id);
   }, []);
@@ -75,21 +80,21 @@ export function CrewPlayground() {
             id="play"
             members={["planner", "counter", "chaser", "closer"]}
             phoneMembers={["counter", "chaser", "closer"]}
-            height={64}
+            height={104}
             phoneHeight={52}
             band="report"
             anchor="left"
             lookAt={work}
             events={["part-added", "sent", "remind", "reminded"]}
             play="full"
-            air={124}
+            air={air}
             className={styles.stage}
           />
           <WallBand id="report" slot={SLOT} />
         </div>
         <div ref={work} className={styles.panel} data-crew-quiet="">
           <div className={styles.group}>
-            <span className={text.data}>Page events</span>
+            <span className={styles.label}>Page events</span>
             <Button onClick={() => emit({ type: "part-added", part: "manpower", rows: 3 })} who="counter">Add manpower</Button>
             <Button onClick={() => emit({ type: "part-added", part: "equipment" })} who="counter">Add equipment</Button>
             <Button
@@ -119,7 +124,7 @@ export function CrewPlayground() {
             <Button onClick={() => work.current && emit({ type: "look", at: work.current })}>Look here</Button>
           </div>
           <div className={styles.group}>
-            <span className={text.data}>Moments</span>
+            <span className={styles.label}>Moments</span>
             <Button onClick={() => debug()?.invite()}>Invite</Button>
             <Button onClick={() => debug()?.pet("counter")}>Pet</Button>
             <Button onClick={() => debug()?.pet("counter", 4200)}>Long pet</Button>
@@ -138,7 +143,7 @@ export function CrewPlayground() {
           </div>
           {!framed && (
             <div className={styles.group}>
-              <span className={text.data}>View</span>
+              <span className={styles.label}>View</span>
               <Button onClick={() => setPhone((p) => !p)} pressed={phone}>
                 Phone view
               </Button>
@@ -151,7 +156,7 @@ export function CrewPlayground() {
         <dl className={styles.try}>
           {TRY.map(([t, d]) => (
             <div key={t}>
-              <dt className={text.data}>{t}</dt>
+              <dt>{t}</dt>
               <dd>{d}</dd>
             </div>
           ))}

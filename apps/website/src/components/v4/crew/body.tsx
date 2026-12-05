@@ -2,11 +2,12 @@
 // corners 0.20 H, foot corners 0.08 H, two arched eye holes cut through the body so the page shows through, round
 // ink pupils, a mortar bed of 0.10 H. Each member stands in its rest stance (1.3).
 //
-// These are the engine's own nodes: inside each hole a pupil, and a frame, a lid and a cheek in the body colour, each
-// moved only by `transform` (5.1, "one honest shortcut"). The engine finds them by their data attributes, so the
-// first paint and the living crew are one drawing.
+// These are the engine's own nodes. Each eye is one shape, cut from the solid block by a mask: the hole, minus the
+// lid, minus the cheek, minus the arch (nested clip paths, so a face is always one clean shape with no seams). A pupil
+// sits in it and a lash line shows when it is shut. Each part moves only by `transform` (5.1). The engine finds them
+// by their data attributes, so the first paint and the living crew are one drawing.
 import { useId, type CSSProperties } from "react";
-import { BODY_D, EYES, PUPIL_R, STANCE, TOTAL_H, BODY_W, VIEWBOX, BED, LASH_W, archD, lashD, lashFillRect, lashOpacity, cheekD, eyeClipD, eyeTransforms, faceOf, frameD, lidRect } from "./geometry";
+import { BLOCK_D, EYES, PUPIL_R, STANCE, TOTAL_H, BODY_W, VIEWBOX, BED, LASH_W, archCutD, cheekCutD, eyeBox, eyeTransforms, faceOf, lashD, lidCutD, restHoleD } from "./geometry";
 import type { CrewKind, CrewPose } from "./types";
 import styles from "./crew.module.css";
 
@@ -33,8 +34,14 @@ export function CrewBody({ kind, height, pose = "rest", stance = true, className
   const roll = asleep ? ASLEEP_ROLL[kind] : st.roll;
   const style = {
     "--crew-fill": `var(--crew-${kind})`,
-    ...(stance && (sy !== 1 || roll !== 0) ? { transform: `rotate(${roll}deg) scale(${Math.round(Math.pow(sy, -0.6) * 1000) / 1000},${sy})` } : {}),
+    // a roll pivots on the low foot corner, so the block rises by what that corner would sink (never into the bed)
+    ...(stance && (sy !== 1 || roll !== 0)
+      ? {
+          transform: `translateY(${-Math.round((BODY_W / 2 - 0.06) * Math.sin((Math.abs(roll) * Math.PI) / 180) * (height / TOTAL_H) * Math.pow(sy, -0.6) * 100) / 100}px) rotate(${roll}deg) scale(${Math.round(Math.pow(sy, -0.6) * 1000) / 1000},${sy})`,
+        }
+      : {}),
   } as CSSProperties;
+  const tr = EYES.map((e, i) => eyeTransforms(e, i === 0 ? face.lidL : face.lidR, face.cheek, face.scale, face.px, face.py, face.pk, face.tilt, face.arch));
 
   return (
     <svg
@@ -49,33 +56,43 @@ export function CrewBody({ kind, height, pose = "rest", stance = true, className
       style={style}
     >
       <defs>
-        {EYES.map((e, i) => (
-          <clipPath key={i} id={`${uid}e${i}`}>
-            <path d={eyeClipD(e)} />
-          </clipPath>
-        ))}
-      </defs>
-      <path d={BODY_D} fill="var(--crew-fill)" fillRule="evenodd" />
-      {EYES.map((e, i) => {
-        const t = eyeTransforms(e, i === 0 ? face.lidL : face.lidR, face.cheek, face.scale, face.px, face.py, face.pk, face.tilt, face.arch);
-        const l = lidRect(e);
-        const k = lashFillRect(e);
-        return (
-          <g key={i} clipPath={`url(#${uid}e${i})`}>
-            <circle data-p="" r={PUPIL_R} fill="var(--color-text)" transform={t.pupil} />
-            <g data-s="" transform={t.scale}>
-              <g data-k="" opacity={lashOpacity(i === 0 ? face.lidL : face.lidR)} transform={t.lid}>
-                <rect x={k.x} y={k.y} width={k.w} height={k.h} fill="var(--crew-fill)" />
-                <path d={lashD(e)} fill="none" stroke="var(--color-text)" strokeWidth={LASH_W} strokeLinecap="round" />
-              </g>
-              <path d={frameD(e)} fill="var(--crew-fill)" fillRule="evenodd" />
-              <rect data-l="" x={l.x} y={l.y} width={l.w} height={l.h} fill="var(--crew-fill)" transform={t.lid} />
-              <path data-a="" d={archD(e)} fill="var(--crew-fill)" transform={t.arch} />
-              <path data-c="" d={cheekD(e)} fill="var(--crew-fill)" transform={t.cheek} />
+        {EYES.map((e, i) => {
+          const t = tr[i]!;
+          const id = `${uid}e${i}`;
+          return (
+            <g key={i}>
+              <clipPath id={`${id}r`}>
+                <path data-a="" d={archCutD(e)} clipRule="evenodd" transform={t.arch} />
+              </clipPath>
+              <clipPath id={`${id}c`} clipPath={`url(#${id}r)`}>
+                <path data-c="" d={cheekCutD(e)} clipRule="evenodd" transform={t.cheek} />
+              </clipPath>
+              <clipPath id={`${id}l`} clipPath={`url(#${id}c)`}>
+                <path data-l="" d={lidCutD(e)} clipRule="evenodd" transform={t.lid} />
+              </clipPath>
+              <clipPath id={`${id}a`} clipPath={`url(#${id}l)`}>
+                <path data-h="" d={restHoleD(e)} transform={t.hole} />
+              </clipPath>
             </g>
+          );
+        })}
+        <mask id={`${uid}m`} maskUnits="userSpaceOnUse" x={-BODY_W} y={-TOTAL_H * 2} width={BODY_W * 2} height={TOTAL_H * 3}>
+          <rect x={-BODY_W} y={-TOTAL_H * 2} width={BODY_W * 2} height={TOTAL_H * 3} fill="#fff" />
+          {EYES.map((e, i) => {
+            const b = eyeBox(e);
+            return <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} fill="#000" clipPath={`url(#${uid}e${i}a)`} />;
+          })}
+        </mask>
+      </defs>
+      <path d={BLOCK_D} fill="var(--crew-fill)" mask={`url(#${uid}m)`} />
+      {EYES.map((e, i) => (
+        <g key={i}>
+          <g clipPath={`url(#${uid}e${i}a)`}>
+            <circle data-p="" r={PUPIL_R} fill="var(--color-text)" transform={tr[i]!.pupil} />
           </g>
-        );
-      })}
+          <path data-k="" d={lashD(e)} fill="none" stroke="var(--color-text)" strokeWidth={LASH_W} strokeLinecap="round" transform={tr[i]!.lash} />
+        </g>
+      ))}
       <rect data-b="" x={-BODY_W / 2} y={-BED} width={BODY_W} height={BED} fill="var(--color-wall-bed)" />
     </svg>
   );
