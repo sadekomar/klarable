@@ -6,6 +6,9 @@
   margin-top: 24px;
   max-width: var(--measure);
 }
+.intro p {
+  text-wrap: pretty;
+}
 .line1 {
   color: var(--color-text-2);
 }
@@ -68,12 +71,14 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
 }
+/* The stamps stretch to the tallest credit, so the four plates end on one line. */
 .credit,
 .cardStamp {
   margin-top: 10px;
-  align-self: start;
+  align-self: stretch;
 }
-.credits {
+.credits,
+.cardFoot {
   display: none;
 }
 .creditYear {
@@ -150,10 +155,10 @@
 
 /* ---- The month wall ---- */
 .wall {
-  margin-top: 64px;
+  margin-top: 8px;
 }
 .drawing {
-  padding-top: 48px; /* room for the leader */
+  padding-top: 48px; /* room for the leader and a day's callout */
 }
 .phone {
   display: none;
@@ -165,8 +170,8 @@
 .rail {
   position: relative;
 }
-/* Each month's label with a tick to its course, so the rail reads as part of the wall. The months being laid are
-   in ink. */
+/* Each month's label with a tick to its course, so the rail reads as part of the wall. One weight; only the current
+   month is in ink. */
 .rail span {
   position: absolute;
   left: 0;
@@ -186,10 +191,10 @@
   height: 1px;
   background: var(--color-wall-bed);
 }
-.rail span[data-fresh] {
+.rail span[data-now] {
   color: var(--color-text);
 }
-.rail span[data-fresh]::after {
+.rail span[data-now]::after {
   background: var(--color-text-3);
 }
 .svgBox {
@@ -218,11 +223,14 @@
   transform: translateY(1px);
   filter: blur(1.5px);
 }
+/* Lifted, the block keeps its colour, a touch of ink in it, and takes an ink outline: never white, which would read
+   as a missing day. */
 .svgBox .liftFace {
-  fill: var(--color-ground);
-  stroke: var(--color-text-3);
-  stroke-width: 0.75;
-  transform: translateY(-3px);
+  fill: color-mix(in oklab, var(--color-wall) 88%, var(--color-text));
+  stroke: var(--color-text);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform: translateY(-2px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .lift {
@@ -283,37 +291,58 @@
   stroke-dashoffset: 0;
 }
 
-/* A day lifted out of the wall: its date, then who sent it and when. */
-.tip {
+/* A day's callout, drawn like the latest report's leader: a hairline from above the wall down to the lifted block, its
+   date and who sent it beside the line, flipped to the line's left past the wall's middle. While it shows, the
+   latest report's leader steps back. */
+.callout {
   position: absolute;
   z-index: 1;
-  display: grid;
-  gap: 2px;
-  padding: 7px 10px 8px;
-  border-radius: 8px;
-  background: var(--color-ground);
-  box-shadow: var(--shadow-paper);
-  color: var(--color-text-2);
-  font-family: var(--font-data);
-  font-size: 12px;
-  line-height: 1.3;
-  white-space: nowrap;
-  transform: translate(-50%, calc(-100% - 10px));
+  left: var(--cx);
+  top: -44px;
+  height: calc(var(--cy) + 40px);
+  border-left: 1px solid var(--color-text);
   pointer-events: none;
 }
-.tipDate {
+.callout span {
+  position: absolute;
+  top: -3px;
+  left: 8px;
+  width: max-content;
+  font-family: var(--font-data);
+  font-size: var(--type-data-size);
+  line-height: 1.2;
+  color: var(--color-text-2);
+}
+.callout[data-flip] span {
+  left: auto;
+  right: 8px;
+  text-align: right;
+}
+.callout b {
   color: var(--color-text);
   font-weight: 500;
 }
+.drawing[data-callout] .leader {
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-set);
+}
+/* The pencilled line steps back too, so a callout's hairline never runs through it. */
+.svgBox .hand {
+  transition: opacity var(--dur-ui) var(--ease-set);
+}
+.drawing[data-callout] .hand {
+  opacity: 0.15;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .tip {
-    animation: tip-in 140ms var(--ease-set);
+  .callout {
+    animation: callout-in 160ms var(--ease-set);
+    transform-origin: 0 100%;
   }
 }
-@keyframes tip-in {
+@keyframes callout-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-100% - 6px));
+    transform: scaleY(0.85);
   }
 }
 
@@ -414,6 +443,18 @@
     grid-column: 1 / -1;
     margin-top: 16px;
   }
+  .plateCard .year,
+  .plateCard .cardStamp {
+    display: none;
+  }
+  .cardFoot {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--font-data);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--color-text-2);
+  }
   .photo {
     min-height: 0;
     padding: 5px;
@@ -441,7 +482,14 @@
     padding: 6px 0;
   }
   .wall {
-    margin-top: 28px;
+    margin-top: 20px;
+  }
+  .callout {
+    top: -36px;
+    height: calc(var(--cy) + 32px);
+  }
+  .callout span {
+    font-size: 12px;
   }
   .desktop {
     display: none;

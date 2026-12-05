@@ -4,10 +4,12 @@
 // (hover a row and its site is ringed on the plan, and the other way round). Open a site and its report unfolds in
 // the row. Remind is the one control: it sends the reminder, the clock jumps 22 minutes, Maadi's report lands at
 // 18:52 (the row's unit turns light blue at once), a light blue unit is lowered into Maadi's slot on the plan, and
-// the Chaser hops, lays today's unit into the band's empty slot and pats it (CREW-LIFE.md 8.9, 8.11). The plan and
-// the band each wait until they are in view to play their part, so on a phone the landing is seen, not missed below
-// the fold; the plan's unit stays light blue until today's unit is in the band. Tower B's row reads the shared
-// report, so an edit made in Try it is what the owner sees.
+// the Chaser hops, lays today's unit into the band's empty slot and pats it (CREW-LIFE.md 8.9, 8.11). The section is
+// set so the panel, the plan and the Chaser fit one 900 px screen, so on a desktop all of it plays at once. On a
+// phone, where the plan and the Chaser sit below the panel, a small K-02 tag beside the status line shows Maadi land
+// in the same screen as Remind, and the plan and the Chaser each play their part once they scroll in. The plan's
+// unit is light blue only while it is the one just arrived, then it cures to the same stone as the others. Tower B's
+// row reads the shared report, so an edit made in Try it is what the owner sees.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { crewBus } from "../crew";
 import {
@@ -37,8 +39,35 @@ const PLAN_BLUE_MIN = 1800;
 /** A tap lights a row's site on the plan for this long. */
 const TAP_RING = 1600;
 
-const CTA_HEAD = OWNER.cta.slice(0, OWNER.cta.lastIndexOf(" ") + 1);
-const CTA_LAST = OWNER.cta.slice(OWNER.cta.lastIndexOf(" ") + 1);
+// "See it with your own sites:" | "book a 30-minute " | "demo"
+const CTA_COLON = OWNER.cta.indexOf(":") + 1;
+const CTA_HEAD = OWNER.cta.slice(0, CTA_COLON);
+const CTA_TAIL = OWNER.cta.slice(CTA_COLON + 1);
+const CTA_TAIL_HEAD = CTA_TAIL.slice(0, CTA_TAIL.lastIndexOf(" ") + 1);
+const CTA_LAST = CTA_TAIL.slice(CTA_TAIL.lastIndexOf(" ") + 1);
+
+/** The K-02 tag's unit: 1.9 : 1, soft top corners, tighter foot. */
+const TAG_UNIT = "M9.6 3H30.4A2.6 2.6 0 0 1 33 5.6V18.9A1.1 1.1 0 0 1 31.9 20H8.1A1.1 1.1 0 0 1 7 18.9V5.6A2.6 2.6 0 0 1 9.6 3Z";
+
+/** The panel's clock. When the time jumps, each digit that changes rolls up to its new value (18:30 to 18:52). */
+function Clock({ value, from, roll }: { value: string; from: string; roll: boolean }) {
+  return (
+    <span className={styles.clock} data-roll={roll || undefined}>
+      {value.split("").map((ch, i) => (
+        <span key={i} className={styles.digit}>
+          <span
+            key={ch}
+            className={styles.roll}
+            data-changed={ch !== from[i] || undefined}
+            style={{ animationDelay: `${i * 40}ms` }}
+          >
+            {ch}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** Maadi first (the one the owner looks for), then the sites that have sent, in the sample's order. */
 const ROWS = [...sampleDay.ownerSites].sort((a, b) => Number(a.sent !== null) - Number(b.sent !== null));
@@ -77,6 +106,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
   const lateRef = useRef<SVGGElement>(null);
   const remindRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const crewRef = useRef<HTMLDivElement>(null);
   const chaser = useRef<ChaserHandle>(null);
   const refocus = useRef<"panel" | "remind" | null>(null);
   const timers = useRef<number[]>([]);
@@ -149,10 +179,10 @@ export function OwnerLive({ date }: { date: SampleDate }) {
           cure();
         }),
       );
-      // The band: the Chaser hops, then lays today's unit beside it and pats it, once the band is in view.
-      const band = gridRef.current?.parentElement?.querySelector('[data-band="owner"][data-today]') ?? null;
+      // The band: the Chaser hops, then lays today's unit beside it and pats it, as soon as the Chaser (and the slot
+      // on its course, beside it) is in view: at once on a desktop, once it scrolls in on a phone.
       watchers.current.push(
-        seen(band, 0.9, () => {
+        seen(crewRef.current, 0.75, () => {
           crewBus.emit({ type: "reminded" });
           chaser.current?.play("hop");
           after(LAYS_AFTER, () => {
@@ -209,16 +239,28 @@ export function OwnerLive({ date }: { date: SampleDate }) {
           <p className={styles.status} aria-live="polite" data-step={state}>
             <span key={state}>{status}</span>
           </p>
-          <span className={styles.sample}>{OWNER.sample}</span>
+          {/* Phones: Maadi's slot on a tiny K-02, so the landing is seen beside Remind; it steps back once the plan
+              below has shown it. */}
+          <span
+            className={styles.tag}
+            data-show={(state !== "waiting" && !cured) || undefined}
+            data-landed={state === "sent" || undefined}
+            aria-hidden="true"
+          >
+            <span className={styles.tagSheet}>K-02</span>
+            <svg viewBox="0 0 40 22" className={styles.tagUnit}>
+              <path className={styles.tagSlot} d={TAG_UNIT} />
+              <path className={styles.tagInk} d={TAG_UNIT} pathLength={1} />
+              <path className={styles.tagFace} d={TAG_UNIT} />
+            </svg>
+            <span className={styles.tagName}>Maadi</span>
+          </span>
         </div>
         <div ref={panelRef} className={styles.panel} data-nosnippet="" tabIndex={-1}>
           <div className={styles.head}>
             <p className={styles.when}>
               <span>
-                {date.short} ·{" "}
-                <span key={clock} className={styles.swap}>
-                  {hhmm(clock)}
-                </span>
+                {date.short} · <Clock value={hhmm(clock)} from={hhmm(sampleDay.ownerAt)} roll={state === "sent"} />
               </span>
               <span
                 className={styles.jump}
@@ -228,6 +270,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
                 {OWNER.timeJump}
               </span>
             </p>
+            <span className={styles.sample}>{OWNER.sample}</span>
             <p className={styles.count}>
               <span key={sentCount} className={styles.swap}>
                 {OWNER.sitesSent(sentCount)}
@@ -258,7 +301,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
                   data-late={(late && state !== "sent") || undefined}
                   data-landed={(late && state === "sent") || undefined}
                   data-cured={(late && cured) || undefined}
-                  data-action={late || undefined}
+                  data-action={(late && state === "waiting") || undefined}
                   onPointerMove={(e) => e.pointerType === "mouse" && hot !== s.key && setHot(s.key)}
                   onPointerLeave={(e) => e.pointerType === "mouse" && setHot(null)}
                 >
@@ -309,11 +352,6 @@ export function OwnerLive({ date }: { date: SampleDate }) {
                       {OWNER.remind}
                     </button>
                   )}
-                  {late && state === "sent" && (
-                    <button type="button" className={styles.reset} onClick={reset}>
-                      {OWNER.reset}
-                    </button>
-                  )}
                   {hasSent && (
                     <div id={panelId} className={styles.report} hidden={!isOpen}>
                       {d && (
@@ -345,16 +383,25 @@ export function OwnerLive({ date }: { date: SampleDate }) {
         </div>
         <div className={styles.after} data-show={state === "sent" || undefined}>
           {state === "sent" && (
-            <a className={styles.cta} href="#book">
-              {CTA_HEAD}
-              {/* the last word and the arrow never part at a line end */}
-              <span className={styles.ctaEnd}>
-                {CTA_LAST}
-                <svg className={styles.arrow} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                  <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
-                </svg>
-              </span>
-            </a>
+            <>
+              <a className={styles.cta} href="#book">
+                {/* on a phone the line breaks after the colon, never mid-phrase */}
+                <span className={styles.ctaHead}>{CTA_HEAD}</span>{" "}
+                <span className={styles.ctaTail}>
+                  {CTA_TAIL_HEAD}
+                  {/* the last word and the arrow never part at a line end */}
+                  <span className={styles.ctaEnd}>
+                    {CTA_LAST}
+                    <svg className={styles.arrow} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                      <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+              <button type="button" className={styles.reset} onClick={reset}>
+                {OWNER.reset}
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -368,7 +415,7 @@ export function OwnerLive({ date }: { date: SampleDate }) {
         </Sheet>
       </div>
 
-      <div className={styles.crew}>
+      <div ref={crewRef} className={styles.crew}>
         <OwnerChaser state={state} lateRef={lateRef} remindRef={remindRef} handle={chaser} />
       </div>
     </div>

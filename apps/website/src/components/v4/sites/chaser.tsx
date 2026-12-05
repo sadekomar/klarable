@@ -1,32 +1,60 @@
 "use client";
 
-// The owner section's Chaser as a character (CREW-LIFE.md 8.9 and 8.11, Omar: "they should feel alive"). It wraps
-// the crew's <CrewStage> and gives this one member its part in the evening:
-//   waiting   it taps its foot and keeps glancing from Maadi's slot to Remind and back; pet it and it wobbles,
-//             worried, and looks straight back at Maadi; stroke it and it leans into your hand for a moment.
+// The owner section's Chaser as a character, a pet with a job (CREW-LIFE.md 7, 8.2 to 8.4, 8.9 and 8.11; Omar: "they
+// should feel alive"). It wraps the crew's <CrewStage> and gives this one member its part in the evening:
+//   waiting   worried: it keeps glancing from Maadi's slot to Remind, and every few seconds shuffles two steps toward
+//             the sheet and back, as if to go and look.
 //   reminded  a "psst" toward the sheet, then it watches Maadi.
-//   sent      a relieved hop, it lays today's unit beside it and pats it into place twice; pet it now and it hops.
-// The section never draws the crew itself: these are transforms on the wrapper and the pupils' offset. When the
-// crew engine is running on the stage (it hangs a handle on the stage element), the engine owns the body and this
-// only sends it where to look, through crewBus.
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from "react";
+//   sent      a relieved hop, it lays today's unit beside it and pats it in twice; then a relieved idle: slow breaths
+//             and, now and then, a contented blink.
+// Touch it like a pet (CREW-LIFE.md 7): any press squashes it in the same frame. A tap is a poke, and pokes build in a
+// 2 s window: a hop, a bigger hop with happy eyes, the biggest hop, then a huff (it turns its eyes away), and it
+// forgives with a blink. Stroke it with a mouse, or hold it (and rub) with a finger, and its eyes close into
+// contented arches while it purrs; let go and one sparkle rises. While Maadi has not sent, every answer ends with its
+// eyes back on Maadi. Over the body the cursor is `grab`.
+// The crew is decoration (CREW-LIFE.md 10.4): aria-hidden, no focus, no tab stop; everything that matters is a real
+// button. So there is deliberately no keyboard pet.
+// The section never draws the crew itself: these are transforms on the wrapper, the pupils' offset and a face drawn
+// over the body. When the crew engine runs on the stage (it hangs a handle on the stage element), the engine owns
+// the body and this only sends it where to look, through crewBus.
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type Ref,
+  type RefObject,
+} from "react";
 import { CrewStage, crewBus } from "../crew";
 import styles from "./owner.module.css";
 import type { EveningState } from "./key-plan";
 
-export type ChaserAct = "worry" | "lean" | "psst" | "hop" | "pat" | "happy";
+export type ChaserAct = "psst" | "hop" | "pat" | "hop1" | "hop2" | "hop3" | "huff";
 export type ChaserHandle = { play: (act: ChaserAct) => void };
 
 const ACT_MS: Record<ChaserAct, number> = {
-  worry: 620,
-  lean: 900,
   psst: 720,
   hop: 560,
   pat: 760,
-  happy: 520,
+  hop1: 520,
+  hop2: 560,
+  hop3: 640,
+  huff: 1100,
 };
 
-type Gaze = "maadi" | "remind" | "slot" | "pointer";
+/** happy: eyes closed into arches; blink: a short close; huff: eyes turned away */
+type Face = "happy" | "blink" | "huff" | null;
+type Gaze = "maadi" | "remind" | "slot" | "pointer" | "away";
+
+const POKE_WINDOW = 2000;
+const HOLD_MS = 300;
+const SPARKLE_GAP = 4000;
+
+/** The body's eye holes in its own units (crew/body.tsx): 0.38 x 0.54 H, 0.10 H apart, lid line at 0.18 H. */
+const HOLES = [-0.43, 0.05];
+const HOLE_Y = -0.72;
 
 export function OwnerChaser({
   state,
@@ -41,11 +69,24 @@ export function OwnerChaser({
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [act, setAct] = useState<ChaserAct | null>(null);
-  const actFrame = useRef(0);
+  const [face, setFaceState] = useState<Face>(null);
+  const [pressed, setPressed] = useState(false);
+  const [petting, setPetting] = useState(false);
+  const [sparkle, setSparkle] = useState<{ n: number; side: "l" | "r" } | null>(null);
   const [engine, setEngine] = useState(false);
+  const actFrame = useRef(0);
+  const actTimer = useRef(0);
+  const faceTimer = useRef(0);
+  const petTimer = useRef(0);
+  const holdTimer = useRef(0);
+  const sparkleTimer = useRef(0);
+  const workTimer = useRef(0);
+  const lastSparkle = useRef(-Infinity);
   const gazeHold = useRef(0);
   const pointer = useRef<{ x: number; y: number } | null>(null);
-  const actTimer = useRef(0);
+  const pokes = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
+  const press = useRef<{ id: number; x: number; y: number; type: string; armed: boolean } | null>(null);
+  const pettingRef = useRef(false);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -79,6 +120,11 @@ export function OwnerChaser({
         // its own empty slot in the band, one unit to its left and a course down
         tx = cx - 80;
         ty = cy + 40;
+      } else if (to === "away") {
+        // the huff: eyes turned away from the hand, down and to the side
+        const px = pointer.current?.x ?? cx + 10;
+        tx = cx - Math.sign(px - cx || 1) * 80;
+        ty = cy + 14;
       } else if (to === "pointer" && pointer.current) {
         tx = pointer.current.x;
         ty = pointer.current.y;
@@ -106,49 +152,202 @@ export function OwnerChaser({
     [hasEngine],
   );
   useImperativeHandle(handle, () => ({ play }), [play]);
+
+  const showFace = useCallback((f: Face, ms: number) => {
+    window.clearTimeout(faceTimer.current);
+    setFaceState(f);
+    if (f && ms > 0) faceTimer.current = window.setTimeout(() => setFaceState(null), ms);
+  }, []);
+
   useEffect(
     () => () => {
-      window.clearTimeout(actTimer.current);
+      [actTimer, faceTimer, petTimer, holdTimer, sparkleTimer, workTimer].forEach((t) => window.clearTimeout(t.current));
       cancelAnimationFrame(actFrame.current);
     },
     [],
   );
 
+  // After an answer, while Maadi has not sent, its eyes go back to Maadi: even play tells you what it waits for.
+  const backToWork = useCallback(
+    (after: number) => {
+      gazeHold.current = performance.now() + after + 400;
+      window.clearTimeout(workTimer.current);
+      workTimer.current = window.setTimeout(() => {
+        if (!pettingRef.current) look("maadi");
+      }, after);
+    },
+    [look],
+  );
+
   // Idle eyes: while Maadi has not sent, glance from its slot to Remind and back, now and then down at the empty
-  // slot in the band. After the report lands it rests its eyes on Maadi's new unit.
+  // slot in the band. After the report lands it rests its eyes on Maadi's new unit and blinks now and then, content.
   useEffect(() => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     look("maadi");
-    if (reduced || state !== "waiting") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let i = 0;
-    const seq: Gaze[] = ["maadi", "remind", "maadi", "slot", "maadi", "remind"];
     let timer = 0;
+    if (state === "sent") {
+      const blink = () => {
+        if (document.visibilityState === "visible" && !pettingRef.current && performance.now() > gazeHold.current)
+          showFace("blink", 240);
+        timer = window.setTimeout(blink, 3400 + (i++ % 3) * 900);
+      };
+      timer = window.setTimeout(blink, 2600);
+      return () => window.clearTimeout(timer);
+    }
+    if (state !== "waiting") return;
+    const seq: Gaze[] = ["maadi", "remind", "maadi", "slot", "maadi", "remind"];
     const tick = () => {
       if (performance.now() > gazeHold.current && document.visibilityState === "visible") look(seq[i++ % seq.length]!);
       timer = window.setTimeout(tick, 1500 + (i % 3) * 450);
     };
     timer = window.setTimeout(tick, 1400);
     return () => window.clearTimeout(timer);
-  }, [look, state]);
+  }, [look, showFace, state]);
 
-  // A press is a pet on a phone and a poke on a desktop; either way it answers in the evening's terms.
-  const strokes = useRef<{ x: number; dir: number; flips: number; t: number }>({
-    x: 0,
-    dir: 0,
-    flips: 0,
-    t: 0,
-  });
-  const onPet = () => {
-    gazeHold.current = performance.now() + 1600;
-    const s = stateRef.current;
-    if (s === "sent") {
-      play("happy");
-      look("maadi");
+  // ---- The pet (CREW-LIFE.md 8.3) ----
+  const startPet = useCallback(() => {
+    if (pettingRef.current) return;
+    pettingRef.current = true;
+    setPetting(true);
+    showFace("happy", 0);
+    gazeHold.current = performance.now() + 60_000;
+  }, [showFace]);
+
+  const endPet = useCallback(() => {
+    if (!pettingRef.current) return;
+    pettingRef.current = false;
+    setPetting(false);
+    window.clearTimeout(petTimer.current);
+    // the eyes stay closed a moment, then open, pleased
+    showFace("happy", 420);
+    const now = performance.now();
+    if (now - lastSparkle.current > SPARKLE_GAP) {
+      lastSparkle.current = now;
+      const me = wrap.current?.getBoundingClientRect();
+      const side = me && pointer.current && pointer.current.x < me.left + me.width / 2 ? "l" : "r";
+      setSparkle((s) => ({ n: (s?.n ?? 0) + 1, side }));
+      window.clearTimeout(sparkleTimer.current);
+      sparkleTimer.current = window.setTimeout(() => setSparkle(null), 950);
+    }
+    gazeHold.current = now + 1600;
+    if (stateRef.current !== "sent") backToWork(900);
+  }, [backToWork, showFace]);
+
+  // ---- Pokes, building in a 2 s window (CREW-LIFE.md 8.4) ----
+  const poke = useCallback(() => {
+    const now = performance.now();
+    const p = pokes.current;
+    p.n = now - p.t < POKE_WINDOW ? p.n + 1 : 1;
+    p.t = now;
+    gazeHold.current = now + 1400;
+    const waiting = stateRef.current !== "sent";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      showFace("happy", 900);
+      if (waiting) backToWork(900);
       return;
     }
-    play("worry");
-    // the wobble, then straight back to Maadi: even a pet tells you what it is waiting for
-    window.setTimeout(() => look("maadi"), 260);
+    if (p.n >= 4) {
+      // the huff: no hop, a little sag, eyes turned away; then a blink, forgiven
+      play("huff");
+      showFace("huff", 1100);
+      look("away");
+      window.clearTimeout(faceTimer.current);
+      faceTimer.current = window.setTimeout(() => showFace("blink", 240), 1100);
+      backToWork(1400);
+      return;
+    }
+    play(p.n === 1 ? "hop1" : p.n === 2 ? "hop2" : "hop3");
+    if (p.n === 1 && waiting) {
+      // the first touch while it waits: a startled little hop, then straight back to Maadi
+      look("pointer");
+      backToWork(420);
+      return;
+    }
+    showFace("happy", p.n === 1 ? 700 : p.n === 2 ? 1100 : 1400);
+    if (waiting) backToWork(p.n === 2 ? 1100 : 1400);
+  }, [backToWork, look, play, showFace]);
+
+  // Once a finger's hold has armed, rubbing must not scroll the page (CREW-LIFE.md 7, touch details).
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const onTouchMove = (e: TouchEvent) => {
+      if (press.current?.armed) e.preventDefault();
+    };
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onTouchMove);
+  }, []);
+
+  // A mouse stroke (the pointer goes back and forth over the body): two reversals within 900 ms, each run 8 px or more.
+  const strokes = useRef({ x: 0, dir: 0, flips: 0, t: 0, run: 0 });
+  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    pointer.current = { x: e.clientX, y: e.clientY };
+    const pr = press.current;
+    if (pr && pr.id === e.pointerId) {
+      // holding (armed): rubbing keeps the pet going; moving before the hold arms is not a hold
+      if (pr.armed) return;
+      if (Math.hypot(e.clientX - pr.x, e.clientY - pr.y) > (pr.type === "touch" ? 8 : 6))
+        window.clearTimeout(holdTimer.current);
+    }
+    if (e.pointerType !== "mouse") return;
+    const st = strokes.current;
+    const now = performance.now();
+    const dx = e.clientX - st.x;
+    st.x = e.clientX;
+    if (dx === 0) return;
+    const dir = Math.sign(dx);
+    if (dir === st.dir) {
+      st.run += Math.abs(dx);
+      return;
+    }
+    if (st.dir && st.run >= 8) {
+      st.flips = now - st.t < 900 ? st.flips + 1 : 1;
+      st.t = now;
+    }
+    st.dir = dir;
+    st.run = Math.abs(dx);
+    if (st.flips >= 2) {
+      startPet();
+      look("pointer");
+      window.clearTimeout(petTimer.current);
+      petTimer.current = window.setTimeout(endPet, 400);
+    }
+  };
+
+  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button > 0) return;
+    pointer.current = { x: e.clientX, y: e.clientY };
+    press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, armed: false };
+    setPressed(true);
+    look("pointer");
+    gazeHold.current = performance.now() + 1200;
+    window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => {
+      if (!press.current) return;
+      press.current.armed = true;
+      startPet();
+    }, HOLD_MS);
+  };
+
+  const onUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const pr = press.current;
+    window.clearTimeout(holdTimer.current);
+    setPressed(false);
+    press.current = null;
+    if (!pr || pr.id !== e.pointerId) return;
+    if (pr.armed) {
+      endPet();
+      return;
+    }
+    if (Math.hypot(e.clientX - pr.x, e.clientY - pr.y) < (pr.type === "touch" ? 8 : 6)) poke();
+  };
+
+  const onCancel = () => {
+    window.clearTimeout(holdTimer.current);
+    setPressed(false);
+    if (press.current?.armed) endPet();
+    press.current = null;
   };
 
   return (
@@ -157,54 +356,77 @@ export function OwnerChaser({
       className={styles.actor}
       data-mood={state}
       data-act={act ?? undefined}
+      data-face={face ?? undefined}
+      data-pressed={pressed || undefined}
+      data-petting={petting || undefined}
       data-engine={engine || undefined}
-      onPointerDown={(e) => {
-        if (e.button > 0) return;
-        onPet();
-      }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        pointer.current = { x: e.clientX, y: e.clientY };
-        // A stroke (the pointer goes back and forth over it) calms it for a moment.
-        const st = strokes.current;
-        const now = performance.now();
-        const dx = e.clientX - st.x;
-        if (Math.abs(dx) > 3) {
-          const dir = Math.sign(dx);
-          if (st.dir && dir !== st.dir) st.flips = now - st.t < 700 ? st.flips + 1 : 1;
-          if (st.dir !== dir) st.t = now;
-          st.dir = dir;
-          st.x = e.clientX;
-          if (st.flips >= 2) {
-            st.flips = 0;
-            gazeHold.current = now + 1400;
-            look("pointer");
-            play(stateRef.current === "sent" ? "happy" : "lean");
-          }
-        }
-      }}
+      onPointerDown={onDown}
+      onPointerUp={onUp}
+      onPointerCancel={onCancel}
+      onPointerMove={onMove}
       onPointerEnter={(e) => {
         if (e.pointerType !== "mouse") return;
         gazeHold.current = performance.now() + 900;
         pointer.current = { x: e.clientX, y: e.clientY };
         look("pointer");
       }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse" && pettingRef.current && !press.current) {
+          window.clearTimeout(petTimer.current);
+          endPet();
+        }
+      }}
+      onContextMenu={(e) => e.preventDefault()}
     >
-      <div className={styles.actorBody}>
-        <CrewStage
-          id="owner"
-          members={["chaser"]}
-          height={48}
-          phoneHeight={44}
-          band="owner"
-          anchor="right"
-          lookAt={lateRef}
-        />
+      <div className={styles.actorShuffle}>
+        <div className={styles.actorBody}>
+          <div className={styles.actorPurr}>
+            <CrewStage
+              id="owner"
+              members={["chaser"]}
+              height={48}
+              phoneHeight={44}
+              band="owner"
+              anchor="right"
+              lookAt={lateRef}
+            />
+            {/* the face drawn over the body: eyes closed into arches (happy, a blink), in the body's own units */}
+            <svg className={styles.face} viewBox="-1.07 -1.12 2.14 1.12" aria-hidden="true" focusable="false">
+              <g transform="rotate(-3)">
+                {HOLES.map((x) => (
+                  <g key={x}>
+                    <rect x={x - 0.025} y={HOLE_Y - 0.02} width={0.43} height={0.58} fill="var(--crew-chaser)" />
+                    <path
+                      d={`M${x + 0.07} ${HOLE_Y + 0.36}Q${x + 0.19} ${HOLE_Y + 0.1} ${x + 0.31} ${HOLE_Y + 0.36}`}
+                      fill="none"
+                      stroke="var(--color-text)"
+                      strokeWidth="0.075"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                ))}
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
       {/* the "psst": three short pencil strokes toward the sheet, once, at Remind */}
       <svg className={styles.psst} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M5 7l9-4M4 12h11M5 17l9 4" />
       </svg>
+      {/* one sparkle at the end of a pet, from the top corner nearest the hand (CREW-LIFE.md 8.3) */}
+      {sparkle && (
+        <svg
+          key={sparkle.n}
+          className={styles.sparkle}
+          data-side={sparkle.side}
+          viewBox="0 0 40 40"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M20 2c1.6 9 3.2 13.6 18 18-14.8 4.4-16.4 9-18 18-1.6-9-3.2-13.6-18-18C16.8 15.6 18.4 11 20 2Z" />
+        </svg>
+      )}
     </div>
   );
 }

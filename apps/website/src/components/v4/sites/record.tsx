@@ -25,7 +25,9 @@ const PLATES = [
   {
     art: ART.rizzuto,
     year: "1959",
-    focus: "50% 45%",
+    // Recropped to the cranes and the spire, midtones lifted, so it carries the same tonal weight as 1844 and 1912.
+    file: { src: "/v4/sites/rizzuto-1959-plate-1040.webp", width: 1040, height: 780 },
+    focus: "50% 50%",
     alt: "Construction cranes beside a tall building in New York.",
   },
 ] as const;
@@ -46,7 +48,7 @@ export function Record() {
 
       <ol className={styles.plates}>
         {PLATES.map((p) => {
-          const file = p.art.files[0];
+          const file = "file" in p ? p.file : p.art.files[0];
           return (
             <li key={p.year} className={styles.plate}>
               <div className={styles.photo}>
@@ -80,6 +82,10 @@ export function Record() {
           <RecordCard date={date} />
           <span className={styles.year}>{date.year}</span>
           <Stamp className={styles.cardStamp}>{RECORD.sample}</Stamp>
+          {/* On phones the year and the sample note fold into one line under the card. */}
+          <span className={styles.cardFoot}>
+            {date.year}. {RECORD.sample}
+          </span>
         </li>
       </ol>
       <MonthWall months={kept} date={date} />

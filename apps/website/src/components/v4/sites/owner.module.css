@@ -1,15 +1,22 @@
 /* Section 5, which sites have sent (PAGE.md 5.5). Tokens only; no colour is declared here. */
 
+/* The section sits tighter than the page's rhythm, so the H2, the panel, the plan and the Chaser on its band fit one
+   900 px screen and Remind's payoff is seen where it happens. */
 .h2 {
   max-width: 900px;
 }
-/* Lead and body side by side under the H2, so the panel and the sheet start high enough to be seen together. */
+@media (min-width: 768px) {
+  .h2 {
+    margin-top: calc(88px - var(--section-pad));
+  }
+}
+/* Lead and body side by side under the H2, in one tight row. */
 .intro {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  column-gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--column-gap);
   align-items: start;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 .intro > p {
   margin: 0;
@@ -18,16 +25,16 @@
   color: var(--color-text-2);
 }
 
-/* A 5 / 7 grid standing on band 5: the panel and the Chaser on the left, sheet K-02 on the right. */
+/* Two halves standing on band 5: the panel and the Chaser on the left, sheet K-02 on the right. */
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "left sheet"
     "crew sheet";
   grid-template-rows: auto 1fr;
   column-gap: var(--column-gap);
-  margin-top: 28px;
+  margin-top: 20px;
   /* Laid sites are warm stone, as on pick 6: the wall's bed warmed with a little of the crew's yellow. Derived from the
      tokens, so no colour is declared here. */
   --stone: color-mix(in oklab, var(--color-wall-bed) 76%, var(--crew-counter));
@@ -41,11 +48,10 @@
   gap: 14px;
   padding-top: 30px; /* level with the sheet's frame, under its zone numbers */
 }
+/* The sheet holds the top of its cell: opening a site's report grows the panel, never moves the drawing. */
 .sheetCol {
   grid-area: sheet;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  align-self: start;
 }
 .crew {
   grid-area: crew;
@@ -63,17 +69,18 @@
   }
 }
 
-/* The line above the panel: the hint, then the two statuses, swapped in place; the mock's "Sample" label at its end. */
+/* The line above the panel: the hint, then the two statuses, swapped in place (and, on phones, the K-02 tag). */
 .over {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   padding: 0 4px;
 }
 .status {
   margin: 0;
   min-height: 1.5em;
+  text-wrap: balance;
   font-size: 15px;
   line-height: 1.5;
   color: var(--color-text-2);
@@ -83,6 +90,89 @@
   font-weight: 500;
 }
 
+/* The K-02 tag (phones): Maadi's slot on a tiny sheet beside the status line, so the report is seen landing in the
+   same screen as Remind. Its outline inks in, then it fills light blue. Hidden on a desktop, where the plan is beside
+   the panel. */
+.tag {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .tag {
+    flex: none;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 6px;
+    padding: 5px 8px 5px 6px;
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-paper);
+    background: var(--color-ground);
+    font-family: var(--font-data);
+    font-size: 10px;
+    line-height: 1.2;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity var(--dur-ui) var(--ease-set),
+      transform var(--dur-ui) var(--ease-set),
+      visibility 0s var(--dur-ui);
+  }
+  .tag[data-show] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+.tagUnit {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 34px;
+  height: auto;
+  overflow: visible;
+}
+.tagSheet,
+.tagName {
+  grid-column: 2;
+}
+.tagSheet {
+  color: var(--color-text-3);
+}
+.tagName {
+  color: var(--color-text);
+}
+.tagSlot {
+  fill: var(--late-tint);
+  stroke: var(--color-accent-2);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+}
+.tagInk {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.tagFace {
+  fill: var(--color-brand);
+  opacity: 0;
+}
+.tag[data-landed] .tagInk {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--ease-set);
+}
+.tag[data-landed] .tagFace {
+  opacity: 1;
+  transition: opacity 260ms var(--ease-set) 400ms;
+}
+.tag[data-landed] .tagSlot {
+  opacity: 0;
+  transition: opacity 200ms var(--ease-set) 400ms;
+}
+
 /* The owner panel: the bento card style of pick 10 (24 px radius, the light panel, white fragments). */
 .panel {
   padding: 22px 12px 12px;
@@ -90,10 +180,21 @@
   background: var(--color-ground-2);
   outline: none;
 }
+/* The date and clock, then the count with the mock's "Sample" label at its end. The same order at every width. */
 .head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   row-gap: 4px;
+  column-gap: 12px;
   padding: 0 12px 16px;
+}
+.head .when {
+  grid-column: 1 / -1;
+}
+.head .sample {
+  grid-column: 2;
+  grid-row: 2;
 }
 .when {
   margin: 0;
@@ -108,6 +209,29 @@
   color: var(--color-text-2);
   white-space: nowrap;
 }
+/* The clock's digits: each one that changes rolls up into place when the time jumps. */
+.clock {
+  display: inline-flex;
+}
+.digit {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.roll {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clock[data-roll] .roll[data-changed] {
+    animation: roll 420ms var(--ease-move) both;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 /* Always in the line, shown only once the report lands, so the header never changes height. */
 .jump {
   padding: 0 8px;
@@ -349,13 +473,12 @@
   }
 }
 
-/* After the report lands: the link to book, and a quiet reset. The row's height is kept, so nothing moves. */
+/* After the report lands, under the panel: the link to book, and beside it a quiet text button to start again. The
+   row's height is kept, so nothing moves. */
 .after {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+  gap: 8px 20px;
   min-height: 44px;
   padding: 0;
 }
@@ -363,7 +486,8 @@
 .cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.28em; /* the word space the flex layout trims */
+  flex-wrap: wrap;
+  column-gap: 0.28em; /* the word space the flex layout trims */
   min-height: 44px;
   padding: 0 18px 0 20px;
   border-radius: var(--radius-pill);
@@ -376,6 +500,10 @@
   transition:
     background-color var(--dur-ui) var(--ease-set),
     transform 90ms var(--ease-set);
+}
+.ctaHead,
+.ctaTail {
+  white-space: nowrap;
 }
 .ctaEnd {
   display: inline-flex;
@@ -403,8 +531,7 @@
   }
 }
 .reset {
-  grid-area: action;
-  grid-row: 1;
+  flex: none;
   min-height: 44px;
   padding: 0 4px;
   border: 0;
@@ -462,6 +589,13 @@
   font-size: 12px;
   fill: var(--color-text);
   transition: font-weight var(--dur-ui);
+}
+/* A white halo, so a name stays clear of a line or a ring it comes near. */
+.planName {
+  paint-order: stroke;
+  stroke: var(--color-ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .north {
   fill: var(--color-text-2);
@@ -557,9 +691,42 @@
 .block {
   transform-box: fill-box;
 }
+/* Drawn first, in the drawing's own language: the unit's outline inks in round the slot, then the unit is lowered
+   into it and the line steps back. */
+.ink {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .place[data-today] .ink {
+    animation: ink-in 1300ms var(--ease-set) both;
+  }
+}
+@keyframes ink-in {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  32% {
+    stroke-dashoffset: 0;
+  }
+  75% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .place[data-today] .block {
-    animation: lower 620ms var(--ease-lay) both;
+    animation: lower 620ms var(--ease-lay) 360ms both;
     transform-origin: 50% 100%;
   }
 }
@@ -605,13 +772,11 @@
     padding: 16px 8px 8px;
     border-radius: 18px;
   }
-  /* The count first, then the clock; two lines always, so the clock's jump never moves the rows. */
   .head {
     row-gap: 2px;
     padding: 0 8px 10px;
   }
   .count {
-    grid-row: 1;
     font-size: 18px;
   }
   .jump {
@@ -645,13 +810,8 @@
     font-size: 12px;
     white-space: nowrap;
   }
-  /* Maadi's row carries Reset beside it; the row still opens, its chevron makes room. */
-  .row[data-action] .chev {
-    display: none;
-  }
   .reset {
-    font-size: 13px;
-    padding: 0 2px;
+    font-size: 14px;
   }
   /* Reserved, so the report landing never moves the plan below it. */
   .over {
@@ -660,31 +820,15 @@
   .status {
     min-height: 3em;
   }
+  /* The same ink outline pill as on a desktop, broken after the colon onto two lines. */
   .after {
-    min-height: 46px;
-    align-items: flex-start;
+    min-height: 64px;
+    gap: 8px 16px;
   }
-  /* On a phone the line is too long for a pill: the page's link, underlined, with its arrow. */
   .cta {
-    display: inline;
-    min-height: 0;
-    padding: 0;
-    box-shadow: none;
-    border-radius: 2px;
-    color: var(--color-link);
-    font-size: 15px;
-    line-height: 1.5;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-  .ctaEnd {
-    display: inline;
-  }
-  .arrow {
-    display: inline-block;
-    margin-left: 6px;
-    vertical-align: -3px;
+    padding: 9px 18px 10px 20px;
+    border-radius: 24px;
+    line-height: 1.35;
   }
   .sheet {
     margin-top: 6px;
@@ -728,62 +872,140 @@
 }
 
 /* ---- The Chaser as a character (chaser.tsx) ----
-   Transforms on a wrapper round the crew stage, and the pupils' offset toward what it is looking at (--gx, --gy, the
-   unit direction, set by the script). When the crew engine runs on the stage it owns the body and this stands down. */
+   Transforms on three wrappers round the crew stage (the idle shuffle or breath; the acts; the press squash and the
+   purr), the pupils' offset toward what it looks at (--gx, --gy, the unit direction, set by the script) and a face
+   drawn over the body for closed, happy eyes. When the crew engine runs on the stage it owns the body and this
+   stands down. */
 .actor {
   position: relative;
   --gx: 0.7;
   --gy: -0.7;
   --ga: -45deg;
-  touch-action: manipulation;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
   .actor {
-    cursor: pointer;
+    cursor: grab;
+  }
+  .actor[data-pressed] {
+    cursor: grabbing;
   }
 }
 .actor.actor:not([data-engine]) :global(circle) {
   transform: translate(calc(var(--gx) * 0.07px), calc(var(--gy) * 0.1px));
   transition: transform 220ms var(--ease-set);
 }
-.actorBody {
+.actorShuffle,
+.actorBody,
+.actorPurr {
+  position: relative;
   transform-origin: 50% 100%;
 }
+/* The press: squashed about the foot in the same frame, and a springy stretch back on release. */
+.actorPurr {
+  transition: transform 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.actor[data-pressed] .actorPurr {
+  transform: scale(1.04, 0.9);
+  transition-duration: 70ms;
+  transition-timing-function: var(--ease-set);
+}
+/* The face: two arches over the eye holes, shown while happy or petted, and for a blink. */
+.face {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  /* the body's own box (crew/body.tsx): H x 1.12 tall, H x 2.14 / 1.12 wide, its viewBox met inside it */
+  height: calc(48px * 1.12);
+  width: calc(48px * 2.14 / 1.12);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.actor[data-face="happy"] .face,
+.actor[data-face="blink"] .face,
+.actor[data-petting] .face {
+  opacity: 1;
+}
+.actor[data-engine] .face {
+  display: none;
+}
+.sparkle {
+  position: absolute;
+  top: -6px;
+  right: 14%;
+  width: 12px;
+  height: 12px;
+  fill: var(--crew-sparkle);
+  pointer-events: none;
+}
+.sparkle[data-side="l"] {
+  right: auto;
+  left: 14%;
+}
 @media (prefers-reduced-motion: no-preference) {
-  /* Waiting: it taps its foot, twice, then waits. */
-  .actor[data-mood="waiting"]:not([data-act]) .actorBody {
-    animation: tap 2.6s var(--ease-set) 1.2s infinite;
+  /* Waiting: every few seconds two little steps toward the sheet, a look, and back. */
+  .actor[data-mood="waiting"] .actorShuffle {
+    animation: shuffle 5.6s var(--ease-set) 1.6s infinite;
   }
-  .actor[data-act="worry"] .actorBody {
-    animation: worry 620ms var(--ease-set);
-  }
-  .actor[data-act="lean"] .actorBody {
-    animation: lean 900ms var(--ease-set);
+  /* Sent: relieved, slow breaths. */
+  .actor[data-mood="sent"] .actorShuffle {
+    animation: breathe 3.6s ease-in-out infinite;
   }
   .actor[data-act="psst"] .actorBody {
     animation: psst 720ms var(--ease-set);
   }
   .actor[data-act="hop"] .actorBody {
+    --hop: -14px;
     animation: hop 560ms var(--ease-move);
+  }
+  .actor[data-act="hop1"] .actorBody {
+    --hop: -11px;
+    animation: hop 520ms var(--ease-move);
+  }
+  .actor[data-act="hop2"] .actorBody {
+    --hop: -15px;
+    animation: hop 560ms var(--ease-move);
+  }
+  .actor[data-act="hop3"] .actorBody {
+    --hop: -21px;
+    animation: hop3 640ms var(--ease-move);
+  }
+  .actor[data-act="huff"] .actorBody {
+    animation: huff 1100ms var(--ease-set);
   }
   .actor[data-act="pat"] .actorBody {
     animation: pat 760ms var(--ease-set);
   }
-  .actor[data-act="happy"] .actorBody {
-    animation: happy 520ms var(--ease-move);
+  /* Petted: it leans into the hand and purrs. */
+  .actor[data-petting] .actorBody {
+    transform: rotate(calc(var(--gx) * 3deg)) scaleY(0.985);
+    transition: transform 180ms var(--ease-set);
+  }
+  .actor[data-petting] .actorPurr {
+    animation: purr 110ms linear infinite alternate;
   }
   .actor[data-act="psst"] .psst {
     animation: psst-out 720ms var(--ease-set);
   }
-  .actor[data-engine] .actorBody {
+  .sparkle {
+    animation: sparkle 900ms var(--ease-set) both;
+  }
+  .actor[data-engine] .actorShuffle,
+  .actor[data-engine] .actorBody,
+  .actor[data-engine] .actorPurr {
     animation: none;
+    transform: none;
   }
 }
-/* Reduced motion: a press still answers, as a small still lean while the act lasts. */
-@media (prefers-reduced-motion: reduce) {
-  .actor[data-act] .actorBody {
-    transform: rotate(-3deg);
+@media (max-width: 767.98px) {
+  .face {
+    height: calc(44px * 1.12);
+    width: calc(44px * 2.14 / 1.12);
   }
 }
 .psst {
@@ -801,50 +1023,47 @@
   pointer-events: none;
   transform: translate(calc(var(--gx) * 52px), calc(var(--gy) * 34px)) rotate(var(--ga));
 }
-@keyframes tap {
+@keyframes shuffle {
   0%,
-  24%,
+  60%,
   100% {
     transform: none;
   }
-  6%,
-  18% {
-    transform: translateY(-1.5px) rotate(1.5deg);
+  64% {
+    transform: translate(2px, -2px) rotate(1.5deg);
   }
-  12% {
-    transform: none;
+  67% {
+    transform: translateX(4px);
   }
-}
-@keyframes worry {
-  0% {
-    transform: none;
-  }
-  15% {
-    transform: rotate(-6deg) scaleY(0.96);
-  }
-  35% {
-    transform: rotate(5deg);
-  }
-  55% {
-    transform: rotate(-4deg);
-  }
-  75% {
-    transform: rotate(2deg);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes lean {
-  0% {
-    transform: none;
-  }
-  30%,
   70% {
-    transform: rotate(4deg) scale(1.03, 0.95);
+    transform: translate(6px, -2px) rotate(1.5deg);
   }
+  73%,
+  82% {
+    transform: translateX(8px);
+  }
+  86% {
+    transform: translate(4px, -2px) rotate(-1.5deg);
+  }
+  90% {
+    transform: none;
+  }
+}
+@keyframes breathe {
+  0%,
   100% {
     transform: none;
+  }
+  45% {
+    transform: scale(1.012, 1.03);
+  }
+}
+@keyframes purr {
+  from {
+    transform: translateX(-0.4px) scaleY(0.992);
+  }
+  to {
+    transform: translateX(0.4px) scaleY(1.004);
   }
 }
 @keyframes psst {
@@ -875,35 +1094,70 @@
     transform: translate(calc(var(--gx) * 62px), calc(var(--gy) * 40px)) rotate(var(--ga));
   }
 }
+/* A hop: crouch, stretch up, land squashed, settle. */
 @keyframes hop {
   0% {
     transform: none;
   }
-  18% {
-    transform: scale(1.05, 0.9);
+  20% {
+    transform: scale(1.07, 0.87);
   }
-  48% {
-    transform: translateY(-14px) scale(0.97, 1.04);
+  50% {
+    transform: translateY(var(--hop)) scale(0.95, 1.08);
   }
-  78% {
-    transform: scale(1.04, 0.94);
+  80% {
+    transform: scale(1.06, 0.92);
   }
   100% {
     transform: none;
   }
 }
-@keyframes happy {
+/* The third poke: the biggest hop, with a little spin of joy, landing square. */
+@keyframes hop3 {
   0% {
     transform: none;
   }
-  45% {
-    transform: translateY(-8px);
+  22% {
+    transform: scale(1.08, 0.85);
   }
-  80% {
-    transform: scale(1.03, 0.96);
+  52% {
+    transform: translateY(var(--hop)) rotate(-8deg) scale(0.95, 1.1);
+  }
+  82% {
+    transform: scale(1.07, 0.9);
   }
   100% {
     transform: none;
+  }
+}
+/* The huff: a sag and a shuffle away, never sad, over in a second. */
+@keyframes huff {
+  0% {
+    transform: none;
+  }
+  20%,
+  75% {
+    transform: translateX(calc(var(--gx) * 2px)) scale(1.02, 0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: translateY(2px) scale(0.5) rotate(-20deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1) rotate(0);
+  }
+  66% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-19px) scale(0.9) rotate(15deg);
   }
 }
 /* Two pats on the new unit beside it (to its left). */

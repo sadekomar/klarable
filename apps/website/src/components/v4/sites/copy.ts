@@ -37,9 +37,10 @@ export const SITE_REPORTS = {
   clinic: { equipment: [], delays: null },
 } as const;
 
+// The lead keeps "that day's" together (a no-break space), so no width splits the phrase.
 export const RECORD = {
   h2: "Every daily site report, kept by site and date.",
-  lead: "When the consultant asks what happened on site on a day in March, you open that day's report: who was there, what ran, what stopped, and the photos, as written that evening.",
+  lead: "When the consultant asks what happened on site on a day in March, you open that\u00a0day's report: who was there, what ran, what stopped, and the photos, as written that evening.",
   line1: "Each report keeps the time it was sent.",
   wallLabel: "Tower B, sample project. One block per working day, one row per month.",
   hand: "Built one day at a time.",

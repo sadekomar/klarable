@@ -42,9 +42,8 @@ test.describe("which sites have sent", () => {
     await expect(owner).toContainText("5 of 5 sites sent");
     await expect(owner).toContainText("22 minutes later");
     await expect(owner.getByRole("link", { name: "See it with your own sites: book a 30-minute demo" })).toHaveAttribute("href", "#book");
-    // The Chaser lays today's unit once band 5 is in view.
-    await expect(ownerBand(page)).toHaveAttribute("data-today", "waiting");
-    await ownerBand(page).scrollIntoViewIfNeeded();
+    // The Chaser lays today's unit as soon as it is in view (at once when the panel and the Chaser share the screen).
+    await page.locator("#owner [data-mood]").scrollIntoViewIfNeeded();
     await expect(ownerBand(page)).toHaveAttribute("data-today", "filled", { timeout: 4000 });
 
     await owner.getByRole("button", { name: "Reset sample" }).click();
@@ -68,8 +67,14 @@ test.describe("which sites have sent", () => {
     await page.goto(PAGE);
     const actor = page.locator("#owner [data-mood]");
     await actor.scrollIntoViewIfNeeded();
-    await page.locator("#owner [data-crew-stage] span[data-kind='chaser']").click();
-    await expect(actor).toHaveAttribute("data-act", "worry");
+    await expect(actor).toHaveCSS("cursor", "grab");
+    const chaser = page.locator("#owner [data-crew-stage] span[data-kind='chaser']");
+    // pokes build: a hop, then a bigger hop with happy eyes
+    await chaser.click();
+    await expect(actor).toHaveAttribute("data-act", "hop1");
+    await chaser.click();
+    await expect(actor).toHaveAttribute("data-act", "hop2");
+    await expect(actor).toHaveAttribute("data-face", "happy");
     const tower = page.getByRole("button", { name: "Tower B, New Cairo: open its report" });
     await tower.click();
     await expect(tower).toHaveAttribute("aria-expanded", "true");

@@ -1,7 +1,8 @@
 // Sheet K-02, the key plan (PAGE.md 5.5, pick 6): Greater Cairo and the Sokhna road with the five sample sites as
 // small wall units. Ported from lab A's KeyPlan and recoloured to the v4 tokens. Pure render: the owner island passes
-// which site is lit and which state the evening is in. Maadi is a coral dashed slot until its report lands at 18:52,
-// then a light blue unit is lowered into it. The crew never enters this drawing.
+// which site is lit and which state the evening is in. Maadi is a coral dashed slot until its report lands at 18:52;
+// then its outline inks in, a light blue unit is lowered into it, and once today's unit is in the band it cures to
+// the same stone as the other sites that have sent. The crew never enters this drawing.
 import type { Ref } from "react";
 import { sampleDay, type OwnerSiteKey } from "../foundation";
 import styles from "./owner.module.css";
@@ -18,8 +19,8 @@ const PLACES: Record<OwnerSiteKey, { x: number; y: number; label: string; d: Lab
     x: 318,
     y: 166,
     label: "New Cairo",
-    d: { x: 336, y: 177 },
-    p: { x: 334, y: 182 },
+    d: { x: 343, y: 177 },
+    p: { x: 343, y: 182 },
   },
   villa: {
     x: 46,
@@ -175,6 +176,7 @@ export function KeyPlan({ hot, onHot, state, landed, cured = false, lateRef }: K
               />
               <path d={unit(p.x, p.y, k)} className={styles.blockFace} />
             </g>
+            {late && <path className={styles.ink} d={unit(p.x, p.y, k)} pathLength={1} />}
             <text
               className={`${styles.planName} ${styles.forDesktop}`}
               x={p.d.x}

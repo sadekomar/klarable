@@ -5,8 +5,8 @@
 // cut a few percent to fit, as a mason's perpends are) and odd courses end in bats; only the current month runs
 // short, and its last unit, today's report, is light blue. The months already seen are standing at first paint; the
 // last three build up as you scroll, course by course from the bottom, today's unit last, then the leader and the
-// pencilled "Built one day at a time." write in. A fine pointer lifts a day's block out of the wall and reads its date
-// and the time its report was sent. No missed day (STRATEGY.md 6.6). On phones the last three months are drawn at a
+// pencilled "Built one day at a time." write in. Point at a day's block (or tap it on a phone) and it lifts out of the
+// wall with an ink outline, and a callout drawn like the leader reads its date and the time its report was sent. No missed day (STRATEGY.md 6.6). On phones the last three months are drawn at a
 // larger unit, two courses to a month, so a working day is still a readable block.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cornersFor, jointFor, unitPath } from "@/components/brand/wall";
@@ -29,7 +29,7 @@ type Unit = {
   today?: boolean;
 };
 type Course = { y: number; units: Unit[]; end: number; fresh: number | null };
-type Rail = { label: string; y: number; h: number; fresh: boolean };
+type Rail = { label: string; y: number; h: number; now: boolean };
 type Built = {
   W: number;
   H: number;
@@ -134,7 +134,7 @@ function build(ms: Month[], W: number, split: number): Built {
       label: m.label,
       y: yTop,
       h: yBottom - yTop,
-      fresh: i >= freshFrom,
+      now: i === ms.length - 1,
     };
   });
 
@@ -194,6 +194,8 @@ function WallDrawing({
   const { W, H, h, j, courses, rail, today } = built;
   const [rtF, rbF] = cornersFor(h);
   const [tip, setTip] = useState<Tip | null>(null);
+  const tapTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(tapTimer.current), []);
 
   const at = (e: PointerEvent<SVGSVGElement>): Tip | null => {
     const el = e.target as Element;
@@ -220,13 +222,18 @@ function WallDrawing({
   const todayLaid = laid > built.fresh;
 
   return (
-    <div className={`${styles.drawing} ${styles[scale]}`} style={style} data-today-laid={todayLaid || undefined}>
+    <div
+      className={`${styles.drawing} ${styles[scale]}`}
+      style={style}
+      data-today-laid={todayLaid || undefined}
+      data-callout={(tip && tip.key !== "today") || undefined}
+    >
       <div className={styles.wallBody}>
         <div className={styles.rail} aria-hidden="true">
           {rail.map((r) => (
             <span
               key={r.label}
-              data-fresh={r.fresh || undefined}
+              data-now={r.now || undefined}
               style={{
                 top: `${(r.y / H) * 100}%`,
                 height: `${(r.h / H) * 100}%`,
@@ -248,6 +255,14 @@ function WallDrawing({
               setTip((cur) => (cur?.key === next?.key ? cur : next));
             }}
             onPointerLeave={(e) => e.pointerType === "mouse" && setTip(null)}
+            // On touch a tap reads the day for a few seconds; a tap off the blocks lets it go.
+            onClick={(e) => {
+              if ((e.nativeEvent as globalThis.PointerEvent).pointerType === "mouse") return;
+              const next = at(e as unknown as PointerEvent<SVGSVGElement>);
+              window.clearTimeout(tapTimer.current);
+              setTip(next);
+              if (next) tapTimer.current = window.setTimeout(() => setTip(null), 3200);
+            }}
           >
             {courses.map((c, r) => (
               <g
@@ -300,12 +315,16 @@ function WallDrawing({
           {tip && tip.key !== "today" && (
             <span
               key={tip.key}
-              className={styles.tip}
-              style={{ left: `${tip.x}%`, top: `${tip.y}%` }}
+              className={styles.callout}
+              data-flip={tip.x > 58 || undefined}
+              style={{ "--cx": `${tip.x}%`, "--cy": `${tip.y}%` } as CSSProperties}
               aria-hidden="true"
             >
-              <span className={styles.tipDate}>{tip.label}</span>
-              <span>{RECORD.tipSent(tip.sent)}</span>
+              <span>
+                <b>{tip.label}</b>
+                <br />
+                {RECORD.tipSent(tip.sent)}
+              </span>
             </span>
           )}
           <div className={styles.leader} aria-hidden="true">
@@ -320,12 +339,15 @@ function WallDrawing({
 
 type Lay = "standing" | "pending" | "building";
 
-/** How many fresh courses are laid for a scroll position: none until the wall's top is at 88% of the viewport,
- *  then one by one from the bottom, all of them and today's unit by the time its top reaches 45%. */
+/** How many fresh courses are laid for a scroll position: none until the wall's top is at 92% of the viewport,
+ *  then one by one from the bottom, all of them and today's unit by the time the wall's centre reaches 58%, so the
+ *  wall is finished while it is still in the middle of the screen, never under the header. */
 function laidFor(el: Element, n: number) {
-  const top = el.getBoundingClientRect().top;
+  const { top, height } = el.getBoundingClientRect();
   const vh = window.innerHeight;
-  const p = (vh * 0.88 - top) / (vh * 0.43);
+  const start = vh * 0.92;
+  const end = Math.min(start - 160, vh * 0.58 - height / 2);
+  const p = (start - top) / (start - end);
   return Math.max(0, Math.min(n + 1, Math.floor(p * (n + 1) + 0.0001)));
 }
 
