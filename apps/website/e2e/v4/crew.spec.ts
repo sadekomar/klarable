@@ -77,15 +77,31 @@ test.describe("desktop 1440 x 900", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Send: the celebration, then the Closer lays today's unit into the wall", async ({ page }) => {
+  test("Send: the Closer lays today's unit into the slot, and only then says Sent it.", async ({ page }) => {
     await open(page, PLAY);
     await toStage(page, "play");
     await page.evaluate(() => sessionStorage.removeItem("k-crew"));
     const band = page.locator('[data-band="report"][data-today]');
     await expect(band).toHaveAttribute("data-today", "waiting");
+    // when the unit goes in, and when the bubble first appears
+    const order = page.evaluate(
+      () =>
+        new Promise<[number, number]>((done) => {
+          const b = document.querySelector('[data-band="report"][data-today]')!;
+          let filling = 0;
+          const t = () => {
+            if (!filling && b.getAttribute("data-today") !== "waiting") filling = performance.now();
+            if (document.body.innerText.includes("Sent it.")) done([filling, performance.now()]);
+            else requestAnimationFrame(t);
+          };
+          t();
+        }),
+    );
     await page.getByRole("button", { name: "Send", exact: true }).click();
-    await expect(page.getByText("Sent it.")).toBeVisible({ timeout: 2000 });
-    await expect(band).toHaveAttribute("data-today", "filled", { timeout: 8000 });
+    const [filling, said] = await order;
+    expect(filling).toBeGreaterThan(0);
+    expect(said).toBeGreaterThan(filling);
+    await expect(band).toHaveAttribute("data-today", "filled", { timeout: 4000 });
     const mem = await page.evaluate(() => sessionStorage.getItem("k-crew"));
     expect(mem).toContain('"sentBig":true');
   });
@@ -144,5 +160,19 @@ test.describe("phone 390 x 844", () => {
     await open(page, HOME);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(errors).toEqual([]);
+  });
+
+  test("a held finger pets: the block leans and settles, it is never lifted", async ({ page }) => {
+    await open(page, PLAY);
+    await toStage(page, "play");
+    const m = member(page, "play", "chaser");
+    const box = (await m.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+    const top = peak(m);
+    await page.waitForTimeout(700);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect(await top).toBeGreaterThan(-3);
   });
 });

@@ -23,7 +23,7 @@ export const TUNE = {
   wakeScroll: 400,
   /** px: attentive and the invitation; waking from asleep (8.1, 8.6) */
   near: 200,
-  wakeNear: 160,
+  wakeNear: 120,
   /** the pet gesture (7) */
   petRuns: 2,
   petMinRun: 8,

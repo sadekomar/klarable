@@ -80,8 +80,10 @@
 .stage:not([data-live]) .member {
   transition: transform 100ms var(--ease-set);
 }
+/* Until the engine is live a press still squashes the body at once, about the foot. */
 .stage:not([data-live]) .member:active {
-  transform: scale(0.98);
+  transform: scale(1.05, 0.9);
+  transition-duration: 40ms;
 }
 @media (hover: hover) and (pointer: fine) {
   .stage:not([data-live]) .member [data-p] {
@@ -162,7 +164,7 @@
     height: var(--crew-h-phone);
   }
   .stage[data-anchor="today"] {
-    gap: calc(var(--crew-h-phone) * 0.12);
+    gap: calc(var(--crew-h-phone) * 0.05);
     padding-right: max(0px, calc(50vw - var(--crew-slot-phone) - var(--crew-h-phone) * 0.8636));
   }
   .stage .body {
@@ -171,6 +173,22 @@
   .member:not([data-phone]) {
     display: none;
   }
+}
+
+/* Today's empty slot, waiting: a dashed outline where the unit will go, so a Send has somewhere to land. */
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--color-text-3);
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-set);
+}
+.ghost[data-on] {
+  opacity: 0.75;
 }
 
 /* The bed left on the wall while a block is in the air, and the flat contact shadow under it. */

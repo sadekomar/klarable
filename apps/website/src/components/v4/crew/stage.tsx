@@ -140,8 +140,9 @@ export function CrewStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, band, key, eventKey, play, start, quietMs, air]);
 
-  // "today": the CSS puts the last member's centre on the slot's x from bands.ts; the unit itself snaps to the bond,
-  // so measure it and close the last few px.
+  // "today": the CSS puts the last member near the slot's x from bands.ts; the unit itself snaps to the bond, so
+  // measure it and close the last few px. The last member's right edge sits on the unit's right edge, so it rests
+  // fully on masonry and never hangs over the step at the end of the course.
   useEffect(() => {
     if (place !== "today" || !wall) return;
     const el = ref.current;
@@ -150,10 +151,12 @@ export function CrewStage({
     const align = () => {
       el.style.translate = "";
       const r = wall.slotRect(band);
-      const last = Array.from(el.querySelectorAll<HTMLElement>("[data-crew-member]")).filter((m) => m.offsetParent).pop();
-      if (!r || !last) return;
+      const shown = Array.from(el.querySelectorAll<HTMLElement>("[data-crew-member]")).filter((m) => m.offsetParent);
+      const last = shown[shown.length - 1];
+      if (!r || !last || !shown[0]) return;
       const b = last.getBoundingClientRect();
-      const dx = Math.round(r.left + r.width / 2 - (b.left + b.width / 2));
+      // never off the left edge of a narrow screen: there the first member keeps 8 px and the last may overhang a little
+      const dx = Math.round(Math.max(r.right - 2 - b.right, 8 - shown[0].getBoundingClientRect().left));
       if (dx) el.style.translate = `${dx}px 0`;
       (el as HTMLElement & { crew?: StageHandle }).crew?.measure();
     };

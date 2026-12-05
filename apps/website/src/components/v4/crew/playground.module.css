@@ -9,7 +9,7 @@
 .pin {
   position: relative;
   z-index: 2;
-  padding-top: 176px;
+  padding-top: 124px;
   background: var(--color-ground);
 }
 .pin::before {
@@ -87,6 +87,10 @@
 }
 .close {
   margin-top: 160px;
+}
+/* The playground's close has no tomorrow's line: alone, without its section, it read as a stray rule. */
+.closeBand path[fill="none"] {
+  display: none;
 }
 .gap {
   margin-top: 16px;

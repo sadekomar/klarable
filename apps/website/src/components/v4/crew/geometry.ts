@@ -110,6 +110,25 @@ export const archD = (e: { cx: number; cy: number }) => {
   const x1 = e.cx + HOLE.w;
   return `M${f(x0)} ${f(top - 0.2)}H${f(x1)}V${f(top + ry)}H${f(e.cx + rx)}A${f(rx)} ${f(ry)} 0 0 0 ${f(e.cx - rx)} ${f(top + ry)}H${f(x0)}Z`;
 };
+/** The lash: an ink line on the lid's edge, with the body colour under it, so a shut eye is one clear dark line across
+ *  the hole at any size, never a faint white slit. It rides on the lid's transform and fades in only as the lid
+ *  passes 0.52 (drowsy stays open-eyed). */
+export const LASH_W = 0.075;
+/** Asleep, the lid stops here: the lash line then crosses the hole at its full width. */
+export const SLEEP_LID = 0.66;
+export const lashD = (e: { cx: number; cy: number }) => {
+  const y = e.cy - HOLE.h / 2 + LASH_W / 2 - 0.006;
+  const x0 = e.cx - HOLE.w * 0.62;
+  const x1 = e.cx + HOLE.w * 0.62;
+  return `M${f(x0)} ${f(y)}Q${f(e.cx)} ${f(y + 0.05)} ${f(x1)} ${f(y)}`;
+};
+/** The body colour under the lash: from the lid's edge to below the hole. */
+export const lashFillRect = (e: { cx: number; cy: number }) => ({ x: e.cx - HOLE.w, y: e.cy - HOLE.h / 2 + 0.01, w: HOLE.w * 2, h: HOLE.h + 0.1 });
+/** Lash opacity for a lid: none to 0.52, full from 0.63. */
+export const lashOpacity = (lid: number) => {
+  const t = Math.max(0, Math.min(1, (lid - 0.52) / 0.11));
+  return Math.round(t * t * (3 - 2 * t) * 100) / 100;
+};
 /** The most a lid ever closes: a closed eye always leaves its lid line, so a face never goes blank. */
 export const LID_SHUT = 0.9;
 
@@ -144,13 +163,13 @@ export const EXPRESSIONS: Record<Expression, FacePart> = {
   pleased: { lid: 0.12, arch: 1, cheek: 0.6 },
   happy: { lid: 0.1, arch: 1, cheek: 0.64, scale: 1.08 },
   petted: { lid: 0.22, arch: 1, cheek: 0.6 },
-  melted: { lid: 0.3, arch: 1, cheek: 0.6 },
-  surprised: { lid: 0, scale: 1.16, pk: 0.86 },
-  startled: { lid: 0, scale: 1.18, pk: 0.8 },
+  melted: { lid: 0.24, arch: 1, cheek: 0.5, scale: 1.04 },
+  surprised: { lid: 0, scale: 1.16, pk: 1.04 },
+  startled: { lid: 0, scale: 1.18, pk: 0.96 },
   determined: { lid: 0.36, tilt: 22 },
   focused: { lid: 0.16 },
-  drowsy: { lid: 0.58, py: 0.02 },
-  asleep: { lid: 0.88, pk: 0 },
+  drowsy: { lid: 0.5, py: 0.03 },
+  asleep: { lid: SLEEP_LID, pk: 0 },
   worried: { lid: 0.26, tilt: -22, scale: 1.06, py: -0.03 },
   tickled: { lid: 0.18, arch: 1, cheek: 0.6 },
   held: { scale: 1.1, py: 0.03 },
@@ -163,7 +182,7 @@ export type Stance = { sy: number; roll: number; px: number; py: number; lid: nu
 export const STANCE: Record<CrewKind, Stance> = {
   closer: { sy: 1, roll: 0, px: 0, py: 0, lid: 0 },
   counter: { sy: 1.035, roll: 0, px: 0, py: -0.03, lid: 0 },
-  chaser: { sy: 1, roll: -3, px: -0.03, py: 0, lid: 0 },
+  chaser: { sy: 1, roll: 0, px: -0.03, py: 0, lid: 0 },
   planner: { sy: 0.96, roll: 0, px: 0, py: 0.04, lid: 0.32 },
 };
 

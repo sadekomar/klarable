@@ -138,3 +138,38 @@ export function bubble(layer: HTMLElement, x: number, y: number, minX: number, m
       );
   a.onfinish = a.oncancel = () => release(el);
 }
+
+/** Dust from a hard landing: two small puffs that roll out from either side of the foot and fade (360 ms). (x, y)
+ *  is the foot centre in the layer, w the block's width, k 0 to 1 how hard it landed. */
+export function puff(layer: HTMLElement, x: number, y: number, w: number, k: number) {
+  for (const dir of [-1, 1]) {
+    const el = take();
+    if (!el) return;
+    const r = Math.max(2.5, w * 0.035) * (0.8 + 0.4 * k);
+    const s = svg(r * 6, r * 3, `0 0 ${r * 6} ${r * 3}`);
+    for (const [cx, cy, rr] of [
+      [r * 1.4, r * 1.7, r],
+      [r * 3.6, r * 2, r * 0.7],
+    ] as const) {
+      const c = document.createElementNS(SVGNS, "circle");
+      c.setAttribute("cx", String(dir > 0 ? cx : r * 6 - cx));
+      c.setAttribute("cy", String(cy));
+      c.setAttribute("r", String(rr));
+      c.setAttribute("fill", "var(--color-text-3)");
+      s.append(c);
+    }
+    el.append(s);
+    layer.append(el);
+    const x0 = dir > 0 ? x + w * 0.42 : x - w * 0.42 - r * 6;
+    const at = (dx: number, dy: number) => `translate(${Math.round(x0 + dx)}px,${Math.round(y - r * 3 + dy)}px)`;
+    const a = el.animate(
+      [
+        { transform: `${at(0, 0)} scale(0.5)`, opacity: 0.55 },
+        { transform: `${at(dir * w * 0.12 * (0.6 + k), -r * 0.6)} scale(1)`, opacity: 0.4, offset: 0.4 },
+        { transform: `${at(dir * w * 0.2 * (0.6 + k), -r)} scale(1.1)`, opacity: 0 },
+      ],
+      { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    a.onfinish = a.oncancel = () => release(el);
+  }
+}

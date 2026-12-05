@@ -11,13 +11,15 @@ import { Section, WallBand, reportStore, text, useWall } from "../foundation";
 import { crewBus } from "./bus";
 import type { StageHandle } from "./engine";
 import { CrewStage } from "./stage";
+import type { CrewKind } from "./types";
 import styles from "./playground.module.css";
 
 const handle = (id: string) => (document.querySelector(`[data-crew-stage="${id}"]`) as (HTMLElement & { crew?: StageHandle }) | null)?.crew;
 
-function Button({ onClick, children, pressed }: { onClick: () => void; children: ReactNode; pressed?: boolean }) {
+/** A button; with `who`, that member looks over at the work while you hover it, before you press. */
+function Button({ onClick, children, pressed, who }: { onClick: () => void; children: ReactNode; pressed?: boolean; who?: CrewKind }) {
   return (
-    <button type="button" className={styles.button} onClick={onClick} aria-pressed={pressed}>
+    <button type="button" className={styles.button} onClick={onClick} aria-pressed={pressed} onPointerEnter={who ? () => handle("play")?.debug.notice(who) : undefined}>
       {children}
     </button>
   );
@@ -27,13 +29,13 @@ const TRY: [string, string][] = [
   ["Poke", "Click or tap a block. Again, and again. The fourth time, it huffs."],
   ["Pet", "Stroke the top of a block side to side, or press and hold it. On a phone, hold, then rub. Keep going and it melts."],
   ["Tickle", "Wiggle the pointer fast over a block. The coral one winds up and gets you back."],
-  ["Pick up", "Drag a block up and drop it, or throw it. Stack them. They trot home after a while, hopping over the others."],
+  ["Pick up", "Drag a block up and drop it, or throw it. On a phone, hold it, then lift. Stack them. They trot home after a while, hopping over the others."],
   ["Sleep", "Leave them alone. Still at 5 s, drowsy at 12 s, asleep at 30 s. Come close to wake one."],
   ["Flick", "Scroll fast past them."],
 ];
 
-/** Today's slot on this page's wall: just right of the Closer on both widths, never beside the Planner or the Chaser. */
-const SLOT = { desktop: 100, phone: 154 };
+/** Today's slot on this page's wall: right beside the Closer on both widths, so the Send reads as one action. */
+const SLOT = { desktop: 52, phone: 150 };
 
 export function CrewPlayground() {
   const wall = useWall();
@@ -80,17 +82,18 @@ export function CrewPlayground() {
             lookAt={work}
             events={["part-added", "sent", "remind", "reminded"]}
             play="full"
-            air={176}
+            air={124}
             className={styles.stage}
           />
           <WallBand id="report" slot={SLOT} />
         </div>
-        <div ref={work} className={styles.panel}>
+        <div ref={work} className={styles.panel} data-crew-quiet="">
           <div className={styles.group}>
             <span className={text.data}>Page events</span>
-            <Button onClick={() => emit({ type: "part-added", part: "manpower", rows: 3 })}>Add manpower</Button>
-            <Button onClick={() => emit({ type: "part-added", part: "equipment" })}>Add equipment</Button>
+            <Button onClick={() => emit({ type: "part-added", part: "manpower", rows: 3 })} who="counter">Add manpower</Button>
+            <Button onClick={() => emit({ type: "part-added", part: "equipment" })} who="counter">Add equipment</Button>
             <Button
+              who="chaser"
               onClick={() => {
                 const d = reportStore.get().parts.delays.value;
                 reportStore.setPart("delays", { ...d, wind: true });
@@ -100,6 +103,7 @@ export function CrewPlayground() {
               Add a delay
             </Button>
             <Button
+              who="chaser"
               onClick={() => {
                 const d = reportStore.get().parts.delays.value;
                 reportStore.setPart("delays", { ...d, wind: false });
@@ -108,10 +112,10 @@ export function CrewPlayground() {
             >
               Clear the delay
             </Button>
-            <Button onClick={() => emit({ type: "part-added", part: "photos" })}>Add photos</Button>
-            <Button onClick={() => emit({ type: "sent" })}>Send</Button>
-            <Button onClick={() => emit({ type: "remind" })}>Remind</Button>
-            <Button onClick={() => emit({ type: "reminded" })}>Reminded</Button>
+            <Button onClick={() => emit({ type: "part-added", part: "photos" })} who="closer">Add photos</Button>
+            <Button onClick={() => emit({ type: "sent" })} who="closer">Send</Button>
+            <Button onClick={() => emit({ type: "remind" })} who="chaser">Remind</Button>
+            <Button onClick={() => emit({ type: "reminded" })} who="chaser">Reminded</Button>
             <Button onClick={() => work.current && emit({ type: "look", at: work.current })}>Look here</Button>
           </div>
           <div className={styles.group}>
@@ -159,7 +163,7 @@ export function CrewPlayground() {
         </h2>
         <p className={`${text.lead} ${styles.gap}`}>As at the close: they start asleep. Come close and the nearest opens one eye; stay, or tap one, and it wakes.</p>
         <CrewStage id="close" members={["planner", "counter", "chaser", "closer"]} height={56} phoneHeight={40} band="close" anchor="today" start="asleep" className={styles.close} />
-        <WallBand id="close" />
+        <WallBand id="close" className={styles.closeBand} />
       </Section>
       {phone && (
         <div className={styles.frame}>
