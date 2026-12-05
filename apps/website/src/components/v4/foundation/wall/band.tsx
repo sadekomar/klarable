@@ -256,8 +256,15 @@ function BandSvg({ id, scale, todayCol }: { id: BandId; scale: Scale; todayCol: 
         })}
       </g>
       {band.top === "to-today" && (
-        <path className={styles.string} d={`M0 ${topY - g.course + 0.5}H${W}`} stroke="var(--color-text-3)" strokeWidth={1} fill="none" />
+        // tomorrow's line starts a step past today's unit, so it runs on over tomorrow and never through the crew
+        <path className={styles.string} d={`M${stringX0(top, todayCol, g)} ${topY - g.course + 0.5}H${W}`} stroke="var(--color-text-3)" strokeWidth={1} fill="none" />
       )}
     </svg>
   );
+}
+
+/** Where tomorrow's string line starts: one step past the right end of today's unit (0 without one). */
+function stringX0(top: { col: number; x: number; w: number }[], todayCol: number, g: { step: number }) {
+  const t = top.find((p) => p.col === todayCol);
+  return t ? Math.round(t.x + t.w + g.step) : 0;
 }

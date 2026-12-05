@@ -95,7 +95,7 @@ test.describe("desktop 1440 x 900", () => {
     await toStage(page, "play");
     await page.evaluate(() => {
       const c = (window as unknown as { __crew: { TUNE: Record<string, number> } }).__crew;
-      Object.assign(c.TUNE, { still: 300, drowsy: 600, asleep: 1200, sleepStagger: 100 });
+      Object.assign(c.TUNE, { still: 300, drowsy: 600, asleep: 1200, sleepStagger: 100, sleepBreath: 500 });
     });
     await page.mouse.move(5, 5);
     await expect(member(page, "play", "planner")).toHaveAttribute("data-mode", "asleep", { timeout: 5000 });

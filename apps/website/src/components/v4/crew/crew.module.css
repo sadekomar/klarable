@@ -20,6 +20,15 @@
 .stage[data-anchor="x"] {
   padding-left: var(--crew-x);
 }
+/* "today" (the close): full bleed like the bands, the last member's centre on today's unit (the slot's x from the
+   viewport's centre line; the stage closes the last px by measuring), the others close beside it on finished units. */
+.stage[data-anchor="today"] {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  justify-content: flex-end;
+  gap: calc(var(--crew-h) * 0.2);
+  padding-right: max(0px, calc(50vw - var(--crew-slot) - var(--crew-h) * 0.8636));
+}
 
 .member {
   position: relative;
@@ -121,11 +130,11 @@
   opacity: 0;
   transform-origin: 0% 100%;
 }
-/* The bubble's tail, toward the Closer. */
+/* The bubble's tail, down to the Closer's head. */
 .bubble::after {
   content: "";
   position: absolute;
-  left: 10px;
+  left: calc(var(--tail, 20px) - 5px);
   bottom: -6px;
   width: 10px;
   height: 10px;
@@ -152,6 +161,10 @@
     gap: calc(var(--crew-h-phone) * 0.62);
     height: var(--crew-h-phone);
   }
+  .stage[data-anchor="today"] {
+    gap: calc(var(--crew-h-phone) * 0.12);
+    padding-right: max(0px, calc(50vw - var(--crew-slot-phone) - var(--crew-h-phone) * 0.8636));
+  }
   .stage .body {
     height: var(--crew-h-phone);
   }
@@ -159,8 +172,29 @@
     display: none;
   }
 }
-.bubble[data-side="left"]::after {
-  left: auto;
-  right: 10px;
-  transform: rotate(45deg) skew(10deg, 10deg) scaleX(-1);
+
+/* The bed left on the wall while a block is in the air, and the flat contact shadow under it. */
+.foot,
+.shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.foot {
+  background: var(--color-wall-bed);
+  transition: opacity 140ms var(--ease-set);
+}
+.foot[data-on] {
+  opacity: 1;
+  transition: none;
+}
+.shadow {
+  border-radius: 50%;
+  background: var(--color-text);
+  transform-origin: 50% 50%;
+}
+.shadow:not([data-on]) {
+  opacity: 0 !important;
 }

@@ -9,7 +9,7 @@
 // Springs are concrete, not jelly (damping 0.65 and up). The eyes lead the body by 60 ms. Every press is answered
 // in the same frame. Autonomous motion stops 5 s after the last input; they doze at 12 s and sleep at 30 s.
 import { bodySpring, TUNE } from "./params";
-import { EYES, STANCE, TEMPER, TOTAL_H, BODY_W, bodyTransform, eyeTransforms, faceOf, type Expression, type Face } from "./geometry";
+import { BED, EYES, LID_SHUT, STANCE, TEMPER, TOTAL_H, BODY_W, bodyTransform, eyeTransforms, faceOf, type Expression, type Face } from "./geometry";
 import { memory } from "./memory";
 import { bubble, burst, sparkle } from "./marks";
 import type { CrewEvent, CrewKind } from "./types";
@@ -51,7 +51,7 @@ function blinkCurve(t: number, len = 260) {
 type Mode = "awake" | "still" | "drowsy" | "asleep" | "waking";
 type Gaze = { gx: number; gy: number };
 type Look = Gaze & { until: number; el?: Element | null; m?: Member | null };
-type HopOpts = { crouchMs?: number; crouchSy?: number; takeoff?: number; dx?: number; landSy?: number; landHold?: number; square?: boolean };
+type HopOpts = { crouchMs?: number; crouchSy?: number; takeoff?: number; dx?: number; landSy?: number; landHold?: number; square?: boolean; spin?: number; over?: boolean; stomp?: boolean };
 
 export type StageOptions = {
   id: string;
@@ -65,6 +65,8 @@ export type StageOptions = {
   play: "v1" | "full";
   /** the shared report: does the Delays field hold a delay? */
   hasDelay: () => boolean;
+  /** px of free air above the stage: nothing a member does goes higher (never over text) */
+  air: number;
 };
 
 export type Early = { kind: CrewKind; x: number; y: number; t: number; up: number; touch: boolean };
@@ -73,6 +75,8 @@ export type StageHandle = {
   event: (e: CrewEvent) => void;
   replay: (g: Early) => void;
   detach: () => void;
+  /** re-read the layout (after the stage moved) */
+  measure: () => void;
   /** for the playground and the tuning panel */
   debug: {
     poke: (k?: CrewKind) => void;
@@ -83,6 +87,8 @@ export type StageHandle = {
     startle: () => void;
     invite: () => void;
     reset: () => void;
+    /** hold a face, for the playground and review sheets */
+    face: (k: CrewKind, e: Expression, ms?: number) => void;
   };
 };
 
@@ -132,7 +138,8 @@ function onInput(kind: "pointer" | "touch" | "key" | "scroll" | "tab", x?: numbe
 function listen() {
   if (world.listening) return;
   world.listening = true;
-  world.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the playground's "Reduced motion" switch adds ?reduced, so the end states can be judged without devtools
+  world.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]reduced\b/.test(location.search);
   world.scroll.y = scrollY;
   world.scroll.t = performance.now();
   addEventListener(
@@ -230,7 +237,14 @@ class Member {
   readonly stage: Stage;
   readonly el: HTMLElement;
   readonly svg: SVGSVGElement | null;
-  readonly eyes: { p: Element | null; s: Element | null; l: Element | null; c: Element | null }[];
+  readonly eyes: { p: Element | null; s: Element | null; l: Element | null; c: Element | null; a: Element | null }[];
+  /** the mortar bed in the SVG; hidden while the block is in the air, when the footprint stays on the wall */
+  readonly bed: Element | null;
+  /** the empty footprint left on the wall and a flat contact shadow under the airborne block (in the marks layer) */
+  readonly foot: HTMLElement;
+  readonly shadow: HTMLElement;
+  airShown = false;
+  footX = 0;
   readonly st = { sy: 1, roll: 0, px: 0, py: 0, lid: 0 };
   get tz(): [number, number] {
     return bodySpring(this.kind);
@@ -254,14 +268,16 @@ class Member {
   air = false;
   hold = 0;
   crouchEnd = 0;
-  pending: { v: number; dx: number; takeoff: number; landSy?: number; landHold?: number; square?: boolean } | null = null;
-  landing: { sy?: number; hold?: number; square?: boolean } = {};
+  pending: { v: number; dx: number; takeoff: number; landSy?: number; landHold?: number; square?: boolean; spin?: number; over?: boolean; stomp?: boolean } | null = null;
+  landing: { sy?: number; hold?: number; square?: boolean; stomp?: boolean } = {};
   queued: { h: number; o: HopOpts } | null = null;
   onLand: (() => void)[] = [];
 
   // face
   lidL: Spring;
   lidR: Spring;
+  tilt = sp(0);
+  arch = sp(0);
   cheek = sp(0);
   scale = sp(1);
   pk = sp(1);
@@ -291,7 +307,7 @@ class Member {
   beat: { t0: number } | null = null;
   nextFace = 0;
   pressed = false;
-  pet: { t0: number; side: number; until: number; press: boolean; lastSpark: number } | null = null;
+  pet: { t0: number; side: number; until: number; press: boolean; lastSpark: number; touch: boolean; x: number; y: number } | null = null;
   lastSpark = -1e9;
   tickle: { t0: number; until: number; nextGiggle: number } | null = null;
   held: { ox: number; oy: number; samples: { x: number; y: number; t: number }[] } | null = null;
@@ -310,7 +326,19 @@ class Member {
   dizzyUntil = 0;
   startled = false;
   sigh = 0;
-  writes = { mode: "", n: new Float64Array(16).fill(NaN) };
+  /** a whole turn in the air (the Counter's peak at the third poke) */
+  spin: { dir: number; t0: number; dur: number } | null = null;
+  /** clearing a neighbour on the way home: it does not land on what it hops over */
+  overHop = false;
+  /** the close: one eye opens, sees you, and shuts again unless you stay */
+  peek: { t0: number; side: number } | null = null;
+  lastPeek = -1e9;
+  /** each member's signature plays once, staggered, when the stage first comes alive (after the hero's quiet 6 s) */
+  firstBeat = true;
+  /** fell asleep this visit: breathes slow and deep for its first 30 s of sleep */
+  sleepBreathUntil = 0;
+  sleptAt = 0;
+  writes = { mode: "", n: new Float64Array(19).fill(NaN) };
 
   constructor(stage: Stage, el: HTMLElement, kind: CrewKind) {
     this.stage = stage;
@@ -318,7 +346,13 @@ class Member {
     this.kind = kind;
     this.svg = el.querySelector("svg");
     if (this.svg) this.svg.style.transform = "none";
-    this.eyes = [0, 1].map(() => ({ p: null, s: null, l: null, c: null }));
+    this.bed = this.svg?.querySelector("[data-b]") ?? null;
+    this.foot = document.createElement("span");
+    this.foot.className = styles.foot ?? "";
+    this.shadow = document.createElement("span");
+    this.shadow.className = styles.shadow ?? "";
+    stage.marks.append(this.foot, this.shadow);
+    this.eyes = [0, 1].map(() => ({ p: null, s: null, l: null, c: null, a: null }));
     const g = this.svg?.querySelectorAll(":scope > g") ?? [];
     g.forEach((n, i) => {
       const e = this.eyes[i];
@@ -327,6 +361,7 @@ class Member {
       e.s = n.querySelector("[data-s]");
       e.l = n.querySelector("[data-l]");
       e.c = n.querySelector("[data-c]");
+      e.a = n.querySelector("[data-a]");
     });
     Object.assign(this.st, STANCE[kind]);
     this.pz = TEMPER[kind].pupil;
@@ -338,9 +373,13 @@ class Member {
     this.py = sp(this.st.py);
     const now = performance.now();
     this.blinkAt = now + rnd(1200, 4000);
-    this.nextBeat = now + rnd(4000, 7000);
+    const order: Record<CrewKind, number> = { counter: 0, chaser: 1, closer: 2, planner: 3 };
+    this.nextBeat = Math.max(now, stage.opts.quietUntil) + 700 + order[kind] * 650;
     this.nextFace = now + rnd(5000, 9000);
-    if (stage.opts.start === "asleep") this.fallAsleep(now, true);
+    if (stage.opts.start === "asleep") {
+      this.firstBeat = false;
+      this.fallAsleep(now, true);
+    }
   }
 
   get i() {
@@ -397,9 +436,63 @@ class Member {
     const v = Math.sqrt(2 * TUNE.gravity * h * TUNE.hopScale);
     this.crouchEnd = now + (o.crouchMs ?? 120);
     this.sy.t = this.st.sy * (o.crouchSy ?? 0.94);
-    this.pending = { v, dx: o.dx ?? 0, takeoff: o.takeoff ?? 1.06, landSy: o.landSy, landHold: o.landHold, square: o.square };
+    this.pending = { v, dx: o.dx ?? 0, takeoff: o.takeoff ?? 1.06, landSy: o.landSy, landHold: o.landHold, square: o.square, spin: o.spin, over: o.over, stomp: o.stomp };
     this.stage.dirtyMotion = true;
     kick();
+  }
+
+  /** One step of a walk: a quick trot (2.2 H a hop, so about 2 s across a stage, with a bob on every landing). A
+   *  neighbour in the way is cleared with one big hop over it, and the two glance at each other. */
+  trot(d: number) {
+    const dir = Math.sign(d);
+    const step = clamp(d, -2.2, 2.2);
+    const T = this.bx + d;
+    let block: Member | null = null;
+    let bd = Infinity;
+    for (const o of this.stage.members) {
+      if (o === this || o.hidden || o.air || o.held || o.y > 0.05) continue;
+      const ox = (o.homeX + o.bx * o.H - this.homeX) / this.H;
+      const reach = BODY_W * (0.5 + (0.5 * o.H) / this.H);
+      const rel = (ox - this.bx) * dir;
+      if (rel <= -reach * 0.5 || rel - reach > Math.abs(step)) continue;
+      if ((T - this.bx) * dir <= rel - reach) continue; // home comes before it
+      if (rel < bd) {
+        bd = rel;
+        block = o;
+      }
+    }
+    if (!block) {
+      this.hop(0.16, { crouchMs: 40, crouchSy: 0.95, takeoff: 1.04, dx: step });
+      return;
+    }
+    const ox = (block.homeX + block.bx * block.H - this.homeX) / this.H;
+    const reach = BODY_W * (0.5 + (0.5 * block.H) / this.H) * 1.06;
+    const clear = ox + dir * reach;
+    let land = (T - clear) * dir > 0 ? clear : Math.abs(T - ox) < reach ? T : clear;
+    // never land in the gap between two members (it would sit inside the next one): clear the whole run of them
+    for (let pass = 0; pass < 4 && land !== T; pass++) {
+      let moved = false;
+      for (const o of this.stage.members) {
+        if (o === this || o === block || o.hidden || o.air || o.held || o.y > 0.05) continue;
+        const px = (o.homeX + o.bx * o.H - this.homeX) / this.H;
+        const pr = BODY_W * (0.5 + (0.5 * o.H) / this.H) * 1.06;
+        if (Math.abs(land - px) < pr) {
+          land = (T - px) * dir > 0 && Math.abs(T - px) >= pr ? px + dir * pr : Math.abs(T - px) < pr ? T : px + dir * pr;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    const now = performance.now();
+    this.look = { gx: 0, gy: 0, until: now + 700, m: block };
+    block.look = { gx: 0, gy: 0, until: now + 1100, m: this };
+    block.setFace("surprised", 420);
+    window.setTimeout(() => {
+      // it ducks as the other sails over
+      block.sy.x = Math.min(block.sy.x, block.st.sy * 0.9);
+      kick();
+    }, 160);
+    this.hop(TOTAL_H * (block.H / this.H) + 0.4, { crouchMs: 110, crouchSy: 0.86, takeoff: 1.12, dx: land - this.bx, over: true });
   }
 
   /** Hop by hop to bx = to (H from home). Resolves on arrival. */
@@ -437,13 +530,14 @@ class Member {
     if (this.mode === "asleep") e = "asleep";
     else if (this.mode === "drowsy") e = "drowsy";
     if (this.tickle) e = "tickled";
-    else if (this.pet && now - this.pet.t0 > 0) e = "petted";
+    else if (this.pet && now - this.pet.t0 > 0) e = now - this.pet.t0 > 3000 ? "melted" : "petted";
     else if (this.held) e = "held";
     else if (this.startled) e = "startled";
     else if (now < this.huffUntil) e = "determined";
     else if (now < this.dizzyUntil && !this.over) e = "landed";
     const f: Face = faceOf(this.kind, e);
     if (this.pressed) f.scale = Math.max(f.scale, 1.04);
+    if (this.peek) f.pk = 1;
 
     // ---- where the eyes go
     const g = this.gaze(now, quiet, idlePointer);
@@ -473,15 +567,15 @@ class Member {
     }
     const gLate = this.hist[(this.hi + 1) % 8] ?? 0;
 
-    // a blink before any glance that moves the gaze more than 0.6
-    if (Math.abs(g.gx - this.lastGx) > 0.6 && !this.pet && this.mode !== "asleep") this.blinkNow();
+    // (a blink before any glance that moves the gaze more than 0.6 is fired where the glance is chosen, in gaze(): the
+    // visitor's own pointer or finger never makes the others blink, so only the touched member seems to react)
     this.lastGx = g.gx;
 
     // ---- face springs
     let lidL = f.lidL;
     let lidR = f.lidR;
     if (this.mode === "waking") {
-      const t = now - this.wakeT0;
+      const t = Math.max(0, now - this.wakeT0);
       const near = (k: number) => (t < 180 ? 0.88 - (0.68 * t) / 180 : t < 600 ? 0.2 : 0) * k;
       const far = t < 220 ? 0.88 : t < 400 ? 0.88 - (0.68 * (t - 220)) / 180 : t < 600 ? 0.2 : 0;
       const a = near(1);
@@ -491,11 +585,25 @@ class Member {
       if (t >= 700) {
         this.mode = "awake";
         this.blinkTwice = true;
+        // the Planner wakes slowest: a beat late, then "huh?"
+        if (this.kind === "planner") this.setFace("huh", 420);
       }
+      busy = true;
+    }
+    if (this.peek) {
+      // the close: the eye nearer you opens to a slit-and-a-half, looks, then shuts again
+      const t = now - this.peek.t0;
+      const open = t < 160 ? t / 160 : t < 900 ? 1 : Math.max(0, 1 - (t - 900) / 300);
+      const a = 0.88 - 0.46 * open;
+      if (this.peek.side < 0) lidL = a;
+      else lidR = a;
+      if (t > 1200) this.peek = null;
       busy = true;
     }
     this.lidL.t = lidL;
     this.lidR.t = lidR;
+    this.tilt.t = f.tilt;
+    this.arch.t = f.arch;
     this.cheek.t = f.cheek;
     this.scale.t = f.scale;
     this.pk.t = f.pk;
@@ -519,15 +627,25 @@ class Member {
       busy = true;
     }
     if (now < this.huffUntil) {
-      xT += 0.04 * this.huffDir;
+      // the huff: the whole body turns away, about 6 degrees, and shifts 0.08 H
+      xT += 0.08 * this.huffDir;
+      rollT = st.roll + 6 * this.huffDir;
+      rw = 12;
+      rz = 0.7;
       syT = 0.96;
     }
     // breathing (5): about the foot, awake only
     if (awake && !this.held) syT *= 1 + 0.014 * Math.sin((2 * Math.PI * now) / (3200 + 450 * this.i));
+    else if (this.mode === "asleep" && now < this.sleepBreathUntil && !R) {
+      // the first 30 s of sleep: slow, deep breaths (2 s), fading out; then nothing moves
+      const fade = clamp((this.sleepBreathUntil - now) / 6000, 0, 1);
+      syT *= 1 + 0.0125 * (1 - Math.cos((2 * Math.PI * (now - this.sleptAt)) / 2000)) * fade;
+      busy = true;
+    }
     // the idle beat
     if (this.beat) {
       const t = (now - this.beat.t0) / 1000;
-      if (t > 1.6 || !awake) this.beat = null;
+      if (t > 1.6 || (this.mode !== "awake" && this.mode !== "still")) this.beat = null;
       else if (this.kind === "closer") rollT += 2 * Math.sin((t * Math.PI) / 1.6);
       busy = true;
     }
@@ -540,13 +658,18 @@ class Member {
     if (this.pet) {
       const t = now - this.pet.t0;
       if (t > 120) {
-        rollT = st.roll + 3 * this.pet.side;
+        // leans into the hand; under a finger it leans out from under it instead, so its face shows
+        rollT = st.roll + 3 * this.pet.side * (this.pet.touch ? -1.4 : 1);
         rw = 6;
         rz = 0.9;
       }
-      syT = 0.985;
+      // leans into the hand; after about 3 s it melts into it (sy 0.94, eyes shut)
+      const melt = smooth(clamp((t - 2200) / 1400, 0, 1));
+      syT = 0.985 - 0.045 * melt;
+      if (t > 120) rollT += 2 * melt * this.pet.side;
       if (t > 300) {
-        const fade = clamp((t - 300) / 400, 0, 1);
+        // the purr: a small bob that grows the longer you pet
+        const fade = clamp((t - 300) / 400, 0, 1) * (1 + 1.6 * clamp((t - 700) / 2300, 0, 1));
         syT += TUNE.purrSy * Math.sin(2 * Math.PI * 11 * (t / 1000)) * fade;
         xT += TUNE.purrX * Math.sin(2 * Math.PI * 7 * (t / 1000)) * fade;
       }
@@ -587,7 +710,9 @@ class Member {
       this.vx = p.dx / Math.max(0.1, flight);
       this.air = true;
       this.sy.t = this.st.sy * p.takeoff;
-      this.landing = { sy: p.landSy, hold: p.landHold, square: p.square };
+      this.landing = { sy: p.landSy, hold: p.landHold, square: p.square, stomp: p.stomp };
+      if (p.spin) this.spin = { dir: p.spin, t0: now, dur: flight * 1000 * 0.9 };
+      if (p.over) this.overHop = true;
       this.crouchEnd = 0;
       this.pending = null;
       this.el.style.willChange = "transform";
@@ -602,7 +727,7 @@ class Member {
           const w = this.walk;
           this.walk = null;
           w.done();
-        } else this.hop(0.12, { crouchMs: 70, crouchSy: 0.96, takeoff: 1.03, dx: clamp(d, -1.1, 1.1) });
+        } else this.trot(d);
         busy = true;
       } else if (this.homeAt && now >= this.homeAt && !this.busy(now)) {
         this.homeAt = 0;
@@ -633,6 +758,8 @@ class Member {
       step(this.py, this.pz[0], this.pz[1]);
       step(this.lidL, fw, 0.55);
       step(this.lidR, fw, 0.55);
+      step(this.tilt, fw, 0.6);
+      step(this.arch, fw, 0.8);
       step(this.cheek, fw, 0.55);
       step(this.scale, 18, 0.55);
       step(this.pk, 24, 0.8);
@@ -642,12 +769,19 @@ class Member {
         const tx = (p.x - this.held.ox - r.left - this.homeX) / this.H;
         const ty = (r.top + this.footY - (p.y - this.held.oy)) / this.H;
         const k2 = 1 - Math.exp(-DT * 28);
-        this.bx += (tx - this.bx) * k2;
-        this.y += (Math.max(floor, ty) - this.y) * k2;
+        const [lo, hi] = stage.bounds(this);
+        this.bx += (clamp(tx, lo, hi) - this.bx) * k2;
+        this.y += (clamp(ty, floor, stage.ceiling(this)) - this.y) * k2;
       } else if (this.air) {
         this.vy -= TUNE.gravity * DT;
         this.y += this.vy * DT;
         this.bx += this.vx * DT;
+        // the stage's air ends where the copy above it starts: a block bumps its head and falls
+        const top = stage.ceiling(this);
+        if (this.y > top) {
+          this.y = top;
+          if (this.vy > 0) this.vy = 0;
+        }
         const [lo, hi] = stage.bounds(this);
         if (this.bx < lo || this.bx > hi) {
           this.bx = clamp(this.bx, lo, hi);
@@ -660,13 +794,20 @@ class Member {
     if (this.air || this.held) busy = true;
     if (this.air && this.vy < 0) this.sy.t = this.st.sy * (1 + Math.min(0.06, 0.012 * -this.vy));
     else if (this.air && this.vy < 1.2 && this.pending === null) this.sy.t = this.st.sy;
+    if (this.spin) {
+      // one whole turn over the flight, about the block's centre (render() keeps the centre on the arc)
+      const k = clamp((now - this.spin.t0) / this.spin.dur, 0, 1);
+      this.roll.x = this.roll.t = st.roll + 360 * this.spin.dir * smooth(k);
+      this.roll.v = 0;
+      busy = true;
+    }
 
     // reduced motion: faces change, nothing travels (10.3)
     if (R) {
       this.x.t = 0;
       this.roll.t = this.mode === "asleep" ? this.sleepRoll() : st.roll;
       this.sy.t = this.mode === "asleep" ? 0.97 : st.sy;
-      for (const s of [this.x, this.roll, this.sy, this.px, this.py, this.lidL, this.lidR, this.cheek, this.scale, this.pk]) snap(s);
+      for (const s of [this.x, this.roll, this.sy, this.px, this.py, this.lidL, this.lidR, this.tilt, this.arch, this.cheek, this.scale, this.pk]) snap(s);
       this.y = 0;
       this.air = false;
       this.bx = 0;
@@ -678,12 +819,16 @@ class Member {
       now > this.blinkAt &&
       this.blinkStart < 0 &&
       !this.air &&
+      !this.crouchEnd &&
       f.cheek < 0.1 &&
       f.lidL < 0.5 &&
+      f.scale < 1.05 &&
       this.mode !== "asleep" &&
       !this.over
     )
       this.blinkNow();
+    // surprise widens the eyes: never a blink inside it, and never one mid-hop
+    if (this.blinkStart >= 0 && (f.scale >= 1.1 || this.air) && now - this.blinkStart < 60) this.blinkStart = -1;
     let b = 0;
     if (this.blinkStart >= 0) {
       const t = now - this.blinkStart;
@@ -712,6 +857,8 @@ class Member {
       !settled(this.py) ||
       !settled(this.lidL) ||
       !settled(this.lidR) ||
+      !settled(this.tilt, 0.05) ||
+      !settled(this.arch) ||
       !settled(this.cheek) ||
       !settled(this.scale) ||
       !settled(this.pk) ||
@@ -741,6 +888,13 @@ class Member {
       this.roll.v = 0;
       this.roll.x = this.roll.t;
     }
+    if (this.spin) {
+      this.spin = null;
+      this.roll.x = this.roll.t = this.st.roll;
+      this.roll.v = 0;
+    }
+    this.overHop = false;
+    if (l.stomp) this.stage.thud();
     this.landing = {};
     if (v > TUNE.dizzyImpact) {
       this.dizzyUntil = now + 1400;
@@ -782,7 +936,7 @@ class Member {
   /** The floor under it: the course (0) or the top of a member it stands on. */
   floor() {
     let fl = 0;
-    if (this.stage.opts.play !== "full") return 0;
+    if (this.stage.opts.play !== "full" || this.overHop) return 0;
     const me = this.bx * this.H + this.homeX;
     for (const o of this.stage.members) {
       if (o === this || o.hidden || o.held) continue;
@@ -829,15 +983,25 @@ class Member {
       const near = Math.hypot(p.x - c.x, p.y - c.y) < TUNE.near;
       return near ? g : { gx: g.gx * 0.5, gy: g.gy * 0.5 };
     }
-    if (this.mode !== "awake") return { gx: this.glance.gx, gy: this.glance.gy };
     // the idle beat, then glances (5): every 1.0 to 3.2 s while the pointer is idle
     if (this.beat) {
       const t = now - this.beat.t0;
-      if (this.kind === "counter") return { gx: t < 400 ? -0.7 : t < 800 ? 0 : 0.7, gy: 0.1 };
-      if (this.kind === "planner") return { gx: 0.7, gy: -0.8 };
+      // the Counter counts: three steps, left to right
+      if (this.kind === "counter") return { gx: t < 420 ? -0.75 : t < 840 ? 0 : 0.75, gy: 0.1 };
+      // the Planner dreams: up and to the right, its eyes drifting in a slow small circle
+      if (this.kind === "planner") {
+        const a = (2 * Math.PI * t) / 1600;
+        return { gx: 0.62 + 0.16 * Math.cos(a), gy: -0.72 + 0.16 * Math.sin(a) };
+      }
       if (this.kind === "closer") return t < 500 ? { gx: 0, gy: 0 } : t < 1100 ? work() : { gx: 0, gy: 0 };
     }
+    if (this.mode !== "awake") return { gx: this.glance.gx, gy: this.glance.gy };
     if (idlePointer && now > this.glance.until) {
+      const before = this.glance.m ? this.gazeTo(this.glance.m.centre().x, this.glance.m.centre().y).gx : this.glance.gx;
+      window.setTimeout(() => {
+        const g = this.glance.m ? this.gazeTo(this.glance.m.centre().x, this.glance.m.centre().y).gx : this.glance.gx;
+        if (Math.abs(g - before) > 0.6 && this.mode === "awake") this.blinkNow();
+      });
       const r = Math.random();
       const others = this.stage.members.filter((o) => o !== this && !o.hidden);
       if (r < 0.4 && others.length) {
@@ -870,11 +1034,15 @@ class Member {
 
   /** Idle life while awake (8.6): one beat every 4 to 7 s once the pointer has been still 2.6 s; sometimes a face. */
   idle(now: number) {
-    if (this.mode !== "awake" || this.busy(now) || this.pet || this.held || this.tickle || this.air || world.reduced) return;
-    if (now - world.pointer.t < 2600 || now < world.touch.until) return;
+    const first = this.firstBeat;
+    // a timer for the first beat only while it is still ahead and can play (a past one would kick every frame)
+    if (first && !world.reduced && now < this.nextBeat && (this.mode === "awake" || this.mode === "still")) this.stage.wakeAt(this.nextBeat);
+    if ((this.mode !== "awake" && !(first && this.mode === "still")) || this.busy(now) || this.pet || this.held || this.tickle || this.air || world.reduced) return;
+    if (!first && (now - world.pointer.t < 2600 || now < world.touch.until)) return;
     if (now < this.stage.opts.quietUntil) return;
     if (now >= this.nextBeat) {
       this.nextBeat = now + rnd(4000, 7000);
+      this.firstBeat = false;
       if (formBusy()) return;
       this.beat = { t0: now };
       if (this.kind === "chaser") this.shuffle = { t0: now, amp: 0.08, dur: 1.6 };
@@ -895,6 +1063,11 @@ class Member {
 
   fallAsleep(now: number, instant = false) {
     this.mode = "asleep";
+    this.peek = null;
+    if (!instant) {
+      this.sleptAt = now;
+      this.sleepBreathUntil = now + TUNE.sleepBreath;
+    }
     this.beat = null;
     this.shuffle = null;
     this.over = null;
@@ -905,7 +1078,6 @@ class Member {
       this.pk.x = this.pk.t = 0;
       this.sy.x = this.sy.t = 0.97;
     }
-    void now;
   }
 
   wake(now: number, by: "near" | "poke" | "scroll" | "tab" | "input", x?: number) {
@@ -915,12 +1087,13 @@ class Member {
     if (by === "poke") {
       this.mode = "awake";
       this.lidL.t = this.lidR.t = 0;
-      this.hop(0.2);
+      this.hop(0.32, { crouchMs: 90, crouchSy: 0.86, takeoff: 1.12 });
       this.setFace("surprised", 400);
       window.setTimeout(() => this.setFace("pleased", 900), 400);
     } else {
       this.mode = "waking";
-      this.wakeT0 = now;
+      this.peek = null;
+      this.wakeT0 = now + (this.kind === "planner" ? 260 : 0);
       // the stretch: sy 1.05 for 260, from 300
       window.setTimeout(() => {
         if (world.reduced) return;
@@ -982,7 +1155,7 @@ class Member {
     if (touch && !memory.get("invited")) {
       memory.set("invited");
       this.roll.v += -side * 60;
-      this.hop(0.28, { crouchMs: 130, crouchSy: 0.88, takeoff: 1.1 });
+      this.hop(0.48, { crouchMs: 130, crouchSy: 0.82, takeoff: 1.15, landSy: 0.8, landHold: 0.07 });
       this.setFace("surprised", 220);
       window.setTimeout(() => this.setFace("pleased", 1200), 220);
       return;
@@ -992,6 +1165,21 @@ class Member {
       this.huffDir = side > 0 ? -1 : 1;
       this.huffUntil = now + 1200;
       stage.wakeAt(now + 1220);
+      // a neighbour looks at you, then at it: it has a self
+      const nb = stage.nearest(this, true);
+      if (nb) {
+        const px = world.pointer.t > now - 3000 ? world.pointer.x : this.centre().x + side * 120;
+        const py = world.pointer.t > now - 3000 ? world.pointer.y : this.centre().y - 80;
+        window.setTimeout(() => {
+          nb.look = { ...nb.gazeTo(px, py), until: performance.now() + 420 };
+          kick();
+        }, 120);
+        window.setTimeout(() => {
+          nb.look = { gx: 0, gy: 0, until: performance.now() + 900, m: this };
+          nb.setFace("focused", 900);
+          kick();
+        }, 560);
+      }
       window.clearTimeout(stage.forgive);
       stage.forgive = window.setTimeout(() => {
         // forgives: one blink, pleased 600
@@ -1002,20 +1190,30 @@ class Member {
       return;
     }
     this.roll.v += -side * 60;
+    // crouch to 0.82, stretch to 1.15 at take-off, land at 0.8 (x 1.14) held a beat: game feel, still concrete
+    const land = { crouchSy: 0.82, takeoff: 1.15, landSy: 0.8, landHold: 0.07 };
     if (n === 1) {
       this.setFace("surprised", 260);
       window.setTimeout(() => {
         if (this.pokes === 1) this.setFace("pleased", 900);
       }, 260);
-      this.hop(0.24, { crouchMs: 130, crouchSy: 0.88, takeoff: 1.1 });
+      this.hop(0.4, { crouchMs: 130, ...land });
     } else if (n === 2) {
       this.setFace("happy", 1200);
-      this.hop(0.3, { crouchMs: 120, crouchSy: 0.86, takeoff: 1.12 });
+      this.hop(0.55, { crouchMs: 120, ...land });
     } else {
+      // each has its own peak: the Counter turns a whole somersault, the Closer stomps
       this.setFace("happy", 1500);
-      this.hop(0.42, { crouchMs: 150, crouchSy: 0.84, takeoff: 1.14, square: true });
+      this.hop(0.8, {
+        crouchMs: 150,
+        ...land,
+        square: true,
+        spin: this.kind === "counter" ? (side > 0 ? -1 : 1) : 0,
+        stomp: this.kind === "closer",
+        landSy: this.kind === "closer" ? 0.78 : 0.8,
+      });
       // the others follow it with their eyes and each does a 0.08 H hop on its landing, 80 apart
-      this.onLand.push(() => others.forEach((o, j) => window.setTimeout(() => o.hop(0.08), j * 80)));
+      this.onLand.push(() => others.forEach((o, j) => window.setTimeout(() => o.hop(0.14), j * 80)));
     }
   }
 
@@ -1026,15 +1224,20 @@ class Member {
     if (this.touches.length >= 3 && now - this.lastSympathy > 6000) {
       this.lastSympathy = now;
       const n = this.stage.nearest(this, true);
-      if (n) window.setTimeout(() => n.hop(0.08), 260);
+      if (n) window.setTimeout(() => n.hop(0.14), 260);
     }
   }
 
-  petStart(now: number, side: number, press: boolean) {
+  petStart(now: number, side: number, press: boolean, at?: { x: number; y: number; touch: boolean }) {
     if (this.mode === "asleep" || this.mode === "drowsy") this.wake(now, "near");
     if (this.busy(now) || this.held) return;
+    this.peek = null;
+    if (at && this.pet) {
+      this.pet.x = at.x;
+      this.pet.y = at.y;
+    }
     if (!this.pet) {
-      this.pet = { t0: now, side, until: now + 400, press, lastSpark: 0 };
+      this.pet = { t0: now, side, until: now + 400, press, lastSpark: 0, touch: !!at?.touch, x: at?.x ?? NaN, y: at?.y ?? NaN };
       this.touchedBy(now);
       for (const o of this.stage.members) if (o !== this && !o.hidden && o.mode === "awake") o.look = { gx: 0, gy: 0, until: now + 1400, m: this };
     } else {
@@ -1060,7 +1263,9 @@ class Member {
     if (now - this.lastSpark > 4000) {
       this.lastSpark = now;
       const side = p.side;
-      window.setTimeout(() => this.stage.spark(this, side), world.reduced ? 0 : 380);
+      // on a phone the sparkle rises above the finger, where you can see it
+      const at = p.touch && Number.isFinite(p.x) ? { x: p.x, y: p.y } : undefined;
+      window.setTimeout(() => this.stage.spark(this, side, at), world.reduced ? 0 : 380);
     }
     kick();
   }
@@ -1079,18 +1284,29 @@ class Member {
   tickleEnd(now: number) {
     this.tickle = null;
     this.setFace("happy", 900);
-    // the Chaser's revenge: a lunge back at the hand
-    if (this.kind === "chaser") {
+    // the Chaser's revenge: it winds up (leans back from your hand, crouches low, lids slanted), then lunges at it
+    if (this.kind === "chaser" && !world.reduced) {
       const c = this.centre();
-      const dir = world.pointer.x > c.x ? 1 : -1;
+      const dir = world.pointer.t > now - 3000 && world.pointer.x < c.x ? -1 : 1;
+      const [lo, hi] = this.stage.bounds(this);
+      const dx = clamp(this.bx + 0.9 * dir, lo, hi) - this.bx;
+      this.scriptUntil = now + 1900;
       window.setTimeout(() => {
-        this.setFace("determined", 500);
-        this.hop(0.1, { dx: 0.25 * dir, crouchMs: 140, crouchSy: 0.86 });
-        this.homeAt = performance.now() + 1600;
-        window.setTimeout(() => this.setFace("happy", 700), 520);
-      }, 420);
+        const t = performance.now();
+        this.setFace("determined", 1000);
+        this.lean = { roll: -dir * 8, w: 10, z: 0.8, until: t + 320 };
+        this.hop(0.5, { dx, crouchMs: 320, crouchSy: 0.8, takeoff: 1.16, landSy: 0.82, landHold: 0.06 });
+        window.setTimeout(() => {
+          this.lean = { roll: dir * 12, w: 14, z: 0.6, until: performance.now() + 380 };
+          kick();
+        }, 320);
+        this.onLand.push(() => {
+          this.setFace("happy", 900);
+          this.homeAt = performance.now() + 1500;
+        });
+        kick();
+      }, 260);
     }
-    void now;
   }
 
   pickUp(now: number, x: number, y: number) {
@@ -1142,8 +1358,17 @@ class Member {
     if (this.writes.mode !== this.mode) this.el.dataset.mode = this.writes.mode = this.mode;
     // values are rounded and compared as numbers; strings are built only for what changed
     const n = this.writes.n;
-    const bx = Math.round((this.bx + this.x.x) * H * 100);
-    const by = Math.round(this.y * H * 100);
+    let xPx = (this.bx + this.x.x) * H;
+    let yPx = this.y * H;
+    if (this.spin) {
+      // a turn about the block's centre, not its foot: keep the centre where the foot-pivot would swing it from
+      const hc = (TOTAL_H / 2) * H;
+      const a = ((this.roll.x - this.st.roll) * Math.PI) / 180;
+      xPx -= hc * Math.sin(a);
+      yPx += hc * (1 - Math.cos(a));
+    }
+    const bx = Math.round(xPx * 100);
+    const by = Math.round(yPx * 100);
     const br = Math.round(this.roll.x * 100);
     const bs = Math.round(this.sy.x * 1000);
     if (bx !== n[0] || by !== n[1] || br !== n[2] || bs !== n[3]) {
@@ -1152,6 +1377,7 @@ class Member {
       n[2] = br;
       n[3] = bs;
       this.el.style.transform = bodyTransform(bx / 100, by / 100, br / 100, bs / 1000);
+      this.ground();
     }
     const q = (v: number) => Math.round(v * 1000);
     const cheek = q(this.cheek.x);
@@ -1159,18 +1385,23 @@ class Member {
     const px = q(this.px.x);
     const py = q(this.py.x);
     const pk = q(clamp(this.pk.x, 0, 1.1));
+    // a blink closes to the lid line and flattens a slanted lid; it never closes past LID_SHUT, so a face never goes
+    // blank
+    const tilt = Math.round(this.tilt.x * (1 - blink) * 10) / 10;
+    const arch = q(clamp(this.arch.x, 0, 1));
     for (let i = 0; i < 2; i++) {
       const eye = this.eyes[i];
       const e = EYES[i];
       if (!eye || !e) continue;
       const l0 = i === 0 ? this.lidL.x : this.lidR.x;
-      const lid = q(blink >= 0.999 ? 1.06 : l0 + (1 - l0) * blink);
+      const lid = q(l0 >= LID_SHUT ? LID_SHUT : l0 + (LID_SHUT - l0) * blink);
       const k = 4 + i * 6;
-      if (lid === n[k] && cheek === n[k + 1] && scale === n[k + 2] && px === n[k + 3] && py === n[k + 4] && pk === n[k + 5]) continue;
-      const tr = eyeTransforms(e, lid / 1000, cheek / 1000, scale / 1000, px / 1000, py / 1000, pk / 1000);
-      if (px !== n[k + 3] || py !== n[k + 4] || pk !== n[k + 5]) eye.p?.setAttribute("transform", tr.pupil);
+      if (lid === n[k] && cheek === n[k + 1] && scale === n[k + 2] && px === n[k + 3] && py === n[k + 4] && pk === n[k + 5] && tilt === n[16 + i] && arch === n[18]) continue;
+      const tr = eyeTransforms(e, lid / 1000, cheek / 1000, scale / 1000, px / 1000, py / 1000, pk / 1000, tilt, arch / 1000);
+      if (px !== n[k + 3] || py !== n[k + 4] || pk !== n[k + 5] || cheek !== n[k + 1]) eye.p?.setAttribute("transform", tr.pupil);
       if (scale !== n[k + 2]) eye.s?.setAttribute("transform", tr.scale);
-      if (lid !== n[k]) eye.l?.setAttribute("transform", tr.lid);
+      if (lid !== n[k] || tilt !== n[16 + i]) eye.l?.setAttribute("transform", tr.lid);
+      if (lid !== n[k] || arch !== n[18]) eye.a?.setAttribute("transform", tr.arch);
       if (cheek !== n[k + 1]) eye.c?.setAttribute("transform", tr.cheek);
       n[k] = lid;
       n[k + 1] = cheek;
@@ -1178,7 +1409,42 @@ class Member {
       n[k + 3] = px;
       n[k + 4] = py;
       n[k + 5] = pk;
+      n[16 + i] = tilt;
     }
+    n[18] = arch;
+  }
+
+  /** The bed stays on the wall: in the air the SVG's bed is hidden, an empty footprint stays where it stood, and a flat
+   *  contact shadow under the block shrinks and fades with height, so you see where it will land. */
+  ground() {
+    const H = this.H;
+    const up = this.y > 0.02 && !this.hidden;
+    const w = BODY_W * H;
+    if (up !== this.airShown) {
+      this.airShown = up;
+      this.bed?.setAttribute("opacity", up ? "0" : "1");
+      if (up) {
+        this.footX = this.homeX + (this.bx + this.x.x) * H;
+        this.foot.style.cssText = `width:${Math.round(w)}px;height:${Math.max(2, Math.round(BED * H))}px;transform:translate(${Math.round(this.footX - w / 2)}px,${Math.round(this.footY - BED * H)}px)`;
+        this.foot.dataset.on = "";
+        this.shadow.dataset.on = "";
+        this.shadow.style.width = `${Math.round(w * 0.86)}px`;
+        this.shadow.style.height = `${Math.round(Math.max(3, 0.12 * H))}px`;
+      } else {
+        delete this.foot.dataset.on;
+        delete this.shadow.dataset.on;
+      }
+    }
+    if (!up) return;
+    // the shadow sits on whatever is under it: the course, or the top of the member it would land on
+    const fl = this.floor();
+    const h = Math.max(0, this.y - fl);
+    const k = clamp(1 - h / 3.2, 0.25, 1);
+    const cx = this.homeX + (this.bx + this.x.x) * H;
+    const sw = Math.round(w * 0.86);
+    const sh = Math.round(Math.max(3, 0.12 * H));
+    this.shadow.style.transform = `translate(${Math.round(cx - sw / 2)}px,${Math.round(this.footY - fl * H - sh / 2 - 0.02 * H)}px) scale(${k.toFixed(2)})`;
+    this.shadow.style.opacity = (0.16 * k).toFixed(3);
   }
 }
 
@@ -1205,6 +1471,8 @@ class Stage {
   dirtyMotion = false;
   visible = false;
   lastInput = performance.now();
+  /** inputs before this time neither count as input nor wake anyone (the playground's "Sleep now" button) */
+  graceUntil = 0;
   timer = 0;
   timerAt = Infinity;
   forgive = 0;
@@ -1267,6 +1535,19 @@ class Stage {
     const half = (BODY_W / 2) * m.H;
     const w = this.width;
     return [(half - m.homeX) / m.H, (w - half - m.homeX) / m.H];
+  }
+
+  /** How high a member may go (H above the course): the stage's free air, and never over the copy above it. */
+  ceiling(m: Member) {
+    return Math.max(1, this.opts.air / m.H);
+  }
+
+  /** The stomp lands with weight: the wall band under the stage and the stage drop 2 px and come back. */
+  thud() {
+    if (world.reduced) return;
+    const band = document.querySelector<HTMLElement>(`[data-band="${this.opts.band}"][data-today]`);
+    const k = [{ transform: "translateY(0)" }, { transform: "translateY(2px)", offset: 0.3 }, { transform: "translateY(0)" }];
+    for (const el of [band, this.el]) el?.animate(k, { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   }
 
   nearest(m: Member, awake = false) {
@@ -1370,6 +1651,7 @@ class Stage {
   }
 
   input(now: number, kind: string, x?: number, y?: number) {
+    if (now < this.graceUntil) return;
     this.lastInput = now;
     for (const m of this.members) {
       if (m.hidden) continue;
@@ -1381,10 +1663,18 @@ class Stage {
           this.dirty = false;
         }
         const c = m.centre();
-        if (Math.hypot(c.x - x, c.y - y) < TUNE.wakeNear + (BODY_W / 2) * m.H) m.wake(now, "near", x);
+        if (Math.hypot(c.x - x, c.y - y) < TUNE.wakeNear + (BODY_W / 2) * m.H) {
+          if (this.opts.start === "asleep" && kind === "pointer" && !world.reduced) {
+            // the close: the nearest opens one eye, sees you, and dozes off again; still there after it, it wakes
+            if (!m.peek && now - m.lastPeek > 2600) {
+              m.peek = { t0: now, side: x < c.x ? -1 : 1 };
+              m.lastPeek = now;
+              m.look = { ...m.gazeTo(x, y), until: now + 1100 };
+            } else if (!m.peek || now - m.peek.t0 > 1000) m.wake(now, "near", x);
+          } else m.wake(now, "near", x);
+        }
       }
     }
-    void kind;
     this.schedule();
     kick();
   }
@@ -1498,7 +1788,7 @@ class Stage {
         if (p.max < (touch ? 8 : 6) && !m.held) {
           p.armed = true;
           if (touch) blockScroll();
-          m.petStart(performance.now(), side(p.x), true);
+          m.petStart(performance.now(), side(p.x), true, { x: p.x, y: p.y, touch });
         }
       }, TUNE.holdMs);
       this.presses.set(e.pointerId, p);
@@ -1527,7 +1817,7 @@ class Stage {
           }
           if (p.armed) {
             if (rev && p.stroke.speed > TUNE.tickleSpeed && p.stroke.revs >= 3) m.tickleOn(now);
-            else m.petStart(now, side(e.clientX), true);
+            else m.petStart(now, side(e.clientX), true, { x: e.clientX, y: e.clientY, touch: true });
           }
           return;
         }
@@ -1617,11 +1907,19 @@ class Stage {
 
   // -------------------------------------------------------------- marks
 
-  spark(m: Member, side: number) {
+  /** The pet reward: one sun sparkle from the top corner nearest the hand, or above the finger on a phone. Drawn over
+   *  the members, big enough to see (0.42 H, at least 22 px). */
+  spark(m: Member, side: number, at?: { x: number; y: number }) {
     const H = m.H;
-    const x = m.homeX + (m.bx + m.x.x) * H + side * BODY_W * 0.42 * H;
-    const y = m.footY - (m.y + TOTAL_H) * H;
-    sparkle(this.marks, x, y, Math.max(12, 0.32 * H), 0.4 * H, world.reduced);
+    let x = m.homeX + (m.bx + m.x.x) * H + side * BODY_W * 0.44 * H;
+    let y = m.footY - (m.y + TOTAL_H) * H - 0.08 * H;
+    if (at) {
+      if (this.dirty) this.rect = this.el.getBoundingClientRect();
+      x = at.x - this.rect.left;
+      y = Math.min(y, at.y - this.rect.top - 34);
+    }
+    x = clamp(x, 14, this.width - 14);
+    sparkle(this.marks, x, y, Math.max(22, 0.42 * H), 0.5 * H, world.reduced);
   }
 
   // -------------------------------------------------------------- page events (8.9)
@@ -1634,40 +1932,55 @@ class Stage {
     for (const m of this.members) if (m.mode === "asleep" || m.mode === "drowsy") m.wake(now, "input");
     const R = world.reduced;
     const pick = (k: CrewKind) => this.byKind(k) ?? this.members.find((m) => !m.hidden) ?? null;
+    // eyes first: the one who answers looks at the work, holds it a beat (140 ms), then its body moves
+    const look = this.opts.lookAt();
+    const think = (m: Member) => {
+      if (look) m.look = { ...m.gazeTo(this.lookRect(look).x, this.lookRect(look).y), until: now + 600 };
+      return R ? 0 : 140;
+    };
     switch (e.type) {
       case "part-added": {
         if (e.part === "manpower" || e.part === "equipment") {
           const c = pick("counter");
           if (!c) return;
           const rows = e.part === "manpower" ? clamp(e.rows ?? 1, 1, 6) : 1;
-          this.script(c, 160 * rows + 1100);
+          const t0 = think(c);
+          this.script(c, t0 + 160 * rows + 1100);
           for (let i = 0; i < rows; i++)
             window.setTimeout(() => {
-              c.hop(0.1);
+              c.hop(0.16, { crouchMs: 70, crouchSy: 0.9, takeoff: 1.08 });
               c.look = { gx: (i % 2 ? 0.3 : -0.3) + 0.2, gy: 0.2, until: performance.now() + 200 };
-            }, i * 160);
-          window.setTimeout(() => c.setFace("pleased", 900), 160 * rows + 120);
+            }, t0 + i * 160);
+          window.setTimeout(() => c.setFace("pleased", 900), t0 + 160 * rows + 120);
         } else if (e.part === "delays") {
           const c = pick("chaser");
           if (!c) return;
-          if (this.opts.hasDelay()) {
-            c.expr = "worried";
-            c.setFace("worried", 900);
-          } else {
-            c.expr = "neutral";
-            c.hop(0.12);
-            c.setFace("happy", 900);
-          }
+          const t0 = think(c);
+          window.setTimeout(() => {
+            if (this.opts.hasDelay()) {
+              c.expr = "worried";
+              c.setFace("worried", 900);
+            } else {
+              c.expr = "neutral";
+              c.hop(0.2, { crouchMs: 90, crouchSy: 0.88, takeoff: 1.1 });
+              c.setFace("happy", 900);
+            }
+            kick();
+          }, t0);
         } else {
           const c = pick("closer");
           if (!c) return;
-          // a small nod: sy 0.96, 90 down, 130 up
-          if (!R) {
-            c.sy.t = 0.96 * c.st.sy;
-            c.hold = 0;
-            c.sy.x = 0.96 * c.st.sy;
-          }
-          c.setFace("pleased", 900);
+          const t0 = think(c);
+          window.setTimeout(() => {
+            // a small nod: sy 0.96, 90 down, 130 up
+            if (!R) {
+              c.sy.t = 0.96 * c.st.sy;
+              c.hold = 0;
+              c.sy.x = 0.94 * c.st.sy;
+            }
+            c.setFace("pleased", 900);
+            kick();
+          }, t0);
         }
         break;
       }
@@ -1677,10 +1990,10 @@ class Stage {
       case "remind": {
         const c = pick("chaser");
         if (!c) return;
-        const look = this.opts.lookAt();
         const dir = look ? (this.lookRect(look).x > c.centre().x ? 1 : -1) : 1;
-        this.script(c, 600);
-        c.hop(0.12, { dx: 0.12 * dir, crouchMs: 140, crouchSy: 0.9 });
+        const t0 = think(c);
+        this.script(c, t0 + 600);
+        window.setTimeout(() => c.hop(0.2, { dx: 0.14 * dir, crouchMs: 140, crouchSy: 0.86, takeoff: 1.1 }), t0);
         c.homeAt = now + 3000;
         window.setTimeout(() => {
           c.expr = "worried";
@@ -1693,7 +2006,7 @@ class Stage {
         if (!c) return;
         c.expr = "neutral";
         this.script(c, 900);
-        c.hop(0.12);
+        c.hop(0.2, { crouchMs: 90, crouchSy: 0.88, takeoff: 1.1 });
         c.setFace("happy", 900);
         window.setTimeout(() => void this.lay(c), R ? 0 : 900);
         break;
@@ -1718,13 +2031,15 @@ class Stage {
     for (const m of this.members) {
       if (m.hidden) continue;
       this.script(m, big ? 1900 : 700);
+      m.homeAt = 0;
+      m.walk = null;
       if (m.held) m.drop(now);
       if (look) m.look = { ...m.gazeTo(this.lookRect(look).x, this.lookRect(look).y), until: now + (big ? 1700 : 600) };
     }
     if (!big) {
       [...rest, ...(closer ? [closer] : [])].forEach((m, i) =>
         window.setTimeout(() => {
-          m.hop(0.24);
+          m.hop(0.34, { crouchMs: 100, crouchSy: 0.86, takeoff: 1.12 });
           m.setFace("happy", 900);
         }, i * 90),
       );
@@ -1735,7 +2050,7 @@ class Stage {
     memory.set("sentBig");
     rest.forEach((m, i) =>
       window.setTimeout(() => {
-        m.hop(0.32);
+        m.hop(0.45, { crouchMs: 110, crouchSy: 0.84, takeoff: 1.14, landSy: 0.84 });
         m.setFace("happy", 1700);
       }, i * 90),
     );
@@ -1743,7 +2058,7 @@ class Stage {
       if (R) closer.setFace("pleased", 2400);
       // the stomp: crouch (sy 0.94, 90), hop 0.18 H, land at sy 0.92 held 60, settle
       window.setTimeout(() => {
-        closer.hop(0.18, { crouchMs: 90, crouchSy: 0.94, takeoff: 1.06, landSy: 0.92, landHold: 0.06, square: true });
+        closer.hop(0.18, { crouchMs: 90, crouchSy: 0.94, takeoff: 1.06, landSy: 0.92, landHold: 0.06, square: true, stomp: true });
         closer.setFace("happy", 1430);
       }, 270);
       window.setTimeout(
@@ -1751,9 +2066,16 @@ class Stage {
           const H = closer.H;
           const cx = closer.homeX + closer.bx * H;
           const cy = closer.footY - 0.6 * H;
-          burst(this.marks, cx, cy, (BODY_W / 2) * H, 0.5 * H, R);
-          const right = this.rect.left + cx + 2.3 * H < innerWidth - 16;
-          bubble(this.marks, cx + (right ? 1 : -1) * (BODY_W / 2 + 0.12) * H, closer.footY - 0.9 * H, right ? 1 : -1, R);
+          if (this.dirty) this.rect = this.el.getBoundingClientRect();
+          // the burst keeps inside the viewport: its reach shrinks on the side that has no room
+          const vx = this.rect.left + cx;
+          const room = Math.min(vx - 6, innerWidth - 6 - vx);
+          const rx = Math.min((BODY_W / 2) * H, room / 1.62);
+          burst(this.marks, cx, cy, rx, 0.5 * H, R);
+          // the bubble over its head, inside the stage and the viewport
+          const minX = Math.max(0, 8 - this.rect.left);
+          const maxX = Math.min(this.width, innerWidth - 8 - this.rect.left);
+          bubble(this.marks, cx, closer.footY - (TOTAL_H + 0.08) * H, minX, maxX, R);
         },
         R ? 0 : 600,
       );
@@ -1790,7 +2112,9 @@ class Stage {
     const slotX = r.left + r.width / 2 - this.rect.left;
     const mx = m.homeX + m.bx * H;
     const side = mx >= slotX ? 1 : -1;
-    const target = slotX + side * (r.width / 2 + (BODY_W / 2) * H * 0.9);
+    // it stands where the unit will wait: on the course just beside the slot, the unit between it and the gap
+    const NUDGE = 24;
+    const target = slotX + side * (r.width / 2 + NUDGE + (BODY_W / 2) * H + 2);
     const [lo, hi] = this.bounds(m);
     const to = clamp((target - m.homeX) / H, lo - 3, hi + 3);
     this.script(m, 20000);
@@ -1799,13 +2123,29 @@ class Stage {
     const now = performance.now();
     // tips toward the slot (roll 8 degrees, 160) and looks at it
     m.lean = { roll: -side * 8, w: 16, z: 0.8, until: now + 900 };
-    m.look = { ...m.gazeTo(r.left + r.width / 2, r.top), until: now + 1100 };
+    m.look = { ...m.gazeTo(r.left + r.width / 2, r.top), until: now + 1300 };
     kick();
     await new Promise((res) => window.setTimeout(res, 160));
-    await wall.fill(band);
+    // the nudge: today's unit appears on the course beside it, it shoves the unit 24 px into line, and the unit is
+    // lowered into the slot (420, --ease-lay). The wall and the crew read as one system.
+    const unit = Array.from(document.querySelectorAll<SVGGElement>(`[data-band="${band}"][data-today] [data-slot]`)).find((e) => e.getClientRects().length);
+    const filled = wall.fill(band);
+    unit?.animate(
+      [
+        { transform: `translate(${side * NUDGE}px,${-r.height}px)`, opacity: 1 },
+        { transform: `translate(${side * NUDGE}px,${-r.height}px)`, opacity: 1, offset: 0.14 },
+        { transform: `translate(0px,${-r.height}px)`, opacity: 1, offset: 0.42 },
+        { transform: "translate(0px,0px)", opacity: 1 },
+      ],
+      { duration: 640, easing: "cubic-bezier(0.5, 0, 0.1, 1)" },
+    );
+    window.setTimeout(() => {
+      m.hop(0.05, { dx: (-side * NUDGE * 0.9) / H, crouchMs: 50, crouchSy: 0.95, takeoff: 1.03 });
+    }, 60);
+    await filled;
     m.lean = null;
-    m.hop(0.04, { crouchMs: 50, crouchSy: 0.97, takeoff: 1.02 });
-    window.setTimeout(() => m.hop(0.04, { crouchMs: 50, crouchSy: 0.97, takeoff: 1.02 }), 180);
+    m.hop(0.06, { crouchMs: 50, crouchSy: 0.96, takeoff: 1.02 });
+    window.setTimeout(() => m.hop(0.06, { crouchMs: 50, crouchSy: 0.96, takeoff: 1.02 }), 180);
     m.setFace("pleased", 900);
     m.scriptUntil = performance.now() + 400;
     m.homeAt = performance.now() + 1600;
@@ -1897,6 +2237,10 @@ export function attachStage(el: HTMLElement, opts: StageOptions): StageHandle {
       if (g.up && g.up - g.t <= (g.touch ? 300 : 220)) m.poke(now, g.x > m.centre().x ? 1 : -1, g.touch);
     },
     detach: () => s.detach(),
+    measure: () => {
+      s.measure();
+      kick();
+    },
     debug: {
       poke: (k) => {
         const m = pick(k);
@@ -1921,7 +2265,16 @@ export function attachStage(el: HTMLElement, opts: StageOptions): StageHandle {
         }, 100);
       },
       sleep: () => {
-        s.lastInput = performance.now() - TUNE.asleep - 4 * TUNE.sleepStagger;
+        // the click that asked for it must not wake them again: inputs are ignored for 1.2 s
+        const now = performance.now();
+        s.graceUntil = now + 1200;
+        s.lastInput = now - TUNE.asleep - 4 * TUNE.sleepStagger;
+        for (const m of s.members) {
+          m.pet = null;
+          m.tickle = null;
+          m.over = null;
+          m.scriptUntil = 0;
+        }
         kick();
       },
       wake: () => s.wakeAll("tab"),
@@ -1932,6 +2285,12 @@ export function attachStage(el: HTMLElement, opts: StageOptions): StageHandle {
       invite: () => {
         const m = pick("closer");
         if (m) s.invite(m, m.centre().x + 100);
+      },
+      face: (k, e, ms = 4000) => {
+        const m = pick(k);
+        if (!m) return;
+        m.setFace(e, ms);
+        kick();
       },
       reset: () => {
         memory.clear();

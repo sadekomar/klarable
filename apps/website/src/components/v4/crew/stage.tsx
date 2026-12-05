@@ -9,7 +9,7 @@
 // The crew is decoration: aria-hidden, no tab stop, pointer only. Sections never animate the crew; they emit
 // events on crewBus.
 import { useEffect, useRef, type CSSProperties } from "react";
-import { reportStore, useWall } from "../foundation";
+import { BANDS, reportStore, useWall } from "../foundation";
 import { CrewBody } from "./body";
 import { crewBus } from "./bus";
 import type { Early, StageHandle } from "./engine";
@@ -34,6 +34,7 @@ export function CrewStage({
   phoneMembers,
   events,
   play = "v1",
+  air,
   className = "",
 }: CrewStageProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,6 +42,7 @@ export function CrewStage({
   const onPhone = new Set(phoneMembers ?? members);
   const key = members.join(",");
   const eventKey = (events ?? DEFAULT_EVENTS[band] ?? []).join(",");
+  const place = anchor === "today" || BANDS[band].top === "to-today" ? "today" : anchor;
   const lookRef = useRef(lookAt);
   useEffect(() => {
     lookRef.current = lookAt;
@@ -72,6 +74,7 @@ export function CrewStage({
             events: new Set(eventKey ? (eventKey.split(",") as CrewEvent["type"][]) : []),
             play,
             hasDelay: () => reportStore.get().parts.delays.value.wind,
+            air: air ?? Math.round(height * 2.4),
           });
           (el as HTMLElement & { crew?: StageHandle }).crew = handle;
           if (early) handle.replay(early);
@@ -135,12 +138,42 @@ export function CrewStage({
     };
     // the stage is built once per mount; its members and options do not change while it lives
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, band, key, eventKey, play, start, quietMs]);
+  }, [id, band, key, eventKey, play, start, quietMs, air]);
+
+  // "today": the CSS puts the last member's centre on the slot's x from bands.ts; the unit itself snaps to the bond,
+  // so measure it and close the last few px.
+  useEffect(() => {
+    if (place !== "today" || !wall) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const align = () => {
+      el.style.translate = "";
+      const r = wall.slotRect(band);
+      const last = Array.from(el.querySelectorAll<HTMLElement>("[data-crew-member]")).filter((m) => m.offsetParent).pop();
+      if (!r || !last) return;
+      const b = last.getBoundingClientRect();
+      const dx = Math.round(r.left + r.width / 2 - (b.left + b.width / 2));
+      if (dx) el.style.translate = `${dx}px 0`;
+      (el as HTMLElement & { crew?: StageHandle }).crew?.measure();
+    };
+    raf = requestAnimationFrame(align);
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(align);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [place, wall, band]);
 
   const style = {
     "--crew-h": `${height}px`,
     "--crew-h-phone": `${phoneHeight}px`,
     ...(typeof anchor === "object" ? { "--crew-x": `${anchor.x}px` } : {}),
+    ...(place === "today" ? { "--crew-slot": `${BANDS[band].slot.desktop}px`, "--crew-slot-phone": `${BANDS[band].slot.phone}px` } : {}),
   } as CSSProperties;
 
   return (
@@ -149,7 +182,7 @@ export function CrewStage({
       className={`${styles.stage} ${className}`}
       data-crew-stage={id}
       data-band={band}
-      data-anchor={typeof anchor === "object" ? "x" : anchor}
+      data-anchor={typeof place === "object" ? "x" : place}
       data-start={start}
       aria-hidden="true"
       style={style}

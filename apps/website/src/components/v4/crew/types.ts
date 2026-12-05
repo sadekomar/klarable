@@ -28,8 +28,13 @@ export type CrewStageProps = {
   phoneHeight: number;
   /** the band the stage stands on */
   band: BandId;
-  /** where on the band: its left or right end of the content column, or px from the column's left edge */
-  anchor: "left" | "right" | "center" | { x: number };
+  /** where on the band: its left or right end of the content column, px from the column's left edge, or "today":
+   *  the last member stands on the band's today's unit and the rest to its left, close together (the close). On a
+   *  band whose top course stops at today's unit (the close), the crew always stands that way, on finished units. */
+  anchor: "left" | "right" | "center" | "today" | { x: number };
+  /** px of free air above the stage (no copy, no control): hops, throws and the bubble stay inside it. Default 2.4 x
+   *  the member height. */
+  air?: number;
   /** what they look at when nothing else holds their eyes */
   lookAt?: RefObject<Element | null>;
   start?: "awake" | "asleep";

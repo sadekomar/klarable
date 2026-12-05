@@ -2,7 +2,11 @@
 
 // The crew playground (/v4/crew-playground, noindex): all four on a wall, with every behaviour to try by hand and
 // every page event on a button, plus the close's sleeping four. For Omar and the teams; never linked from home.
-import { useRef, type ReactNode } from "react";
+//
+// The crew comes first: the stage and its wall sit under the heading, and on a phone they stay pinned while the
+// buttons scroll under them, so every press plays in view. "Phone view" opens the page at 390 x 844 beside the
+// desktop one; "Reduced motion" reloads it with ?reduced, which the engine reads like the system setting.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Section, WallBand, reportStore, text, useWall } from "../foundation";
 import { crewBus } from "./bus";
 import type { StageHandle } from "./engine";
@@ -11,9 +15,9 @@ import styles from "./playground.module.css";
 
 const handle = (id: string) => (document.querySelector(`[data-crew-stage="${id}"]`) as (HTMLElement & { crew?: StageHandle }) | null)?.crew;
 
-function Button({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+function Button({ onClick, children, pressed }: { onClick: () => void; children: ReactNode; pressed?: boolean }) {
   return (
-    <button type="button" className={styles.button} onClick={onClick}>
+    <button type="button" className={styles.button} onClick={onClick} aria-pressed={pressed}>
       {children}
     </button>
   );
@@ -21,18 +25,39 @@ function Button({ onClick, children }: { onClick: () => void; children: ReactNod
 
 const TRY: [string, string][] = [
   ["Poke", "Click or tap a block. Again, and again. The fourth time, it huffs."],
-  ["Pet", "Stroke the top of a block side to side, or press and hold it. On a phone, hold, then rub."],
-  ["Tickle", "Wiggle the pointer fast over a block. The coral one gets you back."],
-  ["Pick up", "Drag a block up and drop it, or throw it. Stack them. They walk home after a while."],
+  ["Pet", "Stroke the top of a block side to side, or press and hold it. On a phone, hold, then rub. Keep going and it melts."],
+  ["Tickle", "Wiggle the pointer fast over a block. The coral one winds up and gets you back."],
+  ["Pick up", "Drag a block up and drop it, or throw it. Stack them. They trot home after a while, hopping over the others."],
   ["Sleep", "Leave them alone. Still at 5 s, drowsy at 12 s, asleep at 30 s. Come close to wake one."],
   ["Flick", "Scroll fast past them."],
 ];
+
+/** Today's slot on this page's wall: just right of the Closer on both widths, never beside the Planner or the Chaser. */
+const SLOT = { desktop: 100, phone: 154 };
 
 export function CrewPlayground() {
   const wall = useWall();
   const work = useRef<HTMLDivElement>(null);
   const emit = crewBus.emit;
   const debug = () => handle("play")?.debug;
+  const [phone, setPhone] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [framed, setFramed] = useState(false);
+  useEffect(() => {
+    // read once on the client: the switch lives in the URL so a reload keeps it
+    const q = new URLSearchParams(location.search);
+    const id = requestAnimationFrame(() => {
+      setReduced(q.has("reduced"));
+      setFramed(q.has("frame"));
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const toggleReduced = () => {
+    const u = new URL(location.href);
+    if (u.searchParams.has("reduced")) u.searchParams.delete("reduced");
+    else u.searchParams.set("reduced", "");
+    location.assign(u.toString().replace(/reduced=(&|$)/, "reduced$1"));
+  };
 
   return (
     <>
@@ -43,14 +68,23 @@ export function CrewPlayground() {
           </h1>
           <p className={text.lead}>Four blocks who care about one thing: today&apos;s report going into the wall. Everything here runs the same engine as home.</p>
         </div>
-        <dl className={styles.try}>
-          {TRY.map(([t, d]) => (
-            <div key={t}>
-              <dt className={text.data}>{t}</dt>
-              <dd>{d}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className={styles.pin}>
+          <CrewStage
+            id="play"
+            members={["planner", "counter", "chaser", "closer"]}
+            phoneMembers={["counter", "chaser", "closer"]}
+            height={64}
+            phoneHeight={52}
+            band="report"
+            anchor="left"
+            lookAt={work}
+            events={["part-added", "sent", "remind", "reminded"]}
+            play="full"
+            air={176}
+            className={styles.stage}
+          />
+          <WallBand id="report" slot={SLOT} />
+        </div>
         <div ref={work} className={styles.panel}>
           <div className={styles.group}>
             <span className={text.data}>Page events</span>
@@ -84,6 +118,7 @@ export function CrewPlayground() {
             <span className={text.data}>Moments</span>
             <Button onClick={() => debug()?.invite()}>Invite</Button>
             <Button onClick={() => debug()?.pet("counter")}>Pet</Button>
+            <Button onClick={() => debug()?.pet("counter", 4200)}>Long pet</Button>
             <Button onClick={() => debug()?.tickle("chaser")}>Tickle</Button>
             <Button onClick={() => debug()?.startle()}>Startle</Button>
             <Button onClick={() => debug()?.sleep()}>Sleep now</Button>
@@ -97,29 +132,43 @@ export function CrewPlayground() {
               Start again
             </Button>
           </div>
+          {!framed && (
+            <div className={styles.group}>
+              <span className={text.data}>View</span>
+              <Button onClick={() => setPhone((p) => !p)} pressed={phone}>
+                Phone view
+              </Button>
+              <Button onClick={toggleReduced} pressed={reduced}>
+                Reduced motion
+              </Button>
+            </div>
+          )}
         </div>
-        <CrewStage
-          id="play"
-          members={["planner", "counter", "chaser", "closer"]}
-          height={64}
-          phoneHeight={40}
-          band="report"
-          anchor="left"
-          lookAt={work}
-          events={["part-added", "sent", "remind", "reminded"]}
-          play="full"
-          className={styles.stage}
-        />
-        <WallBand id="report" />
+        <dl className={styles.try}>
+          {TRY.map(([t, d]) => (
+            <div key={t}>
+              <dt className={text.data}>{t}</dt>
+              <dd>{d}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
       <Section id="close" labelledBy="close-h" end="band">
         <h2 id="close-h" className={text.h2}>
           Asleep on the finished wall.
         </h2>
-        <p className={`${text.lead} ${styles.gap}`}>As at the close: they start asleep and wake when you come within 160 px or tap one.</p>
-        <CrewStage id="close" members={["planner", "counter", "chaser", "closer"]} height={56} phoneHeight={40} band="close" anchor="right" start="asleep" className={styles.stage} />
+        <p className={`${text.lead} ${styles.gap}`}>As at the close: they start asleep. Come close and the nearest opens one eye; stay, or tap one, and it wakes.</p>
+        <CrewStage id="close" members={["planner", "counter", "chaser", "closer"]} height={56} phoneHeight={40} band="close" anchor="today" start="asleep" className={styles.close} />
         <WallBand id="close" />
       </Section>
+      {phone && (
+        <div className={styles.frame}>
+          <iframe title="The crew playground at 390 by 844" src={`/v4/crew-playground?frame${reduced ? "&reduced" : ""}`} width={390} height={844} />
+          <button type="button" className={styles.button} onClick={() => setPhone(false)}>
+            Close phone view
+          </button>
+        </div>
+      )}
     </>
   );
 }

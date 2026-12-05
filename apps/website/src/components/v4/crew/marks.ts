@@ -35,8 +35,9 @@ const svg = (w: number, h: number, vb: string) => {
   return s;
 };
 
-/** The live site's four-point star (components/v2/props.tsx, Prop kind="sparkle"), sun-300, size px. Rises rise px
- *  over 900 ms and fades in the last 300; with reduced motion it shows still and goes. */
+/** The live site's four-point star (components/v2/props.tsx, Prop kind="sparkle"), sun-300, size px, over the
+ *  members. Pops in (a little past full size, a quarter turn), rises rise px over 1100 ms and fades in the last 300;
+ *  with reduced motion it shows still and goes. */
 export function sparkle(layer: HTMLElement, x: number, y: number, size: number, rise: number, still: boolean) {
   const el = take();
   if (!el) return;
@@ -46,18 +47,20 @@ export function sparkle(layer: HTMLElement, x: number, y: number, size: number, 
   p.setAttribute("fill", "var(--crew-sparkle)");
   s.append(p);
   el.append(s);
+  el.style.zIndex = "20";
   layer.append(el);
   const at = (dy: number) => `translate(${Math.round(x - size / 2)}px,${Math.round(y - size / 2 - dy)}px)`;
   const a = still
-    ? el.animate([{ transform: at(0), opacity: 1 }, { transform: at(0), opacity: 1 }], { duration: 900 })
+    ? el.animate([{ transform: at(0), opacity: 1 }, { transform: at(0), opacity: 1 }], { duration: 1100 })
     : el.animate(
         [
-          { transform: `${at(0)} scale(0.6)`, opacity: 0 },
-          { transform: `${at(rise * 0.12)} scale(1)`, opacity: 1, offset: 0.12 },
-          { transform: `${at(rise * 0.66)} scale(1)`, opacity: 1, offset: 0.66 },
-          { transform: `${at(rise)} scale(0.9)`, opacity: 0 },
+          { transform: `${at(0)} scale(0.3) rotate(-45deg)`, opacity: 0 },
+          { transform: `${at(rise * 0.14)} scale(1.18) rotate(0deg)`, opacity: 1, offset: 0.16 },
+          { transform: `${at(rise * 0.24)} scale(1)`, opacity: 1, offset: 0.26 },
+          { transform: `${at(rise * 0.72)} scale(1)`, opacity: 1, offset: 0.72 },
+          { transform: `${at(rise)} scale(0.85)`, opacity: 0 },
         ],
-        { duration: 900, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: 1100, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
   a.onfinish = a.oncancel = () => release(el);
 }
@@ -104,20 +107,22 @@ export function burst(layer: HTMLElement, cx: number, cy: number, rx: number, ry
   a.onfinish = a.oncancel = () => release(el);
 }
 
-/** "Sent it." (COPY.md 5, T5), the crew's one line. (x, y) is the bubble's foot corner nearest the Closer; side 1
- *  puts it to the right. Pops 0 to 1.06 to 1 over 240, held 1400, fades over 200. */
-export function bubble(layer: HTMLElement, x: number, y: number, side: 1 | -1, still: boolean) {
+/** "Sent it." (COPY.md 5, T5), the crew's one line, over the Closer's head so it never covers another member.
+ *  (x, y) is the point its tail touches, in the layer; the bubble is kept between minX and maxX and its tail moves
+ *  to stay over the Closer. Pops 0 to 1.06 to 1 over 240, held 1400, fades over 200. */
+export function bubble(layer: HTMLElement, x: number, y: number, minX: number, maxX: number, still: boolean) {
   const el = take();
   if (!el) return;
   el.className = styles.bubble ?? "";
   el.textContent = "Sent it.";
-  if (side < 0) el.dataset.side = "left";
   layer.append(el);
   const w = el.offsetWidth;
   const h = el.offsetHeight;
-  const left = side > 0 ? x : x - w;
-  el.style.transformOrigin = side > 0 ? "0% 100%" : "100% 100%";
-  const at = `translate(${Math.round(left)}px,${Math.round(y - h - 6)}px)`;
+  const left = Math.max(minX, Math.min(maxX - w, x - w / 2));
+  const tail = Math.max(14, Math.min(w - 14, x - left));
+  el.style.setProperty("--tail", `${Math.round(tail)}px`);
+  el.style.transformOrigin = `${Math.round(tail)}px 100%`;
+  const at = `translate(${Math.round(left)}px,${Math.round(y - h - 8)}px)`;
   const total = 240 + 1400 + 200;
   const a = still
     ? el.animate([{ transform: at, opacity: 1 }, { transform: at, opacity: 1, offset: 0.89 }, { transform: at, opacity: 0 }], { duration: total })

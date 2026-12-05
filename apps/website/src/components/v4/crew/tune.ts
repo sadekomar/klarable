@@ -16,6 +16,7 @@ const RANGES: Partial<Record<TuneKey, Range>> = {
   drowsy: [2000, 30000, 500],
   asleep: [4000, 90000, 1000],
   sleepStagger: [0, 1500, 50],
+  sleepBreath: [0, 60000, 1000],
   flick: [800, 6000, 100],
   wakeScroll: [100, 2000, 50],
   near: [60, 400, 10],

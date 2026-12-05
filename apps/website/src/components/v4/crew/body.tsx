@@ -6,7 +6,7 @@
 // moved only by `transform` (5.1, "one honest shortcut"). The engine finds them by their data attributes, so the
 // first paint and the living crew are one drawing.
 import { useId, type CSSProperties } from "react";
-import { BODY_D, EYES, PUPIL_R, STANCE, TOTAL_H, BODY_W, VIEWBOX, BED, cheekEllipse, eyeClipD, eyeTransforms, faceOf, frameD, lidRect } from "./geometry";
+import { BODY_D, EYES, PUPIL_R, STANCE, TOTAL_H, BODY_W, VIEWBOX, BED, archD, cheekD, eyeClipD, eyeTransforms, faceOf, frameD, lidRect } from "./geometry";
 import type { CrewKind, CrewPose } from "./types";
 import styles from "./crew.module.css";
 
@@ -20,8 +20,9 @@ export type CrewBodyProps = {
   className?: string;
 };
 
-/** Asleep (CREW-LIFE.md 8.6): lids 0.88, slumped to sy 0.97, rolled 2 degrees toward the neighbour. */
-export const ASLEEP_ROLL: Record<CrewKind, number> = { planner: 2, counter: -2, chaser: 2, closer: -2 };
+/** Asleep (CREW-LIFE.md 8.6): lids 0.88, slumped to sy 0.97. All lean one way, toward the neighbour on their right;
+ *  the Closer, last in the row on today's unit, sits square for them to lean on. */
+export const ASLEEP_ROLL: Record<CrewKind, number> = { planner: 3, counter: 3, chaser: 3, closer: 0 };
 
 export function CrewBody({ kind, height, pose = "rest", stance = true, className = "" }: CrewBodyProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -56,21 +57,21 @@ export function CrewBody({ kind, height, pose = "rest", stance = true, className
       </defs>
       <path d={BODY_D} fill="var(--crew-fill)" fillRule="evenodd" />
       {EYES.map((e, i) => {
-        const t = eyeTransforms(e, i === 0 ? face.lidL : face.lidR, face.cheek, face.scale, face.px, face.py, face.pk);
+        const t = eyeTransforms(e, i === 0 ? face.lidL : face.lidR, face.cheek, face.scale, face.px, face.py, face.pk, face.tilt, face.arch);
         const l = lidRect(e);
-        const c = cheekEllipse(e);
         return (
           <g key={i} clipPath={`url(#${uid}e${i})`}>
             <circle data-p="" r={PUPIL_R} fill="var(--color-text)" transform={t.pupil} />
             <g data-s="" transform={t.scale}>
               <path d={frameD(e)} fill="var(--crew-fill)" fillRule="evenodd" />
               <rect data-l="" x={l.x} y={l.y} width={l.w} height={l.h} fill="var(--crew-fill)" transform={t.lid} />
-              <ellipse data-c="" cx={c.cx} cy={c.cy} rx={c.rx} ry={c.ry} fill="var(--crew-fill)" transform={t.cheek} />
+              <path data-a="" d={archD(e)} fill="var(--crew-fill)" transform={t.arch} />
+              <path data-c="" d={cheekD(e)} fill="var(--crew-fill)" transform={t.cheek} />
             </g>
           </g>
         );
       })}
-      <rect x={-BODY_W / 2} y={-BED} width={BODY_W} height={BED} fill="var(--color-wall-bed)" />
+      <rect data-b="" x={-BODY_W / 2} y={-BED} width={BODY_W} height={BED} fill="var(--color-wall-bed)" />
     </svg>
   );
 }

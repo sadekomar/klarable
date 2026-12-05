@@ -16,6 +16,8 @@ export const TUNE = {
   drowsy: 12000,
   asleep: 30000,
   sleepStagger: 400,
+  /** ms of slow, deep breathing after falling asleep, then nothing moves */
+  sleepBreath: 30000,
   /** px/s: a flick startles; this wakes sleepers (8.6, 8.8) */
   flick: 2500,
   wakeScroll: 400,
