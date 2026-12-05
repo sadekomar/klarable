@@ -109,6 +109,10 @@
 .course[data-set] .unit {
   opacity: 0;
 }
+/* Carried into the wall: the course is clear. */
+.course[data-carried] .set {
+  opacity: 0;
+}
 
 @media (max-width: 767.98px) {
   .face,

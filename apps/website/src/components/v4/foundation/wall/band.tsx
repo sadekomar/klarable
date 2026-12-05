@@ -243,13 +243,9 @@ function BandSvg({ id, scale, todayCol }: { id: BandId; scale: Scale; todayCol: 
               style={{ "--i": p.col } as CSSProperties}
               {...(isToday ? { "data-slot": "" } : {})}
             >
-              <rect
-                x={p.x}
-                y={topY + rt}
-                width={p.w + g.j}
-                height={g.h - rt}
-                fill={isToday ? "var(--color-brand-bed)" : "var(--color-wall-bed)"}
-              />
+              <rect x={p.x} y={topY + rt} width={p.w + g.j} height={g.h - rt} fill="var(--color-wall-bed)" />
+              {/* today's bed stops at its own face, so the joint after it is the wall's joint, not a blue sliver */}
+              {isToday && <rect x={p.x} y={topY + rt} width={p.w} height={g.h - rt} fill="var(--color-brand-bed)" />}
               <path d={unitD(p.x, topY, p.w, g)} fill={isToday ? "var(--color-brand)" : "var(--color-wall)"} />
             </g>
           );

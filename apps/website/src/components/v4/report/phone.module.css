@@ -1,9 +1,9 @@
-/* The phone in Try it. Desktop: the live PhoneFrame's 300 x 600. Phones: the same mock drawn 300 x 480 and zoomed
-   to 0.8 (240 x 384), so it reads as the same object at a smaller size. */
+/* The phone in Try it. Desktop: the live PhoneFrame's 300 wide, 520 tall so every tab fills its screen. Phones: the
+   same mock drawn 300 x 400 and zoomed to 0.8 (240 x 320), so phone and course fit one screen together. */
 .frame {
   box-sizing: border-box;
   width: 300px;
-  height: 600px;
+  height: 520px;
   padding: 9px;
   border-radius: 46px;
   background: var(--color-text);
@@ -184,7 +184,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
+  min-height: 43px;
   border-bottom: 1px solid var(--color-line);
   font-size: 14px;
 }
@@ -256,7 +256,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   border-bottom: 1px solid var(--color-line);
@@ -299,13 +299,14 @@ li:last-child > .switchRow {
 
 /* Lab A's ruler: 07:00 to 18:00, the wind stop in coral, the failed test as a tick. */
 .ruler {
-  margin-top: 14px;
+  margin-top: 12px;
 }
+/* The track is the working day, in the wall's grey; the wind stop is cut out of it in coral. */
 .track {
   position: relative;
   height: 8px;
   border-radius: 2px;
-  background: var(--color-line);
+  background: var(--color-wall-bed);
 }
 .track i {
   position: absolute;
@@ -330,18 +331,15 @@ li:last-child > .switchRow {
   color: var(--color-text-3);
 }
 
+/* The drawn photos: three by two, square-ish, the last tile the other six. */
 .grid {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 64px;
+  grid-auto-rows: 80px;
   gap: 6px;
   margin: 12px 0 0;
   padding: 0;
-}
-.grid li:first-child {
-  grid-column: span 2;
-  grid-row: span 2;
 }
 .grid button {
   position: relative;
@@ -353,7 +351,7 @@ li:last-child > .switchRow {
   border: 0;
   border-radius: 8px;
   overflow: hidden;
-  background: var(--color-ground-2);
+  background: #edf0f3;
   color: var(--color-text);
   cursor: pointer;
   box-shadow: 0 0 0 1.5px var(--color-text);
@@ -366,40 +364,49 @@ li:last-child > .switchRow {
   opacity: 0.35;
   box-shadow: 0 0 0 1px var(--color-line);
 }
-/* An archival print: the ink duotone baked in the file, a hairline paper edge inside. */
-.plate {
+.grid .sketch {
+  position: absolute;
+  inset: 8px 6px 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 14px);
+  background: none;
+  stroke-width: 1.3;
+}
+.more .sketch {
+  opacity: 0.3;
+}
+.more span {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* The "+7" tile closes the last row beside the fourth plate. */
-.grid li.more {
-  grid-column: span 2;
-}
-.grid button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 3px var(--color-ground);
-  pointer-events: none;
-}
-.more button {
   display: grid;
   place-items: center;
-  background: var(--color-ground-2);
   font-family: var(--font-data);
-  font-size: 15px;
-  font-weight: 500;
-}
-.more button::after {
-  box-shadow: none;
+  font-size: 16px;
+  font-weight: 600;
 }
 .grid button:active {
   transform: scale(0.96);
+}
+
+/* A row filled in earlier in the day, read-only under the part being edited. */
+.also {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.also span {
+  color: var(--color-text-2);
+}
+.also p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 500;
 }
 
 .foot {
@@ -569,7 +576,7 @@ li:last-child > .switchRow {
   display: grid;
   grid-template-columns: 76px 1fr;
   gap: 8px;
-  padding: 10px 0;
+  padding: 7px 0;
   border-bottom: 1px solid var(--color-line);
   font-size: 12.5px;
   line-height: 1.35;
@@ -590,69 +597,87 @@ li:last-child > .switchRow {
   box-shadow: inset 0 0 0 1.5px var(--color-text);
 }
 
-/* Phones: drawn 300 x 450 and zoomed to 0.8 (240 x 360), so phone, course and band fit one screen together. */
+/* Phones: drawn 300 x 400 and zoomed to 0.8 (240 x 320); Add and Send side by side. */
 @media (max-width: 767.98px) {
   .frame {
-    height: 450px;
+    height: 400px;
     zoom: 0.8;
   }
   .status {
-    height: 34px;
+    height: 32px;
   }
   .appbar {
-    padding: 4px 18px 6px;
+    padding: 2px 18px 4px;
   }
   .tab {
-    height: 36px;
+    height: 34px;
   }
   .panel {
-    padding-top: 10px;
+    padding-top: 8px;
   }
   .line {
     font-size: 18px;
+  }
+  .sub {
+    margin-top: 2px;
   }
   .rows {
     margin-top: 4px;
   }
   .row {
-    min-height: 36px;
+    min-height: 35px;
   }
   .stepper button {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
   .switchRow {
-    min-height: 42px;
+    min-height: 38px;
   }
   .ruler {
-    margin-top: 10px;
+    margin-top: 8px;
+  }
+  .also {
+    margin-top: 2px;
+    padding-top: 6px;
   }
   .grid {
     margin-top: 8px;
-    grid-auto-rows: 42px;
+    grid-auto-rows: 62px;
     gap: 5px;
   }
-  .grid button {
-    min-height: 0;
-  }
   .foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
-    padding: 8px 18px 12px;
+    padding: 8px 14px 12px;
+  }
+  .add,
+  .send {
+    padding: 0 6px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .under {
+    grid-column: 1 / -1;
   }
   .sent {
-    padding: 2px 18px 14px;
+    padding: 2px 18px 12px;
   }
   .seal {
-    width: 56px;
-    height: 56px;
-    --seal: 56px;
+    width: 52px;
+    height: 52px;
+    --seal: 52px;
   }
   .sentHead {
-    padding-bottom: 6px;
+    padding-bottom: 4px;
   }
   .sentRows div {
-    padding: 4px 0;
+    padding: 3px 0;
     font-size: 12px;
     line-height: 1.3;
+  }
+  .reset {
+    margin-top: 8px;
   }
 }

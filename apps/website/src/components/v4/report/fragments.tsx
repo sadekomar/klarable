@@ -4,9 +4,8 @@
 // field, live from the shared store: change the sample in Try it and the bento above it changes too. Server
 // snapshot is the sample, so the server HTML is the finished sample day. Pictures only: aria-hidden; the <dl>
 // carries the words.
-import Image from "next/image";
 import type { CSSProperties } from "react";
-import { ART, Seal, onSiteOf, photoCountOf, sampleDay, testLine, tomorrowLine, useReport, windLine } from "../foundation";
+import { Seal, Sketch, onSiteOf, photoCountOf, sampleDay, testLine, tomorrowLine, useReport, weatherLine, windLine } from "../foundation";
 import styles from "./fields.module.css";
 
 const { trades, dayRuler, delays, engineer, sentAt } = sampleDay;
@@ -57,9 +56,7 @@ export function DelaysFragment() {
   );
 }
 
-/** The archival site photographs (credited on /v4/credits), as the report's thumbnails. */
-const THUMBS = [ART.talbot, ART.woolworth, ART.rizzuto].map((a) => a.files[a.files.length - 1]!);
-
+/** The day's photos, drawn (the report's own photo fragment drawing): the first three, the count above them. */
 export function PhotosFragment() {
   const r = useReport();
   const n = photoCountOf(r);
@@ -69,11 +66,29 @@ export function PhotosFragment() {
         {n} {n === 1 ? "photo" : "photos"}
       </p>
       <div className={styles.thumbs}>
-        {THUMBS.map((f, i) => (
-          <Image key={f.src} src={f.src} alt="" width={f.width} height={f.height} sizes="96px" className={`${styles.thumb} ${i < n ? "" : styles.thumbOff}`} />
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={`${styles.thumb} ${i < n ? "" : styles.thumbOff}`}>
+            <Sketch n={i} className={styles.sketch} />
+          </span>
         ))}
       </div>
-      <p className={styles.fragSub}>{sampleDay.site}</p>
+    </div>
+  );
+}
+
+/** The report's head: the site, the date, and the weather line, which follows the wind toggle in Try it. */
+export function SiteFragment({ dateShort }: { dateShort: string }) {
+  const r = useReport();
+  return (
+    <div className={styles.fragment} aria-hidden="true">
+      <p className={styles.siteHead}>
+        <b>{sampleDay.site}</b>
+        <span>{dateShort}</span>
+      </p>
+      <p className={styles.weather}>
+        <span>Weather</span>
+        <b>{weatherLine(r)}</b>
+      </p>
     </div>
   );
 }

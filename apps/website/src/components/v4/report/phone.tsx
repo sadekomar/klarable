@@ -4,18 +4,19 @@
 // components/v2/try.tsx and mocks.tsx (PhoneFrame), rebuilt on the v4 tokens and the shared report store. Every
 // control is a real button or switch; the course and the crew beside it only mirror what happens here. The phone
 // never shows a time against an entry: the clock is the phone's own, the delay hours are what the engineer typed.
-import Image from "next/image";
 import { useId, type Ref } from "react";
 import {
-  ART,
   PART_ORDER,
   Seal,
+  Sketch,
   equipmentOn,
   lines,
   onSiteOf,
   photoCountOf,
   sampleDay,
+  sketchName,
   testLine,
+  weatherLine,
   windLine,
   type PartKey,
   type PartValues,
@@ -24,8 +25,10 @@ import {
 import { COPY, PART_NAME } from "./copy";
 import styles from "./phone.module.css";
 
-const { trades, equipment, delays, dayRuler, photos, site } = sampleDay;
-const PHOTO_SLOTS = photos.count; // 11, as on the PDF
+const { trades, equipment, delays, dayRuler, site, work } = sampleDay;
+const PHOTO_SLOTS = sampleDay.photos.count; // 11, as on the PDF
+/** Photos drawn one by one on the phone; the rest are one "+6" tile. */
+export const PHOTOS_SHOWN = 5;
 
 export type PhoneProps = {
   report: Report;
@@ -215,7 +218,20 @@ function Equipment({ report, onEdit, drying }: PhoneProps) {
           </li>
         ))}
       </ul>
+      <Also term="Work done">
+        {work.join(" · ")}
+      </Also>
     </>
+  );
+}
+
+/** A row of the report filled in earlier in the day, shown read-only under the part being edited. */
+function Also({ term, children }: { term: string; children: React.ReactNode }) {
+  return (
+    <div className={styles.also}>
+      <span>{term}</span>
+      <p>{children}</p>
+    </div>
   );
 }
 
@@ -246,33 +262,32 @@ function Delays({ report, onEdit, drying }: PhoneProps) {
           </Switch>
         </li>
       </ul>
+      <Also term="Weather">{weatherLine(report)}</Also>
     </>
   );
 }
 
-/** Four archival site photographs stand for the day's pictures (PAGE.md 6, credited on /v4/credits); the other
- *  seven are one "+7" tile that attaches or drops them together. */
-const PLATES = [ART.talbot, ART.woolworth, ART.rizzuto, ART.heliopolis].map((a) => a.files[a.files.length - 1]!);
-const SHOWN = PLATES.length;
-
+/** The day's photos are drawn, not shot (PAGE.md 10.2: the photo fragment drawing): five drawn one by one, the
+ *  other six as one "+6" tile that attaches or drops them together. */
 function Photos({ report, picked, onPick, drying }: PhoneProps) {
-  const rest = PHOTO_SLOTS - SHOWN;
-  const restOn = picked.slice(SHOWN).every(Boolean);
+  const rest = PHOTO_SLOTS - PHOTOS_SHOWN;
+  const restOn = picked.slice(PHOTOS_SHOWN).every(Boolean);
   return (
     <>
       <Line part="photos" drying={drying}>
         {photoCountOf(report)} {photoCountOf(report) === 1 ? "photo" : "photos"}
       </Line>
       <ul className={styles.grid}>
-        {PLATES.map((f, i) => (
-          <li key={f.src}>
-            <button type="button" aria-pressed={picked[i]} aria-label={`${photos.names[i % photos.names.length]}, photo ${i + 1}`} onClick={() => onPick(i)}>
-              <Image src={f.src} alt="" width={f.width} height={f.height} sizes="120px" className={styles.plate} />
+        {Array.from({ length: PHOTOS_SHOWN }, (_, i) => (
+          <li key={i}>
+            <button type="button" aria-pressed={picked[i]} aria-label={`Photo ${i + 1}: ${sketchName(i)}`} onClick={() => onPick(i)}>
+              <Sketch n={i} className={styles.sketch} />
             </button>
           </li>
         ))}
         <li className={styles.more}>
           <button type="button" aria-pressed={restOn} aria-label={`${rest} more photos`} onClick={() => onPick(-1)}>
+            <Sketch n={PHOTOS_SHOWN} className={styles.sketch} />
             <span>+{rest}</span>
           </button>
         </li>

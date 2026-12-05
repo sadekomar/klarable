@@ -22,7 +22,7 @@ export function DailySiteReport() {
         <p className={text.body}>{COPY.product}</p>
       </div>
 
-      <Fields />
+      <Fields dateShort={date.short} />
       <p className={`${text.body} ${styles.format}`}>{COPY.format}</p>
 
       <TryIt dateShort={date.short} />

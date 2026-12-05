@@ -34,71 +34,69 @@
   text-wrap: pretty;
 }
 
-/* Grid places (DOM order stays COPY.md's). Row 1: Manpower, Delays, Photos. Rows 2 to 4: Tomorrow's plan, Sent by,
-   and the three plain fields as one card. */
+/* Grid places (DOM order stays COPY.md's). Desktop: thirds, so every column edge lines up between rows. Row 1:
+   Manpower, Delays, Photos. Row 2: Tomorrow's plan, Sent by, Site, date and weather. Row 3: Equipment and Work
+   done as one plain card, split on the first third's line. */
 .bento [data-field="manpower"] {
   grid-column: 1 / 5;
   grid-row: 1;
 }
 .bento [data-field="delays"] {
-  grid-column: 5 / 10;
+  grid-column: 5 / 9;
   grid-row: 1;
 }
 .bento [data-field="photos"] {
-  grid-column: 10 / 13;
+  grid-column: 9 / 13;
   grid-row: 1;
-}
-.bento [data-field="manpower"],
-.bento [data-field="delays"],
-.bento [data-field="photos"] {
-  margin-bottom: var(--column-gap);
 }
 .bento [data-field="tomorrow"] {
   grid-column: 1 / 5;
-  grid-row: 2 / 5;
+  grid-row: 2;
 }
 .bento [data-field="sent"] {
-  grid-column: 5 / 8;
-  grid-row: 2 / 5;
+  grid-column: 5 / 9;
+  grid-row: 2;
 }
 .bento [data-field="site"] {
-  grid-column: 8 / 13;
+  grid-column: 9 / 13;
   grid-row: 2;
 }
 .bento [data-field="equipment"] {
-  grid-column: 8 / 13;
+  grid-column: 1 / 5;
   grid-row: 3;
 }
 .bento [data-field="work"] {
-  grid-column: 8 / 13;
-  grid-row: 4;
+  grid-column: 5 / 13;
+  grid-row: 3;
+}
+.bento > .card {
+  margin-bottom: var(--column-gap);
 }
 
-/* The plain card: three fields in one panel, hairlines between. */
+/* The plain card: two fields in one panel, joined across the column gap, a hairline on the line between. */
 .plain {
   position: relative;
-  padding: 20px 24px;
+  padding: 24px;
 }
 .plain .term,
 .plain .desc {
   padding: 0;
 }
-.bento [data-field="equipment"]::before,
+.bento [data-field="equipment"] {
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  margin-right: calc(-1 * var(--column-gap));
+  padding-right: calc(24px + var(--column-gap));
+}
+.bento [data-field="work"] {
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+}
 .bento [data-field="work"]::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 24px;
-  right: 24px;
-  border-top: 1px solid var(--color-line);
-}
-.bento [data-field="site"] {
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  padding-top: 28px;
-}
-.bento [data-field="work"] {
-  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-  padding-bottom: 28px;
+  top: 24px;
+  bottom: 24px;
+  left: 0;
+  border-left: 1px solid var(--color-line);
 }
 
 /* Where the fragment stands: one rhythm in every card. The fragment hangs from the same 12 px inset at the top of
@@ -108,7 +106,7 @@
   justify-content: center;
   align-items: flex-start;
   flex: 1;
-  min-height: 168px;
+  min-height: 132px;
   padding-bottom: 20px;
 }
 .card dt {
@@ -216,7 +214,7 @@
   color: var(--color-text-3);
 }
 
-/* Photos: archival site prints as the thumbnails. */
+/* Photos: the report's drawn photos as the thumbnails. */
 .thumbs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -224,23 +222,59 @@
   margin-top: 10px;
 }
 .thumb {
+  position: relative;
   display: block;
-  width: 100%;
-  height: auto;
   min-width: 0;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
   border-radius: 6px;
-  background: var(--color-ground-2);
+  background: #edf0f3;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.thumb .sketch {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+  background: none;
+  stroke-width: 1.2;
 }
 .thumbOff {
   opacity: 0.3;
 }
-.bento [data-field="photos"] .fragment {
+
+/* Site, date and weather: the report's head. */
+.siteHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
   padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
 }
-.bento [data-field="photos"] .fragSub {
-  margin-top: 6px;
+.siteHead b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.siteHead span {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.weather {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.weather span {
+  color: var(--color-text-2);
+}
+.weather b {
+  font-weight: 500;
 }
 
 /* Tomorrow's plan: written on a ledger page (pick 7, the Lachaise account book): ruled lines, one coral margin rule,
@@ -253,7 +287,7 @@
     repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--color-line) 27px, var(--color-line) 28px),
     var(--color-ground);
   background-position: 0 0, 0 9px, 0 0;
-  height: 132px;
+  height: 121px;
 }
 .ledgerLine {
   margin: 0;
@@ -278,107 +312,75 @@
   height: 64px;
   --seal: 64px;
 }
-.sentFrag {
-  min-height: 96px;
-}
-
-/* Phones: <details> rows, two columns. */
-.rows {
-  display: none;
+.sentFrag .seal {
+  width: 84px;
+  height: 84px;
+  --seal: 84px;
+  rotate: -6deg;
 }
 
 @media (max-width: 1023.98px) and (min-width: 768px) {
-  .bento [data-field="manpower"] {
+  .bento [data-field] {
+    grid-row: auto;
+  }
+  .bento :is([data-field="manpower"], [data-field="photos"], [data-field="sent"], [data-field="equipment"]) {
     grid-column: 1 / 7;
   }
-  .bento [data-field="delays"] {
+  .bento :is([data-field="delays"], [data-field="tomorrow"], [data-field="site"], [data-field="work"]) {
     grid-column: 7 / 13;
-  }
-  .bento [data-field="photos"] {
-    grid-column: 1 / 7;
-    grid-row: 2;
-  }
-  .bento [data-field="tomorrow"] {
-    grid-column: 7 / 13;
-    grid-row: 2;
-    margin-bottom: var(--column-gap);
-  }
-  .bento [data-field="sent"] {
-    grid-column: 1 / 7;
-    grid-row: 3 / 6;
-  }
-  .bento [data-field="site"] {
-    grid-column: 7 / 13;
-    grid-row: 3;
-  }
-  .bento [data-field="equipment"] {
-    grid-column: 7 / 13;
-    grid-row: 4;
-  }
-  .bento [data-field="work"] {
-    grid-column: 7 / 13;
-    grid-row: 5;
-  }
-  .bento [data-field="photos"] {
-    margin-bottom: var(--column-gap);
   }
 }
 
+/* Phones: the cards as one horizontal swipe, each about four fifths of the screen so the next one peeks in. The row
+   runs to the screen's edges; the cards snap to the 16 px gutter. */
 @media (max-width: 767.98px) {
   .bento {
-    display: none;
-  }
-  .rows {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 12px;
-    align-items: start;
-    margin-top: 20px;
-    border-top: 1px solid var(--color-line);
-  }
-  .row {
-    border-bottom: 1px solid var(--color-line);
-  }
-  /* "Site, date and weather" needs the whole width; "Sent by" closes the list on its own row. */
-  .row:first-child,
-  .row:last-child {
-    grid-column: 1 / -1;
-  }
-  .row summary {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    min-height: 44px;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.25;
-    list-style: none;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    gap: 12px;
+    margin: 28px calc(-1 * var(--gutter)) 0;
+    padding: 0 var(--gutter) 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
   }
-  .row summary::-webkit-details-marker {
+  .bento::-webkit-scrollbar {
     display: none;
   }
-  .row summary svg {
+  .bento > div {
     flex: none;
-    width: 12px;
-    height: 12px;
-    stroke: var(--color-text-3);
-    stroke-width: 1.5;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: transform var(--dur-ui) var(--ease-set);
+    width: min(78vw, 320px);
+    margin: 0;
+    scroll-snap-align: start;
   }
-  .row[open] summary svg {
-    transform: rotate(180deg);
+  .bento > .card {
+    margin-bottom: 0;
+    padding-bottom: 20px;
   }
-  .row p {
-    margin: 0 0 12px;
+  .bento [data-field] {
+    border-radius: var(--radius-panel);
+  }
+  .bento [data-field="equipment"] {
+    margin-right: 0;
+    padding-right: 24px;
+  }
+  .bento [data-field="work"]::before {
+    display: none;
+  }
+  .bento > .plain {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .stage {
+    min-height: 0;
+  }
+  .desc {
     font-size: 15px;
-    line-height: 1.45;
-    color: var(--color-text-2);
+  }
+  .bento [data-field="delays"] .fragLine {
+    white-space: normal;
   }
 }
 
@@ -386,13 +388,7 @@
   font-size: 14px;
 }
 
-/* The delay reads on one line: the Delays card is the widest, so its fragment is too. */
-.bento [data-field="delays"] .fragment {
-  max-width: 420px;
-}
-.bento [data-field="delays"] .fragLine {
-  white-space: nowrap;
-}
+
 /* Sent by: the name and time never break apart. */
 .sentName {
   display: block;
@@ -405,29 +401,3 @@
   color: var(--color-text-2);
 }
 
-/* Row 2 shares the plain card's height: the ledger page runs down the whole stage (more ruled lines, as in the
-   account book), and the Sent by slip stands as tall, its seal stamped low on the right. Same 12 px inset at the
-   top as row 1, the same 20 px above the term. */
-@media (min-width: 1024px) {
-  .bento [data-field="tomorrow"] .stage,
-  .bento [data-field="sent"] .stage {
-    align-items: stretch;
-  }
-  .bento [data-field="tomorrow"] .ledger {
-    height: auto;
-    min-height: 132px;
-  }
-  .bento [data-field="sent"] .sentFrag {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    padding: 14px 16px 16px;
-  }
-  .bento [data-field="sent"] .seal {
-    align-self: flex-end;
-    width: 96px;
-    height: 96px;
-    --seal: 96px;
-    rotate: -6deg;
-  }
-}

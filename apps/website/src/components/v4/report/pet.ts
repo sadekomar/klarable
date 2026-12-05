@@ -1,7 +1,8 @@
 // The crew in Try it, alive before the crew engine lands (CREW-LIFE.md 4 and 8.9, PAGE.md 3). Omar: "interactive
 // like a cute pet video game, allow you to pet them". Every member answers within a frame: eyes follow the pointer,
-// a press squashes, a tap hops, a stroke leans and builds to a purr (closed happy eyes, a wobble, one breath), a
-// long press on touch purrs too, and the third pet shows each one's own tic. They also answer the report: the
+// a press squashes, a tap hops, a stroke (a mouse drawn across, or a finger rubbed side to side) leans into each
+// pass with closed eyes and builds to a purr (a held squish, a wobble, big coral hearts), a long press on touch
+// purrs too, and the third pet shows each one's own tic. While in view they breathe (CSS) and blink now and then. They also answer the report: the
 // Chaser slumps while the Delays toggle is off and perks up when it is back, the Counter's eyes tick with each
 // change in Manpower. At Send: the hops, the Closer's stomp, the burst and "Sent it.".
 //
@@ -49,6 +50,12 @@ export type PetHandle = {
   /** a lean held until the next movement, -1 left, 1 right */
   lean: (kind: PetMember, dir: number) => void;
   stomp: (kind: PetMember) => void;
+  /** the jump onto today's unit: up, held, down hard with a squash; `ms` long, landing at 0.7 */
+  jumpOn: (kind: PetMember, ms: number) => void;
+  /** turns to the phone, eyes wide: everything is in, Send is next */
+  ready: (kind: PetMember) => void;
+  /** a pet from the keyboard: the purr (or a hop while one is playing) */
+  pet: (kind: PetMember) => void;
   destroy: () => void;
 };
 
@@ -57,7 +64,13 @@ const EYE_Y = 0.09;
 
 export function attachPets(
   layer: HTMLElement,
-  opts: { lookAt: () => Element | null; reduced: () => boolean; classes: { bubble: string; burst: string; heart: string } },
+  opts: {
+    lookAt: () => Element | null;
+    /** marks never draw over this (the phone) */
+    avoid?: () => Element | null;
+    reduced: () => boolean;
+    classes: { bubble: string; burst: string; heart: string };
+  },
 ): PetHandle {
   const live = () => !!layer.querySelector("[data-crew-stage][data-live]");
   const members: M[] = Array.from(layer.querySelectorAll<HTMLElement>("[data-crew-stage] > [data-kind]")).map((el) => ({
@@ -178,30 +191,47 @@ export function attachPets(
       ],
       620,
     );
-  /** A heart that rises from the member's head and fades: the purr, readable from a metre away. */
-  const heart = (m: M) => {
+  /** A coral heart with an ink edge that pops from the member's head, drifts up and away and fades: the purr,
+   *  readable from a metre away. `dir` fans it left (-1), up (0) or right (1); `small` for a single stroke. Kept
+   *  clear of the phone. */
+  const heart = (m: M, dir = 0, small = false) => {
     if (opts.reduced()) return;
     const p = at(m);
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", opts.classes.heart);
-    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("viewBox", "-1 -1 18 18");
     svg.setAttribute("aria-hidden", "true");
+    if (small) svg.dataset.small = "";
     const path = document.createElementNS(ns, "path");
-    path.setAttribute("d", "M8 14.2 2.3 8.6A3.4 3.4 0 0 1 8 4.1a3.4 3.4 0 0 1 5.7 4.5Z");
+    path.setAttribute("d", "M8 14.6 2.1 8.8A3.6 3.6 0 0 1 8 3.9a3.6 3.6 0 0 1 5.9 4.9Z");
     svg.appendChild(path);
-    svg.style.left = `${p.x + p.w * 0.22 - 11}px`;
-    svg.style.top = `${p.top - 6}px`;
     layer.appendChild(svg);
+    const size = svg.getBoundingClientRect().width || 30;
+    let x = p.x + dir * p.w * 0.28 - size / 2;
+    const y = p.top - size * 0.55;
+    // never over the phone: slide right of its edge
+    const av = opts.avoid?.()?.getBoundingClientRect();
+    const l = layer.getBoundingClientRect();
+    if (av && av.width) {
+      const right = av.right - l.left + 6;
+      const left = av.left - l.left - 6;
+      if (x < right + size * 0.3 && x + size > left && p.top + l.top < av.bottom) x = right + size * 0.3 + Math.max(0, dir) * size;
+    }
+    svg.style.left = `${x}px`;
+    svg.style.top = `${y}px`;
+    const dx = dir * size * 0.8;
+    const rise = small ? size * 0.9 : size * 1.6;
     svg
       .animate(
         [
-          { transform: "translateY(4px) scale(0.4)", opacity: 0 },
-          { transform: "translateY(-6px) scale(1.1)", opacity: 1, offset: 0.25 },
-          { transform: "translateY(-14px) scale(1)", opacity: 1, offset: 0.7 },
-          { transform: "translateY(-22px) scale(0.95)", opacity: 0 },
+          { transform: "translate(0, 6px) scale(0.2) rotate(0deg)", opacity: 0 },
+          { transform: `translate(${dx * 0.3}px, -${rise * 0.2}px) scale(1.25) rotate(${dir * 8}deg)`, opacity: 1, offset: 0.18 },
+          { transform: `translate(${dx * 0.55}px, -${rise * 0.45}px) scale(1) rotate(${dir * 4}deg)`, opacity: 1, offset: 0.4 },
+          { transform: `translate(${dx * 0.8}px, -${rise * 0.75}px) scale(1.05) rotate(${-dir * 4}deg)`, opacity: 1, offset: 0.72 },
+          { transform: `translate(${dx}px, -${rise}px) scale(0.9) rotate(0deg)`, opacity: 0 },
         ],
-        { duration: 1300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: small ? 900 : 1500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       )
       .finished.then(
         () => svg.remove(),
@@ -220,25 +250,29 @@ export function attachPets(
   };
   const purr = (m: M) => {
     const now = performance.now();
-    if (now - m.lastPurr < 1600) return;
+    if (now - m.lastPurr < 1600) return false;
     m.lastPurr = now;
-    happy(m, 1700);
-    heart(m);
-    later(420, () => heart(m));
+    happy(m, 1900);
+    heart(m, 0);
+    later(220, () => heart(m, -1));
+    later(440, () => heart(m, 1));
     glance(m);
     move(
       m,
       [
-        // a slow breath in and out, twice, with a small wobble
-        { transform: "rotate(-2.5deg) scale(1.08, 0.9)", offset: 0.18 },
-        { transform: "rotate(2.5deg) scale(0.96, 1.07)", offset: 0.4 },
-        { transform: "rotate(-2deg) scale(1.07, 0.91)", offset: 0.62 },
-        { transform: "rotate(1.5deg) scale(0.97, 1.05)", offset: 0.82 },
+        // a squish held like a cat leaning into a hand, then a happy wobble back up
+        { transform: "scale(1.18, 0.8)", offset: 0.12, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { transform: "scale(1.16, 0.82)", offset: 0.36 },
+        { transform: "rotate(-5deg) scale(0.96, 1.08)", offset: 0.5 },
+        { transform: "rotate(4.5deg) scale(1.05, 0.95)", offset: 0.64 },
+        { transform: "rotate(-3deg) scale(0.98, 1.03)", offset: 0.78 },
+        { transform: "rotate(1.5deg) scale(1.01, 0.99)", offset: 0.9 },
       ],
-      1600,
+      1700,
       "ease-in-out",
     );
-    petted(m, 1650);
+    petted(m, 1750);
+    return true;
   };
   /** The first hover or near pass: eyes go wide and turn to the pointer, a small lean toward it. */
   const notice = (m: M, x: number) => {
@@ -320,7 +354,15 @@ export function attachPets(
   let lastMove = 0;
   let raf = 0;
   let visible = false;
-  const io = new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting), { rootMargin: "120px" });
+  const io = new IntersectionObserver(
+    ([e]) => {
+      visible = !!e?.isIntersecting;
+      // the breathing (CSS) runs only while the stage is in view
+      if (visible) layer.dataset.awake = "";
+      else delete layer.dataset.awake;
+    },
+    { rootMargin: "120px" },
+  );
   io.observe(layer);
 
   const lookHome = () => {
@@ -350,16 +392,22 @@ export function attachPets(
     if (!raf) raf = requestAnimationFrame(frame);
   };
   window.addEventListener("pointermove", onMove, { passive: true });
-  // With no pointer for 3 s, eyes go back to the phone. After 8 s with no input, one member does one small thing
-  // (a stretch and a yawn, or a peek at the phone), then holds still until the next input: alive, never a loop.
+  // With no pointer for 3 s, eyes go back to the phone. Now and then a member blinks. After 8 s with no input, one
+  // member does one small thing (a stretch and a yawn, or a peek at the phone), and another 9 s later the next one.
   let idleDone = false;
   let idleTurn = 0;
+  let lastIdle = 0;
   const idle = window.setInterval(() => {
     if (live() || !visible) return;
-    const quiet = performance.now() - lastMove;
+    const now = performance.now();
+    const quiet = now - lastMove;
     if (quiet > 3000) lookHome();
+    if (!opts.reduced())
+      for (const m of members) if (shown(m) && !m.slumped && m.happyUntil < now && Math.random() < 0.16) blink(m);
+    if (idleDone && now - lastIdle > 9000) idleDone = false;
     if (quiet > 8000 && !idleDone && !opts.reduced()) {
       idleDone = true;
+      lastIdle = now;
       const pool = members.filter(shown);
       const m = pool[idleTurn++ % Math.max(1, pool.length)];
       if (!m || m.slumped) return;
@@ -392,17 +440,22 @@ export function attachPets(
     const dx = x - s.x;
     if (Math.abs(dx) < 3) return;
     const dir = Math.sign(dx);
-    if (s.dir && dir !== s.dir) s.rev += 1;
+    if (s.dir && dir !== s.dir) {
+      s.rev += 1;
+      // each pass reads: eyes shut in a smile, and on the second a small heart
+      happy(m, 520);
+      if (s.rev === 2) heart(m, dir, true);
+    }
     s.dir = dir;
     s.x = x;
     s.last = now;
     // lean into the stroke
-    m.lean = dir * 5;
+    m.lean = dir * 7;
     if (!m.anim || m.anim.playState !== "running") {
       m.el.style.transition = "transform 140ms cubic-bezier(0.22, 1, 0.36, 1)";
       settle(m);
     }
-    if (s.rev >= 3 && now - s.t0 < 1600) {
+    if (s.rev >= 3 && now - s.t0 < 2000) {
       m.stroke = null;
       m.lean = 0;
       settle(m);
@@ -661,6 +714,55 @@ export function attachPets(
       if (live()) return;
       const m = byKind(kind);
       if (m) stomp(m);
+    },
+    jumpOn(kind, ms) {
+      if (live()) return;
+      const m = byKind(kind);
+      if (!m) return;
+      m.wideUntil = performance.now() + ms * 0.6;
+      paintEyes(m);
+      later(ms * 0.62, () => paintEyes(m));
+      move(
+        m,
+        [
+          { transform: "scale(1.1, 0.88)", offset: 0.1, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+          { transform: "translateY(-62%) scale(0.95, 1.06)", offset: 0.38 },
+          { transform: "translateY(-64%) scale(0.97, 1.04)", offset: 0.46, easing: "cubic-bezier(0.6, 0, 0.9, 0.4)" },
+          { transform: "scale(1.2, 0.8)", offset: 0.7 },
+          { transform: "scale(1.18, 0.82)", offset: 0.8 },
+          { transform: "scale(0.98, 1.02)", offset: 0.92 },
+        ],
+        ms,
+      );
+    },
+    ready(kind) {
+      if (live()) return;
+      const m = byKind(kind);
+      if (!m || !shown(m)) return;
+      const t = opts.lookAt();
+      if (t) {
+        const r = t.getBoundingClientRect();
+        gazeAt(m, r.left + r.width / 2, r.bottom - 40);
+        m.holdUntil = performance.now() + 1400;
+      }
+      m.wideUntil = performance.now() + 900;
+      paintEyes(m);
+      later(920, () => paintEyes(m));
+      const me = m.el.getBoundingClientRect();
+      const r = t?.getBoundingClientRect();
+      const dir = r ? Math.sign(r.left + r.width / 2 - (me.left + me.width / 2)) || -1 : -1;
+      move(m, [{ transform: `rotate(${dir * 8}deg) scale(0.97, 1.04)`, offset: 0.25 }, { transform: `rotate(${dir * 8}deg) scale(0.97, 1.04)`, offset: 0.75 }], 1100, "ease-in-out");
+    },
+    pet(kind) {
+      if (live()) return;
+      const m = byKind(kind);
+      if (!m) return;
+      m.noticed = true;
+      if (opts.reduced()) return happy(m, 900);
+      if (!purr(m)) {
+        hop(m);
+        happy(m, 800);
+      }
     },
     destroy() {
       cancelAnimationFrame(raf);

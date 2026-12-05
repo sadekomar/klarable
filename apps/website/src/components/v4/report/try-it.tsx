@@ -1,10 +1,11 @@
 "use client";
 
 // Try it: the day's course (INTERACTIVE.md 4). The visitor fills in the sample report on the phone; each part they
-// add is laid as a block in the course beside it while the phone's clock moves through the day; Send sets the four
-// into one light blue block that stays on the course as the day's report. A band-sized copy lifts off it into the
-// Closer's hands; the Closer sets it into today's slot in band 3 with a stomp and a puff of mortar dust, and the
-// crew celebrate round it.
+// add is laid as a block in the course beside it, its owner hops on as it lands, and the day ruler above the course
+// takes a tick at the part's time while the phone's clock moves through the day. Send squeezes the four into one
+// light blue block while the crew jump off the course; the Closer lifts that block onto its head, jumps, drops it
+// into today's slot in band 3 and lands on it with a stomp and a puff of mortar dust. One object travels the whole
+// way: the course is clear afterwards and the day's report is the unit in the wall.
 // Reads and writes the shared report store, so the stack in How it works shows what the visitor built.
 //
 // Motion is WAAPI on transform and opacity only, one beat at a time; a tap during a beat jumps it to its end.
@@ -14,10 +15,10 @@ import { flushSync } from "react-dom";
 import { PART_ORDER, START, WallBand, reportStore, tokens, useReport, useWall, type PartKey, type PartValues } from "../foundation";
 import { CrewStage, crewBus } from "../crew";
 import { COPY } from "./copy";
-import { MEMBERS, OWNER, courseView, crewSpots, laidOf, phoneMember, type Phase, type Spot } from "./course-view";
+import { CLOCK, MEMBERS, OWNER, courseView, crewSpots, laidOf, phoneMember, type Member, type Phase, type Spot } from "./course-view";
 import { DayCourse } from "./day-course";
 import { attachPets, type PetHandle } from "./pet";
-import { Phone } from "./phone";
+import { PHOTOS_SHOWN, Phone } from "./phone";
 import styles from "./try-it.module.css";
 
 const EASE_LAY = tokens.motion.easeLay;
@@ -27,11 +28,29 @@ const EASE_LIFT = "cubic-bezier(0.4, 0, 1, 1)";
 const PHOTO_SLOTS = 11;
 const ALL_LAID: Record<PartKey, boolean> = { manpower: true, equipment: true, delays: true, photos: true };
 
-/** Today's slot sits under the course's Equipment place, which the set clears for the Closer to stand beside: px
- *  from the viewport's centre line, as measured at the reference widths (1440 and 390); the island re-measures. */
-const SLOT0 = { desktop: 142, phone: -63 };
+/** Today's slot sits under the course's Photos place, where the Closer stands from the merge on: px from the
+ *  viewport's centre line, as measured at the reference widths (1440 and 390); the island re-measures. */
+const SLOT0 = { desktop: 448, phone: 126 };
+const PET_NAME: Record<Member, string> = { closer: "the Closer", counter: "the Counter", chaser: "the Chaser", planner: "the Planner" };
 
 type Box = { x: number; y: number; w: number; h: number };
+
+/** Today's unit's face in band 3 (the drawn unit, without the joint after it), wherever the band shows it. */
+function slotFace(): DOMRect | null {
+  for (const g of document.querySelectorAll('[data-band="report"] [data-slot]')) {
+    if (!g.getClientRects().length) continue;
+    const face = g.querySelector("path");
+    return (face ?? g).getBoundingClientRect();
+  }
+  return null;
+}
+
+/** A member's computed `translate` ("calc(-50% + 612.4px) -79.5px", the y left out when 0) as its px offsets. */
+function parseSpot(t: string): [number, number] | null {
+  const m = t.match(/calc\(-50% ([+-]) ([\d.]+)px\)(?:\s+(-?[\d.]+)px)?/);
+  if (!m) return null;
+  return [(m[1] === "-" ? -1 : 1) * parseFloat(m[2]!), m[3] ? parseFloat(m[3]) : 0];
+}
 
 const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -56,6 +75,8 @@ export function TryIt({ dateShort }: { dateShort: string }) {
   const [stamped, setStamped] = useState(false);
   /** today's unit is on its way from the block to the slot */
   const [carrying, setCarrying] = useState(false);
+  /** the light blue block has left the course (it is the unit on its way, then the unit in the wall) */
+  const [carried, setCarried] = useState(false);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -158,6 +179,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
     if (!layer) return;
     const h = attachPets(layer, {
       lookAt: () => phoneRef.current,
+      avoid: () => phoneRef.current,
       reduced: reducedMotion,
       classes: { bubble: styles.bubble ?? "", burst: styles.burst ?? "", heart: styles.heart ?? "" },
     });
@@ -178,7 +200,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
     let laidCourse = false;
     const box = () => {
       raf = 0;
-      const r = wall.slotRect("report");
+      const r = slotFace();
       if (!r || !laidCourse || !r.width) return setSlotBox(null);
       const w = wrap.getBoundingClientRect();
       const b = { x: Math.round(r.left - w.left), y: Math.round(r.top - w.top), w: Math.round(r.width), h: Math.round(r.height) };
@@ -187,9 +209,9 @@ export function TryIt({ dateShort }: { dateShort: string }) {
     const measure = () => {
       const r = el.getBoundingClientRect();
       const vw = document.documentElement.clientWidth;
-      // under the Equipment place: one unit and one joint in from the course's left end, centred
+      // under the Photos place: the course's right-hand unit, centred, where the Closer stands from the merge on
       const uw = (r.width - 3 * (vw < 768 ? 4 : vw < 1024 ? 6 : 8)) / 4;
-      const x = Math.round(r.left + uw * 1.5 + (r.width - 4 * uw) / 3 - vw / 2);
+      const x = Math.round(r.left + uw * 3.5 + (r.width - 4 * uw) - vw / 2);
       setSlot((s) => (s.desktop === x && s.phone === x ? s : { desktop: x, phone: x }));
       cancelAnimationFrame(raf);
       // the band moves its slot in its own layout effect; measure after it
@@ -234,9 +256,9 @@ export function TryIt({ dateShort }: { dateShort: string }) {
 
   const onPick = useCallback(
     (i: number) => {
-      // -1 is the "+7" tile: the seven not drawn go on or off together
-      const restOn = picked.slice(4).every(Boolean);
-      const next = i < 0 ? picked.map((v, j) => (j < 4 ? v : !restOn)) : picked.map((v, j) => (j === i ? !v : v));
+      // -1 is the "+6" tile: the six not drawn one by one go on or off together
+      const restOn = picked.slice(PHOTOS_SHOWN).every(Boolean);
+      const next = i < 0 ? picked.map((v, j) => (j < PHOTOS_SHOWN ? v : !restOn)) : picked.map((v, j) => (j === i ? !v : v));
       setPicked(next);
       onEdit("photos", next.filter(Boolean).length);
     },
@@ -286,6 +308,8 @@ export function TryIt({ dateShort }: { dateShort: string }) {
       if (!wasAdded) {
         const next = PART_ORDER.find((k) => k !== part && !reportStore.get().parts[k].added);
         if (next) later(reduced ? 0 : 600, () => ep === epoch.current && setTab((t) => (t === part ? next : t)));
+        // everything is in: the Closer turns to the phone's Send, ready
+        else later(reduced ? 0 : 700, () => ep === epoch.current && pets.current?.ready("closer"));
       }
     };
     if (wasAdded) {
@@ -348,17 +372,19 @@ export function TryIt({ dateShort }: { dateShort: string }) {
     }
   }, []);
 
-  /** The lay (CREW-LIFE.md 8.11), the hero beat: a band-sized copy lifts off the light blue block on a visible arc
-   *  into the Closer's hands; the Closer leans and sets it into today's slot, stomps, a puff of mortar dust, the
-   *  slot rings once and takes the time; then the celebration. The block stays on the course. */
+  /** The lay (CREW-LIFE.md 8.11), the hero beat, one object all the way: the light blue block itself lifts off the
+   *  course on an arc onto the Closer's head (shrinking to a band unit as it goes); the Closer jumps, the unit drops
+   *  past it (behind it) into today's slot, and the Closer lands on it: a stomp, a puff of mortar dust, the slot
+   *  rings once and takes the time. Then the celebration, with the Closer standing on the day's unit. */
   const lay = useCallback(
     async (ep: number) => {
       const block = setRef.current;
       const brick = brickRef.current;
       const wrap = wrapRef.current;
       const closer = crewRef.current?.querySelector<HTMLElement>('[data-crew-stage] > [data-kind="closer"]');
-      const slotR = wall.slotRect("report");
+      const slotR = slotFace();
       if (!block || !brick || !wrap || !closer || !slotR?.width || !closer.getClientRects().length) {
+        flushSync(() => setCarried(true));
         await wall.fill("report");
         if (ep !== epoch.current) return;
         flushSync(() => setPhase("done"));
@@ -372,44 +398,46 @@ export function TryIt({ dateShort }: { dateShort: string }) {
       const bw = slotR.width;
       const bh = slotR.height;
       const box = (x: number, y: number, sx = 1, sy = 1) => `translate(${x - w.left}px, ${y - w.top}px) scale(${sx}, ${sy})`;
-      // from: the block itself (a copy the block's size, so it seems to lift off it)
       const from = box(b.left, b.top, b.width / bw, b.height / bh);
-      // lifts off the block's right shoulder, clear of the Counter standing on it
-      const lift = box(b.right - bw * 0.35, b.top - bh * 0.6);
-      // on the Closer's head, a little off-centre toward the slot
-      const head = { x: c.left + c.width / 2 - bw / 2, y: c.top + c.height * 0.1 - bh };
-      const apex = Math.min(b.top, head.y) - 56;
-      flushSync(() => setCarrying(true));
+      // on the Closer's head, centred: the Closer stands right over today's slot
+      // the body's top is 0.8 of the member's box up from its foot
+      const head = { x: c.left + c.width / 2 - bw / 2, y: c.bottom - c.height * 0.8 - bh + 1 };
+      const apex = Math.min(b.top, head.y) - 48;
       brick.style.width = `${bw}px`;
       brick.style.height = `${bh}px`;
+      flushSync(() => {
+        setCarrying(true);
+        setCarried(true);
+      });
       await play(
         brick,
         [
-          { transform: from, opacity: 0, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          { transform: lift, opacity: 1, offset: 0.3, easing: "cubic-bezier(0.3, 0, 0.6, 1)" },
-          { transform: box((b.left + head.x) / 2 + bw / 4, apex), offset: 0.62, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)" },
+          { transform: from, easing: "cubic-bezier(0.3, 0, 0.6, 1)" },
+          { transform: box((b.left + head.x) / 2, apex, 1.15, 1.15), offset: 0.55, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)" },
           { transform: box(head.x, head.y) },
         ],
-        { duration: 760, fill: "forwards" },
+        { duration: 640, fill: "forwards" },
       );
       if (ep !== epoch.current) return;
       pets.current?.catchIt("closer");
-      await wait(240);
+      await wait(260);
       if (ep !== epoch.current) return;
 
-      // The set: tipped off the Closer's head, along a short arc, into the slot.
-      pets.current?.lean("closer", -1);
+      // The jump: the Closer goes up, the unit drops behind it into the slot, the Closer lands on it.
+      const JUMP = 640;
+      pets.current?.jumpOn("closer", JUMP);
       await play(
         brick,
         [
-          { transform: box(head.x, head.y), easing: "cubic-bezier(0.3, 0, 0.7, 0.4)" },
-          { transform: box((head.x + slotR.left) / 2, Math.min(head.y, slotR.top) - 22), offset: 0.4, easing: tokens.motion.easeLay },
+          { transform: box(head.x, head.y), easing: "cubic-bezier(0.5, 0, 0.9, 0.5)" },
           { transform: box(slotR.left, slotR.top) },
         ],
-        { duration: 420, fill: "forwards" },
+        { duration: 260, delay: 110, fill: "forwards" },
       );
       if (ep !== epoch.current) return;
-      pets.current?.stomp("closer");
+      // the Closer lands at 0.7 of its jump
+      await wait(JUMP * 0.7 - 370);
+      if (ep !== epoch.current) return;
       dust(slotR, w);
       // the band lowers its own unit under the brick; the brick covers it until it is in
       await wall.fill("report");
@@ -420,15 +448,15 @@ export function TryIt({ dateShort }: { dateShort: string }) {
       });
       release();
       stamp(false);
-      await wait(160);
+      await wait(120);
       if (ep !== epoch.current) return;
       pets.current?.celebrate(COPY.stage.sentIt);
     },
     [dust, play, release, stamp, wait, wall],
   );
 
-  // ---- Send: the Chaser climbs on the Counter's back, unlaid parts lay, a pause, the joints close, four become one
-  // light blue block that stays on the course; then the lay and the celebration. ----
+  // ---- Send: unlaid parts lay (their owners hop on), the crew jump off the course as the joints close and the four
+  // squeeze into one light blue block; then the lay and the celebration. ----
   const send = useCallback(async () => {
     if (phase !== "idle" || reportStore.get().sent) return;
     const toLay = PART_ORDER.filter((p) => !laid[p]);
@@ -443,6 +471,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
         setLaid(ALL_LAID);
         setSettled(ALL_LAID);
         setPhase("done");
+        setCarried(true);
       });
       crewBus.emit({ type: "sent" });
       await wall.fill("report");
@@ -456,46 +485,43 @@ export function TryIt({ dateShort }: { dateShort: string }) {
       setPhase("sending");
       setLaid(ALL_LAID);
     });
-    toLay.forEach((p, k) => lowerFace(p, 120, k * 120));
-    await wait(toLay.length * 120);
+    toLay.forEach((p, k) => lowerFace(p, 160, k * 140));
+    await wait(toLay.length ? toLay.length * 140 + 20 : 0);
     if (ep !== epoch.current) return;
     setSettled(ALL_LAID);
-    // the pause, long enough for the Chaser to be off the moving units
-    await wait(Math.max(240, 480 - toLay.length * 120));
+    // the owners who hopped on have landed, a beat to see the four laid
+    await wait(toLay.length ? 520 : 280);
     if (ep !== epoch.current) return;
 
-    // The joints close: the four slide together toward the course's left end.
+    // Everyone jumps off the course (one long, joyful jump that lands as the block sets) while the joints close
+    // and the four squeeze into one at the course's left end.
+    flushSync(() => setPhase("merging"));
     const els = PART_ORDER.map((p) => units.current.get(p)!);
     const rects = els.map((el) => el.getBoundingClientRect());
     const uw = rects[0]!.width;
     const j = rects[1]!.left - rects[0]!.right;
     const close = (i: number) => `translateX(${-i * j}px)`;
-    await Promise.all(els.map((el, i) => play(el, [{ transform: "none" }, { transform: close(i) }], { duration: 360, easing: EASE_MOVE, fill: "forwards" })));
+    await Promise.all(els.map((el, i) => play(el, [{ transform: "none" }, { transform: close(i) }], { duration: 300, easing: EASE_MOVE, fill: "forwards" })));
     if (ep !== epoch.current) return;
-
-    // Four become one: the closed run scales to one unit at the left end; the light blue face comes in.
     els.forEach((el, i) =>
       play(el, [{ transform: close(i) }, { transform: `translateX(${-i * j - i * uw * 0.75}px) scaleX(0.25)` }], {
-        duration: 420,
+        duration: 400,
         easing: EASE_LAY,
         fill: "forwards",
       }),
     );
-    els.forEach((el) => play(el.querySelector("[data-face]"), [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
-    play(setRef.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: "forwards" });
-    await wait(420);
+    els.forEach((el) => play(el.querySelector("[data-face]"), [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 240, fill: "forwards" }));
+    play(setRef.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 240, fill: "forwards" });
+    await wait(400);
     if (ep !== epoch.current) return;
     flushSync(() => setPhase("set"));
     release();
     crewBus.emit({ type: "sent" });
-
-    // The Chaser hops down onto the cleared band and the Closer to beside today's slot (the spot changes, 460 ms).
-    await wait(560);
+    // the crew land (the jump is 760 ms from the merge's start)
+    await wait(200);
     if (ep !== epoch.current) return;
     await lay(ep);
   }, [laid, lay, lowerFace, phase, play, release, stamp, wait, wall]);
-
-
 
   // ---- Start again: everything back to the first paint together, no stagger. ----
   const reset = useCallback(async () => {
@@ -521,6 +547,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
       setLive("");
       setStamped(false);
       setCarrying(false);
+      setCarried(false);
     });
     if (!reduced) play(courseRef.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE_SET });
   }, [play, release, wall]);
@@ -532,7 +559,8 @@ export function TryIt({ dateShort }: { dateShort: string }) {
 
   // ---- The crew stand where the course puts them; when a spot changes, the member hops there (an arc on
   // `translate`, which composes with the engine's own `transform`). ----
-  const spots = crewSpots(settled, phase, tab);
+  // `laid` moves at the press, so an owner hops on while its unit is lowered under it
+  const spots = crewSpots(laid, phase, tab);
   const spotKey = JSON.stringify(spots);
   const lastSpot = useRef(new Map<string, string>());
   useLayoutEffect(() => {
@@ -544,29 +572,41 @@ export function TryIt({ dateShort }: { dateShort: string }) {
       if (!el) continue;
       const now = getComputedStyle(el).translate;
       const before = lastSpot.current.get(k);
+      // a member that was not shown (below 1024) fades in where it stands; it does not hop from somewhere unseen
+      if (!el.getClientRects().length) {
+        lastSpot.current.delete(k);
+        continue;
+      }
       lastSpot.current.set(k, now);
-      if (!before || before === now || reduced || !el.getClientRects().length) continue;
-      const [x0 = 0, y0 = 0] = before.split(" ").map(parseFloat);
-      const [x1 = 0, y1 = 0] = now.split(" ").map(parseFloat);
+      if (!before || before === now || reduced) continue;
+      const a = parseSpot(before);
+      const b = parseSpot(now);
+      if (!a || !b) continue;
+      const [x0, y0] = a;
+      const [x1, y1] = b;
       const h = el.getBoundingClientRect().height;
-      const apex = Math.min(y0, y1) - h * 0.45;
+      // off the course at the merge: one long jump that lands as the four set into one
+      const big = phase === "merging";
+      // a long hop goes higher, so it clears whoever stands in between
+      const apex = Math.min(y0, y1) - h * (big ? 0.9 : 0.45 + Math.min(1, Math.abs(x1 - x0) / 500));
+      const t = (x: number, y: number) => `calc(-50% + ${x}px) ${y}px`;
       el.animate(
         [
-          { translate: `${x0}px ${y0}px`, easing: "cubic-bezier(0.2, 0.6, 0.35, 1)" },
-          { translate: `${(x0 + x1) / 2}px ${apex}px`, offset: 0.45, easing: "cubic-bezier(0.55, 0, 0.8, 0.35)" },
-          { translate: `${x1}px ${y1}px` },
+          { translate: t(x0, y0), easing: "cubic-bezier(0.2, 0.6, 0.35, 1)" },
+          { translate: t((x0 + x1) / 2, apex), offset: 0.45, easing: "cubic-bezier(0.55, 0, 0.8, 0.35)" },
+          { translate: t(x1, y1) },
         ],
-        { duration: 460 },
+        { duration: big ? 760 : 460 },
       );
     }
-  }, [spotKey]);
+  }, [spotKey, phase]);
 
   const view = courseView(report, laid, phase);
   const clockView = courseView(report, settled, phase);
   const canAdd = !report.parts[tab].added || dirty.has(tab);
-  const busy = phase === "sending" || phase === "set";
+  const busy = phase === "sending" || phase === "merging" || phase === "set";
 
-  const y = (s: Spot) => (s.on === "band" ? "0px" : s.on === "unit" ? "var(--uh)" : "calc(var(--uh) + var(--stack-y))");
+  const y = (s: Spot) => (s.on === "band" ? "0px" : "var(--uh)");
   const crewVars = Object.fromEntries(
     [...MEMBERS, "phone" as const].flatMap((k) => [
       [`--${k}-x`, `var(--cx-${spots[k].at})`],
@@ -580,6 +620,12 @@ export function TryIt({ dateShort }: { dateShort: string }) {
 
   return (
     <div className={styles.wrap} ref={wrapRef} data-phase={phase}>
+      <div className={styles.head}>
+        <p className={styles.instruction}>{COPY.instruction}</p>
+        <p className={styles.caption}>{COPY.stage.caption}</p>
+      </div>
+      {/* behind the stage, so today's unit drops behind the Closer as it jumps */}
+      <span className={styles.brick} ref={brickRef} data-on={carrying || undefined} aria-hidden="true" />
       <div
         ref={stageRef}
         className={styles.stage}
@@ -587,8 +633,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
         data-sent={report.sent ? "" : undefined}
         onPointerDown={busy ? skip : undefined}
       >
-        <p className={styles.instruction}>{COPY.instruction}</p>
-        <p className={styles.caption}>{COPY.stage.caption}</p>
+        <DayRuler laid={settled} clock={clockView.clock} sent={phase === "done" ? report.sent : null} />
 
         <div className={styles.phone} ref={phoneRef}>
           <Phone
@@ -617,6 +662,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
             courseRef={courseRef}
             setRef={setRef}
             unitRef={unitRef}
+            carried={carried}
             onUnit={(p) => !report.sent && openTab(p)}
           />
         </div>
@@ -632,19 +678,65 @@ export function TryIt({ dateShort }: { dateShort: string }) {
             anchor="left"
             lookAt={phoneRef}
           />
+          {/* The crew are drawn aria-hidden; these let a keyboard pet them. Each sits over its member, invisible
+              until focused. */}
+          {MEMBERS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={styles.petKey}
+              data-pet={k}
+              aria-label={`Pet ${PET_NAME[k]}`}
+              onClick={(e) => e.detail === 0 && pets.current?.pet(k)}
+            />
+          ))}
         </div>
       </div>
       <WallBand id="report" slot={slot} />
-      <span className={styles.brick} ref={brickRef} data-on={carrying || undefined} aria-hidden="true" />
       {slotBox && (
         <span className={styles.todaySlot} style={slotStyle} data-stamped={stamped || undefined} ref={stampRef} aria-hidden="true">
           <i data-ring="" />
           <b>{report.sent ?? "17:42"}</b>
         </span>
       )}
-      <p className={styles.live} aria-live="polite">
+      <p className={styles.live} aria-live="polite" role="status">
         {live}
       </p>
+    </div>
+  );
+}
+
+const RULER_FROM = 7 * 60;
+const RULER_SPAN = 11 * 60;
+const at = (m: number) => `${(((m - RULER_FROM) / RULER_SPAN) * 100).toFixed(2)}%`;
+const toMin = (t: string) => {
+  const [h = 0, m = 0] = t.split(":").map(Number);
+  return h * 60 + m;
+};
+/** The times the parts were filled in, one tick per time (Manpower and Equipment share 10:20). */
+const TICKS = [...new Set(PART_ORDER.map((p) => CLOCK[p]))].map((m) => ({ m, parts: PART_ORDER.filter((p) => CLOCK[p] === m) }));
+
+/** The day ruler over the course (desktop): 07:00 to 18:00, a tick dropping at each part's time as it is laid, the
+ *  phone's clock riding along it, and at the end the send time in light blue. Decoration; the phone says it all. */
+function DayRuler({ laid, clock, sent }: { laid: Record<PartKey, boolean>; clock: string; sent: string | null }) {
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  return (
+    <div className={styles.ruler} aria-hidden="true">
+      <span className={styles.rulerEnd}>07:00</span>
+      <div className={styles.rulerLine}>
+        {TICKS.map((t, i) => (
+          <span key={t.m} className={styles.tick} data-on={t.parts.every((p) => laid[p]) || undefined} data-low={i % 2 || undefined} style={{ left: at(t.m) }}>
+            <b>{hhmm(t.m)}</b>
+          </span>
+        ))}
+        <span className={`${styles.tick} ${styles.tickSent}`} data-on={sent ? "" : undefined} data-low="" style={{ left: at(toMin(sent ?? "17:42")) }}>
+          <b>{sent ?? "17:42"}</b>
+        </span>
+        <span className={styles.now} style={{ "--at": at(toMin(clock)) } as CSSProperties}>
+          <i />
+        </span>
+      </div>
+      <span className={styles.rulerEnd}>18:00</span>
     </div>
   );
 }
