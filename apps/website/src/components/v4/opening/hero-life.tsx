@@ -58,11 +58,10 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 /**
  * Stand each member on the band's bond: every body is centred on a unit of the band's top course (on phones, where a
  * body is exactly two units wide, on a joint), so blocks stand on blocks wherever the column falls. The wall's
- * x-origin is the viewport's left edge and the column is centred, so this is measured, not fixed. Desktop: Planner,
- * Counter and Chaser from the copy's left edge, two units apart; the Closer at the PDF's left foot, its shoulder
- * behind the paper's corner: the member who sends the report stands by it. Phone: the Closer alone, at the gutter,
- * its shoulder behind the paper's corner. Both eyes always stay clear of the paper. Until this runs, CSS puts them
- * within half a unit of the same places.
+ * x-origin is the viewport's left edge and the column is centred, so this is measured, not fixed. Desktop: one group
+ * by the paper, the Closer at its left foot with its shoulder behind the corner (the member who sends the report
+ * stands by it), Planner, Counter and Chaser two units apart to its left. Phone: the Closer alone at the gutter,
+ * wholly clear of the crop. Both eyes always stay clear of the paper. Until this runs, CSS puts them close by.
  */
 function place(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>("[data-crew-stage]");
@@ -85,21 +84,24 @@ function place(root: HTMLElement) {
   const shown = members.filter((m) => m.offsetWidth > 0);
 
   const centres = new Map<HTMLElement, number>();
-  // the first of the three may stand up to a third of itself left of the copy's edge, never more
-  let k = shown.length ? from(col - shown[0]!.offsetWidth / 3, shown[0]!.offsetWidth) : 0;
-  for (const m of shown) {
-    const w = m.offsetWidth;
-    if (scale === "phone") {
-      // the eyes span 0.45 of the body's width; a phone body is two units wide, so it sits on a joint, half a step on
-      const joint = (x: number, round: (n: number) => number) => round((x - j0) / g.step - 0.5) + 0.5;
-      centres.set(m, at(Math.max(joint(col + w / 2, Math.ceil), joint(paperLeft - 2 - w * 0.23, Math.floor))));
-    } else if (m.dataset.kind === "closer") {
-      // tucked behind the paper's corner as far as keeps both eyes clear of it
-      centres.set(m, at(Math.max(k, Math.floor((paperLeft - 2 - w * 0.23 - j0) / g.step))));
-    } else {
-      centres.set(m, at(k));
-      k += 2;
+  // the unit that tucks a body's shoulder behind the paper's corner as far as keeps both eyes clear of it (the eyes
+  // span 0.45 of the body's width, so the near eye ends 0.23 of it right of the centre; 10 px of air past the paper's edge and shadow)
+  const tucked = (w: number) => Math.floor((paperLeft - 10 - w * 0.23 - j0) / g.step);
+  if (scale === "phone") {
+    // the Closer alone on the band left of the crop: a phone body is two units wide, so it sits on a joint, half a
+    // unit on; the first joint that keeps its left edge on the gutter (hero.module.css sets the crop right of it)
+    for (const m of shown) {
+      const w = m.offsetWidth;
+      centres.set(m, at(Math.ceil((col - 2 + w / 2 - j0) / g.step - 0.5) + 0.5));
     }
+  } else {
+    // one group by the paper: the Closer tucked at its corner, the other three two units apart to its left, all
+    // looking at the page, so the crew reads as four watching the report, not three plus a stray
+    const closer = shown.find((m) => m.dataset.kind === "closer");
+    const kc = closer ? tucked(closer.offsetWidth) : from(col, 0) + 8;
+    if (closer) centres.set(closer, at(kc));
+    const rest = shown.filter((m) => m !== closer);
+    rest.forEach((m, i) => centres.set(m, at(kc - 2 * (rest.length - i))));
   }
   // a flex row with no gap: each margin is the distance from the previous member's right edge
   let x = stage.getBoundingClientRect().left - bandLeft + (parseFloat(getComputedStyle(stage).paddingLeft) || 0);
@@ -124,9 +126,14 @@ export function HeroCrew({ className }: { className?: string }) {
     const run = () => place(el);
     run();
     el.setAttribute("data-placed", "");
-    // added before the engine's own resize listener (it loads later), so the engine re-reads the homes set here
+    // added before the engine's own resize listener (it loads later), so on a resize the engine re-reads the homes
+    // set here. The engine reads them once more when it attaches; a placement after that (the fonts) tells it with a
+    // resize of its own.
     window.addEventListener("resize", run);
-    void document.fonts?.ready.then(run);
+    void document.fonts?.ready.then(() => {
+      run();
+      if (el.querySelector("[data-crew-stage][data-live]")) window.dispatchEvent(new Event("resize"));
+    });
     return () => window.removeEventListener("resize", run);
   }, []);
   return (

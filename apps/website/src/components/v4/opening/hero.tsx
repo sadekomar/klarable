@@ -1,8 +1,8 @@
 // The hero `#top` (PAGE.md 5.1, COPY.md 1.4, frames/hero.png). Headline left, the evening PDF's page 1 right and
 // the largest object on the screen, standing on band 1; the crew small on the band, each on the bond, eyes on the
-// PDF: Planner, Counter and Chaser under the copy, the Closer at the PDF's left foot, so the composition runs
-// headline, crew, paper. Phone: the method note on one line, then the PDF's top as a crop, set into the band and
-// bleeding off the right edge; the Closer on the band at the gutter, peeking from behind the paper's corner.
+// PDF: the four in one group at the PDF's left foot, the Closer nearest it, so the composition runs headline, crew,
+// paper. Phone: the method note on one line, then the PDF's top as a crop, set into the band and bleeding off the
+// right edge; the Closer on the band at the gutter, whole and clear of the crop.
 //
 // Server HTML holds everything a reader needs; the client islands only add life: the crew's gaze target and, while
 // the pointer reads a row of the PDF, the nearest member looking at that row (crewBus "look").

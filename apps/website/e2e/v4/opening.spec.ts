@@ -68,19 +68,23 @@ test.describe("desktop 1366 x 768", () => {
     await expect(who.getByText("panels installed by elevation and floor, brackets, sealant, access")).toBeVisible();
     await expect(who.getByRole("link", { name: "Tell us your city" })).toHaveAttribute("href", /^mailto:contact@klarable\.com\?subject=/);
     await expect(who.locator("[data-band='who']")).toHaveAttribute("data-lay", "laid", { timeout: 3000 });
-    // the bento squares up: the photo and the trades end on one line, the catalogue card inside the photo's corner
-    const photo = await who.locator("figure").boundingBox();
-    const list = await who.getByRole("list", { name: "Trades" }).boundingBox();
-    expect(Math.abs(photo!.y + photo!.height - (list!.y + list!.height))).toBeLessThanOrEqual(1);
-    const card = await who.getByText("American Colony Photo Dept., Heliopolis, Sharia Masr, 1934. Library of Congress.").boundingBox();
-    expect(card!.y + card!.height).toBeLessThanOrEqual(photo!.y + photo!.height);
+    // the photo is a wide band with its credit under it as a quiet caption: no stamp plate, no seal on it
+    const photo = await who.locator("figure img").first().boundingBox();
+    const caption = await who.getByText("American Colony Photo Dept., Heliopolis, Sharia Masr, 1934. Library of Congress.").boundingBox();
+    expect(photo!.width / photo!.height).toBeGreaterThan(2.2);
+    expect(caption!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height - 1);
+    await expect(who.getByText("1934", { exact: true })).toHaveCount(0);
     await expect(who.getByRole("link", { name: "loc.gov/item/2019713267" })).toHaveAttribute("href", "https://www.loc.gov/item/2019713267/");
-    // nothing in the trades is pressable, so nothing in them changes colour under the pointer
+    // the drawings are at rest: no entrance, no stagger
+    await expect(who.locator("[data-armed]")).toHaveCount(0);
+    // a hovered panel takes the wall's colour; nothing lifts
     const panel = who.getByRole("list", { name: "Trades" }).locator(":scope > li").first();
-    const before = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await panel.scrollIntoViewIfNeeded();
+    const box = await panel.boundingBox();
     await panel.hover();
     await page.waitForTimeout(300);
-    expect(await panel.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before);
+    expect(await panel.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(228, 233, 240)");
+    expect((await panel.boundingBox())!.y).toBe(box!.y);
   });
 });
 
@@ -117,14 +121,16 @@ test.describe("phone 375 x 667", () => {
     const paper = await page.locator("#top [data-page='1']").boundingBox();
     const band = await page.locator("#top [data-band='hero'][data-today]").boundingBox();
     const closer = await page.locator("[data-crew-stage='hero'] > [data-kind='closer']").boundingBox();
-    // the crop's text reads at about 11 px: the page is drawn at 400 px and scaled to at least 0.74
-    expect(paper!.width / 400).toBeGreaterThanOrEqual(0.74);
+    // the crop's text reads at about 10.5 px: the page is drawn at 400 px and scaled to at least 0.72
+    expect(paper!.width / 400).toBeGreaterThanOrEqual(0.72);
     expect(Math.abs(closer!.y + closer!.height - band!.y)).toBeLessThanOrEqual(2);
     expect(closer!.x).toBeGreaterThanOrEqual(15);
-    // its eyes (the middle 45% of the body) are clear of the paper; the crew package's body is two phone units wide
-    // (the foundation stub draws it wider, so this waits for the crew engine: its members carry data-crew-member)
-    if ((await page.locator("[data-crew-stage='hero'] > [data-crew-member]").count()) === 0) return;
-    expect(closer!.x + closer!.width * 0.73).toBeLessThanOrEqual(paper!.x);
+    // the whole body is clear of the paper, and a tap on it reaches the Closer, not the PDF's link
+    expect(closer!.x + closer!.width).toBeLessThanOrEqual(paper!.x);
+    await page.evaluate(() => scrollTo(0, 300));
+    const c = (await page.locator("[data-crew-stage='hero'] > [data-kind='closer']").boundingBox())!;
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("[data-kind]")?.getAttribute("data-kind"), [c.x + c.width / 2, c.y + c.height / 2]);
+    expect(hit).toBe("closer");
   });
 });
 

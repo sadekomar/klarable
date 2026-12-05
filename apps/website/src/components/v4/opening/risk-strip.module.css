@@ -1,10 +1,10 @@
-/* The risk strip's line, in the hero with the actions. */
+/* The risk strip's line, in the hero under the actions: a quiet note on its own line, never read as a link. */
 .line {
   margin: 0;
   font-size: 15px;
   line-height: 1.4;
-  font-weight: 500;
-  color: var(--color-text);
+  font-weight: 400;
+  color: var(--color-text-2);
 }
 @media (max-width: 767.98px) {
   .line {

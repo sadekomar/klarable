@@ -74,7 +74,7 @@
 }
 
 /* The PDF: page 1, 400 x 566, standing on the band, a sheet of paper with a soft shadow; it is a link to the sample
-   report's pages, so a fine pointer lifts it 2 px. */
+   report's pages, so a fine pointer deepens the shadow. It never moves (taste 2.4). */
 .paperCol {
   grid-column: 8 / 13;
   grid-row: 1 / 3;
@@ -116,20 +116,15 @@
     0 0 0 1px var(--color-text),
     0 1px 2px rgba(29, 43, 69, 0.06),
     0 12px 32px -6px rgba(29, 43, 69, 0.16);
-  transition: box-shadow var(--dur-ui) var(--ease-set), transform var(--dur-ui) var(--ease-set);
+  transition: box-shadow var(--dur-ui) var(--ease-set);
 }
 @media (hover: hover) and (pointer: fine) {
   .paper:hover .pdf {
-    transform: translateY(-2px);
     box-shadow:
       0 0 0 1px var(--color-text),
       0 2px 4px rgba(29, 43, 69, 0.08),
       0 20px 44px -8px rgba(29, 43, 69, 0.26);
   }
-}
-.paper:active .pdf {
-  transform: translateY(0);
-  transition-duration: 100ms;
 }
 .paper:focus-visible {
   outline-offset: 6px;
@@ -155,8 +150,8 @@
 }
 
 /* The crew, on the band, across the whole column. Each member's margin is set from the bond (hero-life.tsx); until
-   then these put the three two units apart under the copy and the Closer at the PDF's foot. The stage takes no
-   pointer where it passes under the PDF; only the bodies do. */
+   then these put the four in one group at the PDF's left foot. The stage takes no pointer where it passes under
+   the PDF; only the bodies do. */
 .crew {
   grid-column: 1 / 13;
   grid-row: 2;
@@ -172,13 +167,13 @@
 }
 .crew [data-crew-stage] > [data-kind] {
   pointer-events: auto;
-  margin-left: 35px;
+  margin-left: 33px;
 }
 .crew [data-crew-stage] > [data-kind]:first-child {
-  margin-left: -8px;
-}
-.crew [data-crew-stage] > [data-kind="closer"] {
   margin-left: auto;
+}
+.crew [data-crew-stage] {
+  margin-right: -30px;
 }
 
 /* Small laptops and tablets: the PDF scaled down, still the largest object. */
@@ -196,13 +191,18 @@
   }
 }
 
-/* Phone (PAGE.md 5.1): copy; the button full width, the sample link and the risk line on one row; the method note,
-   then the PDF's top as a crop, right-aligned and bleeding off the right edge (its own margin takes the bleed),
-   cut on the row boundary after Manpower and set into the band. The text in it reads at about 11 px at 390. The
-   Closer stands on the band at the gutter, its shoulder behind the paper's corner, both eyes clear of it. */
+/* Phone (PAGE.md 5.1): copy; the button full width, the sample link under it, the risk line on its own quiet line;
+   the method note, then the PDF's top as a crop, cut on the row boundary after Manpower and set into the band. The
+   crop starts 70 px in from the gutter, so the Closer stands on the band beside it, whole, both eyes and a 44 px
+   hit area clear of the link; the page runs off the right edge by no more than its own margin (the section clips
+   it), so the text in it still reads at about 10.5 px at 390. */
 @media (max-width: 767.98px) {
+  .hero {
+    overflow-x: clip;
+  }
   .grid {
-    --k: 0.815;
+    --k: 0.8;
+    --crew-room: 70px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     min-height: 0;
@@ -210,7 +210,7 @@
   .copy {
     grid-column: 1;
     align-self: start;
-    padding-top: 36px;
+    padding-top: 28px;
   }
   .h1 {
     font-size: 34px;
@@ -225,11 +225,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 16px;
+    gap: 0 16px;
     margin-top: 20px;
   }
   .cta {
     flex: 1 0 100%;
+    margin-bottom: 6px;
   }
   .cta :global(button) {
     width: 100%;
@@ -239,6 +240,7 @@
     font-size: 16px;
   }
   .status {
+    flex: 1 0 100%;
     margin-top: 0;
   }
   .paperCol {
@@ -247,13 +249,14 @@
   .method,
   .paperFrame {
     grid-column: 1;
-    justify-self: end;
+    justify-self: start;
     width: calc(400px * var(--k));
-    margin-right: calc(-1 * var(--gutter));
+    /* the crop's right edge lands 20 px x k past the viewport's, inside the page's own 24 px margin */
+    margin-left: max(var(--crew-room), calc(100vw - var(--gutter) - 380px * var(--k)));
   }
   .method {
     grid-row: 2;
-    margin-top: 20px;
+    margin-top: 14px;
     font-size: 11px;
     line-height: 1.4;
     white-space: nowrap;
@@ -262,7 +265,7 @@
     grid-row: 3;
     align-self: end;
     height: calc(271px * var(--k));
-    margin-top: 8px;
+    margin-top: 6px;
     /* only the foot is cut: the page goes on below the band */
     clip-path: inset(-24px -24px 0 -24px);
   }
@@ -278,6 +281,7 @@
   }
   .crew [data-crew-stage] {
     padding-right: 0;
+    margin-right: 0;
   }
   .crew [data-crew-stage] > [data-kind="closer"] {
     margin-left: 0;
@@ -285,12 +289,15 @@
 }
 @media (max-width: 389.98px) {
   .grid {
-    --k: 0.78;
+    --k: 0.76;
   }
 }
 @media (max-width: 374.98px) {
   .grid {
-    --k: 0.74;
+    --k: 0.72;
+  }
+  .h1 {
+    font-size: 31px;
   }
 }
 
