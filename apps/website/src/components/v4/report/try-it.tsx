@@ -619,7 +619,7 @@ export function TryIt({ dateShort }: { dateShort: string }) {
     : undefined;
 
   return (
-    <div className={styles.wrap} ref={wrapRef} data-phase={phase}>
+    <div className={styles.wrap} ref={wrapRef} data-phase={phase} data-tab={tab}>
       <div className={styles.head}>
         <p className={styles.instruction}>{COPY.instruction}</p>
         <p className={styles.caption}>{COPY.stage.caption}</p>

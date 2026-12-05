@@ -105,12 +105,13 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  flex: 1;
-  min-height: 132px;
+  box-sizing: border-box;
+  min-height: 152px;
   padding-bottom: 20px;
 }
-.card dt {
-  flex: 1;
+/* Every term in a row starts on the same line: the fragment stages share the row's height. */
+.bento :is([data-field="manpower"], [data-field="delays"], [data-field="photos"]) .stage {
+  min-height: 188px;
 }
 
 .fragment {
@@ -373,7 +374,7 @@
     flex-direction: column;
     justify-content: flex-end;
   }
-  .stage {
+  .bento [data-field] .stage {
     min-height: 0;
   }
   .desc {

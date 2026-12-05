@@ -87,7 +87,7 @@ export function attachPets(
       lean: 0,
       anim: null,
       pets: 0,
-      lastPurr: 0,
+      lastPurr: -1e9,
       stroke: null,
       press: null,
     }));
@@ -228,10 +228,10 @@ export function attachPets(
           { transform: "translate(0, 6px) scale(0.2) rotate(0deg)", opacity: 0 },
           { transform: `translate(${dx * 0.3}px, -${rise * 0.2}px) scale(1.25) rotate(${dir * 8}deg)`, opacity: 1, offset: 0.18 },
           { transform: `translate(${dx * 0.55}px, -${rise * 0.45}px) scale(1) rotate(${dir * 4}deg)`, opacity: 1, offset: 0.4 },
-          { transform: `translate(${dx * 0.8}px, -${rise * 0.75}px) scale(1.05) rotate(${-dir * 4}deg)`, opacity: 1, offset: 0.72 },
+          { transform: `translate(${dx * 0.8}px, -${rise * 0.75}px) scale(1.05) rotate(${-dir * 4}deg)`, opacity: 1, offset: 0.8 },
           { transform: `translate(${dx}px, -${rise}px) scale(0.9) rotate(0deg)`, opacity: 0 },
         ],
-        { duration: small ? 900 : 1500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: small ? 1000 : 1900, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       )
       .finished.then(
         () => svg.remove(),
@@ -261,8 +261,8 @@ export function attachPets(
       m,
       [
         // a squish held like a cat leaning into a hand, then a happy wobble back up
-        { transform: "scale(1.18, 0.8)", offset: 0.12, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        { transform: "scale(1.16, 0.82)", offset: 0.36 },
+        { transform: "scale(1.24, 0.74)", offset: 0.12, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { transform: "scale(1.2, 0.78)", offset: 0.38 },
         { transform: "rotate(-5deg) scale(0.96, 1.08)", offset: 0.5 },
         { transform: "rotate(4.5deg) scale(1.05, 0.95)", offset: 0.64 },
         { transform: "rotate(-3deg) scale(0.98, 1.03)", offset: 0.78 },

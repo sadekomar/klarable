@@ -228,6 +228,7 @@
    reactions own `transform`. */
 .crew {
   position: absolute;
+  z-index: 1;
   inset: 0;
   pointer-events: none;
 }
@@ -346,8 +347,8 @@
 .heart {
   position: absolute;
   z-index: 4;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   overflow: visible;
   pointer-events: none;
   fill: var(--color-accent-2);
@@ -356,8 +357,8 @@
   stroke-linejoin: round;
 }
 .heart[data-small] {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 /* Alive while in view: a slow breath about the foot, each member on its own phase. `scale` is ours alone, so it
@@ -433,6 +434,13 @@
   .ruler {
     display: none;
   }
+  /* The owner stands in its empty slot: the slot's name would show through its eyes. */
+  .wrap[data-phase="idle"][data-tab="manpower"] [data-part="manpower"]:not([data-laid]) > span:first-child,
+  .wrap[data-phase="idle"][data-tab="equipment"] [data-part="equipment"]:not([data-laid]) > span:first-child,
+  .wrap[data-phase="idle"][data-tab="delays"] [data-part="delays"]:not([data-laid]) > span:first-child,
+  .wrap[data-phase="idle"][data-tab="photos"] [data-part="photos"]:not([data-laid]) > span:first-child {
+    color: transparent;
+  }
   .phone,
   .course {
     position: relative;
@@ -485,12 +493,12 @@
 
 @media (max-width: 767.98px) {
   .heart {
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
   }
   .heart[data-small] {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
   }
   .wrap {
     --crew-h: 44px;

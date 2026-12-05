@@ -2,8 +2,8 @@
 // this file is not type-checked until it is; it runs with the global Playwright.
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
-// The report package's checks (PAGE.md 5.3 and 7, INTERACTIVE.md 4): the field list is a real <dl> on desktop and
-// <details> rows on phones; Try it lays a part per "Add to report", moves the phone's clock, sends, fills today's
+// The report package's checks (PAGE.md 5.3 and 7, INTERACTIVE.md 4): the field list is a real <dl>, a bento on
+// desktop and a horizontal swipe of the same cards on phones; Try it lays a part per "Add to report", moves the phone's clock, sends, fills today's
 // slot in band 3 and starts again; the stage box never changes height between states; reduced motion shows end
 // states; nothing scrolls sideways; no console errors; and the section's phone length at 375 x 667.
 // Run against a dev server: BASE_URL=http://localhost:3203 playwright test e2e/v4/report.spec.ts
@@ -37,7 +37,8 @@ test.describe("desktop 1440 x 900", () => {
     await expect(section(page).getByRole("heading", { level: 2 })).toHaveText("What goes into a daily site report.");
     const terms = section(page).locator("dl dt");
     await expect(terms).toHaveCount(8);
-    await expect(terms.first()).toHaveText("Site, date and weather");
+    // each <dt> holds its picture (aria-hidden) and then its term
+    await expect(terms.first()).toHaveText(/Site, date and weather$/);
     await expect(section(page).getByText("Try it: change this sample report, then press Send.")).toBeVisible();
     const words = await section(page).textContent();
     expect(words).not.toMatch(/—|CONFIRM|\[/);
@@ -126,6 +127,23 @@ test.describe("desktop 1440 x 900", () => {
     expect(bad).toEqual({ members: 4, off: 0, overlaps: 0 });
   });
 
+  test("a keyboard can pet the crew", async ({ page }) => {
+    await open(page);
+    const key = section(page).getByRole("button", { name: "Pet the Planner" });
+    await key.focus();
+    await page.keyboard.press("Enter");
+    const m = section(page).locator('[data-crew-stage] > [data-kind="planner"]');
+    expect(await m.evaluate((e) => e.getAnimations().some((a) => JSON.stringify((a.effect as KeyframeEffect).getKeyframes()).includes("scale(1.24, 0.74)")))).toBe(true);
+  });
+
+  test("the sent line is for screen readers only", async ({ page }) => {
+    await open(page);
+    await section(page).getByRole("button", { name: "Send as Eng. Hany" }).click();
+    const live = section(page).getByRole("status").filter({ hasText: "Report sent" });
+    await expect(live).toHaveText("Report sent at 17:42.");
+    expect(await live.evaluate((e) => e.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+  });
+
   test("tapping a slot opens its tab", async ({ page }) => {
     await open(page);
     await unit(page, "photos").click({ force: true });
@@ -151,13 +169,12 @@ for (const [w, h] of [
   test.describe(`phone ${w} x ${h}`, () => {
     test.use({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
 
-    test("details rows, no sideways scroll, one member by the course", async ({ page }) => {
+    test("the cards swipe, no sideways scroll, one member by the course", async ({ page }) => {
       const errors = await open(page);
-      await expect(section(page).locator("dl")).toBeHidden();
-      const rows = section(page).locator("details");
-      await expect(rows).toHaveCount(8);
-      await rows.first().locator("summary").click();
-      await expect(rows.first().locator("p")).toBeVisible();
+      const dl = section(page).locator("dl");
+      await expect(dl).toBeVisible();
+      await expect(dl.locator("dt")).toHaveCount(8);
+      expect(await dl.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
       const shown = await section(page).locator("[data-crew-stage] > [data-kind]").evaluateAll((els) => els.filter((e) => e.getClientRects().length).length);
       expect(shown).toBe(1);
