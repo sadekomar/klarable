@@ -63,15 +63,26 @@
 .lid {
   transition: transform 140ms var(--ease-set);
 }
+/* Open, the lid's lower edge sits on the hole's top; shut, it reaches 0.04 past the hole's foot. */
 .lid[data-eye="l"] {
-  transform: translateY(calc(var(--lidL) * 0.54px));
+  transform: translateY(calc(var(--lidL) * 0.58px - 0.04px));
 }
 .lid[data-eye="r"] {
-  transform: translateY(calc(var(--lidR) * 0.54px));
+  transform: translateY(calc(var(--lidR) * 0.58px - 0.04px));
 }
+/* The lash shows only once its lid is coming down, so an open eye has no brow over it. */
 .lash {
-  opacity: calc(1 - var(--happy));
   transition: opacity 140ms var(--ease-set);
+}
+.lid[data-eye="l"] .lash {
+  opacity: calc(min(1, var(--lidL) * 6) * (1 - var(--happy)));
+}
+.lid[data-eye="r"] .lash {
+  opacity: calc(min(1, var(--lidR) * 6) * (1 - var(--happy)));
+}
+.member[data-blink] .lid .lash {
+  opacity: 1;
+  transition-duration: 60ms;
 }
 .happy {
   opacity: var(--happy);
@@ -85,14 +96,19 @@
   transform: translateY(0.54px);
   transition-duration: 95ms;
 }
+/* A pupil never hides behind a drooping lid: it drops into the open slit, so a drowsy or peeking eye shows a pupil,
+   never a bare white strip. */
 .member .body circle {
-  transform: translate(calc(var(--gx) * 1px), calc(var(--gy) * 1px));
+  transform: translate(calc(var(--gx) * 1px), calc(max(var(--gy), 0.29 * var(--lidL) - 0.02) * 1px));
   transform-box: view-box;
   transition:
     transform 160ms var(--ease-set),
     opacity 120ms linear;
 }
-.member:is([data-pose="asleep"], [data-pose="petted"]):not([data-peek], [data-crack]) .body circle {
+.member .body circle:last-of-type {
+  transform: translate(calc(var(--gx) * 1px), calc(max(var(--gy), 0.29 * var(--lidR) - 0.02) * 1px));
+}
+.member:is([data-pose="asleep"], [data-pose="petted"]):not([data-peek]) .body circle {
   opacity: 0;
 }
 
@@ -133,29 +149,47 @@
   opacity: 1;
   transition-delay: 600ms;
 }
-.heart {
+/* Petting's reward: a heart that pops up off the member, rises and fades; two small ones the first time. */
+.heart,
+.heartSmall {
   position: absolute;
+  left: calc(var(--hx, 0px) - 11px);
+  bottom: 4px;
+  width: 22px;
+  height: 20px;
+  background: #e5484d;
+  /* a heart: two round lobes over a point */
+  clip-path: path("M11 20 L2 11 A5.6 5.6 0 0 1 11 3.4 A5.6 5.6 0 0 1 20 11 Z");
+  animation: heart 1150ms var(--ease-set) both;
+}
+.heartSmall {
   left: calc(var(--hx, 0px) - 6px);
-  bottom: 2px;
   width: 12px;
   height: 11px;
-  background: var(--crew-chaser);
-  /* a heart: two round lobes over a point */
-  clip-path: path("M6 11 L1.1 6.1 A3 3 0 0 1 6 1.9 A3 3 0 0 1 10.9 6.1 Z");
-  animation: heart 900ms var(--ease-set) forwards;
+  clip-path: path("M6 11 L1.1 6 A3 3 0 0 1 6 1.9 A3 3 0 0 1 10.9 6 Z");
+  animation-duration: 900ms;
 }
 @keyframes heart {
   0% {
     opacity: 0;
-    transform: translateY(4px) scale(0.4);
+    transform: translateY(6px) scale(0.2);
   }
-  25% {
+  18% {
     opacity: 1;
-    transform: translateY(-6px) scale(1.1);
+    transform: translateY(-10px) scale(1.25);
+  }
+  30% {
+    transform: translateY(-14px) scale(0.95);
+  }
+  40% {
+    transform: translateY(-17px) scale(1);
+  }
+  80% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateY(-26px) scale(0.9);
+    transform: translateY(-46px) scale(0.9);
   }
 }
 
@@ -180,7 +214,17 @@
     animation: breathe-awake 3.2s ease-in-out calc(var(--i) * -0.8s) infinite;
   }
   .stage[data-run] .member[data-pose="petted"] .body {
-    animation: purr 260ms ease-in-out infinite alternate;
+    animation: purr 300ms ease-in-out infinite alternate;
+  }
+  /* Near the stage, the Closer's z wobbles: someone is coming. */
+  .stage[data-run][data-near] .member[data-pose="asleep"] .zz {
+    animation: zz-wobble 700ms ease-in-out infinite alternate;
+  }
+  .member[data-move="wiggle"] {
+    animation: wiggle 520ms var(--ease-set);
+  }
+  .member[data-move="settle"] {
+    animation: settle 380ms var(--ease-set);
   }
   .member[data-move="jump"] {
     animation: jump 420ms var(--ease-set);
@@ -233,12 +277,54 @@
     transform: rotate(calc(var(--roll) * 1deg)) scale(0.997, calc(var(--sy) * 1.012));
   }
 }
+/* A purr: a soft sway and squish while the hand is on it. */
 @keyframes purr {
   from {
-    transform: translateX(calc(var(--lean) * 1px)) rotate(calc(var(--roll) * 1deg)) scale(1, var(--sy));
+    transform: translateX(calc(var(--lean) * 1px)) rotate(calc((var(--roll) - 1.2) * 1deg)) scale(1, var(--sy));
   }
   to {
-    transform: translateX(calc(var(--lean) * 1px)) rotate(calc(var(--roll) * 1deg)) scale(1.01, calc(var(--sy) * 0.985));
+    transform: translateX(calc(var(--lean) * 1px)) rotate(calc((var(--roll) + 1.2) * 1deg)) scale(1.025, calc(var(--sy) * 0.965));
+  }
+}
+/* Pet for the first time: squash into the hand, then a happy wiggle. */
+@keyframes wiggle {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.1, 0.86);
+  }
+  40% {
+    transform: rotate(-5deg) scale(0.98, 1.04);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* Tucking in: the lid falls, the body sinks a touch and settles. */
+@keyframes settle {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(1px) scale(1.03, 0.94);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes zz-wobble {
+  from {
+    transform: rotate(-8deg) translateY(0);
+  }
+  to {
+    transform: rotate(8deg) translateY(-2px);
   }
 }
 /* A tap on a sleeper: a 0.2 H jump. */
@@ -306,8 +392,8 @@
 
 @media (max-width: 767.98px) {
   .stage {
-    /* the drawings' side padding overlaps a little, so four fit beside today's unit */
-    gap: calc(var(--crew-h-phone) * -0.06);
+    /* four characters with real air between them (about 12 px of page between bodies) */
+    gap: calc(var(--crew-h-phone) * 0.1);
     height: calc(var(--crew-h-phone) * 1.12);
   }
   .body > svg:first-child {

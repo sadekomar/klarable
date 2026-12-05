@@ -6,21 +6,19 @@
 // Tomorrow is one empty dashed slot next to today's unit. (The band's own full-width string line is hidden here: on
 // the finished wall it read as a page divider, and a short string line with a stake read as a glitch.)
 //
-// Today's unit is held back until the close comes into view, so the Closer can stomp it into place (close-crew.tsx);
-// with reduced motion, without script, or already in view at load, it is simply there.
+// Today's unit is always there, under the Closer; the first time the close comes into view the Closer, half awake,
+// stomps it once and it flashes (close-crew.tsx).
 //
 // Where today's unit falls depends on the viewport (the bond starts at the viewport's left edge), so after mount
 // the crew row and tomorrow's marks are lined up on the band's real slot.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { WallBand, useWall, wallGeometry } from "../foundation";
 import { CloseCrew } from "./close-crew";
 import styles from "./close.module.css";
 
 /** Where today's unit sits, px right of the viewport's centre (the four need the room to its left). */
 const SLOT = { desktop: 200, phone: 115 };
-const H = { desktop: 56, phone: 42 };
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const H = { desktop: 56, phone: 36 };
 
 type Marks = { x: number; y: number; w: number; h: number; joint: number };
 
@@ -29,15 +27,6 @@ export function CloseWall() {
   const row = useRef<HTMLDivElement>(null);
   const wall = useWall();
   const [marks, setMarks] = useState<Marks | null>(null);
-
-  // Today's unit waits for the Closer's stomp when the close is still below the fold. Reduced motion: just there.
-  useIsoLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || typeof IntersectionObserver === "undefined") return;
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
-    el.dataset.unit = "wait";
-  }, []);
 
   // Line the Closer up on today's unit, and tomorrow's marks next to it.
   useEffect(() => {

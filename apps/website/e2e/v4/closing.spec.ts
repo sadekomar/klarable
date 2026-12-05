@@ -69,13 +69,13 @@ test.describe("desktop 1440 x 900", () => {
     await expect(page.locator('#your-data a[href^="/about#"]')).toHaveCount(2);
   });
 
-  test("close: the Closer stomps today's unit in, then four asleep with the Closer over it", async ({ page }) => {
+  test("close: the Closer stomps today's unit, then four asleep with the Closer over it", async ({ page }) => {
     await open(page);
     const wall = page.locator("#book [data-close-wall]");
-    await expect(wall).toHaveAttribute("data-unit", "wait");
+    expect(await wall.getAttribute("data-unit")).toBeNull();
     await page.locator("#book").scrollIntoViewIfNeeded();
     await page.locator("#book [data-band='close'][data-lay]").scrollIntoViewIfNeeded();
-    await expect(wall).toHaveAttribute("data-unit", "drop", { timeout: 2000 });
+    await expect(wall).toHaveAttribute("data-unit", "pat", { timeout: 2000 });
     await page.waitForTimeout(2200);
     const stage = page.locator('#book [data-crew-stage="close"]');
     await expect(stage).toHaveAttribute("data-start", "asleep");
@@ -140,6 +140,13 @@ test.describe("desktop 1440 x 900", () => {
     await page.getByText("Send this page to your PM or your business partner").click();
     await expect(page.locator("#book [role='status']")).toHaveText("Link copied.");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(URL);
+  });
+
+  test("close: the note is signed off by both founders, and the three links share one line", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#book-h ~ figure figcaption")).toHaveText("Omar Sadek and Mohammed Shoukry");
+    const mids = await page.locator("#book [data-close-actions] + ul > li").evaluateAll((li) => li.map((n) => n.getBoundingClientRect()).map((r) => r.top + r.height / 2));
+    expect(Math.max(...mids) - Math.min(...mids)).toBeLessThan(3);
   });
 });
 

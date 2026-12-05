@@ -8,32 +8,37 @@
   max-width: 14em;
 }
 
-/* The founders' note: a plain centred paragraph, their names under it like the foot of a letter. */
+/* The founders' note: a flat hairline card, the sign-off at its foot like the end of a letter. */
+.letter {
+  max-width: 40rem;
+  margin: 28px 0 0;
+  padding: 28px 36px 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-paper);
+  background: var(--color-ground);
+}
 .note {
-  max-width: 34rem;
-  margin: 24px 0 0;
+  margin: 0;
+}
+.note p {
+  margin: 0;
   font-size: 21px;
   line-height: 1.5;
   color: var(--color-text);
   text-wrap: pretty;
 }
-.names {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 28px;
-  margin: 18px 0 0;
-}
-.signer {
+.signoff {
   display: grid;
   justify-items: center;
-  gap: 2px;
-}
-.signerName {
+  gap: 4px;
+  margin-top: 14px;
   font-size: 16px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: var(--color-text);
+  line-height: 1.4;
+  color: var(--color-text-2);
+}
+.sigs {
+  display: flex;
+  gap: 24px;
 }
 .sig {
   display: block;
@@ -42,33 +47,43 @@
 }
 
 .actions {
-  margin-top: 36px;
+  margin-top: 32px;
 }
+/* Three quiet doors on one line with middots; stacked on phones. */
 .links {
-  display: grid;
-  justify-items: center;
-  gap: 0;
-  margin: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
 }
-.share {
-  color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  cursor: pointer;
+.links li {
+  display: flex;
+  align-items: center;
 }
-.links a {
+.links li + li::before {
+  content: "·";
+  padding-inline: 10px;
+  color: var(--color-text-3);
+}
+.link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 4px;
+  color: var(--color-text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-3);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color var(--dur-ui) var(--ease-set);
 }
-.share:hover {
-  color: var(--color-link-hover);
+.link:hover {
+  color: var(--color-text);
+  text-decoration-color: currentColor;
 }
 .shareWrap {
   position: relative;
@@ -103,7 +118,7 @@
 /* The finished wall. The crew row is full bleed like the band, so both measure from the viewport's left edge. */
 .wallWrap {
   position: relative;
-  margin-top: 40px;
+  margin-top: 64px;
 }
 .crewRow {
   position: relative;
@@ -141,26 +156,10 @@
 .wallWrap > [data-band="close"] svg > g g:not([data-slot]) path {
   fill: #d9e0ea;
 }
-/* Today's unit: held back for the Closer's stomp, dropped in with a flash; the goodnight pat flashes it too. */
-.wallWrap[data-unit="wait"] [data-slot] {
-  opacity: 0;
-}
+/* Today's unit flashes when the Closer stomps or pats it. */
 @media (prefers-reduced-motion: no-preference) {
-  .wallWrap[data-unit="drop"] [data-slot] {
-    animation: unit-drop 360ms var(--ease-lay) both;
-  }
-  .wallWrap[data-unit="drop"] [data-slot] path,
   .wallWrap[data-unit="pat"] [data-slot] path {
     animation: unit-flash 420ms ease-out;
-  }
-}
-@keyframes unit-drop {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--lay-drop)));
-  }
-  40% {
-    opacity: 1;
   }
 }
 @keyframes unit-flash {
@@ -180,41 +179,49 @@
 }
 
 @media (max-width: 767.98px) {
-  .note {
-    margin-top: 16px;
+  .letter {
+    margin-top: 18px;
+    padding: 16px 16px 14px;
+  }
+  .note p {
     font-size: 18px;
   }
-  .names {
-    gap: 4px 24px;
-    margin-top: 14px;
-  }
-  .signerName {
+  .signoff {
+    margin-top: 10px;
     font-size: 15px;
   }
   .actions {
     width: 100%;
-    margin-top: 20px;
+    margin-top: 16px;
   }
   .actions > button {
     width: 100%;
   }
   .links {
-    margin-top: 8px;
-    font-size: 15px;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .links li + li::before {
+    content: none;
+  }
+  .link {
+    min-height: 34px;
   }
   .wallWrap {
-    margin-top: 12px;
+    margin-top: 48px;
   }
   .crewRow {
     --closer-c: calc(50vw + var(--slot-p));
   }
   .crewBox {
-    width: calc(var(--closer-c) + var(--closer-half, 42px * 1.07));
+    width: calc(var(--closer-c) + var(--closer-half, 36px * 1.07));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
+  .toast,
+  .link {
     transition: none;
   }
 }

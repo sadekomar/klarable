@@ -39,7 +39,7 @@ export function ShareLink({ label, copied }: { label: string; copied: string }) 
 
   return (
     <span className={styles.shareWrap}>
-      <a className={styles.share} href={mailto()} onClick={onClick}>
+      <a className={styles.link} href={mailto()} onClick={onClick} data-door="share">
         {label}
       </a>
       <span className={styles.toast} role="status" data-show={toast || undefined}>

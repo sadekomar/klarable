@@ -119,7 +119,8 @@ export const PRICING = {
 
 export const YOUR_DATA = {
   h2: "Your daily site reports stay with your company.",
-  lead: { text: "Your reports belong to your company. Only your people see them, and you can take them all.", needs: ["T3", "T6"] },
+  // COPY.md's lead opens "Your reports belong to your company.", which repeats the H2; the page starts from its second sentence.
+  lead: { text: "Only your people see them, and you can take them all.", needs: ["T3", "T6"] },
   ledger: [
     {
       term: "Not on anyone’s phone",
