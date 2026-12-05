@@ -101,13 +101,15 @@
   padding-bottom: 28px;
 }
 
-/* Where the fragment stands: a fixed stage, so the cards in a row line up. */
+/* Where the fragment stands: one rhythm in every card. The fragment hangs from the same 12 px inset at the top of
+   its card, with at least 20 px of panel under it before the term, so row 1 and row 2 read alike. */
 .stage {
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   flex: 1;
-  min-height: 176px;
-  margin-bottom: 12px;
+  min-height: 168px;
+  padding-bottom: 20px;
 }
 .card dt {
   flex: 1;
@@ -116,7 +118,7 @@
 .fragment {
   box-sizing: border-box;
   width: 100%;
-  max-width: 340px;
+  max-width: 360px;
   padding: 14px 16px;
   border-radius: 16px;
   background: var(--color-ground);
@@ -125,6 +127,7 @@
 }
 .fragLine {
   margin: 0;
+  text-wrap: balance;
   font-size: 15px;
   line-height: 1.35;
   font-weight: 600;
@@ -213,7 +216,7 @@
   color: var(--color-text-3);
 }
 
-/* Photos: drawn, never shot. */
+/* Photos: archival site prints as the thumbnails. */
 .thumbs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -221,12 +224,14 @@
   margin-top: 10px;
 }
 .thumb {
-  flex: 1;
+  display: block;
+  width: 100%;
+  height: auto;
   min-width: 0;
   aspect-ratio: 4 / 3;
+  object-fit: cover;
   border-radius: 6px;
   background: var(--color-ground-2);
-  color: var(--color-text);
 }
 .thumbOff {
   opacity: 0.3;
@@ -269,12 +274,12 @@
 .seal {
   position: relative;
   flex: none;
-  width: 72px;
-  height: 72px;
-  --seal: 72px;
+  width: 64px;
+  height: 64px;
+  --seal: 64px;
 }
 .sentFrag {
-  min-height: 112px;
+  min-height: 96px;
 }
 
 /* Phones: <details> rows, two columns. */
@@ -379,4 +384,50 @@
 
 .sentFrag .fragLine {
   font-size: 14px;
+}
+
+/* The delay reads on one line: the Delays card is the widest, so its fragment is too. */
+.bento [data-field="delays"] .fragment {
+  max-width: 420px;
+}
+.bento [data-field="delays"] .fragLine {
+  white-space: nowrap;
+}
+/* Sent by: the name and time never break apart. */
+.sentName {
+  display: block;
+  white-space: nowrap;
+}
+.sentBy {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-2);
+}
+
+/* Row 2 shares the plain card's height: the ledger page runs down the whole stage (more ruled lines, as in the
+   account book), and the Sent by slip stands as tall, its seal stamped low on the right. Same 12 px inset at the
+   top as row 1, the same 20 px above the term. */
+@media (min-width: 1024px) {
+  .bento [data-field="tomorrow"] .stage,
+  .bento [data-field="sent"] .stage {
+    align-items: stretch;
+  }
+  .bento [data-field="tomorrow"] .ledger {
+    height: auto;
+    min-height: 132px;
+  }
+  .bento [data-field="sent"] .sentFrag {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 14px 16px 16px;
+  }
+  .bento [data-field="sent"] .seal {
+    align-self: flex-end;
+    width: 96px;
+    height: 96px;
+    --seal: 96px;
+    rotate: -6deg;
+  }
 }

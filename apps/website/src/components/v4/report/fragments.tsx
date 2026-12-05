@@ -4,8 +4,9 @@
 // field, live from the shared store: change the sample in Try it and the bento above it changes too. Server
 // snapshot is the sample, so the server HTML is the finished sample day. Pictures only: aria-hidden; the <dl>
 // carries the words.
+import Image from "next/image";
 import type { CSSProperties } from "react";
-import { Seal, Sketch, onSiteOf, photoCountOf, sampleDay, testLine, tomorrowLine, useReport, windLine } from "../foundation";
+import { ART, Seal, onSiteOf, photoCountOf, sampleDay, testLine, tomorrowLine, useReport, windLine } from "../foundation";
 import styles from "./fields.module.css";
 
 const { trades, dayRuler, delays, engineer, sentAt } = sampleDay;
@@ -56,6 +57,9 @@ export function DelaysFragment() {
   );
 }
 
+/** The archival site photographs (credited on /v4/credits), as the report's thumbnails. */
+const THUMBS = [ART.talbot, ART.woolworth, ART.rizzuto].map((a) => a.files[a.files.length - 1]!);
+
 export function PhotosFragment() {
   const r = useReport();
   const n = photoCountOf(r);
@@ -65,8 +69,8 @@ export function PhotosFragment() {
         {n} {n === 1 ? "photo" : "photos"}
       </p>
       <div className={styles.thumbs}>
-        {[0, 1, 3].map((k, i) => (
-          <Sketch key={k} n={k} className={`${styles.thumb} ${i < n ? "" : styles.thumbOff}`} />
+        {THUMBS.map((f, i) => (
+          <Image key={f.src} src={f.src} alt="" width={f.width} height={f.height} sizes="96px" className={`${styles.thumb} ${i < n ? "" : styles.thumbOff}`} />
         ))}
       </div>
       <p className={styles.fragSub}>{sampleDay.site}</p>
@@ -86,7 +90,10 @@ export function SentFragment() {
   return (
     <div className={`${styles.fragment} ${styles.sentFrag}`} aria-hidden="true">
       <p className={styles.fragLine}>
-        Sent by {engineer}, {sentAt}
+        <span className={styles.sentBy}>Sent by</span>
+        <span className={styles.sentName}>
+          {engineer}, {sentAt}
+        </span>
       </p>
       <span className={styles.seal}>
         <Seal />

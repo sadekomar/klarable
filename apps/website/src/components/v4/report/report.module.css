@@ -14,12 +14,6 @@
   margin-top: 24px;
   color: var(--color-text-2);
 }
-.instruction {
-  margin: 64px 0 0;
-  font-size: var(--type-h3-size);
-  line-height: var(--type-h3-line);
-  font-weight: 600;
-}
 
 /* The CTA row: the button alone, centred, then its line and the text link. */
 .cta {
@@ -98,9 +92,6 @@
   .format {
     margin-top: 16px;
     font-size: 15px;
-  }
-  .instruction {
-    margin-top: 24px;
   }
   .cta {
     gap: 0;

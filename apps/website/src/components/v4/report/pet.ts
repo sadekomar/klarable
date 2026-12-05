@@ -9,7 +9,7 @@
 // here stands down and Try it only emits crewBus events. Transforms and opacity only; nothing loops on its own.
 // Reduced motion: no movement, only the end faces.
 
-export type PetMember = "closer" | "counter" | "chaser";
+export type PetMember = "closer" | "counter" | "chaser" | "planner";
 export type Reaction = "slump" | "perk" | "count" | "nod";
 
 type M = {
@@ -22,6 +22,12 @@ type M = {
   slumped: boolean;
   /** eyes are closed in a smile until then */
   happyUntil: number;
+  /** pupils wide (surprised, curious) until then */
+  wideUntil: number;
+  /** eyes are held on something (a petted neighbour) until then; the pointer does not move them */
+  holdUntil: number;
+  /** answered the first hover or near pass already */
+  noticed: boolean;
   lean: number;
   anim: Animation | null;
   pets: number;
@@ -36,8 +42,13 @@ export type PetHandle = {
   celebrate: (text: string) => void;
   /** a quick happy face, e.g. when a member lands on a unit it laid */
   happy: (kind: PetMember, ms?: number) => void;
-  /** two small taps, tipped toward x (the lay, CREW-LIFE.md 8.11) */
+  /** two small taps (the lay, CREW-LIFE.md 8.11) */
   taps: (kind: PetMember) => void;
+  /** catching something on its head: a squash and wide eyes */
+  catchIt: (kind: PetMember) => void;
+  /** a lean held until the next movement, -1 left, 1 right */
+  lean: (kind: PetMember, dir: number) => void;
+  stomp: (kind: PetMember) => void;
   destroy: () => void;
 };
 
@@ -46,12 +57,10 @@ const EYE_Y = 0.09;
 
 export function attachPets(
   layer: HTMLElement,
-  opts: { lookAt: () => Element | null; reduced: () => boolean; classes: { bubble: string; burst: string } },
+  opts: { lookAt: () => Element | null; reduced: () => boolean; classes: { bubble: string; burst: string; heart: string } },
 ): PetHandle {
   const live = () => !!layer.querySelector("[data-crew-stage][data-live]");
-  const members: M[] = Array.from(layer.querySelectorAll<HTMLElement>("[data-crew-stage] > [data-kind]"))
-    .filter((el) => el.dataset.kind !== "planner")
-    .map((el) => ({
+  const members: M[] = Array.from(layer.querySelectorAll<HTMLElement>("[data-crew-stage] > [data-kind]")).map((el) => ({
       el,
       kind: el.dataset.kind as PetMember,
       eyes: Array.from(el.querySelectorAll<SVGGraphicsElement>("svg circle")),
@@ -59,6 +68,9 @@ export function attachPets(
       gy: 0,
       slumped: false,
       happyUntil: 0,
+      wideUntil: 0,
+      holdUntil: 0,
+      noticed: false,
       lean: 0,
       anim: null,
       pets: 0,
@@ -85,8 +97,10 @@ export function attachPets(
   // ---- the face: pupils follow a point; a smile is the pupils raised and pressed flat (closed, happy eyes) ----
   const eyeTransform = (m: M, now = performance.now()) => {
     if (m.happyUntil > now) return `translate(0px, 0.03px) scale(1.55, 0.3)`;
-    const gy = m.slumped ? Math.max(m.gy, 0.05) : m.gy;
-    return `translate(${m.gx.toFixed(3)}px, ${gy.toFixed(3)}px)`;
+    // slumped: eyes down and away from the phone, half shut
+    if (m.slumped) return `translate(-0.07px, 0.1px) scale(1, 0.62)`;
+    const wide = m.wideUntil > now ? " scale(1.38)" : "";
+    return `translate(${m.gx.toFixed(3)}px, ${m.gy.toFixed(3)}px)${wide}`;
   };
   const paintEyes = (m: M) => {
     const t = eyeTransform(m);
@@ -120,7 +134,7 @@ export function attachPets(
   };
 
   // ---- the body: one WAAPI animation on `transform` at a time, about the foot; `translate` is Try it's ----
-  const rest = (m: M) => (m.slumped ? "scale(1.05, 0.9) rotate(-2deg)" : `rotate(${m.lean}deg)`);
+  const rest = (m: M) => (m.slumped ? "translateX(-6%) scale(1.1, 0.82) rotate(-5deg)" : `rotate(${m.lean}deg)`);
   const move = (m: M, frames: Keyframe[], duration: number, easing = "linear") => {
     if (opts.reduced()) return;
     m.anim?.cancel();
@@ -164,26 +178,83 @@ export function attachPets(
       ],
       620,
     );
+  /** A heart that rises from the member's head and fades: the purr, readable from a metre away. */
+  const heart = (m: M) => {
+    if (opts.reduced()) return;
+    const p = at(m);
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", opts.classes.heart);
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M8 14.2 2.3 8.6A3.4 3.4 0 0 1 8 4.1a3.4 3.4 0 0 1 5.7 4.5Z");
+    svg.appendChild(path);
+    svg.style.left = `${p.x + p.w * 0.22 - 11}px`;
+    svg.style.top = `${p.top - 6}px`;
+    layer.appendChild(svg);
+    svg
+      .animate(
+        [
+          { transform: "translateY(4px) scale(0.4)", opacity: 0 },
+          { transform: "translateY(-6px) scale(1.1)", opacity: 1, offset: 0.25 },
+          { transform: "translateY(-14px) scale(1)", opacity: 1, offset: 0.7 },
+          { transform: "translateY(-22px) scale(0.95)", opacity: 0 },
+        ],
+        { duration: 1300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      )
+      .finished.then(
+        () => svg.remove(),
+        () => svg.remove(),
+      );
+  };
+  /** The others turn to look at a member being pet, and hold the look for a moment. */
+  const glance = (m: M) => {
+    const r = m.el.getBoundingClientRect();
+    const now = performance.now();
+    for (const o of members) {
+      if (o === m || !shown(o)) continue;
+      gazeAt(o, r.left + r.width / 2, r.top + r.height * 0.4);
+      o.holdUntil = now + 1500;
+    }
+  };
   const purr = (m: M) => {
     const now = performance.now();
     if (now - m.lastPurr < 1600) return;
     m.lastPurr = now;
-    happy(m, 1400);
+    happy(m, 1700);
+    heart(m);
+    later(420, () => heart(m));
+    glance(m);
     move(
       m,
       [
-        { transform: "rotate(-3deg) scale(1.02, 0.98)", offset: 0.12 },
-        { transform: "rotate(3deg) scale(1.02, 0.98)", offset: 0.26 },
-        { transform: "rotate(-2.5deg) scale(1.02, 0.98)", offset: 0.4 },
-        { transform: "rotate(2deg) scale(1.02, 0.98)", offset: 0.54 },
-        { transform: "rotate(-1deg) scale(1.01, 0.99)", offset: 0.66 },
-        // one breath, then still
-        { transform: "scale(1.035, 0.955)", offset: 0.84 },
+        // a slow breath in and out, twice, with a small wobble
+        { transform: "rotate(-2.5deg) scale(1.08, 0.9)", offset: 0.18 },
+        { transform: "rotate(2.5deg) scale(0.96, 1.07)", offset: 0.4 },
+        { transform: "rotate(-2deg) scale(1.07, 0.91)", offset: 0.62 },
+        { transform: "rotate(1.5deg) scale(0.97, 1.05)", offset: 0.82 },
       ],
-      1300,
+      1600,
       "ease-in-out",
     );
-    petted(m, 1400);
+    petted(m, 1650);
+  };
+  /** The first hover or near pass: eyes go wide and turn to the pointer, a small lean toward it. */
+  const notice = (m: M, x: number) => {
+    if (m.noticed || m.happyUntil > performance.now()) return;
+    m.noticed = true;
+    m.wideUntil = performance.now() + 700;
+    for (const e of m.eyes) e.style.transition = "transform 120ms cubic-bezier(0.22, 1, 0.36, 1)";
+    paintEyes(m);
+    later(720, () => {
+      paintEyes(m);
+      later(200, () => m.eyes.forEach((e) => (e.style.transition = "")));
+    });
+    const r = m.el.getBoundingClientRect();
+    const dir = Math.sign(x - (r.left + r.width / 2)) || 1;
+    if (!m.anim || m.anim.playState !== "running")
+      move(m, [{ transform: `rotate(${dir * 4}deg) scale(0.97, 1.05)`, offset: 0.35 }, { transform: `rotate(${dir * 2}deg)`, offset: 0.7 }], 640, "ease-out");
   };
 
   /** Each member's own tic, shown on every third pet. */
@@ -200,14 +271,42 @@ export function attachPets(
         }),
       );
     } else if (m.kind === "chaser") {
-      // checks a watch that is not there
-      m.gx = -0.06;
-      m.gy = 0.06;
+      // taps a watch that is not there, three times, eyes on it
+      m.gx = -0.07;
+      m.gy = 0.07;
+      m.holdUntil = performance.now() + 1100;
       paintEyes(m);
-      move(m, [{ transform: "rotate(-7deg) scale(1, 0.97)", offset: 0.25 }, { transform: "rotate(-7deg) scale(1, 0.97)", offset: 0.8 }], 1000, "ease-in-out");
-      later(1000, () => blink(m));
+      move(
+        m,
+        [
+          { transform: "rotate(-8deg) scale(1, 0.97)", offset: 0.15 },
+          { transform: "rotate(-8deg) scale(1.03, 0.93)", offset: 0.3 },
+          { transform: "rotate(-8deg) scale(1, 0.97)", offset: 0.42 },
+          { transform: "rotate(-8deg) scale(1.03, 0.93)", offset: 0.56 },
+          { transform: "rotate(-8deg) scale(1, 0.97)", offset: 0.68 },
+          { transform: "rotate(-8deg) scale(1.03, 0.93)", offset: 0.8 },
+        ],
+        1100,
+        "ease-in-out",
+      );
+      later(1100, () => blink(m));
+    } else if (m.kind === "planner") {
+      // a slow, contented double blink, settling lower
+      blink(m);
+      later(380, () => blink(m));
+      move(m, [{ transform: "scale(1.06, 0.92)", offset: 0.5 }], 900, "ease-in-out");
     } else {
-      stomp(m);
+      // the Closer salutes: a sharp tip back, held, and a nod
+      happy(m, 900);
+      move(
+        m,
+        [
+          { transform: "rotate(7deg) scale(0.97, 1.05)", offset: 0.2, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          { transform: "rotate(7deg) scale(0.97, 1.05)", offset: 0.65 },
+          { transform: "rotate(-2deg) scale(1.04, 0.95)", offset: 0.82 },
+        ],
+        900,
+      );
     }
   };
   const petted = (m: M, after: number) => {
@@ -233,18 +332,48 @@ export function attachPets(
   const frame = () => {
     raf = 0;
     if (live() || !visible) return;
-    for (const m of members) if (shown(m)) gazeAt(m, px, py);
+    const now = performance.now();
+    for (const m of members) {
+      if (!shown(m) || m.holdUntil > now) continue;
+      gazeAt(m, px, py);
+      if (!m.noticed && !opts.reduced()) {
+        const r = m.el.getBoundingClientRect();
+        if (Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2)) < r.width * 0.75) notice(m, px);
+      }
+    }
   };
   const onMove = (e: PointerEvent) => {
     px = e.clientX;
     py = e.clientY;
     lastMove = performance.now();
+    idleDone = false;
     if (!raf) raf = requestAnimationFrame(frame);
   };
   window.addEventListener("pointermove", onMove, { passive: true });
-  // with no pointer for 3 s, eyes go back to the phone
+  // With no pointer for 3 s, eyes go back to the phone. After 8 s with no input, one member does one small thing
+  // (a stretch and a yawn, or a peek at the phone), then holds still until the next input: alive, never a loop.
+  let idleDone = false;
+  let idleTurn = 0;
   const idle = window.setInterval(() => {
-    if (!live() && visible && performance.now() - lastMove > 3000) lookHome();
+    if (live() || !visible) return;
+    const quiet = performance.now() - lastMove;
+    if (quiet > 3000) lookHome();
+    if (quiet > 8000 && !idleDone && !opts.reduced()) {
+      idleDone = true;
+      const pool = members.filter(shown);
+      const m = pool[idleTurn++ % Math.max(1, pool.length)];
+      if (!m || m.slumped) return;
+      if (idleTurn % 2) {
+        move(m, [{ transform: "scale(0.94, 1.1)", offset: 0.35 }, { transform: "scale(0.94, 1.1)", offset: 0.6 }, { transform: "scale(1.06, 0.93)", offset: 0.8 }], 1400, "ease-in-out");
+        later(500, () => blink(m));
+      } else {
+        const t = opts.lookAt();
+        const r = t?.getBoundingClientRect();
+        const me = m.el.getBoundingClientRect();
+        const dir = r ? Math.sign(r.left + r.width / 2 - (me.left + me.width / 2)) || -1 : -1;
+        move(m, [{ transform: `rotate(${dir * 7}deg) translateY(-6%)`, offset: 0.3 }, { transform: `rotate(${dir * 7}deg) translateY(-6%)`, offset: 0.75 }], 1500, "ease-in-out");
+      }
+    }
   }, 1000);
   lookHome();
 
@@ -291,7 +420,10 @@ export function attachPets(
   const onDown = (e: PointerEvent) => {
     if (live()) return;
     const m = memberOf(e);
+    lastMove = performance.now();
+    idleDone = false;
     if (!m) return;
+    m.noticed = true;
     m.press = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, hold: 0, moved: false };
     if (opts.reduced()) return;
     squash(m);
@@ -317,6 +449,7 @@ export function attachPets(
         else {
           hop(m);
           happy(m, 800);
+          glance(m);
         }
         petted(m, 700);
       }
@@ -344,7 +477,9 @@ export function attachPets(
   const onEnter = (e: PointerEvent) => {
     if (live() || e.pointerType !== "mouse" || opts.reduced()) return;
     const m = memberOf(e);
-    if (m && (!m.anim || m.anim.playState !== "running")) move(m, [{ transform: "scale(0.98, 1.03)", offset: 0.4 }], 260, "ease-out");
+    if (!m) return;
+    if (!m.noticed) notice(m, e.clientX);
+    else if (!m.anim || m.anim.playState !== "running") move(m, [{ transform: "scale(0.97, 1.04)", offset: 0.4 }], 280, "ease-out");
   };
   layer.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp, { passive: true });
@@ -359,69 +494,86 @@ export function attachPets(
     const r = m.el.getBoundingClientRect();
     return { x: r.left - l.left + r.width / 2, top: r.top - l.top, h: r.height, w: r.width, right: r.right };
   };
-  const burst = (m: M) => {
+  /** "Sent it.": a speech bubble above the member, kept inside the layer, its tail pointing at the member; the burst
+   *  radiates from behind the bubble (never over it) and fades out with it, about 1.7 s. */
+  const sentIt = (m: M, text: string) => {
+    const reduced = opts.reduced();
     const p = at(m);
-    const R = p.w * 0.82;
+    const lw = layer.getBoundingClientRect().width;
+    const b = document.createElement("span");
+    b.className = opts.classes.bubble;
+    b.textContent = text;
+    layer.appendChild(b);
+    const bw = b.offsetWidth;
+    const bh = b.offsetHeight;
+    const R = Math.max(bw, 60) * 0.78;
+    // centre over the member, nudged so the bubble and its burst stay inside the layer
+    const cx = Math.min(Math.max(p.x + p.w * 0.15, R + 2), lw - R - 2);
+    const top = p.top - bh - 18;
+    const left = cx - bw / 2;
+    b.style.left = `${left}px`;
+    b.style.top = `${top}px`;
+    b.style.setProperty("--tail-x", `${Math.min(Math.max(p.x - left, 14), bw - 14)}px`);
+    const DUR = 1700;
+    b.animate(
+      reduced
+        ? [{ opacity: 1 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }]
+        : [
+            { opacity: 0, transform: "scale(0.4)" },
+            { opacity: 1, transform: "scale(1.06)", offset: 0.1 },
+            { opacity: 1, transform: "scale(1)", offset: 0.18 },
+            { opacity: 1, transform: "scale(1)", offset: 0.86 },
+            { opacity: 0, transform: "scale(0.96)" },
+          ],
+      { duration: DUR, easing: "ease-out" },
+    ).finished.then(
+      () => b.remove(),
+      () => b.remove(),
+    );
+    later(DUR + 60, () => b.remove());
+    if (reduced) return;
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", opts.classes.burst);
     svg.setAttribute("viewBox", `${-R} ${-R} ${2 * R} ${2 * R}`);
     svg.setAttribute("width", String(2 * R));
     svg.setAttribute("height", String(2 * R));
-    svg.style.left = `${p.x - R}px`;
-    svg.style.top = `${p.top + p.h * 0.55 - R}px`;
-    // sun, coral, deep blue and grey; never light blue (that is today's unit)
+    svg.style.left = `${cx - R}px`;
+    svg.style.top = `${top + bh / 2 - R}px`;
+    // sun, coral, deep blue and grey; never light blue (that is today's unit). Lines start outside the bubble.
     const inks = ["var(--crew-counter)", "var(--color-accent-2)", "var(--crew-closer)", "var(--color-text-3)"];
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI + (i / 9) * Math.PI;
+    const rx = bw / 2 + 8;
+    const ry = bh / 2 + 8;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.26;
+      const ex = Math.cos(a);
+      const ey = Math.sin(a);
+      // where the ray leaves the bubble's ellipse, then out toward R
+      const k = 1 / Math.hypot(ex / rx, ey / ry);
       const line = document.createElementNS(ns, "line");
-      line.setAttribute("x1", String(Math.cos(a) * R * 0.7));
-      line.setAttribute("y1", String(Math.sin(a) * R * 0.7));
-      line.setAttribute("x2", String(Math.cos(a) * R * 0.98));
-      line.setAttribute("y2", String(Math.sin(a) * R * 0.98));
+      line.setAttribute("x1", String(ex * k));
+      line.setAttribute("y1", String(ey * k));
+      line.setAttribute("x2", String(ex * Math.min(R - 2, k + 14)));
+      line.setAttribute("y2", String(ey * Math.min(R - 2, k + 14)));
       line.setAttribute("stroke", inks[i % inks.length]!);
-      line.setAttribute("pathLength", "1");
       svg.appendChild(line);
     }
-    layer.appendChild(svg);
-    const a = svg.animate(
-      [
-        { opacity: 0, transform: "scale(0.7)" },
-        { opacity: 1, transform: "scale(1)", offset: 0.25 },
-        { opacity: 1, transform: "scale(1.06)", offset: 0.75 },
-        { opacity: 0, transform: "scale(1.1)" },
-      ],
-      { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-    a.finished.then(() => svg.remove(), () => svg.remove());
-  };
-  const bubble = (m: M, text: string) => {
-    const p = at(m);
-    const b = document.createElement("span");
-    b.className = opts.classes.bubble;
-    b.textContent = text;
-    layer.appendChild(b);
-    const lw = layer.getBoundingClientRect().width;
-    const bw = b.offsetWidth;
-    // beside the Closer, to the right unless that runs off the layer, never over the course's words
-    const right = p.x + p.w / 2 + 6 + bw < lw;
-    b.dataset.side = right ? "right" : "left";
-    b.style.left = `${right ? p.x + p.w * 0.3 : p.x - p.w * 0.3 - bw}px`;
-    b.style.top = `${p.top - b.offsetHeight - 16}px`;
-    const reduced = opts.reduced();
-    const a = b.animate(
-      reduced
-        ? [{ opacity: 1 }, { opacity: 1 }]
-        : [
-            { opacity: 0, transform: "scale(0)" },
-            { opacity: 1, transform: "scale(1.06)", offset: 0.12 },
-            { opacity: 1, transform: "scale(1)", offset: 0.2 },
-            { opacity: 1, transform: "scale(1)", offset: 0.9 },
-            { opacity: 0, transform: "scale(1)" },
-          ],
-      { duration: reduced ? 1800 : 1900, easing: "ease-out" },
-    );
-    a.finished.then(() => b.remove(), () => b.remove());
+    layer.insertBefore(svg, b);
+    svg
+      .animate(
+        [
+          { opacity: 0, transform: "scale(0.8)" },
+          { opacity: 1, transform: "scale(1)", offset: 0.14 },
+          { opacity: 1, transform: "scale(1.04)", offset: 0.6 },
+          { opacity: 0, transform: "scale(1.1)" },
+        ],
+        { duration: DUR - 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      )
+      .finished.then(
+        () => svg.remove(),
+        () => svg.remove(),
+      );
+    later(DUR, () => svg.remove());
   };
 
   const handle: PetHandle = {
@@ -465,14 +617,11 @@ export function attachPets(
       );
       if (!closer || !shown(closer)) return;
       const reduced = opts.reduced();
-      later(reduced ? 0 : 270, () => {
-        stomp(closer);
-        happy(closer, 1500);
+      later(reduced ? 0 : 120, () => {
+        if (!reduced) hop(closer, 0.36);
+        happy(closer, 1600);
       });
-      later(reduced ? 0 : 520, () => {
-        if (!reduced) burst(closer);
-        bubble(closer, text);
-      });
+      later(reduced ? 0 : 200, () => sentIt(closer, text));
     },
     happy(kind, ms) {
       if (live()) return;
@@ -492,6 +641,26 @@ export function attachPets(
         ],
         360,
       );
+    },
+    catchIt(kind) {
+      if (live()) return;
+      const m = byKind(kind);
+      if (!m) return;
+      m.wideUntil = performance.now() + 500;
+      paintEyes(m);
+      later(520, () => paintEyes(m));
+      move(m, [{ transform: "scale(1.12, 0.84)", offset: 0.3 }, { transform: "scale(0.97, 1.04)", offset: 0.7 }], 300, "ease-out");
+    },
+    lean(kind, dir) {
+      if (live()) return;
+      const m = byKind(kind);
+      if (!m || opts.reduced()) return;
+      move(m, [{ transform: `rotate(${dir * 9}deg) translateX(${dir * 4}%)`, offset: 0.5 }, { transform: `rotate(${dir * 9}deg) translateX(${dir * 4}%)`, offset: 0.8 }], 520, "ease-in-out");
+    },
+    stomp(kind) {
+      if (live()) return;
+      const m = byKind(kind);
+      if (m) stomp(m);
     },
     destroy() {
       cancelAnimationFrame(raf);

@@ -4,11 +4,12 @@
 // components/v2/try.tsx and mocks.tsx (PhoneFrame), rebuilt on the v4 tokens and the shared report store. Every
 // control is a real button or switch; the course and the crew beside it only mirror what happens here. The phone
 // never shows a time against an entry: the clock is the phone's own, the delay hours are what the engineer typed.
+import Image from "next/image";
 import { useId, type Ref } from "react";
 import {
+  ART,
   PART_ORDER,
   Seal,
-  Sketch,
   equipmentOn,
   lines,
   onSiteOf,
@@ -114,10 +115,27 @@ function Filling(p: PhoneProps & { allAdded: boolean }) {
       </div>
 
       <div className={styles.foot}>
-        <button type="button" className={styles.add} aria-disabled={!p.canAdd} onClick={() => p.canAdd && p.onAdd()}>
+        <button
+          type="button"
+          className={styles.add}
+          aria-disabled={!p.canAdd}
+          data-laid={(!p.canAdd && p.report.parts[tab].added) || undefined}
+          onClick={() => p.canAdd && p.onAdd()}
+        >
+          {!p.canAdd && p.report.parts[tab].added && (
+            <svg viewBox="0 0 14 14" aria-hidden="true" className={styles.check}>
+              <path d="M2.5 7.4 5.6 10.3 11.5 3.8" />
+            </svg>
+          )}
           {COPY.stage.add}
         </button>
-        <button type="button" className={styles.send} data-ready={p.allAdded || undefined} onClick={p.onSend}>
+        <button
+          type="button"
+          className={styles.send}
+          data-ready={p.allAdded || undefined}
+          data-next={(!p.canAdd && p.report.parts[tab].added) || undefined}
+          onClick={p.onSend}
+        >
           {COPY.stage.send}
         </button>
         <p className={styles.under}>{COPY.stage.under}</p>
@@ -232,20 +250,32 @@ function Delays({ report, onEdit, drying }: PhoneProps) {
   );
 }
 
+/** Four archival site photographs stand for the day's pictures (PAGE.md 6, credited on /v4/credits); the other
+ *  seven are one "+7" tile that attaches or drops them together. */
+const PLATES = [ART.talbot, ART.woolworth, ART.rizzuto, ART.heliopolis].map((a) => a.files[a.files.length - 1]!);
+const SHOWN = PLATES.length;
+
 function Photos({ report, picked, onPick, drying }: PhoneProps) {
+  const rest = PHOTO_SLOTS - SHOWN;
+  const restOn = picked.slice(SHOWN).every(Boolean);
   return (
     <>
       <Line part="photos" drying={drying}>
         {photoCountOf(report)} {photoCountOf(report) === 1 ? "photo" : "photos"}
       </Line>
       <ul className={styles.grid}>
-        {Array.from({ length: PHOTO_SLOTS }, (_, i) => (
-          <li key={i}>
+        {PLATES.map((f, i) => (
+          <li key={f.src}>
             <button type="button" aria-pressed={picked[i]} aria-label={`${photos.names[i % photos.names.length]}, photo ${i + 1}`} onClick={() => onPick(i)}>
-              <Sketch n={i} className={styles.sketch} />
+              <Image src={f.src} alt="" width={f.width} height={f.height} sizes="120px" className={styles.plate} />
             </button>
           </li>
         ))}
+        <li className={styles.more}>
+          <button type="button" aria-pressed={restOn} aria-label={`${rest} more photos`} onClick={() => onPick(-1)}>
+            <span>+{rest}</span>
+          </button>
+        </li>
       </ul>
     </>
   );

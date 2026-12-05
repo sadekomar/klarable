@@ -25,7 +25,6 @@ export function DailySiteReport() {
       <Fields />
       <p className={`${text.body} ${styles.format}`}>{COPY.format}</p>
 
-      <p className={styles.instruction}>{COPY.instruction}</p>
       <TryIt dateShort={date.short} />
 
       <div className={styles.cta}>

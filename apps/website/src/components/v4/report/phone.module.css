@@ -333,37 +333,73 @@ li:last-child > .switchRow {
 .grid {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 64px;
   gap: 6px;
   margin: 12px 0 0;
   padding: 0;
 }
+.grid li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
 .grid button {
+  position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
+  overflow: hidden;
   background: var(--color-ground-2);
   color: var(--color-text);
   cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px var(--color-text);
+  box-shadow: 0 0 0 1.5px var(--color-text);
   transition:
     box-shadow var(--dur-ui) var(--ease-set),
     opacity var(--dur-ui) var(--ease-set),
     transform 90ms var(--ease-set);
 }
 .grid button[aria-pressed="false"] {
-  opacity: 0.4;
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  opacity: 0.35;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+/* An archival print: the ink duotone baked in the file, a hairline paper edge inside. */
+.plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The "+7" tile closes the last row beside the fourth plate. */
+.grid li.more {
+  grid-column: span 2;
+}
+.grid button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--color-ground);
+  pointer-events: none;
+}
+.more button {
+  display: grid;
+  place-items: center;
+  background: var(--color-ground-2);
+  font-family: var(--font-data);
+  font-size: 15px;
+  font-weight: 500;
+}
+.more button::after {
+  box-shadow: none;
 }
 .grid button:active {
   transform: scale(0.96);
-}
-.sketch {
-  width: 100%;
-  height: 100%;
 }
 
 .foot {
@@ -402,6 +438,49 @@ li:last-child > .switchRow {
   background: var(--color-ground-2);
   color: var(--color-text-3);
   cursor: default;
+}
+/* In the report: a check, ink text on the panel, so it reads as done, not broken. */
+.add[data-laid] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--color-ground-2);
+  color: var(--color-text);
+}
+.check {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check path {
+    stroke-dasharray: 14;
+    animation: tick 280ms var(--ease-set);
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 14;
+  }
+}
+/* Send is the next thing to press: one ring, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .send[data-next] {
+    animation: next 900ms var(--ease-set) 1;
+  }
+}
+@keyframes next {
+  0% {
+    box-shadow: inset 0 0 0 1.5px var(--color-text), 0 0 0 0 color-mix(in srgb, var(--color-link) 45%, transparent);
+  }
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--color-text), 0 0 0 10px transparent;
+  }
 }
 .send {
   border: 0;
@@ -469,25 +548,28 @@ li:last-child > .switchRow {
 .seal {
   position: relative;
   flex: none;
-  width: 52px;
-  height: 52px;
-  --seal: 52px;
+  width: 68px;
+  height: 68px;
+  --seal: 68px;
 }
 .sent > * {
   flex-shrink: 0;
 }
 .sentRows {
   flex-shrink: 1 !important;
-  margin: 0;
+  margin: 4px 0 0;
   flex: 1;
   min-height: 0;
   overflow: hidden;
+}
+.sentRows div:last-child {
+  border-bottom: 0;
 }
 .sentRows div {
   display: grid;
   grid-template-columns: 76px 1fr;
   gap: 8px;
-  padding: 7px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--color-line);
   font-size: 12.5px;
   line-height: 1.35;
@@ -508,23 +590,36 @@ li:last-child > .switchRow {
   box-shadow: inset 0 0 0 1.5px var(--color-text);
 }
 
+/* Phones: drawn 300 x 450 and zoomed to 0.8 (240 x 360), so phone, course and band fit one screen together. */
 @media (max-width: 767.98px) {
   .frame {
-    height: 480px;
+    height: 450px;
     zoom: 0.8;
+  }
+  .status {
+    height: 34px;
+  }
+  .appbar {
+    padding: 4px 18px 6px;
+  }
+  .tab {
+    height: 36px;
   }
   .panel {
     padding-top: 10px;
   }
+  .line {
+    font-size: 18px;
+  }
   .rows {
-    margin-top: 6px;
+    margin-top: 4px;
   }
   .row {
-    min-height: 38px;
+    min-height: 36px;
   }
   .stepper button {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
   .switchRow {
     min-height: 42px;
@@ -532,14 +627,32 @@ li:last-child > .switchRow {
   .ruler {
     margin-top: 10px;
   }
+  .grid {
+    margin-top: 8px;
+    grid-auto-rows: 42px;
+    gap: 5px;
+  }
+  .grid button {
+    min-height: 0;
+  }
   .foot {
     gap: 6px;
-    padding: 8px 18px 14px;
+    padding: 8px 18px 12px;
+  }
+  .sent {
+    padding: 2px 18px 14px;
+  }
+  .seal {
+    width: 56px;
+    height: 56px;
+    --seal: 56px;
+  }
+  .sentHead {
+    padding-bottom: 6px;
   }
   .sentRows div {
     padding: 4px 0;
-  }
-  .sentRows div:nth-child(n + 6) {
-    display: none;
+    font-size: 12px;
+    line-height: 1.3;
   }
 }

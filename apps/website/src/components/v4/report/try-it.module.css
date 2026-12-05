@@ -7,17 +7,17 @@
 .wrap {
   container-type: inline-size;
   position: relative;
-  margin-top: 32px;
+  margin-top: 64px;
 
-  --crew-h: 56px;
+  --crew-h: 82px;
   --crew-w: calc(var(--crew-h) * 1.9);
   --stack-y: calc(var(--crew-h) * 0.9);
   --phone-w: 300px;
   /* the page gutter past the content column, less the 16 px every view keeps clear */
   --gutter-free: max(0px, calc((100vw - 100cqw) / 2 - 16px));
-  --right-room: max(0px, calc(var(--crew-w) + 32px - var(--gutter-free)));
-  --cx-home: calc(var(--phone-w) + 24px + var(--crew-w) / 2);
-  --course-left: calc(var(--phone-w) + 48px + var(--crew-w));
+  --right-room: max(0px, calc(var(--crew-w) + 24px - var(--gutter-free)));
+  --cx-home: calc(var(--phone-w) + 20px + var(--crew-w) / 2);
+  --course-left: calc(var(--phone-w) + 40px + var(--crew-w));
   --uj: 8px;
   --uw: min(176px, calc((100cqw - var(--course-left) - var(--right-room) - 3 * var(--uj)) / 4));
   --uh: calc(var(--uw) / 1.9);
@@ -27,16 +27,11 @@
   --cx-equipment: calc(var(--course-left) + var(--uw) * 1.5 + var(--uj));
   --cx-delays: calc(var(--course-left) + var(--uw) * 2.5 + var(--uj) * 2);
   --cx-photos: calc(var(--course-left) + var(--uw) * 3.5 + var(--uj) * 3);
-  /* at a unit's right end, a little over its edge, looking into the next slot */
-  --cx-equipmentR: calc(var(--course-left) + var(--uw) * 2 + var(--uj) - var(--crew-w) / 2 + 12px);
-  --cx-delaysR: calc(var(--course-left) + var(--uw) * 3 + var(--uj) * 2 - var(--crew-w) / 2 + 12px);
-  --cx-right: calc(var(--course-left) + var(--course-w) + 16px + var(--crew-w) / 2);
-  --cx-slot: calc(var(--course-left) + 24px);
-  /* the caption and the live region sit just above the crew, so the right column reads as one picture with the
-     course, and the air above them joins the section's own */
-  --text-bottom: calc(var(--uh) + var(--crew-h) * 1.12 + 64px);
+  --cx-right: calc(var(--course-left) + var(--course-w) + 12px + var(--crew-w) / 2);
 }
 
+/* Desktop: one picture. The caption sits level with the phone's top, the live region under it; the course, the
+   crew and today's slot own the lower half, all standing on band 3. */
 .stage {
   position: relative;
   height: 600px;
@@ -50,23 +45,32 @@
   bottom: 0;
 }
 
-.caption {
+.instruction {
   position: absolute;
-  bottom: calc(var(--text-bottom) + 40px);
+  bottom: calc(var(--uh) + var(--crew-h) * 1.8 + 16px + 26px + 6px);
   left: var(--course-left);
   margin: 0;
-  max-width: 24ch;
-  font-size: 24px;
-  line-height: 32px;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.caption {
+  position: absolute;
+  /* anchored to the course: just above the highest a member stands (the Chaser on the Counter's back) */
+  bottom: calc(var(--uh) + var(--crew-h) * 1.8 + 16px);
+  left: var(--course-left);
+  margin: 0;
+  font-size: 17px;
+  line-height: 26px;
   font-weight: 400;
-  letter-spacing: -0.005em;
-  color: var(--color-text);
-  text-wrap: balance;
+  color: var(--color-text-2);
+  white-space: nowrap;
 }
 /* "Report sent at 17:42.": under the caption on desktop, under the course on phones. */
 .live {
   position: absolute;
-  top: calc(600px - var(--text-bottom) - 30px);
+  top: calc(600px - var(--uh) - var(--crew-h) * 1.8 - 12px);
   left: var(--course-left);
   margin: 0;
   min-height: 1.55em;
@@ -155,13 +159,26 @@
   translate: calc(var(--chaser-x) - 50%) calc(-1 * var(--chaser-y));
   z-index: 1;
 }
+.crew [data-crew-stage] > [data-kind="planner"] {
+  translate: calc(var(--planner-x) - 50%) calc(-1 * var(--planner-y));
+}
+/* Petting is the point: a hand on fine pointers, a closed hand while held. */
+@media (hover: hover) and (pointer: fine) {
+  .crew [data-crew-stage] > [data-kind] {
+    cursor: grab;
+  }
+  .crew [data-crew-stage] > [data-kind]:active {
+    cursor: grabbing;
+  }
+}
 
-/* Marks: the burst behind the Closer and its "Sent it." bubble (CREW-LIFE.md 8.9). */
+/* Marks (CREW-LIFE.md 8.9): "Sent it." is a real speech bubble in Plex Mono, the burst drawn behind it, both kept
+   inside the stage. A heart over a member being pet. */
 .burst {
   position: absolute;
   overflow: visible;
   pointer-events: none;
-  z-index: 0;
+  z-index: 3;
 }
 .burst line {
   stroke-width: 3;
@@ -170,47 +187,77 @@
 }
 .bubble {
   position: absolute;
-  z-index: 3;
-  padding: 6px 12px 7px;
-  border: 1px solid var(--color-text);
-  border-radius: 14px;
+  z-index: 4;
+  padding: 9px 14px 10px;
+  border: 1.5px solid var(--color-text);
+  border-radius: 12px;
   background: var(--color-ground);
   color: var(--color-text);
-  font-family: var(--font-text);
-  font-size: 15px;
+  font-family: var(--font-data);
+  font-size: 13px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 16px;
+  letter-spacing: 0;
   white-space: nowrap;
   pointer-events: none;
-  transform-origin: 0% 100%;
-}
-.bubble[data-side="left"] {
-  transform-origin: 100% 100%;
+  transform-origin: var(--tail-x, 18px) 100%;
 }
 .bubble::after {
   content: "";
   position: absolute;
-  left: 12px;
-  bottom: -6px;
-  width: 10px;
-  height: 10px;
-  border-right: 1px solid var(--color-text);
-  border-bottom: 1px solid var(--color-text);
+  left: calc(var(--tail-x, 18px) - 6px);
+  bottom: -7px;
+  width: 11px;
+  height: 11px;
+  border-right: 1.5px solid var(--color-text);
+  border-bottom: 1.5px solid var(--color-text);
   background: var(--color-ground);
   transform: rotate(45deg);
 }
-.bubble[data-side="left"]::after {
-  left: auto;
-  right: 12px;
+.heart {
+  position: absolute;
+  z-index: 4;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  fill: var(--color-accent-2);
 }
 
-/* Below 1024: stacked. Only the member who owns the open tab stands by the course (the Closer from the set on). */
+/* Today's unit on its way: a band unit in light blue, carried from the block to the Closer and set into the slot. */
+.brick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--color-brand);
+  box-shadow: inset 0 -3px 0 var(--color-brand-bed);
+  transform-origin: 0 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.brick[data-on] {
+  visibility: visible;
+}
+.dust {
+  position: absolute;
+  z-index: 3;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-wall-bed) 80%, var(--color-text-3));
+  pointer-events: none;
+}
+
+/* Below 1024: stacked. Only the member who owns the open tab stands by the course, over that tab's slot (the
+   Closer from the set on, beside today's slot). */
 @media (max-width: 1023.98px) {
   .wrap {
     --uw: 136px;
     --uj: 6px;
     --course-left: calc((100cqw - var(--course-w)) / 2);
-    margin-top: 20px;
+    margin-top: 24px;
   }
   .stage {
     display: flex;
@@ -218,15 +265,22 @@
     align-items: center;
     height: auto;
   }
+  .instruction,
   .caption,
   .phone,
   .course {
     position: relative;
     inset: auto;
   }
+  .instruction {
+    align-self: stretch;
+    margin: 0 0 20px;
+    white-space: normal;
+  }
   .caption {
     align-self: stretch;
     max-width: none;
+    white-space: normal;
     margin: 0 0 16px;
     font-size: 19px;
     line-height: 26px;
@@ -235,20 +289,13 @@
   .course {
     align-self: flex-start;
     margin-left: var(--course-left);
-    margin-top: 76px;
-  }
-  /* Tomorrow's empty slots are not drawn here: the Closer stands on the band over today's unit. */
-  .stage[data-phase="done"] .course {
-    visibility: hidden;
+    margin-top: calc(var(--crew-h) * 1.12 + 8px);
   }
   .live {
     position: static;
     margin-top: 10px;
     text-align: center;
     color: var(--color-text);
-  }
-  .live:empty {
-    display: none;
   }
   .crew [data-crew-stage] > [data-kind] {
     display: none;
@@ -258,6 +305,20 @@
   .crew[data-phone-member="counter"] [data-crew-stage] > [data-kind="counter"],
   .crew[data-phone-member="chaser"] [data-crew-stage] > [data-kind="chaser"] {
     display: block;
+  }
+  /* From the set on, three of the crew gather round the day's report: the Counter on the light blue block, the
+     Closer beside today's slot, the Chaser past it. Each at its own spot. */
+  .wrap:is([data-phase="set"], [data-phase="done"]) .crew [data-crew-stage] > :is([data-kind="counter"], [data-kind="closer"], [data-kind="chaser"]) {
+    display: block;
+  }
+  .wrap:is([data-phase="set"], [data-phase="done"]) .crew [data-crew-stage] > [data-kind="counter"] {
+    translate: calc(var(--counter-x) - 50%) calc(-1 * var(--counter-y));
+  }
+  .wrap:is([data-phase="set"], [data-phase="done"]) .crew [data-crew-stage] > [data-kind="closer"] {
+    translate: calc(var(--closer-x) - 50%) calc(-1 * var(--closer-y));
+  }
+  .wrap:is([data-phase="set"], [data-phase="done"]) .crew [data-crew-stage] > [data-kind="chaser"] {
+    translate: calc(var(--chaser-x) - 50%) calc(-1 * var(--chaser-y));
   }
   @media (prefers-reduced-motion: no-preference) {
     .crew[data-phone-member] [data-crew-stage] > [data-kind] {
@@ -277,15 +338,11 @@
     --crew-h: 44px;
     --uw: 80px;
     --uj: 4px;
-    --cx-slot: calc(var(--course-left) + 16px);
   }
   .caption {
     margin-bottom: 10px;
     font-size: 17px;
     line-height: 24px;
-  }
-  .course {
-    margin-top: 54px;
   }
   .todaySlot {
     border-width: 1px;
@@ -295,6 +352,7 @@
     display: none;
   }
   .live {
+    min-height: 24px;
     font-size: 16px;
   }
 }

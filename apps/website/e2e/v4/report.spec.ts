@@ -110,17 +110,20 @@ test.describe("desktop 1440 x 900", () => {
     await page.mouse.up();
   });
 
-  test("after Send nobody stands in an empty slot, and Sent it. shows", async ({ page }) => {
+  test("after Send each member has its own spot on screen, and Sent it. shows", async ({ page }) => {
     await open(page);
     await section(page).getByRole("button", { name: "Send as Eng. Hany" }).click();
     await expect(section(page).getByText("Sent it.", { exact: true })).toBeVisible({ timeout: 6000 });
     await expect(stage(page)).toHaveAttribute("data-phase", "done");
-    const overlaps = await section(page).evaluate((s) => {
-      const slots = [...s.querySelectorAll("button[data-part]")].map((e) => e.getBoundingClientRect());
+    await page.waitForTimeout(2000);
+    const bad = await section(page).evaluate((s) => {
       const crew = [...s.querySelectorAll("[data-crew-stage] > [data-kind]")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
-      return crew.filter((c) => slots.some((u) => c.left < u.right - 4 && c.right > u.left + 4 && c.top < u.bottom - 4 && c.bottom > u.top + 4)).length;
+      const off = crew.filter((c) => c.left < 0 || c.right > document.documentElement.clientWidth).length;
+      let overlaps = 0;
+      crew.forEach((a, i) => crew.slice(i + 1).forEach((b) => (a.left < b.right - 4 && a.right > b.left + 4 && a.top < b.bottom - 4 && a.bottom > b.top + 4 ? overlaps++ : 0)));
+      return { members: crew.length, off, overlaps };
     });
-    expect(overlaps).toBe(0);
+    expect(bad).toEqual({ members: 4, off: 0, overlaps: 0 });
   });
 
   test("tapping a slot opens its tab", async ({ page }) => {
