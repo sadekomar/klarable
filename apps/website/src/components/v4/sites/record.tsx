@@ -25,8 +25,8 @@ const PLATES = [
   {
     art: ART.rizzuto,
     year: "1959",
-    // Recropped to the cranes and the spire, midtones lifted, so it carries the same tonal weight as 1844 and 1912.
-    file: { src: "/v4/sites/rizzuto-1959-plate-1040.webp", width: 1040, height: 780 },
+    // Recropped wide, so the tower, the crane and its hook, the spire and the building edge all read at thumbnail size.
+    file: { src: "/v4/sites/rizzuto-1959-crane-1040.webp", width: 1040, height: 780 },
     focus: "50% 50%",
     alt: "Construction cranes beside a tall building in New York.",
   },

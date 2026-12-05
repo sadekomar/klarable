@@ -7,7 +7,7 @@
 }
 @media (min-width: 768px) {
   .h2 {
-    margin-top: calc(88px - var(--section-pad));
+    margin-top: calc(56px - var(--section-pad));
   }
 }
 /* Lead and body side by side under the H2, in one tight row. */
@@ -25,15 +25,18 @@
   color: var(--color-text-2);
 }
 
-/* Two halves standing on band 5: the panel and the Chaser on the left, sheet K-02 on the right. */
+/* Two halves standing on band 5: the panel on the left; sheet K-02 on the right, and under it the Chaser beside
+   today's slot with, once the report is in, the link to book. The panel runs down beside the Chaser, so a site's
+   report opens into that room and band 5 never moves. */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "left sheet"
-    "crew sheet";
+    "left crew";
   grid-template-rows: auto 1fr;
   column-gap: var(--column-gap);
+  row-gap: 10px;
   margin-top: 20px;
   /* Laid sites are warm stone, as on pick 6: the wall's bed warmed with a little of the crew's yellow. Derived from the
      tokens, so no colour is declared here. */
@@ -45,8 +48,8 @@
   grid-area: left;
   display: grid;
   align-content: start;
-  gap: 14px;
-  padding-top: 30px; /* level with the sheet's frame, under its zone numbers */
+  gap: 10px;
+  padding-top: 26px; /* level with the sheet's frame, under its zone numbers */
 }
 /* The sheet holds the top of its cell: opening a site's report grows the panel, never moves the drawing. */
 .sheetCol {
@@ -56,9 +59,16 @@
 .crew {
   grid-area: crew;
   align-self: end;
-  justify-self: end;
-  margin-right: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  min-height: 54px;
   transition: transform var(--dur-lay) var(--ease-lay) 180ms;
+}
+/* The Chaser's place: owner-live.tsx nudges it along the course to stand against today's slot. */
+.spot {
+  order: -1;
+  flex: none;
 }
 /* Until band 5's top course is laid (a jump that lands before it), the Chaser stands on the course that is there; it
    rides up as its course is laid under it. */
@@ -75,7 +85,20 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  min-height: 22px;
   padding: 0 4px;
+}
+/* The live region reads the whole status; the line on screen leaves the count to the panel. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 .status {
   margin: 0;
@@ -187,7 +210,7 @@
   align-items: baseline;
   row-gap: 4px;
   column-gap: 12px;
-  padding: 0 12px 16px;
+  padding: 0 12px 14px;
 }
 .head .when {
   grid-column: 1 / -1;
@@ -277,7 +300,7 @@
     "report report report";
   align-items: center;
   column-gap: 12px;
-  min-height: 60px;
+  min-height: 54px;
   padding: 0 12px;
   border-radius: 14px;
   background: var(--color-ground);
@@ -294,9 +317,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
-  min-height: 60px;
+  min-height: 54px;
   margin: 0;
-  padding: 9px 0;
+  padding: 7px 0;
   border: 0;
   background: none;
   color: inherit;
@@ -372,8 +395,8 @@
   outline: 1.5px dashed var(--color-accent-2);
   outline-offset: -1.5px;
 }
-/* Maadi's report is in: its unit is today's, light blue, until today's unit is in the band; then it is stone. */
-.row[data-landed]:not([data-cured]) .glyph {
+/* Maadi's report is in: its unit is today's, light blue. */
+.row[data-landed] .glyph {
   background: var(--color-brand);
   box-shadow: 0 2px 0 var(--color-brand-bed);
 }
@@ -473,21 +496,24 @@
   }
 }
 
-/* After the report lands, under the panel: the link to book, and beside it a quiet text button to start again. The
-   row's height is kept, so nothing moves. */
+/* After the report lands, beside the Chaser: the link to book. Starting again is a quiet text button, over the panel
+   on a desktop and beside the link on a phone. The row's height is kept, so nothing moves. */
 .after {
+  min-width: 0;
+  padding-bottom: 5px;
+}
+.ctaLine {
+  display: none;
+}
+.ctaRow {
   display: flex;
   align-items: center;
-  gap: 8px 20px;
-  min-height: 44px;
-  padding: 0;
+  gap: 8px 16px;
 }
 /* The page's secondary button: an ink outline pill with an arrow. */
 .cta {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  column-gap: 0.28em; /* the word space the flex layout trims */
   min-height: 44px;
   padding: 0 18px 0 20px;
   border-radius: var(--radius-pill);
@@ -497,22 +523,17 @@
   line-height: 1.3;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition:
     background-color var(--dur-ui) var(--ease-set),
     transform 90ms var(--ease-set);
 }
-.ctaHead,
-.ctaTail {
-  white-space: nowrap;
-}
-.ctaEnd {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
+.ctaHead {
+  white-space: pre;
 }
 .arrow {
   flex: none;
+  margin-left: 10px;
   width: 16px;
   height: 16px;
   fill: none;
@@ -536,16 +557,29 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font: 400 14px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 3px;
   cursor: pointer;
   transition:
     color var(--dur-ui) var(--ease-set),
     transform 90ms var(--ease-set);
 }
+/* Over the panel, on the status line's baseline. */
+.resetTop {
+  min-height: 0;
+  margin: -12px 0;
+  padding: 12px 4px;
+}
+.resetRow {
+  display: none;
+}
 @media (hover: hover) and (pointer: fine) {
   .reset:hover {
     color: var(--color-text);
+    text-decoration-color: currentColor;
   }
 }
 .reset:active,
@@ -553,8 +587,17 @@
   transform: scale(0.97);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .after[data-show] > * {
+  .after[data-show] > *,
+  .over > .resetTop {
     animation: swap var(--dur-ui) var(--ease-set) both;
+  }
+}
+/* A narrow desktop: the link may take two lines rather than crowd the Chaser. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .cta {
+    white-space: normal;
+    padding-block: 8px;
+    border-radius: 24px;
   }
 }
 
@@ -613,7 +656,7 @@
 }
 
 .place {
-  cursor: default;
+  cursor: pointer;
 }
 .ring {
   fill: var(--color-ground);
@@ -681,10 +724,10 @@
     fill 360ms var(--ease-set),
     opacity 360ms var(--ease-set);
 }
-.place[data-today]:not([data-cured]) .blockFace {
+.place[data-today] .blockFace {
   fill: var(--color-brand);
 }
-.place[data-today]:not([data-cured]) .blockBed {
+.place[data-today] .blockBed {
   fill: var(--color-brand-bed);
   opacity: 1;
 }
@@ -755,14 +798,16 @@
     margin-top: 16px;
     gap: 10px;
   }
+  /* The plan first, so the panel, the link and the Chaser on band 5 share one screen with Remind. */
   .grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "left"
       "sheet"
+      "left"
       "crew";
     grid-template-rows: auto;
-    margin-top: 24px;
+    row-gap: 0;
+    margin-top: 20px;
   }
   .left {
     padding-top: 0;
@@ -820,18 +865,54 @@
   .status {
     min-height: 3em;
   }
-  /* The same ink outline pill as on a desktop, broken after the colon onto two lines. */
-  .after {
-    min-height: 64px;
-    gap: 8px 16px;
+  /* Under the panel: "See it with your own sites:", then the pill and Reset sample on one row. The room is kept
+     while Maadi has not sent, so the Chaser below never moves. */
+  .crew {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 10px;
   }
-  .cta {
-    padding: 9px 18px 10px 20px;
-    border-radius: 24px;
-    line-height: 1.35;
+  .spot {
+    order: 0;
+    align-self: flex-start;
+    margin-left: calc(50vw - 72px);
+  }
+  .after {
+    min-height: 76px;
+    padding: 0;
+  }
+  .ctaLine {
+    display: block;
+    margin: 0 0 6px 4px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-text-2);
+  }
+  .ctaRow {
+    justify-content: space-between;
+  }
+  .ctaHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ctaTail {
+    display: inline-block;
+  }
+  .ctaTail::first-letter {
+    text-transform: uppercase;
+  }
+  .resetTop {
+    display: none;
+  }
+  .resetRow {
+    display: block;
   }
   .sheet {
-    margin-top: 6px;
+    margin: 0 0 18px;
   }
   /* 20 units on a 358 px plan is about 12 px; the secondary labels and the scale's figures are dropped. */
   .forDesktop {
@@ -865,10 +946,6 @@
   .sheet > div:last-child > div:last-child {
     border-right: 0;
   }
-  .crew {
-    justify-self: start;
-    margin: 4px 0 0 calc(50vw - 56px);
-  }
 }
 
 /* ---- The Chaser as a character (chaser.tsx) ----
@@ -881,7 +958,8 @@
   --gx: 0.7;
   --gy: -0.7;
   --ga: -45deg;
-  touch-action: pan-y;
+  /* a finger on the Chaser pets it; the page scrolls everywhere else */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -934,6 +1012,14 @@
 .actor[data-engine] .face {
   display: none;
 }
+.blush {
+  fill: color-mix(in oklab, var(--color-ground) 42%, var(--crew-chaser));
+  opacity: 0;
+  transition: opacity 400ms var(--ease-set);
+}
+.actor[data-petting="deep"] .blush {
+  opacity: 1;
+}
 .sparkle {
   position: absolute;
   top: -6px;
@@ -960,23 +1046,30 @@
     animation: psst 720ms var(--ease-set);
   }
   .actor[data-act="hop"] .actorBody {
-    --hop: -14px;
+    --hop: -16px;
     animation: hop 560ms var(--ease-move);
   }
+  /* Poke 1: startled, a quick hop and a hard, flat landing. */
   .actor[data-act="hop1"] .actorBody {
-    --hop: -11px;
-    animation: hop 520ms var(--ease-move);
+    --hop: -14px;
+    animation: hop1 560ms var(--ease-move);
   }
+  /* Poke 2: a big happy bounce, landing and bouncing once more. */
   .actor[data-act="hop2"] .actorBody {
-    --hop: -15px;
-    animation: hop 560ms var(--ease-move);
+    animation: hop2 680ms var(--ease-move);
   }
+  /* Poke 3: clearly the biggest, a full flip at the top. */
   .actor[data-act="hop3"] .actorBody {
-    --hop: -21px;
-    animation: hop3 640ms var(--ease-move);
+    transform-origin: 50% 55%;
+    animation: hop3 820ms var(--ease-move);
   }
+  /* Poke 4: the huff, its whole body turned away. */
   .actor[data-act="huff"] .actorBody {
-    animation: huff 1100ms var(--ease-set);
+    animation: huff 1400ms var(--ease-set);
+  }
+  /* Waiting, at Remind: up on its toes, tugging toward the button. */
+  .actor[data-peek]:not([data-pressed]):not([data-act]) .actorPurr {
+    animation: peek 900ms var(--ease-set);
   }
   .actor[data-act="pat"] .actorBody {
     animation: pat 760ms var(--ease-set);
@@ -988,6 +1081,12 @@
   }
   .actor[data-petting] .actorPurr {
     animation: purr 110ms linear infinite alternate;
+  }
+  .actor[data-petting="deep"] .actorBody {
+    transform: rotate(calc(var(--gx) * 5deg)) scale(1.03, 0.95);
+  }
+  .actor[data-petting="deep"] .actorPurr {
+    animation: purr-deep 160ms ease-in-out infinite alternate;
   }
   .actor[data-act="psst"] .psst {
     animation: psst-out 720ms var(--ease-set);
@@ -1058,6 +1157,27 @@
     transform: scale(1.012, 1.03);
   }
 }
+@keyframes peek {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: translateX(calc(var(--gx) * 3px)) rotate(calc(var(--gx) * 5deg)) scale(0.96, 1.1);
+  }
+  45% {
+    transform: translateX(calc(var(--gx) * 5px)) rotate(calc(var(--gx) * 8deg)) scale(0.95, 1.12);
+  }
+}
+@keyframes purr-deep {
+  from {
+    transform: translateX(-0.9px) scaleY(0.98);
+  }
+  to {
+    transform: translateX(0.9px) scaleY(1.01);
+  }
+}
 @keyframes purr {
   from {
     transform: translateX(-0.4px) scaleY(0.992);
@@ -1112,32 +1232,98 @@
     transform: none;
   }
 }
-/* The third poke: the biggest hop, with a little spin of joy, landing square. */
-@keyframes hop3 {
+@keyframes hop1 {
   0% {
     transform: none;
   }
-  22% {
-    transform: scale(1.08, 0.85);
+  14% {
+    transform: scale(1.1, 0.84);
   }
-  52% {
-    transform: translateY(var(--hop)) rotate(-8deg) scale(0.95, 1.1);
+  42% {
+    transform: translateY(var(--hop)) scale(0.9, 1.14);
   }
-  82% {
-    transform: scale(1.07, 0.9);
+  66% {
+    transform: scale(1.2, 0.76);
+  }
+  84% {
+    transform: scale(0.97, 1.04);
   }
   100% {
     transform: none;
   }
 }
-/* The huff: a sag and a shuffle away, never sad, over in a second. */
+@keyframes hop2 {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.12, 0.82);
+  }
+  36% {
+    transform: translateY(-26px) scale(0.9, 1.16);
+  }
+  56% {
+    transform: scale(1.16, 0.8);
+  }
+  72% {
+    transform: translateY(-8px) scale(0.96, 1.06);
+  }
+  88% {
+    transform: scale(1.06, 0.93);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hop3 {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.14, 0.8);
+  }
+  30% {
+    transform: translateY(-30px) rotate(-120deg) scale(0.92, 1.1);
+  }
+  46% {
+    transform: translateY(-40px) rotate(-240deg);
+  }
+  62% {
+    transform: translateY(-12px) rotate(-360deg) scale(0.94, 1.1);
+  }
+  76% {
+    transform: rotate(-360deg) scale(1.22, 0.76);
+  }
+  90% {
+    transform: rotate(-360deg) scale(0.97, 1.04);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+/* The huff: a little hop as it turns its back, a sulky sag with its back to you, then it turns round again. */
 @keyframes huff {
   0% {
     transform: none;
   }
-  20%,
-  75% {
-    transform: translateX(calc(var(--gx) * 2px)) scale(1.02, 0.95);
+  10% {
+    transform: scale(1.06, 0.9);
+  }
+  20% {
+    transform: translateY(-8px) scaleX(-1);
+  }
+  28% {
+    transform: scale(-1.06, 0.92);
+  }
+  34%,
+  76% {
+    transform: scale(-1.02, 0.95);
+  }
+  86% {
+    transform: translateY(-4px) scaleX(1);
+  }
+  93% {
+    transform: scale(1.04, 0.95);
   }
   100% {
     transform: none;
@@ -1173,5 +1359,38 @@
   36%,
   76% {
     transform: rotate(-2deg);
+  }
+}
+
+/* ---- Band 5 (the foundation's <WallBand id="owner">) ----
+   Today's slot waits with the same coral dashed outline as Maadi's row and Maadi's slot on the plan, so a visitor sees
+   one missing report in three places. Under the two top courses the wall steps back toward the ground, so the band
+   reads as the wall's top and not as a slab of grey. */
+.band {
+  --late-tint-band: color-mix(in oklab, var(--color-accent-2) 14%, var(--color-ground));
+}
+.band::after {
+  content: "";
+  position: absolute;
+  inset: var(--wall-course) 0 0;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-ground) 55%, transparent) 40%, var(--color-ground) 96%);
+  pointer-events: none;
+}
+.band[data-lay="laid"][data-today="waiting"] [data-slot] {
+  visibility: visible;
+}
+.band[data-today="waiting"] [data-slot] rect {
+  display: none;
+}
+.band[data-today="waiting"] [data-slot] path {
+  fill: var(--late-tint-band);
+  stroke: var(--color-accent-2);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .band[data-today="waiting"] [data-slot] {
+    visibility: visible;
   }
 }

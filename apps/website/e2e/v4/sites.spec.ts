@@ -38,6 +38,8 @@ test.describe("which sites have sent", () => {
     await expect(owner).toContainText("Reminded 18:30");
 
     await expect(owner.locator("[aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 4000 });
+    // the line on screen leaves the count to the panel's heading, so it shows once
+    await expect(owner.getByText("5 of 5 sites sent", { exact: true })).toHaveCount(1);
     await expect(owner).toContainText("Sent 18:52 · 9 people");
     await expect(owner).toContainText("5 of 5 sites sent");
     await expect(owner).toContainText("22 minutes later");
@@ -60,6 +62,9 @@ test.describe("which sites have sent", () => {
     await remindButton(page).click();
     await expect(page.locator("#owner [aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 500 });
     await expect(ownerBand(page)).toHaveAttribute("data-today", "filled", { timeout: 1000 });
+    // today's report is light blue on the plan with or without motion: it never cures to stone
+    await expect(page.locator("#owner svg [data-site='clinic']")).toHaveAttribute("data-today", "true");
+    await expect(page.locator("#owner svg [data-site='clinic'][data-cured]")).toHaveCount(0);
     await ctx.close();
   });
 
@@ -68,17 +73,19 @@ test.describe("which sites have sent", () => {
     const actor = page.locator("#owner [data-mood]");
     await actor.scrollIntoViewIfNeeded();
     await expect(actor).toHaveCSS("cursor", "grab");
-    const chaser = page.locator("#owner [data-crew-stage] span[data-kind='chaser']");
-    // pokes build: a hop, then a bigger hop with happy eyes
-    await chaser.click();
+    // pokes build: a hop, then a bigger hop with happy eyes (the wrapper holds still; only its insides move)
+    await actor.click();
     await expect(actor).toHaveAttribute("data-act", "hop1");
-    await chaser.click();
+    await actor.click();
     await expect(actor).toHaveAttribute("data-act", "hop2");
     await expect(actor).toHaveAttribute("data-face", "happy");
     const tower = page.getByRole("button", { name: "Tower B, New Cairo: open its report" });
     await tower.click();
     await expect(tower).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#owner")).toContainText("Tower crane");
+    // the plan is a control too: clicking a site opens its report in the panel
+    await page.locator("#owner svg [data-site='villa']").click();
+    await expect(page.getByRole("button", { name: "Villa 12, Sheikh Zayed: open its report" })).toHaveAttribute("aria-expanded", "true");
   });
 
   test("a deep link lays band 5 under the Chaser", async ({ page }) => {
@@ -142,6 +149,36 @@ test.describe("phones", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await remindButton(page).tap();
     await expect(page.locator("#owner [aria-live]")).toHaveText("Clinic fit-out, Maadi sent its report at 18:52. 5 of 5 sites sent.", { timeout: 4000 });
+  });
+
+  test("a finger rubbing the Chaser pets it, and the page does not scroll", async ({ page, context }) => {
+    await page.goto(PAGE);
+    const actor = page.locator("#owner [data-mood]");
+    await actor.scrollIntoViewIfNeeded();
+    const b = (await actor.boundingBox())!;
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height * 0.6;
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: string, px = x) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: px, y }] });
+    const before = await page.evaluate(() => scrollY);
+    await touch("touchStart");
+    for (let i = 0; i < 8; i++) await touch("touchMove", x + (i % 2 ? 12 : -12));
+    await expect(actor).toHaveAttribute("data-petting", /.*/);
+    await expect(actor).toHaveAttribute("data-face", "happy");
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await touch("touchEnd");
+    await expect(actor).not.toHaveAttribute("data-petting", /.*/);
+  });
+
+  test("a tap on the month wall reads that day", async ({ page }) => {
+    await page.goto(PAGE);
+    const svg = page.locator("#record svg[role='img']").filter({ visible: true }).first();
+    await svg.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    const b = (await svg.boundingBox())!;
+    await page.touchscreen.tap(b.x + b.width * 0.5, b.y + b.height * 0.55);
+    await expect(page.locator("#record")).toContainText(/Sent by Eng\. Hany, \d\d:\d\d/);
   });
 });
 

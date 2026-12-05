@@ -17,6 +17,8 @@ export const OWNER = {
   timeJump: "22 minutes later",
   status1: "Reminder sent to Clinic fit-out, Maadi.",
   status2: `Clinic fit-out, Maadi sent its report at ${hhmm(sampleDay.clinicSentAt)}. 5 of 5 sites sent.`,
+  /** what the line over the panel shows: the count is the panel's own heading */
+  status2Short: `Clinic fit-out, Maadi sent its report at ${hhmm(sampleDay.clinicSentAt)}.`,
   reset: "Reset sample",
   cta: "See it with your own sites: book a 30-minute demo",
   planNote: "Sample company. Invented sites.",

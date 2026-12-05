@@ -1,7 +1,8 @@
 "use client";
 
 // The 2026 record (pick 8's three-row card): Tower B's sample report as the record keeps it. Not the PDF sheet
-// (PAGE.md 0.3). It reads the shared report, so what the visitor changed in Try it is what is kept here.
+// (PAGE.md 0.3). It reads the shared report, so what the visitor changed in Try it is what is kept here. Pointing at
+// the card lifts today's block in the month wall below, the same report kept as a day.
 import { equipmentOn, onSiteOf, sampleDay, testLine, useReport, windLine, type SampleDate } from "../foundation";
 import styles from "./record.module.css";
 
@@ -20,8 +21,14 @@ export function RecordCard({ date }: { date: SampleDate }) {
       value: r.parts.delays.value.wind ? windLine(r) : testLine(),
     },
   ];
+  const hot = (on: boolean) => document.getElementById("record")?.toggleAttribute("data-card-hot", on);
   return (
-    <div className={styles.card} data-nosnippet="">
+    <div
+      className={styles.card}
+      data-nosnippet=""
+      onPointerEnter={(e) => e.pointerType === "mouse" && hot(true)}
+      onPointerLeave={() => hot(false)}
+    >
       <div className={styles.cardPaper}>
         <p className={styles.cardSite}>{sampleDay.site}</p>
         <div className={styles.cardMeta}>

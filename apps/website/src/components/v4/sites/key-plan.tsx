@@ -1,8 +1,8 @@
 // Sheet K-02, the key plan (PAGE.md 5.5, pick 6): Greater Cairo and the Sokhna road with the five sample sites as
 // small wall units. Ported from lab A's KeyPlan and recoloured to the v4 tokens. Pure render: the owner island passes
 // which site is lit and which state the evening is in. Maadi is a coral dashed slot until its report lands at 18:52;
-// then its outline inks in, a light blue unit is lowered into it, and once today's unit is in the band it cures to
-// the same stone as the other sites that have sent. The crew never enters this drawing.
+// then its outline inks in and a light blue unit, today's report, is lowered into it and stays light blue. A click on a
+// site opens its report in the panel. The crew never enters this drawing.
 import type { Ref } from "react";
 import { sampleDay, type OwnerSiteKey } from "../foundation";
 import styles from "./owner.module.css";
@@ -72,16 +72,16 @@ function unit(x: number, y: number, k = 1) {
 export type KeyPlanProps = {
   hot: OwnerSiteKey | null;
   onHot: (k: OwnerSiteKey | null) => void;
+  /** a site on the plan was clicked or tapped */
+  onPick?: (k: OwnerSiteKey, pointerType: string) => void;
   state: EveningState;
   /** Maadi's report has landed on the plan (on phones this waits until the plan is in view) */
   landed: boolean;
-  /** today's unit has been laid in the band, so Maadi's unit cures to stone */
-  cured?: boolean;
   /** Maadi's slot, for the Chaser's eyes */
   lateRef?: Ref<SVGGElement>;
 };
 
-export function KeyPlan({ hot, onHot, state, landed, cured = false, lateRef }: KeyPlanProps) {
+export function KeyPlan({ hot, onHot, onPick, state, landed, lateRef }: KeyPlanProps) {
   return (
     <svg
       className={styles.plan}
@@ -149,10 +149,13 @@ export function KeyPlan({ hot, onHot, state, landed, cured = false, lateRef }: K
             data-late={(late && !sentNow) || undefined}
             data-reminded={(late && !sentNow && state !== "waiting") || undefined}
             data-today={today || undefined}
-            data-cured={(today && cured) || undefined}
             onPointerEnter={(e) => e.pointerType === "mouse" && onHot(s.key)}
             onPointerLeave={(e) => e.pointerType === "mouse" && onHot(null)}
-            onClick={() => onHot(hot === s.key ? null : s.key)}
+            onClick={(e) => {
+              const type = (e.nativeEvent as PointerEvent).pointerType || "mouse";
+              if (onPick) onPick(s.key, type);
+              else onHot(hot === s.key ? null : s.key);
+            }}
           >
             <rect
               className={styles.ring}

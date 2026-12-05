@@ -2,16 +2,18 @@
 
 // The owner section's Chaser as a character, a pet with a job (CREW-LIFE.md 7, 8.2 to 8.4, 8.9 and 8.11; Omar: "they
 // should feel alive"). It wraps the crew's <CrewStage> and gives this one member its part in the evening:
-//   waiting   worried: it keeps glancing from Maadi's slot to Remind, and every few seconds shuffles two steps toward
-//             the sheet and back, as if to go and look.
+//   waiting   worried: it keeps glancing from Maadi's slot to Remind, and each time it looks at Remind it rises on
+//             its toes and tugs toward the button, so its job tells you what to press; every few seconds it shuffles
+//             two steps toward the sheet and back, as if to go and look.
 //   reminded  a "psst" toward the sheet, then it watches Maadi.
 //   sent      a relieved hop, it lays today's unit beside it and pats it in twice; then a relieved idle: slow breaths
 //             and, now and then, a contented blink.
 // Touch it like a pet (CREW-LIFE.md 7): any press squashes it in the same frame. A tap is a poke, and pokes build in a
-// 2 s window: a hop, a bigger hop with happy eyes, the biggest hop, then a huff (it turns its eyes away), and it
-// forgives with a blink. Stroke it with a mouse, or hold it (and rub) with a finger, and its eyes close into
-// contented arches while it purrs; let go and one sparkle rises. While Maadi has not sent, every answer ends with its
-// eyes back on Maadi. Over the body the cursor is `grab`.
+// 2 s window, each one bigger and different: a startled hop with a hard landing, a big happy bounce, a full flip,
+// then a huff (it turns its whole body away, eyes down), and it turns back and forgives with a blink. Stroke it with
+// a mouse, or hold it or rub it with a finger, and its eyes close into contented arches while it purrs; keep going
+// and the purr deepens and it blushes; let go and one sparkle rises. While Maadi has not sent, every answer ends with
+// its eyes back on Maadi. Over the body the cursor is `grab`; a finger on it never scrolls the page.
 // The crew is decoration (CREW-LIFE.md 10.4): aria-hidden, no focus, no tab stop; everything that matters is a real
 // button. So there is deliberately no keyboard pet.
 // The section never draws the crew itself: these are transforms on the wrapper, the pupils' offset and a face drawn
@@ -38,10 +40,10 @@ const ACT_MS: Record<ChaserAct, number> = {
   psst: 720,
   hop: 560,
   pat: 760,
-  hop1: 520,
-  hop2: 560,
-  hop3: 640,
-  huff: 1100,
+  hop1: 560,
+  hop2: 680,
+  hop3: 820,
+  huff: 1400,
 };
 
 /** happy: eyes closed into arches; blink: a short close; huff: eyes turned away */
@@ -49,8 +51,10 @@ type Face = "happy" | "blink" | "huff" | null;
 type Gaze = "maadi" | "remind" | "slot" | "pointer" | "away";
 
 const POKE_WINDOW = 2000;
-const HOLD_MS = 300;
+const HOLD_MS = 280;
 const SPARKLE_GAP = 4000;
+/** A pet this long deepens: a slower, bigger purr and a blush. */
+const DEEP_MS = 1400;
 
 /** The body's eye holes in its own units (crew/body.tsx): 0.38 x 0.54 H, 0.10 H apart, lid line at 0.18 H. */
 const HOLES = [-0.43, 0.05];
@@ -72,6 +76,8 @@ export function OwnerChaser({
   const [face, setFaceState] = useState<Face>(null);
   const [pressed, setPressed] = useState(false);
   const [petting, setPetting] = useState(false);
+  const [deep, setDeep] = useState(false);
+  const [peek, setPeek] = useState(false);
   const [sparkle, setSparkle] = useState<{ n: number; side: "l" | "r" } | null>(null);
   const [engine, setEngine] = useState(false);
   const actFrame = useRef(0);
@@ -81,6 +87,8 @@ export function OwnerChaser({
   const holdTimer = useRef(0);
   const sparkleTimer = useRef(0);
   const workTimer = useRef(0);
+  const deepTimer = useRef(0);
+  const peekTimer = useRef(0);
   const lastSparkle = useRef(-Infinity);
   const gazeHold = useRef(0);
   const pointer = useRef<{ x: number; y: number } | null>(null);
@@ -161,7 +169,9 @@ export function OwnerChaser({
 
   useEffect(
     () => () => {
-      [actTimer, faceTimer, petTimer, holdTimer, sparkleTimer, workTimer].forEach((t) => window.clearTimeout(t.current));
+      [actTimer, faceTimer, petTimer, holdTimer, sparkleTimer, workTimer, deepTimer, peekTimer].forEach((t) =>
+        window.clearTimeout(t.current),
+      );
       cancelAnimationFrame(actFrame.current);
     },
     [],
@@ -198,11 +208,24 @@ export function OwnerChaser({
     if (state !== "waiting") return;
     const seq: Gaze[] = ["maadi", "remind", "maadi", "slot", "maadi", "remind"];
     const tick = () => {
-      if (performance.now() > gazeHold.current && document.visibilityState === "visible") look(seq[i++ % seq.length]!);
+      if (performance.now() > gazeHold.current && document.visibilityState === "visible") {
+        const to = seq[i++ % seq.length]!;
+        look(to);
+        // At Remind it rises on its toes and tugs toward the button for a moment.
+        if (to === "remind" && !pettingRef.current) {
+          setPeek(true);
+          window.clearTimeout(peekTimer.current);
+          peekTimer.current = window.setTimeout(() => setPeek(false), 900);
+        }
+      }
       timer = window.setTimeout(tick, 1500 + (i % 3) * 450);
     };
     timer = window.setTimeout(tick, 1400);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(peekTimer.current);
+      setPeek(false);
+    };
   }, [look, showFace, state]);
 
   // ---- The pet (CREW-LIFE.md 8.3) ----
@@ -210,14 +233,19 @@ export function OwnerChaser({
     if (pettingRef.current) return;
     pettingRef.current = true;
     setPetting(true);
+    setPeek(false);
     showFace("happy", 0);
     gazeHold.current = performance.now() + 60_000;
+    window.clearTimeout(deepTimer.current);
+    deepTimer.current = window.setTimeout(() => setDeep(true), DEEP_MS);
   }, [showFace]);
 
   const endPet = useCallback(() => {
     if (!pettingRef.current) return;
     pettingRef.current = false;
     setPetting(false);
+    setDeep(false);
+    window.clearTimeout(deepTimer.current);
     window.clearTimeout(petTimer.current);
     // the eyes stay closed a moment, then open, pleased
     showFace("happy", 420);
@@ -250,11 +278,11 @@ export function OwnerChaser({
     if (p.n >= 4) {
       // the huff: no hop, a little sag, eyes turned away; then a blink, forgiven
       play("huff");
-      showFace("huff", 1100);
+      showFace("huff", 1400);
       look("away");
       window.clearTimeout(faceTimer.current);
-      faceTimer.current = window.setTimeout(() => showFace("blink", 240), 1100);
-      backToWork(1400);
+      faceTimer.current = window.setTimeout(() => showFace("blink", 260), 1300);
+      backToWork(1700);
       return;
     }
     play(p.n === 1 ? "hop1" : p.n === 2 ? "hop2" : "hop3");
@@ -279,18 +307,18 @@ export function OwnerChaser({
     return () => el.removeEventListener("touchmove", onTouchMove);
   }, []);
 
-  // A mouse stroke (the pointer goes back and forth over the body): two reversals within 900 ms, each run 8 px or more.
+  // A stroke (the pointer goes back and forth over the body): two reversals within 900 ms, each run 6 px or more. A
+  // mouse strokes by hovering; a finger (or a pressed mouse) rubs while it is down.
   const strokes = useRef({ x: 0, dir: 0, flips: 0, t: 0, run: 0 });
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     pointer.current = { x: e.clientX, y: e.clientY };
-    const pr = press.current;
-    if (pr && pr.id === e.pointerId) {
-      // holding (armed): rubbing keeps the pet going; moving before the hold arms is not a hold
-      if (pr.armed) return;
-      if (Math.hypot(e.clientX - pr.x, e.clientY - pr.y) > (pr.type === "touch" ? 8 : 6))
-        window.clearTimeout(holdTimer.current);
-    }
-    if (e.pointerType !== "mouse") return;
+    const pr = press.current && press.current.id === e.pointerId ? press.current : null;
+    // holding (armed): rubbing keeps the pet going
+    if (pr?.armed) return;
+    // a mouse dragged before the hold arms is not a hold (a finger may rub from the first moment)
+    if (pr && pr.type === "mouse" && Math.hypot(e.clientX - pr.x, e.clientY - pr.y) > 6)
+      window.clearTimeout(holdTimer.current);
+    if (e.pointerType !== "mouse" && !pr) return;
     const st = strokes.current;
     const now = performance.now();
     const dx = e.clientX - st.x;
@@ -301,7 +329,7 @@ export function OwnerChaser({
       st.run += Math.abs(dx);
       return;
     }
-    if (st.dir && st.run >= 8) {
+    if (st.dir && st.run >= 6) {
       st.flips = now - st.t < 900 ? st.flips + 1 : 1;
       st.t = now;
     }
@@ -310,6 +338,12 @@ export function OwnerChaser({
     if (st.flips >= 2) {
       startPet();
       look("pointer");
+      if (pr) {
+        // rubbing while pressed: the pet lasts until the finger lifts
+        pr.armed = true;
+        window.clearTimeout(holdTimer.current);
+        return;
+      }
       window.clearTimeout(petTimer.current);
       petTimer.current = window.setTimeout(endPet, 400);
     }
@@ -319,6 +353,9 @@ export function OwnerChaser({
     if (e.button > 0) return;
     pointer.current = { x: e.clientX, y: e.clientY };
     press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, armed: false };
+    strokes.current = { x: e.clientX, dir: 0, flips: 0, t: 0, run: 0 };
+    // keep the finger's moves (a rub) even if it slides off the body
+    if (e.pointerType !== "mouse") e.currentTarget.setPointerCapture?.(e.pointerId);
     setPressed(true);
     look("pointer");
     gazeHold.current = performance.now() + 1200;
@@ -358,7 +395,8 @@ export function OwnerChaser({
       data-act={act ?? undefined}
       data-face={face ?? undefined}
       data-pressed={pressed || undefined}
-      data-petting={petting || undefined}
+      data-petting={petting ? (deep ? "deep" : "") : undefined}
+      data-peek={peek || undefined}
       data-engine={engine || undefined}
       onPointerDown={onDown}
       onPointerUp={onUp}
@@ -405,6 +443,9 @@ export function OwnerChaser({
                     />
                   </g>
                 ))}
+                {/* the blush of a long pet */}
+                <ellipse className={styles.blush} cx={-0.62} cy={-0.18} rx={0.13} ry={0.065} />
+                <ellipse className={styles.blush} cx={0.6} cy={-0.18} rx={0.13} ry={0.065} />
               </g>
             </svg>
           </div>

@@ -331,7 +331,24 @@
   transition: opacity var(--dur-ui) var(--ease-set);
 }
 .drawing[data-callout] .hand {
-  opacity: 0.15;
+  opacity: 0;
+}
+/* Today's block and the 2026 card answer each other: point at one and the other is outlined. */
+.card {
+  transition: box-shadow var(--dur-ui) var(--ease-set);
+}
+:global(#record[data-today-hot]) .card {
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+.svgBox .today path {
+  transition: stroke-width var(--dur-ui) var(--ease-set);
+  stroke: var(--color-text);
+  stroke-width: 0;
+  vector-effect: non-scaling-stroke;
+}
+:global(#record[data-card-hot]) .svgBox .today path,
+:global(#record[data-today-hot]) .svgBox .today path {
+  stroke-width: 1.5px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .callout {
@@ -507,8 +524,24 @@
     gap: 4px;
     font-size: 11px;
   }
+  /* A month is two courses here: a bracket on the rail spans both, the label beside it. */
+  .rail span {
+    padding-right: 7px;
+  }
   .rail span::after {
-    width: 5px;
+    position: absolute;
+    right: 0;
+    top: 1px;
+    bottom: 1px;
+    width: 4px;
+    height: auto;
+    background: none;
+    border: 1px solid var(--color-text-3);
+    border-right: 0;
+  }
+  .rail span[data-now]::after {
+    background: none;
+    border-color: var(--color-text-2);
   }
   .leader {
     height: 32px;

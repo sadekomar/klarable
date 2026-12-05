@@ -1,13 +1,15 @@
 "use client";
 
 // The record's month wall (PAGE.md 4 and 5.6): Tower B since June, one unit per working day (Saturday to Thursday),
-// one course per month, laid bottom up in running bond. Every finished month fills the wall's width (its units are
-// cut a few percent to fit, as a mason's perpends are) and odd courses end in bats; only the current month runs
-// short, and its last unit, today's report, is light blue. The months already seen are standing at first paint; the
+// one course per month, laid bottom up in running bond. Every unit is the same size, so each month ends where its
+// days end and the wall's right edge is ragged: a month of 27 working days is visibly longer than one of 25. Odd
+// courses start with a bat; the current month's last unit, today's report, is light blue. The months already seen are standing at first paint; the
 // last three build up as you scroll, course by course from the bottom, today's unit last, then the leader and the
 // pencilled "Built one day at a time." write in. Point at a day's block (or tap it on a phone) and it lifts out of the
-// wall with an ink outline, and a callout drawn like the leader reads its date and the time its report was sent. No missed day (STRATEGY.md 6.6). On phones the last three months are drawn at a
-// larger unit, two courses to a month, so a working day is still a readable block.
+// wall with an ink outline, and a callout drawn like the leader reads its date and the time its report was sent. No
+// missed day (STRATEGY.md 6.6). Point at today's block and the 2026 card above, its report, is outlined (and the
+// other way round). On phones the last three months are drawn at a larger unit, two courses to a month, bracketed
+// on the rail, so a working day is still a readable block.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cornersFor, jointFor, unitPath } from "@/components/brand/wall";
 import { hhmm, sampleDay, type Month, type SampleDate } from "../foundation";
@@ -52,19 +54,19 @@ function sentTime(m: Month, d: number) {
   return hhmm(17 * 60 + 5 + k);
 }
 
-/** Lay the months bottom up: `split` courses per month, finished months cut to width W. */
+/** Lay the months bottom up: `split` courses per month, one unit size throughout, sized so the longest course (with
+ *  its starting bat) just fits width W. */
 function build(ms: Month[], W: number, split: number): Built {
-  const finished = ms.slice(0, -1);
-  const avg = finished.length ? finished.reduce((a, m) => a + m.days.length, 0) / finished.length : 26;
-  const per = Math.max(1, Math.round(avg / split));
-  let j = 2;
-  let uw = (W - (per - 1) * j) / per;
-  j = jointFor(uw / 1.9);
-  uw = (W - (per - 1) * j) / per;
+  const per = Math.max(1, ...ms.map((m) => Math.ceil(m.days.length / split)));
+  // an odd course of n units: a half bat, then n units, n joints between them all
+  const fit = (j: number) => (W - per * j) / (per + 0.5);
+  let uw = fit(2);
+  const j = jointFor(uw / 1.9);
+  uw = fit(j);
   const h = uw / 1.9;
 
   const freshFrom = ms.length - FRESH;
-  const chunks: { month: number; days: number[]; full: boolean }[] = [];
+  const chunks: { month: number; days: number[] }[] = [];
   ms.forEach((m, i) => {
     const last = i === ms.length - 1;
     if (!last) {
@@ -74,7 +76,6 @@ function build(ms: Month[], W: number, split: number): Built {
         chunks.push({
           month: i,
           days: m.days.slice(at, at + size),
-          full: true,
         });
         at += size;
       }
@@ -83,7 +84,6 @@ function build(ms: Month[], W: number, split: number): Built {
         chunks.push({
           month: i,
           days: m.days.slice(at, at + per),
-          full: false,
         });
     }
   });
@@ -94,10 +94,9 @@ function build(ms: Month[], W: number, split: number): Built {
   const courses: Course[] = chunks.map((c, r) => {
     const y = (R - 1 - r) * (h + j);
     const odd = r % 2 === 1;
-    const n = c.days.length;
     const m = ms[c.month]!;
     const units: Unit[] = [];
-    const u = c.full ? (odd ? (W - n * j) / (n + 1) : (W - (n - 1) * j) / n) : uw;
+    const u = uw;
     let x = 0;
     if (odd) {
       units.push({ x: 0, w: (u - j) / 2 });
@@ -111,7 +110,6 @@ function build(ms: Month[], W: number, split: number): Built {
         sent: sentTime(m, d),
       }),
     );
-    if (odd && c.full) units.push({ x: W - (u - j) / 2, w: (u - j) / 2 });
     const lastU = units[units.length - 1]!;
     return {
       y,
@@ -196,9 +194,24 @@ function WallDrawing({
   const [tip, setTip] = useState<Tip | null>(null);
   const tapTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(tapTimer.current), []);
+  // Today's block and the 2026 card are one report: pointing at the block outlines the card (record.module.css).
+  const todayHot = tip?.key === "today";
+  useEffect(() => {
+    if (!todayHot) return;
+    const rec = document.getElementById("record");
+    rec?.setAttribute("data-today-hot", "");
+    return () => rec?.removeAttribute("data-today-hot");
+  }, [todayHot]);
 
-  const at = (e: PointerEvent<SVGSVGElement>): Tip | null => {
-    const el = e.target as Element;
+  const at = (e: PointerEvent<SVGSVGElement>, near = 0): Tip | null => {
+    let el = e.target as Element;
+    // A finger is wide: a tap on the mortar reads the nearest block.
+    const around: [number, number][] = near ? [[0, -near], [0, near], [-near, 0], [near, 0]] : [];
+    for (const [dx, dy] of around) {
+      if (el.hasAttribute("data-day")) break;
+      const hit = document.elementFromPoint(e.clientX + dx, e.clientY + dy);
+      if (hit && e.currentTarget.contains(hit)) el = hit;
+    }
     const label = el.getAttribute("data-day");
     if (!label) return null;
     const x = Number(el.getAttribute("data-cx"));
@@ -258,7 +271,7 @@ function WallDrawing({
             // On touch a tap reads the day for a few seconds; a tap off the blocks lets it go.
             onClick={(e) => {
               if ((e.nativeEvent as globalThis.PointerEvent).pointerType === "mouse") return;
-              const next = at(e as unknown as PointerEvent<SVGSVGElement>);
+              const next = at(e as unknown as PointerEvent<SVGSVGElement>, 4);
               window.clearTimeout(tapTimer.current);
               setTip(next);
               if (next) tapTimer.current = window.setTimeout(() => setTip(null), 3200);
@@ -316,7 +329,7 @@ function WallDrawing({
             <span
               key={tip.key}
               className={styles.callout}
-              data-flip={tip.x > 58 || undefined}
+              data-flip={tip.x > (scale === "phone" ? 42 : 58) || undefined}
               style={{ "--cx": `${tip.x}%`, "--cy": `${tip.y}%` } as CSSProperties}
               aria-hidden="true"
             >
