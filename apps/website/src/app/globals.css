@@ -131,3 +131,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .k-fresh { animation: k-fresh 1600ms ease-out both; }
 @keyframes k-fresh { from { background: #EEF3FA; } to { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .k-fresh { animation: none; } }
+
+/* Pricing slider: ink track filled to the value, a 28px thumb (WCAG 2.5.8) on a 44px hit row. */
+.k-range { appearance: none; height: 44px; background: transparent; cursor: pointer; }
+.k-range::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: linear-gradient(to right, var(--color-text) var(--k-fill), var(--color-line) var(--k-fill)); }
+.k-range::-moz-range-track { height: 6px; border-radius: 9999px; background: var(--color-line); }
+.k-range::-moz-range-progress { height: 6px; border-radius: 9999px; background: var(--color-text); }
+.k-range::-webkit-slider-thumb { appearance: none; margin-top: -11px; width: 28px; height: 28px; border-radius: 9999px; background: var(--color-surface); border: 2px solid var(--color-text); box-shadow: var(--shadow-sm); }
+.k-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 9999px; background: var(--color-surface); border: 2px solid var(--color-text); }
+.k-range:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 4px; border-radius: 9999px; }

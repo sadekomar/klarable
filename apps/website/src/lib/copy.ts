@@ -34,6 +34,7 @@ export const CONTACT = {
 export const NAV = [
   { label: "How it works", href: "/#owners" }, // COPY: draft
   { label: "Try it", href: "/#try" }, // COPY: draft
+  { label: "Pricing", href: "/pricing" }, // COPY: draft
   { label: "Questions", href: "/#faq" }, // COPY: draft
   { label: "About", href: "/about" }, // COPY: draft
 ] as const;
@@ -169,7 +170,7 @@ export const FAQ = {
   heading: "Questions.",
   ask: "Something we didn't answer? Ask us in the demo.",
   items: [
-    { q: "How much does it cost?", a: "A monthly price. Tell us how many sites you run and we send you the price in writing." }, // CONFIRM
+    { q: "How much does it cost?", a: "EGP 3,499 a month for each site, less from the 5th site, before VAT. Everyone on the site is included and the first month is free. See the pricing page." },
     { q: "Is Klarable new?", a: "Yes. We're setting up a small number of companies first, and the founders set up each one." },
     { q: "Is it in Arabic?", a: "Yes. Your engineers fill in the report in Arabic." },
     { q: "Can our consultant get the PDF?", a: "Yes. You choose who gets each project's PDF every evening." },
@@ -221,3 +222,59 @@ export const ABOUT = {
   newHeading: "Klarable is new.",
   newBody: "We're setting up a small number of companies first, and the founders set up each one. What you tell us decides what we build next.",
 };
+
+// COPY: draft. The pricing page (/pricing). The price, EGP 3,499 per site per month and the free first month are
+// the founders' decision (Dec 2026); the cheaper rates past 4 sites are in lib/pricing.ts and are CONFIRM.
+export const PRICING = {
+  label: "Pricing",
+  heading: "One price per site. Everyone on it included.",
+  lead: "Klarable Field costs EGP 3,499 per site per month, less per site as you add sites, before 14% VAT. Site engineers, project managers, the technical office and the consultant all use it. Nobody counts seats.",
+  freeMonth: "Your first month is free.", // CONFIRM: all sites, or the first site only
+  vat: "In Egyptian pounds, before 14% VAT, with an e-invoice.", // CONFIRM: e-invoice wording, with the accountant
+  calcHeading: "What you'd pay each month.",
+  sitesLabel: "Active sites",
+  perSite: "a site on average",
+  rule: "Sites 1 to 4 cost EGP 3,499 each. From the 5th site, each extra site costs less.",
+  bigSites: "Running more than 20 sites? We set it up with you.",
+  autoDiscount: "Each site is billed at the rate of its band, so adding a site never raises what the others cost.",
+  invoice: {
+    title: "Your monthly invoice",
+    preview: "Preview",
+    sites: "Sites",
+    subtotal: "Subtotal",
+    vat: "VAT 14%",
+    total: "Total each month",
+    firstMonth: "First month",
+    firstMonthValue: "EGP 0",
+    users: "Users: unlimited, at no charge",
+  },
+  includedHeading: "Every site gets all of it.",
+  included: [
+    { title: "Everyone on the site", text: "No seats to count. Add the foreman, the safety officer or the consultant whenever you need them." },
+    { title: "The daily report", text: "Manpower, equipment, works done, delays and photos, sent from the phone with the engineer's name and the time." },
+    { title: "One report per site, every evening", text: "Every site on your first screen, sent or not yet." }, // CONFIRM
+    { title: "Every report stays yours", text: "Export any day, any site, whenever you want." }, // CONFIRM
+  ],
+  rulesHeading: "How billing works.",
+  rules: [
+    { title: "A site counts in a month it sends a report.", text: "A site that's paused or finished costs nothing, and its reports stay readable." }, // CONFIRM
+    { title: "Monthly, no contract.", text: "Add or close sites any month. Stop whenever you want." }, // CONFIRM
+    { title: "No setup fee.", text: "We set up your first site with you." }, // CONFIRM
+    { title: "Pay by bank transfer or InstaPay.", text: "With a tax invoice every month." }, // CONFIRM
+  ],
+  faq: [
+    { q: "What counts as a site?", a: "One place where work happens and one daily report is written: a building, a tower, a compound phase. If two places each need their own report, they are two sites." },
+    { q: "What happens after the free month?", a: "We send the first invoice for the sites that sent reports that month. If it isn't for you, you stop, and you owe nothing." }, // CONFIRM
+    { q: "Do viewers pay?", a: "No. Owners, consultants and anyone else reading reports never cost anything." },
+    { q: "Why per site and not per user?", a: "Because a site's crew changes every week. You shouldn't count logins to know your bill." },
+    { q: "Is VAT included?", a: "No. Prices are before 14% VAT, which shows on the invoice." },
+  ],
+  ctaHeading: "Start with one site, free for a month.",
+  ctaBody: "30 minutes with Omar or Mohammed. We set up your first site with you, then you decide.",
+  /** Review only: switches between the three layouts. Remove before launch. */
+  options: [
+    { href: "/pricing", label: "A · Slider" },
+    { href: "/pricing/staircase", label: "B · Staircase" },
+    { href: "/pricing/invoice", label: "C · Invoice" },
+  ],
+} as const;

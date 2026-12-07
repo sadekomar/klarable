@@ -53,7 +53,7 @@ export function quote(sites: number): Quote {
 
 /** The band a site count reaches. */
 export function bandFor(sites: number): Band {
-  return BANDS.findLast((b) => sites >= b.from) ?? BANDS[0];
+  return [...BANDS].reverse().find((b) => sites >= b.from) ?? (BANDS[0] as Band);
 }
 
 export function bandLabel(b: Band): string {
