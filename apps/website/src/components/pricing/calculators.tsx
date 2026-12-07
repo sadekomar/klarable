@@ -165,7 +165,7 @@ export function StaircaseCalculator() {
             <li
               key={b.from}
               style={{ marginInlineStart: `calc(${i} * clamp(0.5rem, 4vw, 3rem))` }}
-              className={`grid grid-cols-[1fr_auto] items-center gap-4 rounded-xl sm:grid-cols-[5.5rem_1fr_auto] border p-4 transition-colors duration-(--duration-base) ease-set ${current ? "border-text bg-ground-2" : filled ? "border-line bg-surface" : "border-dashed border-line bg-surface text-text-3"}`}
+              className={`grid grid-cols-[1fr_auto] items-center gap-4 rounded-xl sm:grid-cols-[7.5rem_1fr_auto] border p-4 transition-colors duration-(--duration-base) ease-set ${current ? "border-text bg-ground-2" : filled ? "border-line bg-surface" : "border-dashed border-line bg-surface text-text-3"}`}
             >
               <span className="text-ui-lg tabular-nums">
                 {bandLabel(b)} <span className="text-text-2">{b.to === 1 ? "site" : "sites"}</span>
