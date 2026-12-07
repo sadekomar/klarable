@@ -1,11 +1,21 @@
 "use client";
 
 import { useId, useState } from "react";
+import NumberFlow from "@number-flow/react";
 import { PRICING } from "@/lib/copy";
-import { BANDS, DEFAULT_SITES, MAX_SITES, bandFor, bandLabel, fmt, fmt2, quote } from "@/lib/pricing";
+import { BANDS, DEFAULT_SITES, MAX_SITES, bandFor, bandLabel, fmt, quote } from "@/lib/pricing";
 
 // Three ways to show the same graduated per-site price. Each is one control (the number of active sites)
 // and the answer, updated as it changes. Totals come from lib/pricing.ts, never from the markup.
+// Changing amounts roll digit by digit with NumberFlow; it stays still for anyone who asks for reduced motion.
+
+const whole = { maximumFractionDigits: 0 } as const;
+const cents = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
+
+/** An amount that rolls to its new value. Formatted like fmt() and fmt2(), in en-US digits. */
+function Num({ n, decimals = false }: { n: number; decimals?: boolean }) {
+  return <NumberFlow value={n} locales="en-US" format={decimals ? cents : whole} willChange />;
+}
 
 const siteWord = (n: number) => (n === 1 ? "site" : "sites");
 const countLabel = (n: number) => (n >= MAX_SITES ? `${MAX_SITES}+` : `${n}`);
@@ -52,7 +62,7 @@ function Money({ n, className = "" }: { n: number; className?: string }) {
   return (
     <bdi className={`whitespace-nowrap tabular-nums ${className}`}>
       <span className="me-[0.25em] text-[0.55em] font-medium tracking-normal text-text-2">EGP</span>
-      {fmt(n)}
+      <Num n={n} />
     </bdi>
   );
 }
@@ -123,7 +133,7 @@ export function SliderCalculator() {
           </p>
           {sites >= MAX_SITES ? <p className="text-ui-lg text-text">{PRICING.bigSites}</p> : null}
           <p className="text-ui-lg text-text-2">
-            <span className="font-medium text-text tabular-nums">EGP {fmt(q.perSite)}</span> {PRICING.perSite}
+            <span className="font-medium text-text tabular-nums">EGP <Num n={q.perSite} /></span> {PRICING.perSite}
           </p>
         </div>
         <Notes />
@@ -150,7 +160,7 @@ export function StaircaseCalculator() {
             <Money n={q.subtotal} />
           </p>
           <p className="text-ui text-text-2">
-            a month · EGP {fmt(q.perSite)} {PRICING.perSite}
+            a month · EGP <Num n={q.perSite} /> {PRICING.perSite}
           </p>
           {sites >= MAX_SITES ? <p className="text-ui text-text">{PRICING.bigSites}</p> : null}
         </div>
@@ -181,7 +191,13 @@ export function StaircaseCalculator() {
               <span className="text-end">
                 <span className="block font-medium tabular-nums">EGP {fmt(b.rate)}</span>
                 <span className="block text-ui-sm text-text-2 tabular-nums">
-                  {filled ? `${filled} × ${fmt(b.rate)} = ${fmt(filled * b.rate)}` : "per site"}
+                  {filled ? (
+                    <>
+                      <Num n={filled} /> × {fmt(b.rate)} = <Num n={filled * b.rate} />
+                    </>
+                  ) : (
+                    "per site"
+                  )}
                 </span>
               </span>
             </li>
@@ -229,23 +245,23 @@ export function InvoiceCalculator() {
                     {l.sites} × {fmt(l.band.rate)}
                   </span>
                 </span>
-                <span className="text-end tabular-nums">{fmt2(l.amount)}</span>
+                <span className="text-end tabular-nums"><Num n={l.amount} decimals /></span>
               </div>
             ))}
           </div>
           <div className="py-2">
             <div className={row}>
               <span className="text-text-2">{t.subtotal}</span>
-              <span className="text-end tabular-nums">{fmt2(q.subtotal)}</span>
+              <span className="text-end tabular-nums"><Num n={q.subtotal} decimals /></span>
             </div>
             <div className={row}>
               <span className="text-text-2">{t.vat}</span>
-              <span className="text-end tabular-nums">{fmt2(q.vat)}</span>
+              <span className="text-end tabular-nums"><Num n={q.vat} decimals /></span>
             </div>
           </div>
           <div className={`${row} items-baseline py-4 `}>
             <span className="text-ui-lg font-medium">{t.total}</span>
-            <span className="text-end font-display text-h2 tabular-nums">EGP {fmt2(q.total)}</span>
+            <span className="text-end font-display text-h2 tabular-nums">EGP <Num n={q.total} decimals /></span>
           </div>
           <div className="flex flex-col gap-1 pt-4 ">
             <div className={`${row} rounded-lg bg-ground-2 px-3 text-text`}>
