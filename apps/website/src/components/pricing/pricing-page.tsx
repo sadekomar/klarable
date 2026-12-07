@@ -29,6 +29,10 @@ export function PricingPage({ active, children }: { active: string; children: Re
           <h1 id="pricing-title" className="max-w-[18ch] font-display text-[clamp(2.5rem,1.6rem+3.4vw,4.75rem)] leading-[1.02] tracking-[-0.03em] text-balance">
             {PRICING.heading}
           </h1>
+          <p className="flex flex-col gap-1">
+            <span className="font-display text-[clamp(3.5rem,2.5rem+4vw,4.5rem)] leading-none tracking-[-0.03em] tabular-nums">{PRICING.headlinePrice}</span>
+            <span className="text-lead text-text-2">{PRICING.headlineUnit}</span>
+          </p>
           <p className="max-w-[60ch] text-lead text-text-2">{PRICING.lead}</p>
         </div>
       </section>

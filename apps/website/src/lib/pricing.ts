@@ -57,7 +57,7 @@ export function bandFor(sites: number): Band {
 }
 
 export function bandLabel(b: Band): string {
-  return b.to === null ? `${b.from}+` : b.from === b.to ? `${b.from}` : `${b.from}–${b.to}`;
+  return b.to === null ? `${b.from}+` : b.from === b.to ? `${b.from}` : `${b.from} to ${b.to}`;
 }
 
 const egp = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });

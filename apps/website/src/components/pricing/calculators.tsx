@@ -59,7 +59,7 @@ function Money({ n, className = "" }: { n: number; className?: string }) {
 
 function Notes() {
   return (
-    <div className="flex flex-col gap-1 text-ui text-text-2" aria-live="polite">
+    <div className="flex flex-col gap-1 text-ui text-text-2">
       <p>{PRICING.rule}</p>
       <p>{PRICING.vat}</p>
     </div>
@@ -72,7 +72,7 @@ function FreeMonth() {
   );
 }
 
-const card = "rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8";
+const card = "rounded-xl border border-line bg-surface p-6 sm:p-8";
 
 /* A · Slider: the range for a quick feel, the stepper for the exact count, the total as the answer. */
 export function SliderCalculator() {
@@ -106,27 +106,22 @@ export function SliderCalculator() {
             ))}
           </div>
         </div>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Price per site by band">
-          {BANDS.map((b) => {
-            const on = bandFor(sites) === b;
-            return (
-              <li
-                key={b.from}
-                className={`flex flex-col rounded-lg border px-3 py-2 transition-colors duration-(--duration-quick) ease-set ${on ? "border-text bg-ground-2" : "border-line"}`}
-              >
-                <span className="text-ui-sm text-text-2">{bandLabel(b)} sites</span>
-                <span className="font-medium tabular-nums">{fmt(b.rate)}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <dl className="flex flex-col border-t border-line text-ui">
+          {BANDS.map((b) => (
+            <div key={b.from} className="flex justify-between gap-4 border-b border-line py-2">
+              <dt className="text-text-2">Sites {bandLabel(b)}</dt>
+              <dd className="tabular-nums">EGP {fmt(b.rate)} each</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <div className="flex flex-col justify-between gap-6 rounded-xl bg-ground-2 p-6">
-        <div className="flex flex-col gap-2">
-          <p className="text-ui text-text-2">Each month</p>
+        <div className="flex flex-col gap-2" aria-live="polite">
+          <p className="text-ui text-text-2">Each month{sites >= MAX_SITES ? `, for ${MAX_SITES} sites` : ""}</p>
           <p className="font-display text-display leading-none">
             <Money n={q.subtotal} />
           </p>
+          {sites >= MAX_SITES ? <p className="text-ui-lg text-text">{PRICING.bigSites}</p> : null}
           <p className="text-ui-lg text-text-2">
             <span className="font-medium text-text tabular-nums">EGP {fmt(q.perSite)}</span> {PRICING.perSite}
           </p>
@@ -157,6 +152,7 @@ export function StaircaseCalculator() {
           <p className="text-ui text-text-2">
             a month · EGP {fmt(q.perSite)} {PRICING.perSite}
           </p>
+          {sites >= MAX_SITES ? <p className="text-ui text-text">{PRICING.bigSites}</p> : null}
         </div>
       </div>
       <ol className="flex flex-col gap-2" aria-label="Price per site by band">
@@ -178,7 +174,7 @@ export function StaircaseCalculator() {
                 {Array.from({ length: Math.min(size, 10) }, (_, k) => (
                   <span
                     key={k}
-                    className={`h-6 w-4 rounded-xs transition-colors duration-(--duration-base) ease-set ${k < filled ? "bg-brand" : "bg-ground-2"}`}
+                    className={`h-6 w-4 rounded-xs transition-colors duration-(--duration-base) ease-set ${k < filled ? "bg-text" : "bg-ground-2"}`}
                   />
                 ))}
               </span>
@@ -215,7 +211,7 @@ export function InvoiceCalculator() {
         <p className="max-w-[40ch] text-body text-text-2">{PRICING.autoDiscount}</p>
         <Notes />
       </div>
-      <figure className="relative rounded-xs border border-line bg-surface p-6 text-ui shadow-md sm:p-8" aria-live="polite">
+      <figure className="relative rounded-[2px] border border-line bg-surface p-6 text-ui shadow-md sm:p-8" aria-live="polite">
         <figcaption className="flex items-start justify-between gap-4 border-b border-line pb-4 ">
           <span className="flex flex-col">
             <span className="text-ui-lg font-medium text-text">Klarable Field</span>
@@ -228,7 +224,7 @@ export function InvoiceCalculator() {
             {q.lines.map((l) => (
               <div key={l.band.from} className={row}>
                 <span className="text-text-2">
-                  {t.sites} {l.sites === 1 ? l.band.from : `${l.band.from}–${l.band.from + l.sites - 1}`}
+                  {t.sites} {l.sites === 1 ? l.band.from : `${l.band.from} to ${l.band.from + l.sites - 1}`}
                   <span className="ms-2 text-text-3">
                     {l.sites} × {fmt(l.band.rate)}
                   </span>
@@ -252,7 +248,7 @@ export function InvoiceCalculator() {
             <span className="text-end font-display text-h2 tabular-nums">EGP {fmt2(q.total)}</span>
           </div>
           <div className="flex flex-col gap-1 pt-4 ">
-            <div className={`${row} rounded-lg bg-success-bg px-3 text-success-text`}>
+            <div className={`${row} rounded-lg bg-ground-2 px-3 text-text`}>
               <span className="font-medium">{t.firstMonth}</span>
               <span className="text-end font-medium">{t.firstMonthValue}</span>
             </div>

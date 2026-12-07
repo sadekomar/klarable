@@ -227,15 +227,17 @@ export const ABOUT = {
 // the founders' decision (Dec 2026); the cheaper rates past 4 sites are in lib/pricing.ts and are CONFIRM.
 export const PRICING = {
   label: "Pricing",
-  heading: "One price per site. Everyone on it included.",
+  heading: "Priced per site. Everyone on it included.",
   lead: "Klarable Field costs EGP 3,499 per site per month, less per site as you add sites, before 14% VAT. Site engineers, project managers, the technical office and the consultant all use it. Nobody counts seats.",
+  headlinePrice: "EGP 3,499",
+  headlineUnit: "per site, per month, for your first 4 sites. Less for each site after.",
   freeMonth: "Your first month is free.", // CONFIRM: all sites, or the first site only
   vat: "In Egyptian pounds, before 14% VAT, with an e-invoice.", // CONFIRM: e-invoice wording, with the accountant
   calcHeading: "What you'd pay each month.",
   sitesLabel: "Active sites",
   perSite: "a site on average",
   rule: "Sites 1 to 4 cost EGP 3,499 each. From the 5th site, each extra site costs less.",
-  bigSites: "Running more than 20 sites? We set it up with you.",
+  bigSites: "Running more than 20 sites? Talk to us about your sites.",
   autoDiscount: "Each site is billed at the rate of its band, so adding a site never raises what the others cost.",
   invoice: {
     title: "Your monthly invoice",
