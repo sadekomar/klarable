@@ -228,8 +228,9 @@ export const ABOUT = {
 export const PRICING = {
   label: "Pricing",
   heading: "Priced per site. Everyone on it included.",
-  lead: "Klarable Field costs EGP 3,499 per site per month, less per site as you add sites, before 14% VAT. Site engineers, project managers, the technical office and the consultant all use it. Nobody counts seats.",
+  lead: "Your whole team uses it. Nobody counts seats.",
   headlinePrice: "EGP 3,499",
+  headlineVat: "before VAT",
   headlineUnit: "per site, per month, for your first 4 sites. Less for each site after.",
   freeMonth: "Your first month is free.", // CONFIRM: all sites, or the first site only
   vat: "In Egyptian pounds, before 14% VAT, with an e-invoice.", // CONFIRM: e-invoice wording, with the accountant

@@ -3,11 +3,11 @@
 import { useId, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { PRICING } from "@/lib/copy";
-import { BANDS, DEFAULT_SITES, MAX_SITES, bandFor, bandLabel, fmt, quote } from "@/lib/pricing";
+import { BANDS, DEFAULT_SITES, MAX_SITES, bandFor, bandLabel, fmt, fmt2, quote } from "@/lib/pricing";
 
 // Three ways to show the same graduated per-site price. Each is one control (the number of active sites)
 // and the answer, updated as it changes. Totals come from lib/pricing.ts, never from the markup.
-// Changing amounts roll digit by digit with NumberFlow; it stays still for anyone who asks for reduced motion.
+// The big monthly total rolls digit by digit with NumberFlow; smaller figures just change; it stays still for anyone who asks for reduced motion.
 
 const whole = { maximumFractionDigits: 0 } as const;
 const cents = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
@@ -133,7 +133,7 @@ export function SliderCalculator() {
           </p>
           {sites >= MAX_SITES ? <p className="text-ui-lg text-text">{PRICING.bigSites}</p> : null}
           <p className="text-ui-lg text-text-2">
-            <span className="font-medium text-text tabular-nums">EGP <Num n={q.perSite} /></span> {PRICING.perSite}
+            <span className="font-medium text-text tabular-nums">EGP {fmt(q.perSite)}</span> {PRICING.perSite}
           </p>
         </div>
         <Notes />
@@ -160,7 +160,7 @@ export function StaircaseCalculator() {
             <Money n={q.subtotal} />
           </p>
           <p className="text-ui text-text-2">
-            a month · EGP <Num n={q.perSite} /> {PRICING.perSite}
+            a month · EGP {fmt(q.perSite)} {PRICING.perSite}
           </p>
           {sites >= MAX_SITES ? <p className="text-ui text-text">{PRICING.bigSites}</p> : null}
         </div>
@@ -193,7 +193,7 @@ export function StaircaseCalculator() {
                 <span className="block text-ui-sm text-text-2 tabular-nums">
                   {filled ? (
                     <>
-                      <Num n={filled} /> × {fmt(b.rate)} = <Num n={filled * b.rate} />
+                      {filled} × {fmt(b.rate)} = {fmt(filled * b.rate)}
                     </>
                   ) : (
                     "per site"
@@ -245,18 +245,18 @@ export function InvoiceCalculator() {
                     {l.sites} × {fmt(l.band.rate)}
                   </span>
                 </span>
-                <span className="text-end tabular-nums"><Num n={l.amount} decimals /></span>
+                <span className="text-end tabular-nums">{fmt2(l.amount)}</span>
               </div>
             ))}
           </div>
           <div className="py-2">
             <div className={row}>
               <span className="text-text-2">{t.subtotal}</span>
-              <span className="text-end tabular-nums"><Num n={q.subtotal} decimals /></span>
+              <span className="text-end tabular-nums">{fmt2(q.subtotal)}</span>
             </div>
             <div className={row}>
               <span className="text-text-2">{t.vat}</span>
-              <span className="text-end tabular-nums"><Num n={q.vat} decimals /></span>
+              <span className="text-end tabular-nums">{fmt2(q.vat)}</span>
             </div>
           </div>
           <div className={`${row} items-baseline py-4 `}>
